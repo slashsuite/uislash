@@ -14,7 +14,7 @@
   ],
   "media-matte": ["bg-white/100"],
   "media-mat": ["bg-zinc-50"],
-  "header": ["bg-white/95"],
+  "header": ["bg-neutral-50"],
   "line": ["border-slate-200", "border-slate-200/70", "border-slate-300"],
   "ink": [
     "text-slate-900",

@@ -1,5 +1,15 @@
 # Migrating @slashsuite/ui-react
 
+## 0.16 to 0.17: the AppShell header is opaque
+
+No app code has to change. `AppShell`'s sticky header drew `bg-white/95`, so with no theme the page
+showed through it as it scrolled. It now draws `bg-neutral-50`, which is opaque, and is the `header`
+role in `palette.json`. Every theme in `@slashsuite/themes` remaps the new class to the colour its header
+already had, so a themed app looks the same.
+
+- A theme of your own: rename its `.bg-white\/95` rule to `.bg-neutral-50`, keeping the colour.
+- An app that remapped `bg-white/95` itself to make the header solid: drop that rule.
+
 ## 0.15 to 0.16: no text is under 14px
 
 No code has to change. 16px stays the baseline, and 14px (`text-sm`) is now the smallest text any

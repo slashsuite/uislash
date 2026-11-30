@@ -170,7 +170,7 @@ function HeaderEnd({
 /** The sticky header's box. */
 function headerClass(hideChromeInPrint: boolean): string {
   return cx(
-    "group/shell sticky top-0 z-10 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)]",
+    "group/shell sticky top-0 z-10 border-b border-slate-200 bg-neutral-50 pt-[env(safe-area-inset-top)]",
     hideChromeInPrint && "print:hidden",
   );
 }
