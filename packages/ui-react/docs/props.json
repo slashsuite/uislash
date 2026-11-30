@@ -3923,6 +3923,14 @@
         "native": false
       },
       {
+        "name": "pause",
+        "type": "\"none\" | \"corner\"",
+        "required": false,
+        "default": "corner",
+        "description": "Where the control that holds the glow still goes. `corner` draws it in the words' top corner.\n`none` leaves it out of the hero: place a `HeroPause` in a slot of your own (a demo window's\nbar), or draw none when the page has nothing else to pause it with.",
+        "native": false
+      },
+      {
         "name": "pauseLabel",
         "type": "string",
         "required": false,
@@ -3935,6 +3943,27 @@
         "type": "ReactNode",
         "required": true,
         "description": "The page's `h1`, at display size.",
+        "native": false
+      }
+    ]
+  },
+  "HeroPause": {
+    "name": "HeroPause",
+    "description": "The control that holds the page's `Hero` glow still, for a slot of the caller's own: a demo\nwindow's bar, a toolbar. Use it with `<Hero pause=\"none\">`, once per page; anywhere on the page it\npauses the one hero's ribbons while checked, in CSS with no script, and it is not drawn under\n`prefers-reduced-motion: reduce`, where nothing moves.",
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Pause the background motion",
+        "description": "The control's name, for an app in another language.",
         "native": false
       }
     ]

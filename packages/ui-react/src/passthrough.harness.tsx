@@ -99,6 +99,7 @@ export const CASES: Record<string, () => ReactElement> = {
   ),
   FullBleedLayout: () => <ui.FullBleedLayout {...A}>x</ui.FullBleedLayout>,
   Hero: () => <ui.Hero title="T" {...A} />,
+  HeroPause: () => <ui.HeroPause {...A} />,
   Icon: () => (
     <ui.Icon {...A}>
       <svg />

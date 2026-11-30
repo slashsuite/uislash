@@ -13,6 +13,7 @@ import {
   FieldDialog,
   Fieldset,
   Hero,
+  HeroPause,
   KeyValue,
   KeyValueList,
   Lead,
@@ -44,6 +45,8 @@ export function GalleryHeader() {
       <Hero overline="Products" title="Software we make.">
         <Lead>A landing page's top block, over the theme's glow.</Lead>
       </Hero>
+
+      <HeroPause />
 
       <PageHeader title="Status" description="what's happening now" />
 
