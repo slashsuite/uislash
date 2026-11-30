@@ -45,13 +45,20 @@ jobs:
     env:
       NX_NO_CLOUD: "true"
     permissions:
-      contents: write # the release commit and tags, pushed with GITHUB_TOKEN, and the GitHub release
+      contents: write # the GitHub release (the release commit and tags go over SSH, below)
       id-token: write # the OIDC token npm exchanges for a short-lived publish credential
     steps:
+      # main's ruleset requires the gate and e2e checks, so it refuses a push from GITHUB_TOKEN (GH013),
+      # and the GitHub Actions app cannot be a bypass actor on a repository ruleset. The release push
+      # goes over SSH instead, as the deploy key RELEASE_DEPLOY_KEY (an npm-publish environment secret),
+      # which is the ruleset's one bypass actor: checkout points origin at the SSH URL with that key,
+      # and Nx's `git push` uses it. The GitHub release and everything else still use GITHUB_TOKEN.
+      # docs/releasing.md, one-time setup, has the key's commands.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # nx release reads the history since each project's last tag
           fetch-tags: true
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:

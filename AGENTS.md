@@ -193,12 +193,12 @@ global rule; what is particular to uislash:
   sets its baseline. Nobody uploads a PR by hand.
 - **Shots after the merge.** The `Visual` run on the push to `main` uploads the merge
   commit as `main`, every group, which the server takes as the baseline for the next branch. Nobody uploads it
-  by hand. A release commit that `publish.yml` pushes needs no upload of its own: the server picks
-  its parent's build. That release push starts no `Visual` run, so a release dispatched while the
-  merge's `Visual` run is still going moves `main` past it, and the run fails with "on origin/main,
-  behind its tip" and uploads nothing. Dispatch a release only once the merge commit's `Visual` run is green. If it went
-  red that way, re-seed `main` by hand: `visual-upload` (with `PIXELSLASH_TOKEN`) on a checkout at
-  origin/main's tip.
+  by hand. A release commit that `publish.yml` pushes goes over SSH with the release deploy key
+  (`docs/releasing.md`), so, unlike a `GITHUB_TOKEN` push, it starts its own `CI` and `Visual` runs,
+  and its upload becomes the `main` build. A release dispatched while the merge's `Visual` run is
+  still going moves `main` past it; that run may then fail with "on origin/main, behind its tip", and
+  the release commit's own run takes its place. If no run on origin/main's tip went green, re-seed
+  `main` by hand: `visual-upload` (with `PIXELSLASH_TOKEN`) on a checkout at origin/main's tip.
 - **The squash subject stays conventional** (`gh pr merge <pr> --squash --subject "…"`),
   because `nx release` reads it.
 - **No branch protection.** `publish.yml` pushes its release commit straight to `main`, so
