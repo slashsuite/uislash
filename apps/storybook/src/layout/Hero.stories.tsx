@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, Cluster, Hero, Image, Lead, Stack, Text } from "@slashsuite/ui-react";
+import { Button, Cluster, Hero, HeroPause, Image, Lead, Stack, Text } from "@slashsuite/ui-react";
 import { DemoShell, layoutPage } from "../../../../packages/ui-react/docs/examples/DemoShell.js";
 
 const meta: Meta = {
@@ -71,6 +71,36 @@ export const Centered: S = {
           <Button variant="outline">Browse components</Button>
         </Cluster>
       </Hero>
+    </DemoShell>
+  ),
+};
+
+/** No pause control in the hero: `pause="none"`. */
+export const NoPause: S = {
+  render: () => (
+    <DemoShell>
+      <Hero pause="none" overline="UISlash" title="Build the page with props, not CSS.">
+        <Lead>Components and themes designed together, so a site looks right from the start.</Lead>
+      </Hero>
+    </DemoShell>
+  ),
+};
+
+/** The pause control placed in a slot of the page's own, here a bar above the hero. */
+export const PausePlaced: S = {
+  render: () => (
+    <DemoShell>
+      <Stack gap="lg">
+        <Cluster justify="between">
+          <Text>A demo window's bar</Text>
+          <HeroPause />
+        </Cluster>
+        <Hero pause="none" overline="UISlash" title="Build the page with props, not CSS.">
+          <Lead>
+            Components and themes designed together, so a site looks right from the start.
+          </Lead>
+        </Hero>
+      </Stack>
     </DemoShell>
   ),
 };

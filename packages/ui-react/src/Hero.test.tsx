@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server"; // markup read as data, below
 import { describe, expect, it } from "vitest";
-import { Hero } from "./Hero.js";
+import { Hero, HeroPause } from "./Hero.js";
 import { follows, render, screen, user, within } from "./render.harness.js";
 import { Lead } from "./typography.js";
 
@@ -65,11 +65,40 @@ describe("Hero pause", () => {
 
   it("pauses the ribbons while checked, and hides itself under reduced motion, in CSS", () => {
     expect(stylesheet()).toContain(
-      "[data-hero-text]:has([data-hero-pause] input:checked) [data-hero-glow] span{animation-play-state:paused}",
+      ":root:has([data-hero-pause] input:checked) [data-hero-glow] span{animation-play-state:paused}",
     );
     expect(stylesheet()).toContain(
       "@media (prefers-reduced-motion:reduce){[data-hero-pause]{display:none}}",
     );
+  });
+});
+
+describe("Hero pause placement", () => {
+  it("draws the control in the hero by default", () => {
+    render(hero);
+    expect(screen.getByRole("checkbox", { name: "Pause the background motion" })).not.toBeNull();
+  });
+
+  it("draws no control with pause none", () => {
+    render(<Hero title="Title" pause="none" />);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+
+  it("lets a HeroPause placed outside the hero stand in for it", async () => {
+    render(
+      <>
+        <div role="toolbar" aria-label="Demo bar">
+          <HeroPause label="Hold the glow" />
+        </div>
+        <Hero title="Title" pause="none" />
+      </>,
+    );
+    const pause = within(screen.getByRole("toolbar")).getByRole("checkbox", {
+      name: "Hold the glow",
+    });
+    expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+    await user().click(pause);
+    expect(pause).toHaveProperty("checked", true);
   });
 });
 

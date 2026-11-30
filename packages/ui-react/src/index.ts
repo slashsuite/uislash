@@ -44,7 +44,7 @@ export { AppShell, AppShellBrand, type AppShellDensity, appShellRootClassFor } f
 export { SiteFooter, type SiteFooterLink } from "./SiteFooter.js";
 export { Container } from "./Container.js";
 export { PageHeader } from "./PageHeader.js";
-export { Hero } from "./Hero.js";
+export { Hero, HeroPause } from "./Hero.js";
 export {
   CardGrid,
   CenteredLayout,
