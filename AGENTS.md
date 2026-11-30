@@ -201,8 +201,10 @@ global rule; what is particular to uislash:
   `main` by hand: `visual-upload` (with `PIXELSLASH_TOKEN`) on a checkout at origin/main's tip.
 - **The squash subject stays conventional** (`gh pr merge <pr> --squash --subject "…"`),
   because `nx release` reads it.
-- **No branch protection.** `publish.yml` pushes its release commit straight to `main`, so
-  nothing on GitHub blocks a merge and the architect enforces the rule: no merge while CI or a
+- **main requires `gate` and `e2e`.** The "protect main" ruleset blocks a merge until both checks
+  pass. The release commit that `publish.yml` pushes bypasses it with the release deploy key
+  (`docs/releasing.md`), the repository's only write deploy key. The ruleset does not see the
+  visual check, so the architect enforces the rest: no merge while CI or a
   `uislash` subproject build for the head is failing, pending or holds unreviewed changes, unless the PR changes nothing a shot can see and
   says so.
 - No commit, PR title or PR body carries a `Co-Authored-By` or any other AI attribution line.

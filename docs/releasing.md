@@ -36,8 +36,10 @@ cannot do npm trusted publishing or prompt for an OTP. The release commit and ta
 SSH with a deploy key, not with the job's `GITHUB_TOKEN`: `main`'s ruleset ("protect main")
 requires the `gate` and `e2e` checks, which a fresh release commit cannot have, so GitHub refuses a
 `GITHUB_TOKEN` push (GH013), and the GitHub Actions app cannot be a bypass actor on a repository
-ruleset. The deploy key is the ruleset's one bypass actor, so every other push to `main` still
-needs both checks. The GitHub release is still created with `GITHUB_TOKEN`. Unlike a
+ruleset. The ruleset lets the repository's deploy keys bypass it (a `DeployKey` bypass covers
+deploy keys as a class, not one key), and the release key is the repository's only write deploy
+key, so every other push to `main` still needs both checks. The workflow writes the key only after
+install and the gate, so neither sees it. The GitHub release is still created with `GITHUB_TOKEN`. Unlike a
 `GITHUB_TOKEN` push, a deploy key push starts workflows, so the release commit gets its own `CI`
 and `Visual` runs on `main`.
 One-time setup, by hand:
@@ -51,22 +53,26 @@ One-time setup, by hand:
    GitHub Actions, repository `slashsuite/uislash`, workflow filename `publish.yml`,
    environment `npm-publish`.
 3. The release deploy key: a write deploy key whose private half is the `RELEASE_DEPLOY_KEY` secret
-   on the `npm-publish` environment (`publish.yml`'s checkout uses it), added as a bypass actor
-   on the "protect main" ruleset (25731278). With an admin `gh`, from a scratch directory:
+   on the `npm-publish` environment, and a `DeployKey` bypass on the "protect main" ruleset
+   (25731278). That bypass covers every deploy key of the repository, so **the release key must stay
+   its only write deploy key**: never add another (`gh api repos/slashsuite/uislash/keys` lists
+   them). With an admin `gh`, from a scratch directory:
 
    ```bash
    ssh-keygen -t ed25519 -N '' -C 'uislash release' -f release_key
    gh repo deploy-key add release_key.pub --repo slashsuite/uislash --allow-write --title 'publish.yml release push'
    gh secret set RELEASE_DEPLOY_KEY --repo slashsuite/uislash --env npm-publish < release_key
-   key_id=$(gh api repos/slashsuite/uislash/keys --jq '.[] | select(.title == "publish.yml release push") | .id')
-   gh api repos/slashsuite/uislash/rulesets/25731278 > ruleset.json
-   jq --argjson id "$key_id" '{bypass_actors: (.bypass_actors + [{actor_id: $id, actor_type: "DeployKey", bypass_mode: "always"}])}' ruleset.json \
+   gh api repos/slashsuite/uislash/rulesets/25731278 \
+     | jq '{bypass_actors: (.bypass_actors + [{actor_id: null, actor_type: "DeployKey", bypass_mode: "always"}])}' \
      | gh api -X PUT repos/slashsuite/uislash/rulesets/25731278 --input -
-   rm release_key release_key.pub ruleset.json
+   rm release_key release_key.pub
    ```
 
-   To rotate it, delete the old key (`gh repo deploy-key delete <id>`) and its entry in the
-   ruleset's `bypass_actors`, then run the steps again.
+   GitHub's ruleset API takes `actor_id: null` for `DeployKey`, and a PUT with only
+   `bypass_actors` leaves the rules as they are. To rotate the key, delete the old one
+   (`gh repo deploy-key delete <id>`), then add the new one and its secret with the first three
+   commands; the ruleset's bypass stays. The repository must still have one write deploy key, the
+   release key, and no other.
 
 The release commit also carries `bun.lock`. The workspace entries in it hold each package's version, so
 `scripts/release-version-actions.cjs` (`release.version.versionActions` in `nx.json`) runs

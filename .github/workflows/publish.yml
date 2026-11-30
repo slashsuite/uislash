@@ -45,20 +45,14 @@ jobs:
     env:
       NX_NO_CLOUD: "true"
     permissions:
-      contents: write # the GitHub release (the release commit and tags go over SSH, below)
+      contents: write # the GitHub release (the release commit and tags go over SSH, "Push as the release deploy key")
       id-token: write # the OIDC token npm exchanges for a short-lived publish credential
     steps:
-      # main's ruleset requires the gate and e2e checks, so it refuses a push from GITHUB_TOKEN (GH013),
-      # and the GitHub Actions app cannot be a bypass actor on a repository ruleset. The release push
-      # goes over SSH instead, as the deploy key RELEASE_DEPLOY_KEY (an npm-publish environment secret),
-      # which is the ruleset's one bypass actor: checkout points origin at the SSH URL with that key,
-      # and Nx's `git push` uses it. The GitHub release and everything else still use GITHUB_TOKEN.
-      # docs/releasing.md, one-time setup, has the key's commands.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # nx release reads the history since each project's last tag
           fetch-tags: true
-          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+          persist-credentials: false # the push uses the release key, set after the gate below
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
@@ -102,6 +96,31 @@ jobs:
         run: |
           bun run format:check
           bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check
+
+      # main's ruleset requires the gate and e2e checks, so it refuses a push from GITHUB_TOKEN (GH013),
+      # and the GitHub Actions app cannot be a bypass actor on a repository ruleset. Deploy keys can
+      # bypass it, so the release commit and tags go over SSH as RELEASE_DEPLOY_KEY (an npm-publish
+      # environment secret), which must stay the repository's only write deploy key
+      # (docs/releasing.md, one-time setup). The key is written only here, after install and the gate,
+      # so neither of them sees it. The GitHub release and npm still use GITHUB_TOKEN and OIDC.
+      - name: Push as the release deploy key
+        env:
+          RELEASE_DEPLOY_KEY: ${{ secrets.RELEASE_DEPLOY_KEY }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$RELEASE_DEPLOY_KEY" ]; then
+            if [ "$DRY_RUN" = "true" ]; then echo "::notice::RELEASE_DEPLOY_KEY is not set; a real release could not push."; exit 0; fi
+            echo "::error::RELEASE_DEPLOY_KEY is not set on the npm-publish environment, so the release cannot push to main (docs/releasing.md, one-time setup)."
+            exit 1
+          fi
+          key="$RUNNER_TEMP/release_key"
+          hosts="$RUNNER_TEMP/github_known_hosts"
+          (umask 077 && printf '%s\n' "$RELEASE_DEPLOY_KEY" > "$key")
+          curl -fsSL https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > "$hosts"
+          git config core.sshCommand "ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$hosts -o StrictHostKeyChecking=yes"
+          git remote set-url origin "git@github.com:$REPO.git"
+          git ls-remote --exit-code origin refs/heads/main > /dev/null
 
       # A staged project: tagged, and nothing approved on npm. Usually its version waits for the
       # maintainer's approval, and the run leaves it. But Nx pushes the tag before the staging, so a
