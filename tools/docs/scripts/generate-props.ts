@@ -63,10 +63,21 @@ const fromDom = (prop: PropItem): boolean =>
   ((prop.declarations ?? []).length > 0 &&
     (prop.declarations ?? []).every((d) => d.fileName.includes("/@types/react")));
 
+/** The `value` react-docgen-typescript gives an enum arm (`{ value: "\"primary\"" }`) and a default. */
+const valueOf = (item: unknown): unknown =>
+  typeof item === "object" && item !== null ? Reflect.get(item, "value") : undefined;
+
+function armOf(arm: unknown): string {
+  const value = valueOf(arm);
+  if (typeof value === "string") return value;
+  throw new Error(`an enum arm with no value: ${JSON.stringify(arm)}`);
+}
+
 function typeOf(prop: PropItem): string {
-  const { name, value } = prop.type;
+  const { name } = prop.type;
+  const value: unknown = prop.type.value;
   if (name === "enum" && Array.isArray(value)) {
-    return value.map((v: { value: string }) => v.value).join(" | ");
+    return value.map(armOf).join(" | ");
   }
   return name;
 }
@@ -79,14 +90,16 @@ function propDoc(
   arms: Map<string, string>,
   publicType: PublicType,
 ): PropDoc {
-  const fallback = prop.defaultValue?.value;
+  const fallback = valueOf(prop.defaultValue);
   const native = fromDom(prop) ? nativeOf(component, prop.name) : undefined;
   const fromArms = arms.get(prop.name);
   return {
     name: prop.name,
     type: publicType(typeOf(prop), component),
     required: prop.required,
-    default: fallback === undefined ? undefined : String(fallback),
+    // A string stays as written; a boolean or number prints as String would (`false`, `1`).
+    default:
+      typeof fallback === "string" || fallback === undefined ? fallback : JSON.stringify(fallback),
     description:
       native ?? (fromArms === undefined || fromArms === "" ? prop.description : fromArms),
     native: native !== undefined,
@@ -94,7 +107,7 @@ function propDoc(
 }
 
 function program(): ts.Program {
-  const { config } = ts.readConfigFile(TSCONFIG, (path) => ts.sys.readFile(path));
+  const config: unknown = ts.readConfigFile(TSCONFIG, (path) => ts.sys.readFile(path)).config;
   const { options } = ts.parseJsonConfigFileContent(config, ts.sys, dirname(TSCONFIG));
   const files = globSync("src/*.{ts,tsx}", { cwd: UI }).map((f) => join(UI, f));
   return ts.createProgram(files, options);
@@ -345,7 +358,7 @@ export function generateTypes(): TypesJson {
   const publicType = publicTyper(source, checker);
   return Object.fromEntries(
     types
-      .map((doc) => ({ ...doc, definition: publicType(doc.definition, doc.name) }))
+      .map((doc) => Object.assign(doc, { definition: publicType(doc.definition, doc.name) }))
       .toSorted((a, b) => a.name.localeCompare(b.name))
       .map((doc) => [doc.name, doc]),
   );
