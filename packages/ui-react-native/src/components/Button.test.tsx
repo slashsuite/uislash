@@ -7,8 +7,11 @@ import { Button } from "./Button.js";
 const theme = nativeThemes[0];
 if (theme === undefined) throw new Error("no theme");
 
-const styleOf = (element: Element): Record<string, unknown> =>
-  JSON.parse(element.getAttribute("data-style") ?? "{}");
+const styleOf = (element: Element): Record<string, unknown> => {
+  const style: unknown = JSON.parse(element.getAttribute("data-style") ?? "{}");
+  if (typeof style !== "object" || style === null) throw new Error("data-style is not an object");
+  return Object.fromEntries(Object.entries(style));
+};
 
 describe("Button", () => {
   it("draws the primary look of the theme in force, and its label in the variant's text", () => {

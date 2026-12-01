@@ -4,7 +4,7 @@
  * inside closes it with `useOverlay().close()`. Motion (reanimated) and a dragged sheet wait on a
  * dependency decision; this is the host they will sit in.
  */
-import { createContext, type ReactElement, type ReactNode, useContext } from "react";
+import { createContext, type ReactElement, type ReactNode, useContext, useMemo } from "react";
 import { Modal, Pressable, View } from "react-native";
 import { useTheme } from "../theme/ThemeProvider.js";
 
@@ -39,9 +39,10 @@ export type OverlayProps = {
 /** A transparent Modal over the theme's scrim; pressing the scrim or the system's back closes it. */
 export function Overlay({ open, onClose, closeLabel, children }: OverlayProps): ReactElement {
   const theme = useTheme();
+  const api = useMemo(() => ({ close: onClose }), [onClose]);
   return (
     <Modal visible={open} transparent onRequestClose={onClose} animationType="none">
-      <OverlayContext.Provider value={{ close: onClose }}>
+      <OverlayContext.Provider value={api}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={closeLabel}
