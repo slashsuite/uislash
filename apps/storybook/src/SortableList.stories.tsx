@@ -54,7 +54,7 @@ function applyMove(bands: Band[], move: SortableMove): Band[] {
     const tasks = [...band.tasks];
     const at = move.target ? tasks.findIndex((t) => t.id === move.target?.id) : tasks.length;
     tasks.splice(move.target?.position === "after" ? at + 1 : at, 0, task);
-    return { ...band, tasks };
+    return { id: band.id, title: band.title, tasks };
   });
 }
 

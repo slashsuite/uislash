@@ -5,6 +5,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { inOrder } from "./inOrder.js";
 import { isRecord } from "./visual-index.js";
 import {
   PIXELSLASH_PROJECT,
@@ -193,10 +194,11 @@ function decide(state: UploadState): UploadMode {
 /** Main's own upload needs no baseline, only a subproject to send to. */
 async function requireSubprojects(subprojects: string[]) {
   const misses: LookupMiss[] = [];
-  for (const subproject of subprojects) {
+  // Order matters: one lookup at a time, each miss kept in the order given.
+  await inOrder(subprojects, async (subproject) => {
     const result = await listBuilds(subproject, { limit: 1 });
     if (result.kind !== "ok") misses.push({ subproject, result });
-  }
+  });
   const failure = lookupFailure(misses);
   if (failure !== undefined) throw new VisualError(failure);
 }

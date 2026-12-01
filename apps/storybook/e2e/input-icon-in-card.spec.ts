@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { inOrder } from "../scripts/inOrder.js";
 import { referenceTheme } from "./reference-theme.js";
 
 // A Card lifts its fields above a stretched link (`liftInteractive`: `relative z-10`). A click on an
@@ -24,16 +25,17 @@ test("a click on an Input's icon in a Card focuses the field", async ({ page }) 
     await page.goto(story);
     await expect(icons(page)).toHaveCount(4);
   });
-  for (const [i, field] of fields(page).entries()) {
-    await test.step(`click icon ${i + 1} and its field has focus`, async () => {
+  // Order matters: each icon is clicked and its field checked before the next.
+  await inOrder(fields(page), async (field, i) =>
+    test.step(`click icon ${i + 1} and its field has focus`, async () => {
       const icon = icons(page).nth(i);
       await expect(icon).toBeVisible();
       // A real mouse click at the icon's centre; `force` skips Playwright's check that the icon is
       // the topmost element there, since the field under it is meant to take the click.
       await icon.click({ force: true });
       await expect(field).toBeFocused();
-    });
-  }
+    }),
+  );
 });
 
 test("the clear button in a Card takes a real click and clears the field", async ({ page }) => {

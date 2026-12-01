@@ -52,7 +52,7 @@ export function ThemeDocument({
   padded = false,
   children,
 }: {
-  theme?: string;
+  theme?: string | undefined;
   padded?: boolean;
   children: ReactNode;
 }) {

@@ -184,9 +184,9 @@ const list = (items: string[], max = 3) =>
 /** Why the change reaches every group in every theme, or `[]` when it does not. */
 function everythingWhy(repo: Repo, changed: string[], barrel: Map<string, string>): string[] {
   const configClosure = new Set(
-    ["main.ts", "preview.tsx", "themes.tsx"].flatMap((config) => [
-      ...closureOf(`apps/storybook/.storybook/${config}`, repo.read, barrel),
-    ]),
+    ["main.ts", "preview.tsx", "themes.tsx"].flatMap((config) =>
+      Array.from(closureOf(`apps/storybook/.storybook/${config}`, repo.read, barrel)),
+    ),
   );
   const shared = changed.flatMap((path) => sharedWhy(path, configClosure) ?? []);
   if (shared.length > 0) return shared;

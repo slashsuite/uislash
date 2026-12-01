@@ -47,11 +47,13 @@ function serves(): string[] {
 /** Polls `check` until it holds or `ms` pass. */
 async function until(check: () => boolean | Promise<boolean>, ms: number): Promise<boolean> {
   const end = Date.now() + ms;
-  while (Date.now() < end) {
+  const poll = async (): Promise<boolean> => {
+    if (Date.now() >= end) return check();
     if (await check()) return true;
     await Bun.sleep(200);
-  }
-  return check();
+    return poll();
+  };
+  return poll();
 }
 
 const before = serves();

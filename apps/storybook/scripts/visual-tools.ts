@@ -10,6 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
+import { inOrder } from "./inOrder.js";
 import { indexOf } from "./visual-index.js";
 import { MAX_SHOT_PIXELS, mergeCapture, shotSizes, sizeReport } from "./visual-shots.js";
 import type { Counts } from "./visual-upload.js";
@@ -131,7 +132,7 @@ export async function withFreePort<T>(
   tries = process.env["VISUAL_PORT"] ? 1 : PORT_TRIES,
 ): Promise<T> {
   const taken: number[] = [];
-  for (let n = 1; ; n++) {
+  const tryPort = async (n: number): Promise<T> => {
     const port = await pick();
     try {
       return await attempt(port);
@@ -143,8 +144,10 @@ export async function withFreePort<T>(
           `port ${taken.join(", ")} was taken${tries > 1 ? ` on each of ${tries} tries` : " (VISUAL_PORT)"}; stop what answers there and re-run`,
         );
       log(`port ${error.port} was taken, trying another (${n} of ${tries})`);
+      return tryPort(n + 1);
     }
-  }
+  };
+  return tryPort(1);
 }
 
 /**
@@ -155,18 +158,18 @@ export async function withFreePort<T>(
  */
 export async function withBaselineLock<T>(task: () => Promise<T>): Promise<T> {
   const lock = `${baselineDir}.lock`;
-  let waiting = false;
-  while (true) {
+  const take = async (waiting: boolean): Promise<void> => {
     try {
       mkdirSync(lock);
-      break;
+      return;
     } catch {
       if (!waiting)
         log(`waiting for another run on the baseline; if none is running, rm -r ${lock}`);
-      waiting = true;
-      await Bun.sleep(1000);
     }
-  }
+    await Bun.sleep(1000);
+    return take(true);
+  };
+  await take(false);
   try {
     return await task();
   } finally {
@@ -200,15 +203,16 @@ export async function capture(
   writeFileSync(join(into, "manifest.json"), `${JSON.stringify({ version: 1, snapshots: [] })}\n`);
   const present = indexOf(staticDir);
   const part = `${into}.part`;
-  for (const { titles, themes } of picks) {
+  // Order matters: each capture goes into the one `part` dir and is merged before the next.
+  await inOrder(picks, async ({ titles, themes }) => {
     const include = titles.filter((title) => present.has(title));
-    if (include.length === 0 || themes.length === 0) continue;
+    if (include.length === 0 || themes.length === 0) return;
     rmSync(part, { recursive: true, force: true });
     await withFreePort((port) =>
       captureOn(port, { staticDir, into: part, include, themes, workers }),
     );
     mergeCapture(part, into);
-  }
+  });
 }
 
 type CaptureJob = {

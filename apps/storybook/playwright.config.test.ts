@@ -11,7 +11,9 @@ const engine = (use: PlaywrightTestConfig["use"]) =>
   use?.browserName ?? use?.defaultBrowserType ?? "chromium";
 
 /** Every project's `use`, each over the config's own, as Playwright merges them. */
-const projectUses = (config.projects ?? []).map((p) => ({ ...config.use, ...p.use }));
+const projectUses = (config.projects ?? []).map((p): NonNullable<PlaywrightTestConfig["use"]> =>
+  Object.assign({}, config.use, p.use),
+);
 
 test("every Storybook e2e project runs in Chromium", () => {
   const engines = [config.use, ...projectUses].map(engine);

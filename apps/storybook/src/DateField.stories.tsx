@@ -10,6 +10,7 @@ import {
   Text,
 } from "@slashsuite/ui-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { inOrder } from "../scripts/inOrder.js";
 import * as examples from "../../../packages/ui-react/docs/examples/DateField.examples.js";
 
 /**
@@ -50,7 +51,8 @@ const birthday = fromISODate("1990-05-17");
  */
 async function typeDigits(canvasElement: HTMLElement, digits: string): Promise<void> {
   canvasElement.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
-  for (const data of digits) {
+  // Order matters: each digit is typed only once the one before it has gone in.
+  await inOrder(Array.from(digits), async (data) => {
     await new Promise<void>((resolve) => queueMicrotask(resolve));
     document.activeElement?.dispatchEvent(
       new InputEvent("beforeinput", {
@@ -60,7 +62,7 @@ async function typeDigits(canvasElement: HTMLElement, digits: string): Promise<v
         cancelable: true,
       }),
     );
-  }
+  });
 }
 
 export const Empty: S = {

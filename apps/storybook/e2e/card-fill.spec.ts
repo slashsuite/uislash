@@ -8,11 +8,13 @@ test.use({ viewport: { width: 1280, height: 600 } });
 /** Presses Tab until `name`'s link has focus, giving up after `max` presses. */
 async function tabTo(page: Page, name: string, max = 40): Promise<void> {
   const link = page.getByRole("link", { name, exact: true });
-  for (let i = 0; i < max; i += 1) {
+  const pressUntilFocused = async (left: number): Promise<void> => {
+    if (left === 0) throw new Error(`Tab never reached the link "${name}"`);
     await page.keyboard.press("Tab");
     if (await link.evaluate((el) => el.matches(":focus"))) return;
-  }
-  throw new Error(`Tab never reached the link "${name}"`);
+    return pressUntilFocused(left - 1);
+  };
+  return pressUntilFocused(max);
 }
 
 const cases = [

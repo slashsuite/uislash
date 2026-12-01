@@ -10,6 +10,7 @@
  * at origin/main's tip it sends that commit as branch `main`, which is the post-merge step that
  * keeps those main builds there.
  */
+import { inOrder } from "./inOrder.js";
 import { isRecord } from "./visual-index.js";
 import { lookupFailure, type LookupMiss, type LookupResult } from "./visual-lookup.js";
 
@@ -80,26 +81,27 @@ async function baselineGaps(
   const missing: string[] = [];
   const fresh: string[] = [];
   const misses: LookupMiss[] = [];
-  for (const subproject of subprojects) {
+  // Order matters: one subproject's lookups at a time, each kept in the order given.
+  await inOrder(subprojects, async (subproject) => {
     const result = await deps.mainShas(subproject);
     if (result.kind !== "ok") {
       misses.push({ subproject, result });
-      continue;
+      return;
     }
     if (result.shas.length === 0) {
       fresh.push(subproject);
-      continue;
+      return;
     }
-    let found = false;
-    for (const sha of result.shas) {
-      if (await deps.isAncestor(sha)) {
-        found = true;
-        break;
-      }
-    }
-    if (!found) missing.push(subproject);
-  }
+    if (!(await holdsAncestor(result.shas, deps))) missing.push(subproject);
+  });
   return { missing, fresh, misses };
+}
+
+/** Whether one of `shas` is an ancestor, asked one at a time in order, stopping at the first. */
+async function holdsAncestor(shas: readonly string[], deps: BaselineDeps): Promise<boolean> {
+  const [sha, ...rest] = shas;
+  if (sha === undefined) return false;
+  return (await deps.isAncestor(sha)) || holdsAncestor(rest, deps);
 }
 
 /**
@@ -125,7 +127,7 @@ export async function baselineFailure(
 }
 
 /** Statuses of a build the server cannot diff against: it holds no finished shots yet, or none. */
-const NO_BASELINE = ["errored", "uploading", "processing"];
+const NO_BASELINE = new Set(["errored", "uploading", "processing"]);
 
 /**
  * The `commit_sha` of each build in a builds listing, in the order given. A build that
@@ -137,7 +139,7 @@ export function shasOf(listing: unknown): string[] {
   return builds.flatMap((build: unknown) =>
     isRecord(build) &&
     typeof build["commit_sha"] === "string" &&
-    !NO_BASELINE.includes(text(build["status"]))
+    !NO_BASELINE.has(text(build["status"]))
       ? [build["commit_sha"]]
       : [],
   );
@@ -226,7 +228,7 @@ export function buildIn(listing: unknown, id: string): BuildState | undefined {
   return readBuild({ build: entry });
 }
 
-const DIFFED = ["changes", "passed", "failed"];
+const DIFFED = new Set(["changes", "passed", "failed"]);
 
 /**
  * The server is done diffing: the build reached a status it ends diffing on (like PixelSlash's own
@@ -234,7 +236,7 @@ const DIFFED = ["changes", "passed", "failed"];
  * whose review is pending (a finished build has every shot so until a human accepts it), nor a
  * wait for that review.
  */
-const isSettled = (build: BuildState): boolean => DIFFED.includes(build.status);
+const isSettled = (build: BuildState): boolean => DIFFED.has(build.status);
 
 export type PollDeps = {
   read: () => Promise<BuildState>;
@@ -251,7 +253,7 @@ export type PollDeps = {
  */
 export async function settle(id: string, deps: PollDeps): Promise<BuildState> {
   const deadline = deps.now() + deps.timeoutMs;
-  for (;;) {
+  const poll = async (): Promise<BuildState> => {
     const build = await deps.read();
     if (build.status === "errored")
       throw new Error(`build ${id} errored on the server${build.error ? `: ${build.error}` : ""}`);
@@ -261,7 +263,9 @@ export async function settle(id: string, deps: PollDeps): Promise<BuildState> {
         `build ${id} was still ${build.status} after ${Math.round(deps.timeoutMs / 1000)}s`,
       );
     await deps.sleep(deps.intervalMs);
-  }
+    return poll();
+  };
+  return poll();
 }
 
 /** One group's finished run: its counts, the build's status and where to read it. */
