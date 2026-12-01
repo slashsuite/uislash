@@ -48,7 +48,7 @@ export type StoryFile = {
   title: string;
 };
 
-export type Group = {
+type Group = {
   /** `actions`, `page-layouts`: the group's `.pixelslash/<slug>/` folder. */
   slug: string;
   title: string;
@@ -83,7 +83,7 @@ export const GALLERY_TITLE = "Overview/Gallery sections";
 
 const isGallery = (file: StoryFile) => file.title === GALLERY_TITLE;
 
-export const slugOf = (title: string) =>
+const slugOf = (title: string) =>
   title
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, "-")
@@ -150,7 +150,7 @@ function sharedWhy(path: string, configClosure: Set<string>): string | undefined
 /** One capture of a group: these story files, each in each of these themes. */
 type Capture = { files: StoryFile[]; themes: string[] };
 
-export type GroupPick = Group & {
+type GroupPick = Group & {
   /** The story files any capture takes: a subset of `files`, in its order. */
   picked: StoryFile[];
   /** The reference theme's capture first, then the Gallery sections' in other themes, if any. */

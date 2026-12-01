@@ -23,7 +23,7 @@ const statementCsv =
   "Date,Description,Amount\n2026-10-01,Groceries,-84.20\n2026-10-03,Salary,3200.00";
 
 /** A pasted statement in `mono`, and a note whose ref lets a button move focus into it. */
-export function GalleryPaste() {
+function GalleryPaste() {
   const note = useRef<HTMLTextAreaElement>(null);
   return (
     <div className="flex flex-col items-start gap-2">

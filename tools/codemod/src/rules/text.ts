@@ -23,7 +23,7 @@ const COLOR_TO_TONE: Readonly<Record<string, string>> = {
 };
 
 /** `color` on the text roles: `tone` where there is one, a report where a person picks. */
-export function textColor(tag: Tag, component: string, context: Context): void {
+function textColor(tag: Tag, component: string, context: Context): void {
   const color = attributeOf(tag, "color");
   if (color === undefined) return;
   if (HEADINGS.includes(component)) {
@@ -40,13 +40,13 @@ export function textColor(tag: Tag, component: string, context: Context): void {
 }
 
 /** A bare `Text` or `Caption` was a `<span>`; pin it, so the DOM does not change. */
-export function inlineElement(tag: Tag, component: string, context: Context): void {
+function inlineElement(tag: Tag, component: string, context: Context): void {
   if (component !== "Text" && component !== "Caption") return;
   if (attributeOf(tag, "as") === undefined) insert(context, tag, 'as="span"');
 }
 
 /** `Callout` with no `tone` was `info`; pin it, so the box stays blue. */
-export function calloutTone(tag: Tag, component: string, context: Context): void {
+function calloutTone(tag: Tag, component: string, context: Context): void {
   if (component === "Callout" && attributeOf(tag, "tone") === undefined) {
     insert(context, tag, 'tone="info"');
   }
@@ -71,7 +71,7 @@ export function vizTones(context: Context): void {
 }
 
 /** A `BulletList` takes `BulletItem` children now. */
-export function bulletItems(tag: Tag, component: string, context: Context): void {
+function bulletItems(tag: Tag, component: string, context: Context): void {
   if (component !== "BulletList") return;
   const raw = meaningfulChildren(tag).some(
     (child) =>
@@ -103,7 +103,7 @@ const PASSTHROUGH: Readonly<Record<string, readonly string[]>> = {
 /** HTML attributes the passthrough parts no longer take. */
 const HTML = /^(on[A-Z].*|title|role|tabIndex|hidden|lang|dir|draggable|translate)$/;
 
-export function passthrough(tag: Tag, component: string, context: Context): void {
+function passthrough(tag: Tag, component: string, context: Context): void {
   const own = PASSTHROUGH[component];
   if (own === undefined) return;
   for (const attribute of attributesOf(tag)) {
@@ -115,7 +115,7 @@ export function passthrough(tag: Tag, component: string, context: Context): void
 }
 
 /** `truncate` on `Text` and `Caption` is `lines={1}`; an `Overline` takes no clamp. */
-export function truncateLines(tag: Tag, component: string, context: Context): void {
+function truncateLines(tag: Tag, component: string, context: Context): void {
   if (!INLINE.includes(component)) return;
   const truncate = attributeOf(tag, "truncate");
   if (truncate === undefined) return;

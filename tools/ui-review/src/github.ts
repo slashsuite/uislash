@@ -1,7 +1,7 @@
 import { bodyOf, isRecord, summaryOf, type Placed } from "./findings.js";
 
 /** Hidden in every comment the reviewer posts, so a re-run replaces its own comments only. */
-export const MARKER = "<!-- hackcove-ui-review -->";
+const MARKER = "<!-- hackcove-ui-review -->";
 
 export type Target = { repo: string; pr: number; token: string };
 

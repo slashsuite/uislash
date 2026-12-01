@@ -1,13 +1,13 @@
 import type { FileDiff } from "./diff.js";
 
-export const KINDS = [
+const KINDS = [
   "wrong-component",
   "hand-rolled-layout",
   "hand-set-spacing",
   "missing-state",
   "missing-part",
 ] as const;
-export type Kind = (typeof KINDS)[number];
+type Kind = (typeof KINDS)[number];
 
 export type ModelFinding = {
   path: string;

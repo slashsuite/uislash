@@ -53,7 +53,7 @@ export function remove(context: Context, attribute: ts.JsxAttribute): void {
   context.edits.push(removal(context, attribute));
 }
 
-export function removal(context: Context, node: ts.Node): Edit {
+function removal(context: Context, node: ts.Node): Edit {
   const text = context.file.text;
   let start = node.getStart(context.file);
   while (start > 0 && /\s/.test(text.charAt(start - 1))) start -= 1;

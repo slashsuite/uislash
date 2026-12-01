@@ -36,7 +36,7 @@ export function useTheme(): NativeTheme {
 const cache = new WeakMap<NativeTheme, Map<string, Resolved>>();
 
 /** `resolve`, cached per theme and class string, so a list of buttons resolves its classes once. */
-export function resolveCached(
+function resolveCached(
   classString: string,
   theme: NativeTheme,
   options: ResolveOptions = {},

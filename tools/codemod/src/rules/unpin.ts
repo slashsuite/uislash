@@ -55,7 +55,7 @@ function inBlock(tag: Tag, context: Context): boolean {
 }
 
 /** `Text`/`Caption` `as="span"` goes where a paragraph sits as well: in a block container. */
-export function unpinSpan(tag: Tag, component: string, context: Context): void {
+function unpinSpan(tag: Tag, component: string, context: Context): void {
   if (component !== "Text" && component !== "Caption") return;
   const as = attributeOf(tag, "as");
   if (literalOf(as) !== "span" || as === undefined) return;
@@ -64,7 +64,7 @@ export function unpinSpan(tag: Tag, component: string, context: Context): void {
 }
 
 /** `Stack`/`Section` `gap="md"` goes at page level, where `md` is the default. */
-export function unpinGap(tag: Tag, component: string, context: Context): void {
+function unpinGap(tag: Tag, component: string, context: Context): void {
   if (component !== "Stack" && component !== "Section") return;
   const gap = attributeOf(tag, "gap");
   if (literalOf(gap) !== "md" || gap === undefined) return;
@@ -89,7 +89,7 @@ export function unpinGap(tag: Tag, component: string, context: Context): void {
  * the 0.11 pass keeps, says the default and goes too. Each `{false}` removed is reported, since a
  * person may have written it for a row that must stay on one line; one set in code is a person's call.
  */
-export function unpinWrap(tag: Tag, component: string, context: Context): void {
+function unpinWrap(tag: Tag, component: string, context: Context): void {
   if (component !== "Cluster") return;
   const wrap = attributeOf(tag, "wrap");
   if (wrap === undefined) return;
@@ -103,7 +103,7 @@ export function unpinWrap(tag: Tag, component: string, context: Context): void {
 const NUMERIC_CELLS = ["TableCell", "TableEditCell"];
 
 /** A `numeric` cell's `align="start"` goes: end aligned figures are the look. */
-export function unpinNumericStart(tag: Tag, component: string, context: Context): void {
+function unpinNumericStart(tag: Tag, component: string, context: Context): void {
   if (!NUMERIC_CELLS.includes(component)) return;
   const align = attributeOf(tag, "align");
   const numeric = attributeOf(tag, "numeric");
@@ -115,7 +115,7 @@ export function unpinNumericStart(tag: Tag, component: string, context: Context)
 }
 
 /** A `numeric` cell's `align="end"`, which the 0.11 pass keeps, is what `numeric` does by itself. */
-export function unpinNumericEnd(tag: Tag, component: string, context: Context): void {
+function unpinNumericEnd(tag: Tag, component: string, context: Context): void {
   if (!NUMERIC_CELLS.includes(component)) return;
   const align = attributeOf(tag, "align");
   if (align !== undefined && literalOf(align) === "end" && isOn(attributeOf(tag, "numeric"))) {
@@ -127,7 +127,7 @@ export function unpinNumericEnd(tag: Tag, component: string, context: Context): 
  * `Callout tone="info"` stays: with no tone a callout is `neutral`, a grey note, so the new default
  * never draws the blue box. Each one is reported, since it may be a pin or a note that is news.
  */
-export function reportCalloutInfo(tag: Tag, component: string, context: Context): void {
+function reportCalloutInfo(tag: Tag, component: string, context: Context): void {
   if (component !== "Callout") return;
   const tone = attributeOf(tag, "tone");
   if (literalOf(tone) === "info" && tone !== undefined) {

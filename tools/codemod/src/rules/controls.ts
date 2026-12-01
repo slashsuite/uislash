@@ -14,7 +14,7 @@ import {
 const DATES = ["DateField", "DateRangePicker"];
 
 /** `isInvalid errorMessage="…"` is `error="…"`; either one alone is for a person. */
-export function dateErrors(tag: Tag, component: string, context: Context): void {
+function dateErrors(tag: Tag, component: string, context: Context): void {
   if (!DATES.includes(component)) return;
   const invalid = attributeOf(tag, "isInvalid");
   const message = attributeOf(tag, "errorMessage");
@@ -61,7 +61,7 @@ function checkedUses(arrow: ts.ArrowFunction, name: string): ts.Node[] | undefin
 }
 
 /** `Checkbox onChange={(e) => f(e.target.checked)}` is `onChange={f}`: it is handed the new state. */
-export function checkboxChange(tag: Tag, component: string, context: Context): void {
+function checkboxChange(tag: Tag, component: string, context: Context): void {
   const change = attributeOf(tag, "onChange");
   if (component !== "Checkbox" || change === undefined) return;
   const value = valueOf(change);
@@ -134,7 +134,7 @@ function passedOn(arrow: ts.ArrowFunction, uses: readonly ts.Node[]): ts.Express
 }
 
 /** `Input icon={<Icon name="search" />}` is `icon="search"`. */
-export function inputIcon(tag: Tag, component: string, context: Context): void {
+function inputIcon(tag: Tag, component: string, context: Context): void {
   const icon = attributeOf(tag, "icon");
   if (component !== "Input" || icon === undefined || literalOf(icon) !== undefined) return;
   const value = valueOf(icon);
@@ -176,7 +176,7 @@ function optionValue(value: ts.JsxAttribute | undefined, context: Context): stri
 }
 
 /** Literal `<option>` children are `items`; any other children are for a person. */
-export function selectOptions(tag: Tag, component: string, context: Context): void {
+function selectOptions(tag: Tag, component: string, context: Context): void {
   if (component !== "Select" || !ts.isJsxOpeningElement(tag)) return;
   const children = meaningfulChildren(tag);
   if (children.length === 0) return;
@@ -197,7 +197,7 @@ export function selectOptions(tag: Tag, component: string, context: Context): vo
  * reported. A `width="auto"` stays: it is right in a `Field` and outside one, and a `Field` in
  * another file is out of sight.
  */
-export function selectWidth(tag: Tag, component: string, context: Context): void {
+function selectWidth(tag: Tag, component: string, context: Context): void {
   if (component !== "Select" || attributeOf(tag, "width") !== undefined) return;
   const inField = enclosing(tag, context.imports).some((outer) => outer.name === "Field");
   if (!inField) {

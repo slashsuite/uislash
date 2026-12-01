@@ -22,7 +22,7 @@ function loneIcon(tag: Tag, context: Context): string | undefined {
 }
 
 /** `<IconButton label="Close"><Icon name="close" /></IconButton>` is `<IconButton label="Close" icon="close" />`. */
-export function iconButtonChild(tag: Tag, component: string, context: Context): void {
+function iconButtonChild(tag: Tag, component: string, context: Context): void {
   if (component !== "IconButton" || !ts.isJsxOpeningElement(tag)) return;
   const icon = loneIcon(tag, context);
   if (icon === undefined) {
@@ -36,7 +36,7 @@ export function iconButtonChild(tag: Tag, component: string, context: Context): 
 }
 
 /** An `<Icon>` as a `Button`'s first child is `icon="name"`, by hand. */
-export function buttonIcon(tag: Tag, component: string, context: Context): void {
+function buttonIcon(tag: Tag, component: string, context: Context): void {
   if (component !== "Button") return;
   const first = meaningfulChildren(tag)[0];
   if (first !== undefined && ts.isJsxSelfClosingElement(first)) {
@@ -47,7 +47,7 @@ export function buttonIcon(tag: Tag, component: string, context: Context): void 
 }
 
 /** `busy={x} busyLabel="Saving"` is `busy={x && "Saving"}`. */
-export function busyLabel(tag: Tag, component: string, context: Context): void {
+function busyLabel(tag: Tag, component: string, context: Context): void {
   const label = attributeOf(tag, "busyLabel");
   if (component !== "Button" || label === undefined) return;
   const busy = attributeOf(tag, "busy");
@@ -67,7 +67,7 @@ export function condition(attribute: ts.JsxAttribute, context: Context): string 
 }
 
 /** `Pill tone="sky"` became the blue `info` tint; a person checks it reads right. */
-export function skyPill(tag: Tag, component: string, context: Context): void {
+function skyPill(tag: Tag, component: string, context: Context): void {
   const tone = attributeOf(tag, "tone");
   if (component === "Pill" && literalOf(tone) === "sky" && tone !== undefined) {
     report(context, tone, 'Pill tone="sky" is now "info", the blue tint: check it');
@@ -92,7 +92,7 @@ function containerSize(tag: Tag, context: Context): string | undefined {
 }
 
 /** A control's `size` that equals its container's is the default now, so it goes. */
-export function containerSizes(tag: Tag, component: string, context: Context): void {
+function containerSizes(tag: Tag, component: string, context: Context): void {
   if (!SIZED.includes(component)) return;
   const size = attributeOf(tag, "size");
   if (size !== undefined && literalOf(size) === containerSize(tag, context)) {
@@ -101,7 +101,7 @@ export function containerSizes(tag: Tag, component: string, context: Context): v
 }
 
 /** Each density container is reported, so a person checks the controls inside it. */
-export function densityContainers(tag: Tag, component: string, context: Context): void {
+function densityContainers(tag: Tag, component: string, context: Context): void {
   const size = literalOf(attributeOf(tag, "size"));
   const sets =
     component === "Table" || ((component === "Card" || component === "ListRow") && size === "sm");

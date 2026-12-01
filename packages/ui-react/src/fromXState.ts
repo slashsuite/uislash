@@ -17,7 +17,7 @@ export type XStateTransitionConfig =
 type XStateTransitions = XStateTransitionConfig | readonly XStateTransitionConfig[];
 
 /** One `invoke`: where it goes when the invoked actor is done, and when it fails. */
-export type XStateInvokeConfig = {
+type XStateInvokeConfig = {
   onDone?: XStateTransitions;
   onError?: XStateTransitions;
 };
@@ -40,7 +40,7 @@ export type XStateNodeConfig = {
 };
 
 /** Where a machine starts: a state's key, or `{ target }`. */
-export type XStateInitial = string | { target: string } | undefined;
+type XStateInitial = string | { target: string } | undefined;
 
 /** A machine's config, or what `setup(…).createMachine(config)` returns (it keeps it as `config`). */
 export type XStateMachineLike =

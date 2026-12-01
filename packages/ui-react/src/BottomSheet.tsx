@@ -68,7 +68,7 @@ const GRIP = (
 );
 
 /** The widths from which a sheet is plain content in the page: Tailwind's `md` (768px) and `lg` (1024px). */
-export type InlineFrom = "md" | "lg";
+type InlineFrom = "md" | "lg";
 
 export type BottomSheetProps = {
   /** The sheet's accessible name, as a region, and its handle button's. */

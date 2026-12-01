@@ -23,7 +23,7 @@ import { isRecord } from "./visual-index.js";
 export const MAX_SHOT_PIXELS = 24_500_000;
 
 /** A shot this share of the limit is reported, so a section is split before it fails. */
-export const NEAR_LIMIT = 0.75;
+const NEAR_LIMIT = 0.75;
 
 /** Story ids the run does not shoot: the one-page Overviews, shot as their sections instead. */
 export const visualSkipped = ["overview--gallery", "overview--all-themes"];

@@ -7,7 +7,7 @@ import { afterEach } from "vitest";
 // `fireEvent` is for an event no person makes (an image's `error`, `animationend`, a resize), with a
 // comment saying so. Import it in a file that runs under `// @vitest-environment jsdom`.
 
-export { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+export { act, fireEvent, render, screen, within } from "@testing-library/react";
 
 afterEach(() => {
   cleanup();

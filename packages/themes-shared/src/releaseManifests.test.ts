@@ -45,6 +45,22 @@ const depTypes = [
 ] as const;
 const bunOnly = ["workspace:", "file:", "catalog:"];
 
+// The root catalogs hold the one version of each dependency two or more packages share. A released
+// package cannot say `catalog:`, so it writes the catalog's version out, and this holds it there. A
+// peer written as a range (`>=19`, `^4`) is what consumers may bring, not a version this repo
+// installs, so only an exact peer (oxlint's `1.95.0`) is held to it.
+const rootManifest: {
+  catalog?: Record<string, string>;
+  catalogs?: Record<string, Record<string, string>>;
+} = JSON.parse(read("package.json"));
+const catalogVersions = new Map<string, string[]>();
+for (const catalog of [rootManifest.catalog ?? {}, ...Object.values(rootManifest.catalogs ?? {})]) {
+  for (const [dep, spec] of Object.entries(catalog)) {
+    catalogVersions.set(dep, [...(catalogVersions.get(dep) ?? []), spec]);
+  }
+}
+const isExact = (spec: string) => /^\d/.test(spec);
+
 describe("released manifests", () => {
   it.each(released)("%s names every dependency by a version npm can read", (project) => {
     const manifest = manifests.get(project);
@@ -69,6 +85,23 @@ describe("released manifests", () => {
           .map((dep) => `${type}.${dep}`),
       );
     expect(unpublished).toEqual([]);
+  });
+
+  it.each(released)("%s writes a catalog's version for every catalogued dependency", (project) => {
+    const manifest = manifests.get(project);
+    const drift = depTypes.flatMap((type) =>
+      Object.entries(manifest?.[type] ?? {})
+        .filter(
+          ([dep, spec]) =>
+            catalogVersions.has(dep) && (type !== "peerDependencies" || isExact(spec)),
+        )
+        .filter(([dep, spec]) => !catalogVersions.get(dep)?.includes(spec))
+        .map(
+          ([dep, spec]) =>
+            `${type}.${dep}: ${spec}, catalog ${catalogVersions.get(dep)?.join(" or ")}`,
+        ),
+    );
+    expect(drift).toEqual([]);
   });
 
   it("releases no private package", () => {

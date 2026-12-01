@@ -90,7 +90,7 @@ const VALUES: readonly (readonly [readonly string[], string, Readonly<Record<str
 
 const applies = (components: readonly string[], name: string) => components.includes(name);
 
-export function renames(tag: Tag, component: string, context: Context): void {
+function renames(tag: Tag, component: string, context: Context): void {
   for (const [components, from, to] of RENAMES) {
     if (!applies(components, component)) continue;
     const attribute = attributeOf(tag, from);
@@ -98,7 +98,7 @@ export function renames(tag: Tag, component: string, context: Context): void {
   }
 }
 
-export function drops(tag: Tag, component: string, context: Context): void {
+function drops(tag: Tag, component: string, context: Context): void {
   for (const [components, name, value] of DROPS) {
     if (!applies(components, component)) continue;
     const attribute = attributeOf(tag, name);
@@ -107,7 +107,7 @@ export function drops(tag: Tag, component: string, context: Context): void {
   }
 }
 
-export function values(tag: Tag, component: string, context: Context): void {
+function values(tag: Tag, component: string, context: Context): void {
   for (const [components, name, map] of VALUES) {
     if (!applies(components, component)) continue;
     const attribute = attributeOf(tag, name);
@@ -130,7 +130,7 @@ for (const [components, name, map] of VALUES) {
 }
 
 /** A tone set from code may hold a value that is gone; the codemod cannot see it, so it reports it. */
-export function heldTones(tag: Tag, component: string, context: Context): void {
+function heldTones(tag: Tag, component: string, context: Context): void {
   for (const attribute of attributesOf(tag)) {
     const gone = GONE.get(`${component}.${nameOf(attribute)}`);
     if (gone === undefined || literalOf(attribute) !== undefined) continue;

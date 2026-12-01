@@ -85,14 +85,6 @@ const STEP_ICON_MD: Record<ControlSize, string> = {
   lg: "md:[&>svg]:size-5",
 };
 
-/** The stepper's size tables and their `md:` twins, for the data test. */
-export const numberSizeTables = {
-  box: STEP_BOX,
-  boxMd: STEP_BOX_MD,
-  icon: STEP_ICON,
-  iconMd: STEP_ICON_MD,
-};
-
 const STEP_LOOK =
   "flex shrink-0 cursor-pointer items-center justify-center self-stretch text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50";
 

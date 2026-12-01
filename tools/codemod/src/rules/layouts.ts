@@ -13,7 +13,7 @@ import { type Context, meaningfulChildren, report, type Tag, type TagRule } from
 import { renameNamespaced } from "./forms.js";
 
 /** `ListLayout isEmpty` goes: `empty` shows when there are no children. */
-export function listEmpty(tag: Tag, component: string, context: Context): void {
+function listEmpty(tag: Tag, component: string, context: Context): void {
   const isEmpty = attributeOf(tag, "isEmpty");
   if (component !== "ListLayout" || isEmpty === undefined) return;
   remove(context, isEmpty);
@@ -21,7 +21,7 @@ export function listEmpty(tag: Tag, component: string, context: Context): void {
 }
 
 /** `AppShell hideChromeInPrint` is `printChrome={false}`; every shell is reported for its density. */
-export function appShell(tag: Tag, component: string, context: Context): void {
+function appShell(tag: Tag, component: string, context: Context): void {
   if (component !== "AppShell") return;
   const hide = attributeOf(tag, "hideChromeInPrint");
   if (hide !== undefined) {
@@ -38,7 +38,7 @@ export function appShell(tag: Tag, component: string, context: Context): void {
 }
 
 /** `Tabs` takes its look from `orientation`: `variant` goes, and so does `size` across. */
-export function tabsVariant(tag: Tag, component: string, context: Context): void {
+function tabsVariant(tag: Tag, component: string, context: Context): void {
   if (component !== "Tabs") return;
   const vertical = literalOf(attributeOf(tag, "orientation")) === "vertical";
   const variant = attributeOf(tag, "variant");
@@ -53,7 +53,7 @@ export function tabsVariant(tag: Tag, component: string, context: Context): void
 }
 
 /** `AppShellHideBelow breakpoint` is `Show from`; it drew its children as a row, which `Show` does not. */
-export function hideBelow(tag: Tag, component: string, context: Context): void {
+function hideBelow(tag: Tag, component: string, context: Context): void {
   if (component !== "AppShellHideBelow") return;
   renameNamespaced(tag, "Show", context);
   const breakpoint = attributeOf(tag, "breakpoint");
@@ -69,7 +69,7 @@ export function hideBelow(tag: Tag, component: string, context: Context): void {
 }
 
 /** `CardGrid columns="2:1"` and `"1:2"` are gone: a main area beside a narrower one is a `SideColumn`. */
-export function cardGridRatio(tag: Tag, component: string, context: Context): void {
+function cardGridRatio(tag: Tag, component: string, context: Context): void {
   if (component !== "CardGrid") return;
   const columns = literalOf(attributeOf(tag, "columns"));
   if (columns === "2:1" || columns === "1:2") {
@@ -80,7 +80,7 @@ export function cardGridRatio(tag: Tag, component: string, context: Context): vo
 const FRAME_WIDTHS = new Set(["sm", "md", "lg", "full"]);
 
 /** `RegionFrame` no longer passes `width` and `height` to its `<img>`: `width` is the frame's own. */
-export function regionFrameSize(tag: Tag, component: string, context: Context): void {
+function regionFrameSize(tag: Tag, component: string, context: Context): void {
   if (component !== "RegionFrame") return;
   const width = attributeOf(tag, "width");
   const named = literalOf(width);

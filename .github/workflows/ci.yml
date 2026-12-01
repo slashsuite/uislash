@@ -18,8 +18,8 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Two jobs run side by side: `gate` (typecheck, lint, test, build, pack-check, the props check and
-# format) and `e2e` (Playwright over the built Storybook). The e2e job builds what it needs itself
+# Two jobs run side by side: `gate` (bun audit, typecheck, lint, test, build, pack-check, the props
+# check, format and knip) and `e2e` (Playwright over the built Storybook). The e2e job builds what it needs itself
 # (moon's deps), or takes it from the remote cache, so it does not wait on the gate. The e2e job
 # reuses the gate's remote cache setup and setup steps through YAML anchors, so the token rule is
 # written once.
@@ -69,6 +69,11 @@ jobs:
       - &install
         run: bun install --frozen-lockfile
 
+      # Fails on any advisory bun audit knows for an installed package. Fix it by moving to a fixed
+      # version (an override in the root package.json when a dependent pins the old one); never
+      # --ignore one.
+      - run: bun run audit
+
       # Three tasks at once: moon's default of one per core is too much for a shared runner.
       - run: bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check
 
@@ -79,6 +84,10 @@ jobs:
         run: git diff --exit-code packages/ui-react/docs
 
       - run: bun run format:check
+
+      # `bun run lint` ends with knip, and this job runs moon's lint directly, so knip runs here:
+      # an unused file, export, type or dependency, or an unlisted one, fails it.
+      - run: bunx knip
 
   e2e:
     runs-on: ubuntu-latest

@@ -18,7 +18,7 @@ import { usesOf } from "./imports.js";
 // "0.12 to 0.13"). It runs alone, on 0.12 code, under either package name.
 
 /** `ListRow divided` is gone: the line between rows is the `Stack divided` that holds them. */
-export function listRowDivided(tag: Tag, component: string, context: Context): void {
+function listRowDivided(tag: Tag, component: string, context: Context): void {
   const divided = attributeOf(tag, "divided");
   if (component !== "ListRow" || divided === undefined) return;
   remove(context, divided);
@@ -28,7 +28,7 @@ export function listRowDivided(tag: Tag, component: string, context: Context): v
 const TRUNCATED = ["SubsectionHeading", "TableCell"];
 
 /** `truncate` on a heading or a cell is `lines={1}`, as on `Text` in 0.11. */
-export function truncateLines(tag: Tag, component: string, context: Context): void {
+function truncateLines(tag: Tag, component: string, context: Context): void {
   const truncate = attributeOf(tag, "truncate");
   if (!TRUNCATED.includes(component) || truncate === undefined) return;
   if (isOn(truncate)) replace(context, truncate, "lines={1}");
@@ -186,7 +186,7 @@ function writtenItems(
 }
 
 /** A `Menu` action's `onSelect` is `onClick`; a `Menu` whose items the file does not write out is reported. */
-export function menuItems(tag: Tag, component: string, context: Context): void {
+function menuItems(tag: Tag, component: string, context: Context): void {
   const items = attributeOf(tag, "items");
   if (component !== "Menu" || items === undefined) return;
   const written = writtenItems(items, "MenuAction", context);
@@ -205,7 +205,7 @@ export function menuItems(tag: Tag, component: string, context: Context): void {
 }
 
 /** `ToastRegion toasts` is `items`, and a toast's `body` is `description`. */
-export function toastRegion(tag: Tag, component: string, context: Context): void {
+function toastRegion(tag: Tag, component: string, context: Context): void {
   if (component !== "ToastRegion") return;
   const toasts = attributeOf(tag, "toasts");
   if (toasts !== undefined) rename(context, toasts, "items");
@@ -219,7 +219,7 @@ export function toastRegion(tag: Tag, component: string, context: Context): void
 }
 
 /** `DocsLayout navLabel` is `asideLabel`, the name every layout with an aside uses. */
-export function docsAsideLabel(tag: Tag, component: string, context: Context): void {
+function docsAsideLabel(tag: Tag, component: string, context: Context): void {
   const label = attributeOf(tag, "navLabel");
   if (component === "DocsLayout" && label !== undefined) rename(context, label, "asideLabel");
 }
@@ -268,7 +268,7 @@ function unwrapped(li: ts.JsxElement, context: Context): Edit[] | undefined {
 }
 
 /** `Cluster as="ul"` wraps each child in an `<li>` now, so an `<li>` of the app's own goes. */
-export function clusterList(tag: Tag, component: string, context: Context): void {
+function clusterList(tag: Tag, component: string, context: Context): void {
   if (component !== "Cluster") return;
   const as = literalOf(attributeOf(tag, "as"));
   if (as !== "ul" && as !== "ol") return;

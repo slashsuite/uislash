@@ -9,7 +9,7 @@ import { Modal, Pressable, View } from "react-native";
 import { useTheme } from "../theme/ThemeProvider.js";
 
 /** The utility a theme remaps for the scrim behind an overlay. */
-export const SCRIM_UTILITY = "bg-slate-900/35";
+const SCRIM_UTILITY = "bg-slate-900/35";
 
 type OverlayApi = { close: () => void };
 const OverlayContext = createContext<OverlayApi | null>(null);

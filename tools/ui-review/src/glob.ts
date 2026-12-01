@@ -7,7 +7,7 @@ const SIMPLE: Record<string, string> = {
 const TOKEN = /\*\*\/|\*\*|\*|\?|\{|\}|,|[.+^$()|[\]\\]/g;
 
 /** `**`, `*`, `?` and `{a,b}`; a path is matched whole, from the repo root. */
-export function globToRegExp(glob: string): RegExp {
+function globToRegExp(glob: string): RegExp {
   let depth = 0;
   const body = glob.replace(TOKEN, (token) => {
     if (token === "{") depth += 1;

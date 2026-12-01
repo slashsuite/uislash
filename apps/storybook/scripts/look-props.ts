@@ -10,7 +10,7 @@ export const LOOK_PROPS: readonly string[] = ["size", "tone", "variant", "width"
 export const COVERED_PROPS: readonly string[] = [...LOOK_PROPS, "disabled"];
 
 /** A prop doc entry as `packages/ui-react/docs/props.json` holds it. */
-export type PropDoc = { name: string; type: string; default?: string | undefined };
+type PropDoc = { name: string; type: string; default?: string | undefined };
 export type ComponentDoc = { props: PropDoc[] };
 
 /** The members of a union of string literals (`"sm" | "md" | undefined`), or `undefined` if not one. */
