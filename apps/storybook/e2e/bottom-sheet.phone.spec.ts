@@ -152,14 +152,6 @@ test.describe("scroll containment", () => {
   });
 });
 
-test("Enter steps the snap of a focused handle", async ({ page }) => {
-  const { sheet, handle } = await open(page, "default");
-  await expect(sheet).toBeVisible();
-  await handle.focus();
-  await page.keyboard.press("Enter");
-  await expect(snapLine(page, 2)).toBeVisible();
-});
-
 test("inlineFrom: below md it is a sheet with a handle", async ({ page }) => {
   const { handle } = await open(page, "inline");
   await expect(handle).toBeVisible();

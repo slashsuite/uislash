@@ -47,6 +47,12 @@ const isOpen = (menu: Locator) =>
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
+/** How far the widest nav in the open Menu scrolls sideways (0: every link wraps into view). */
+const navOverflow = (menu: Locator) =>
+  menu
+    .getByRole("navigation")
+    .evaluateAll((navs) => Math.max(0, ...navs.map((nav) => nav.scrollWidth - nav.clientWidth)));
+
 /**
  * A finger can reach it: Playwright's trial click scrolls it into view and passes only once it is
  * visible, stable and the topmost element at its centre, without clicking.
@@ -69,6 +75,7 @@ for (const { id, links } of stories) {
     await expect.poll(() => isOpen(menu)).toBe(true);
     const all = menuLinks(menu);
     await expect(all).toHaveCount(links);
+    expect(await navOverflow(menu), `${id}: a nav in the Menu scrolls sideways`).toBe(0);
     for (const link of await all.all()) await reach(link);
     expect(await noSidewaysScroll(page), `${id}: sideways scroll, open`).toBeLessThanOrEqual(0);
   });
