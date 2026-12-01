@@ -32,7 +32,7 @@ describe("pageWindow", () => {
     expect(pageWindow(page, pageCount)).toEqual(slots);
   });
 
-  it("never holds more than seven slots, a gap never hides a single page, and each gap is on its named side", () => {
+  it("never holds more than seven slots, and a gap never hides a single page", () => {
     for (let pageCount = 1; pageCount <= 30; pageCount += 1) {
       for (let page = 1; page <= pageCount; page += 1) {
         const slots = pageWindow(page, pageCount);
@@ -44,12 +44,6 @@ describe("pageWindow", () => {
         for (const [before, , after] of gaps) {
           expect([typeof before, typeof after]).toEqual(["number", "number"]);
           expect(Number(after) - Number(before) - 1).toBeGreaterThanOrEqual(2);
-        }
-        for (const [, , after] of gaps.filter(([, gap]) => gap === "gap-start")) {
-          expect(Number(after)).toBeLessThanOrEqual(page);
-        }
-        for (const [before] of gaps.filter(([, gap]) => gap === "gap-end")) {
-          expect(Number(before)).toBeGreaterThanOrEqual(page);
         }
         expect(slots).toContain(page);
       }

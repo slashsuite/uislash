@@ -148,73 +148,52 @@ export function useFit(width: number): {
 }
 
 /** What the layout reads back from its key: the direction, the gaps, the boxes and the arrows. */
-type LayoutInput = [FlowDirection, FlowSpacing | undefined, LayoutNode[], LayoutEdge[]];
+type LayoutInput = [FlowDirection, FlowSpacing | null, LayoutNode[], LayoutEdge[]];
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-/** A number read back. JSON writes NaN and Infinity as null, which the layout has always placed as 0. */
-const numberOf = (value: unknown): number | undefined => {
-  if (value === null) return 0;
-  return typeof value === "number" ? value : undefined;
-};
+const isSize = (value: unknown): value is Size =>
+  isRecord(value) && typeof value["width"] === "number" && typeof value["height"] === "number";
 
-const sizeOf = (value: unknown): Size | undefined => {
-  if (!isRecord(value)) return undefined;
-  const width = numberOf(value["width"]);
-  const height = numberOf(value["height"]);
-  return width === undefined || height === undefined ? undefined : { width, height };
-};
+const isLayoutNode = (value: unknown): value is LayoutNode =>
+  isRecord(value) &&
+  typeof value["id"] === "string" &&
+  (value["group"] === undefined || typeof value["group"] === "string") &&
+  isSize(value);
 
-const nodeOf = (value: unknown): LayoutNode | undefined => {
-  if (!isRecord(value)) return undefined;
-  const { id, group } = value;
-  const size = sizeOf(value);
-  if (typeof id !== "string" || !size) return undefined;
-  if (group !== undefined && typeof group !== "string") return undefined;
-  return { id, group, ...size };
-};
+const isLayoutEdge = (value: unknown): value is LayoutEdge =>
+  isRecord(value) &&
+  typeof value["from"] === "string" &&
+  typeof value["to"] === "string" &&
+  (value["label"] === undefined || isSize(value["label"]));
 
-const edgeOf = (value: unknown): LayoutEdge | undefined => {
-  if (!isRecord(value)) return undefined;
-  const { from, to, label } = value;
-  if (typeof from !== "string" || typeof to !== "string") return undefined;
-  if (label === undefined) return { from, to, label: undefined };
-  const size = sizeOf(label);
-  return size ? { from, to, label: size } : undefined;
-};
-
-const spacingOf = (value: unknown): FlowSpacing | undefined => {
-  if (!isRecord(value)) return undefined;
-  const node = numberOf(value["node"]);
-  const rank = numberOf(value["rank"]);
-  const edge = numberOf(value["edge"]);
-  return node === undefined || rank === undefined || edge === undefined
-    ? undefined
-    : { node, rank, edge };
-};
-
-/** Every item read, or undefined when one does not read back. */
-function allOf<T>(value: unknown, readItem: (item: unknown) => T | undefined): T[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const items: readonly unknown[] = value;
-  const read = items.map(readItem);
-  return read.every((item): item is T => item !== undefined) ? read : undefined;
-}
+const isSpacing = (value: unknown): value is FlowSpacing =>
+  isRecord(value) &&
+  typeof value["node"] === "number" &&
+  typeof value["rank"] === "number" &&
+  typeof value["edge"] === "number";
 
 /** The key read back: the layout's input, as `useFlowLayout` wrote it. */
-function readKey(key: string): LayoutInput | undefined {
-  const value: unknown = JSON.parse(key);
-  if (!Array.isArray(value) || value.length !== 4) return undefined;
+function isLayoutInput(value: unknown): value is LayoutInput {
+  if (!Array.isArray(value) || value.length !== 4) return false;
   const items: readonly unknown[] = value;
   const [direction, spacing, nodes, edges] = items;
-  if (direction !== "down" && direction !== "right") return undefined;
-  const gaps = spacing === null ? undefined : spacingOf(spacing);
-  if (spacing !== null && !gaps) return undefined;
-  const n = allOf(nodes, nodeOf);
-  const e = allOf(edges, edgeOf);
-  return n && e ? [direction, gaps, n, e] : undefined;
+  return (
+    (direction === "down" || direction === "right") &&
+    (spacing === null || isSpacing(spacing)) &&
+    Array.isArray(nodes) &&
+    nodes.every(isLayoutNode) &&
+    Array.isArray(edges) &&
+    edges.every(isLayoutEdge)
+  );
 }
+
+/** A size the key can carry: JSON writes NaN and Infinity as null, which dagre has always placed as 0. */
+const finite = ({ width, height }: Size): Size => ({
+  width: Number.isFinite(width) ? width : 0,
+  height: Number.isFinite(height) ? height : 0,
+});
 
 /** What draws when the key does not read back: nothing, rather than a throw during render. */
 const NO_LAYOUT: FlowLayout = { width: 0, height: 0, nodes: [], groups: [], edges: [] };
@@ -246,19 +225,21 @@ export function useFlowLayout(
   const layoutNodes: LayoutNode[] = nodes.map((n) => ({
     id: n.id,
     group: n.group,
-    ...(uniform?.get(n.id) ?? measured[nodeKey(n.id)] ?? guessNode(n)),
+    ...finite(uniform?.get(n.id) ?? measured[nodeKey(n.id)] ?? guessNode(n)),
   }));
   const layoutEdges: LayoutEdge[] = edges.map((e, index) => ({
     from: e.from,
     to: e.to,
-    label: e.label ? (measured[edgeKey(index)] ?? guessLabel(e.label)) : undefined,
+    label: e.label ? finite(measured[edgeKey(index)] ?? guessLabel(e.label)) : undefined,
   }));
   const key = JSON.stringify([direction, options.spacing, layoutNodes, layoutEdges]);
   // The layout reads its input back from the key, so the key is its one dependency and the layout
   // reruns only when a size, an id or a gap changes, not on every render's fresh arrays.
   const drawn = useMemo(() => {
-    const input = readKey(key);
-    return input ? layoutFlow(input[2], input[3], input[0], input[1]) : NO_LAYOUT;
+    const input: unknown = JSON.parse(key);
+    if (!isLayoutInput(input)) return NO_LAYOUT;
+    const [d, spacing, n, e] = input;
+    return layoutFlow(n, e, d, spacing ?? undefined);
   }, [key]);
 
   useLayoutEffect(() => {
