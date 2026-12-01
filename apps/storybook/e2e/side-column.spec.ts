@@ -12,17 +12,15 @@ const open = async (page: Page, width: number) => {
   };
 };
 
-for (const width of [375, 768]) {
-  test(`at ${width}px a SideColumn with fold folds the aside below lg, and its summary opens it`, async ({
-    page,
-  }) => {
-    const { summary, button } = await open(page, width);
-    await expect(summary).toBeVisible();
-    await expect(button).toBeHidden();
-    await summary.click();
-    await expect(button).toBeVisible();
-  });
-}
+test("at 768px a SideColumn with fold folds the aside below lg, and its summary opens it", async ({
+  page,
+}) => {
+  const { summary, button } = await open(page, 768);
+  await expect(summary).toBeVisible();
+  await expect(button).toBeHidden();
+  await summary.click();
+  await expect(button).toBeVisible();
+});
 
 test("at 1280px a SideColumn with fold shows the aside from lg, with no summary", async ({
   page,

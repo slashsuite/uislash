@@ -1,14 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { themeFiles } from "@slashsuite/themes-shared/files";
+import { referenceTheme } from "./reference-theme.js";
 
 /**
  * Morph in the Default story: the browser captures each card in the grid under its own
  * view-transition name and the detail under the name of the card that opened it (read from the
  * transition's own pseudo-elements, not from a style), the change runs through one view transition
  * each way, under reduced motion it runs none, and where the browser has no View Transitions the
- * page still swaps. The part has no colour, so the first theme is enough.
+ * page still swaps. The part has no colour, so the reference theme is enough. It runs on the phone,
+ * whose short screen leaves a long list's far cards off it.
  */
-const [theme] = themeFiles(`${import.meta.dirname}/../../../themes`);
 
 const STORY = "feedback-morph--default";
 
@@ -55,7 +55,7 @@ const captured = (page: Page) =>
   });
 
 const open = async (page: Page) => {
-  await page.goto(`/iframe.html?id=${STORY}&viewMode=story&globals=theme:${theme?.id}`);
+  await page.goto(`/iframe.html?id=${STORY}&viewMode=story&globals=theme:${referenceTheme}`);
   await expect(page.getByRole("button", { name: "Open Shop B" })).toBeVisible();
 };
 
@@ -70,10 +70,6 @@ const transitions = (page: Page) =>
     const count: unknown = Reflect.get(window, "__transitions");
     return typeof count === "number" ? count : undefined;
   });
-
-test("the themes folder lists at least one theme", () => {
-  expect(theme).toBeDefined();
-});
 
 test("each card has its own name, and the detail takes the pressed card's, one view transition each way", async ({
   page,
@@ -120,13 +116,11 @@ test("where the browser has no View Transitions the page still swaps", async ({ 
 });
 
 test.describe("a long list", () => {
-  test.use({ viewport: { width: 375, height: 667 } });
-
   test("names only the cards near the screen, and the page fade names no box", async ({ page }) => {
     await page.addInitScript(COUNT_TRANSITIONS);
     await page.addInitScript(RECORD_CAPTURE);
     await page.goto(
-      `/iframe.html?id=feedback-morph--long-list&viewMode=story&globals=theme:${theme?.id}`,
+      `/iframe.html?id=feedback-morph--long-list&viewMode=story&globals=theme:${referenceTheme}`,
     );
     const first = page.getByRole("button", { name: "Open Market 1", exact: true });
     await expect(first).toBeVisible();
@@ -166,7 +160,7 @@ for (const [story, name, when] of [
   }) => {
     await page.addInitScript(RECORD_CAPTURE);
     await page.goto(
-      `/iframe.html?id=feedback-morph--${story}&viewMode=story&globals=theme:${theme?.id}`,
+      `/iframe.html?id=feedback-morph--${story}&viewMode=story&globals=theme:${referenceTheme}`,
     );
     const stall = page.getByRole("button", { name: "Open Stall 30", exact: true });
     await stall.scrollIntoViewIfNeeded();

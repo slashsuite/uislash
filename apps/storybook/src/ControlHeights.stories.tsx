@@ -68,7 +68,7 @@ function Row({ size }: { size: Size | typeof RESPONSIVE }) {
 /**
  * The controls of one size stand at one height: 26px at `sm`, 38px at `md`, 46px at `lg`. The last
  * row is `size={{ base: "sm", md: "lg" }}`: 26px on a phone, 46px from 48rem up, every control
- * together. The e2e (`control-heights.spec.ts`) measures it row by row, at both widths.
+ * together. The visual check shoots it.
  */
 export const Heights: S = {
   render: () => (

@@ -36,6 +36,14 @@ const theme = (overrides: Record<string, string> = {}): string => {
     .join("\n")}`;
 };
 
+/** Whether one of `failures` starts with `start` and holds `part`. */
+const hasFailure = (failures: string[], start: string, part: string) =>
+  failures.some((line) => line.startsWith(start) && line.includes(part));
+
+/** The exemption for `utility` in `role`, if there is one. */
+const exemptionFor = (role: string, utility: string) =>
+  EXEMPTIONS.find((e) => e.role === role && e.match.test(utility));
+
 describe("contrastFailures", () => {
   it("is empty for a theme that clears every bar", () => {
     expect(contrastFailures(theme(), palette)).toEqual([]);
@@ -68,7 +76,7 @@ describe("contrastFailures", () => {
 
   it("exempts dimmed text by role, with a reason", () => {
     expect(contrastFailures(theme({ "text-slate-300": "#313244" }), palette)).toEqual([]);
-    const dimmed = EXEMPTIONS.find((e) => e.role === "ink" && e.match.test("text-slate-300"));
+    const dimmed = exemptionFor("ink", "text-slate-300");
     expect(dimmed?.why).toMatch(/inactive/);
   });
 
@@ -128,18 +136,14 @@ describe("contrastFailures", () => {
     });
     const failures = contrastFailures(css, withDanger);
     expect(
-      failures.some(
-        (line) =>
-          line.startsWith("button text on a tone tint: text-red-700 ") &&
-          line.includes("on bg-red-50 + hover:bg-red-50"),
+      hasFailure(
+        failures,
+        "button text on a tone tint: text-red-700 ",
+        "on bg-red-50 + hover:bg-red-50",
       ),
     ).toBe(true);
     expect(
-      failures.some(
-        (line) =>
-          line.startsWith("button text on a tone tint: text-red-700 ") &&
-          line.includes("on bg-red-50 #"),
-      ),
+      hasFailure(failures, "button text on a tone tint: text-red-700 ", "on bg-red-50 #"),
     ).toBe(false);
   });
 
@@ -179,11 +183,7 @@ describe("contrastFailures", () => {
     });
     const failures = contrastFailures(css, paired);
     expect(
-      failures.some(
-        (line) =>
-          line.startsWith("button text on a tone tint: text-red-700 ") &&
-          line.includes("hover:bg-emerald-50"),
-      ),
+      hasFailure(failures, "button text on a tone tint: text-red-700 ", "hover:bg-emerald-50"),
     ).toBe(false);
   });
 

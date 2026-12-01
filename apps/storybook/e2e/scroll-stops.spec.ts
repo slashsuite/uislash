@@ -23,26 +23,6 @@ test.describe("a SidebarLayout with railLabel opens its folded column for real",
     await expect(column(page)).toHaveJSProperty("open", true);
     await expect(rail(page).getByRole("link", { name: "Section 1", exact: true })).toBeVisible();
   });
-
-  test("at 400 wide it is closed and the summary shows", async ({ page }) => {
-    await page.setViewportSize({ width: 400, height: 800 });
-    await page.goto(storyUrl("page-layouts-sidebarlayout--long-rail"));
-    await expect(column(page)).toHaveJSProperty("open", false);
-    await expect(rail(page).getByText("All sections")).toBeVisible();
-    await expect(rail(page).getByRole("link").first()).toBeHidden();
-  });
-
-  test("resizing across md follows, both ways", async ({ page }) => {
-    await page.setViewportSize({ width: 400, height: 800 });
-    await page.goto(storyUrl("page-layouts-sidebarlayout--long-rail"));
-    await expect(column(page)).toHaveJSProperty("open", false);
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await expect(column(page)).toHaveJSProperty("open", true);
-    await expect(rail(page).getByRole("link", { name: "Section 1", exact: true })).toBeVisible();
-    await page.setViewportSize({ width: 400, height: 800 });
-    await expect(column(page)).toHaveJSProperty("open", false);
-    await expect(rail(page).getByText("All sections")).toBeVisible();
-  });
 });
 
 test("a sticky rail of links that overflows has no tab stop of its own", async ({ page }) => {

@@ -11,7 +11,7 @@ import {
 import { act, render, screen, user, within } from "./render.harness.js";
 
 // The menu is the browser's popover: the button's `popovertarget` opens it, and a click outside,
-// Escape and the focus going back to the button are the browser's (appshell-phone.spec.ts). jsdom
+// Escape and the focus going back to the button are the browser's (appshell.phone.spec.ts). jsdom
 // runs none of that: `stubPopover` gives the panel `showPopover`, which stands in for the button.
 const menuButton = (name = "Menu") => screen.getByRole("button", { name });
 const panel = () => popoverTargetOf(menuButton());
