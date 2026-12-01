@@ -197,22 +197,9 @@ test("from md the nav and subnav are rows, each exposed once", async ({ page }) 
   });
 });
 
-/**
- * With no theme, as before: under the reference theme CI's Chromium keeps this story's nav folded
- * at every width (the fold holds the width it needed while the page loaded), which is a bug in the
- * fold, not in this test.
- */
-const openMenuControls = async (page: Page) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto(
-    "/iframe.html?id=layout-appshell--menu-controls&viewMode=story&globals=theme:default",
-  );
-  await page.getByRole("banner").waitFor();
-};
-
 test("at 1280 menuControls are in the header, once each", async ({ page }) => {
   await test.step("open the story at 1280: no Menu button shows", async () => {
-    await openMenuControls(page);
+    await open(page, "layout-appshell--menu-controls", 1280);
     await expect(menuButton(page)).toBeHidden();
   });
   const project = page.getByLabel("Project");

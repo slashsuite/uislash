@@ -19,6 +19,7 @@ export function DemoShell({
   menuLabel,
   controls,
   menuControls,
+  navLabels = nav,
   footer,
   bleed = false,
   printChrome = true,
@@ -30,6 +31,8 @@ export function DemoShell({
   menuLabel?: string;
   controls?: ReactNode;
   menuControls?: ReactNode;
+  /** The nav's link labels; the default is the long seven-link nav every Layout story shows. */
+  navLabels?: readonly string[];
   footer?: ReactNode;
   bleed?: boolean;
   printChrome?: boolean;
@@ -47,7 +50,11 @@ export function DemoShell({
       nav={
         <Tabs
           label="Main"
-          items={nav.map((label, index) => ({ label, href: `#${label}`, selected: index === 1 }))}
+          items={navLabels.map((label, index) => ({
+            label,
+            href: `#${label}`,
+            selected: index === 1,
+          }))}
         />
       }
       controls={controls}
