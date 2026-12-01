@@ -1,3 +1,13 @@
+## 0.3.3 (2026-12-01)
+
+### 🩹 Fixes
+
+- **oxlint-ui,oxlint-testing:** hold the oxlint peer to the repo's oxlint ([#279](https://github.com/slashsuite/uislash/pull/279))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.12.0 (2026-11-23)
 
 ### 🚀 Features
