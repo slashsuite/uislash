@@ -6,11 +6,20 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
 
-const read = (path: string): Record<string, Record<string, string>> =>
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const read = (path: string): unknown =>
   JSON.parse(readFileSync(resolve(import.meta.dirname, path), "utf8"));
 
+/** The `section` object of a package.json (`catalog`, `peerDependencies`), if it has one. */
+const section = (manifest: unknown, name: string): Record<string, unknown> | undefined => {
+  const value = isRecord(manifest) ? manifest[name] : undefined;
+  return isRecord(value) ? value : undefined;
+};
+
 test("the oxlint peer equals the root catalog's oxlint", () => {
-  const catalogOxlint = read("../../../package.json").catalog?.oxlint;
+  const catalogOxlint = section(read("../../../package.json"), "catalog")?.oxlint;
   expect(catalogOxlint).toBeDefined();
-  expect(read("../package.json").peerDependencies?.oxlint).toBe(catalogOxlint);
+  expect(section(read("../package.json"), "peerDependencies")?.oxlint).toBe(catalogOxlint);
 });

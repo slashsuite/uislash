@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { nameOf, isFunction, rule, RULE_1 } from "./shared.js";
 
+/** @import { Context, ESTree } from "@oxlint/plugins" */
+
 // Testing Library's own modules (eslint-plugin-testing-library 7.16.2, `LIBRARY_MODULES`,
 // `OLD_LIBRARY_MODULES` and `USER_EVENT_MODULE`).
 const TESTING_LIBRARY = new Set([
@@ -58,14 +60,20 @@ const QUERY =
 const REEXPORTS_TESTING_LIBRARY =
   /\bexport\s+(\*|\{[^}]*\})(\s+as\s+\w+)?\s+from\s+["']@testing-library\//;
 const SOURCE_EXTENSIONS = [".tsx", ".ts", ".jsx", ".js"];
+/** @type {Map<string, boolean>} */
 const reexports = new Map();
 
-/** A source file's text, or "" when there is no such file. Any other failure is a real one. */
+/**
+ * A source file's text, or "" when there is no such file. Any other failure is a real one.
+ * @param {string} path
+ */
 function sourceOf(path) {
   try {
     return readFileSync(path, "utf8");
   } catch (error) {
-    if (error.code === "ENOENT") return "";
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT") {
+      return "";
+    }
     throw error;
   }
 }
@@ -74,6 +82,8 @@ function sourceOf(path) {
  * Whether the relative module `specifier`, imported from `file`, re-exports Testing Library. The
  * repo writes `./render.harness.js` for `render.harness.tsx`, so the extension is swapped for each
  * source one in turn. Read once per path per lint run, one level deep.
+ * @param {string} file
+ * @param {string} specifier
  */
 function reexportsTestingLibrary(file, specifier) {
   const base = resolve(dirname(file), specifier).replace(/\.[cm]?[jt]sx?$/, "");
@@ -84,8 +94,13 @@ function reexportsTestingLibrary(file, specifier) {
   });
 }
 
-/** The names a file imports from Testing Library, directly or through a local re-export. */
+/**
+ * The names a file imports from Testing Library, directly or through a local re-export.
+ * @param {ESTree.Program} program
+ * @param {string} file
+ */
 function testingLibraryNames(program, file) {
+  /** @type {Set<string>} */
   const names = new Set();
   for (const statement of program.body) {
     if (statement.type !== "ImportDeclaration") continue;
@@ -100,7 +115,10 @@ function testingLibraryNames(program, file) {
   return names;
 }
 
-/** Inside an expression statement or a variable declarator, where Testing Library's rule looks. */
+/**
+ * Inside an expression statement or a variable declarator, where Testing Library's rule looks.
+ * @param {ESTree.Node} node
+ */
 function inStatement(node) {
   for (let up = node.parent; up; up = up.parent) {
     if (up.type === "ExpressionStatement" || up.type === "VariableDeclarator") return true;
@@ -108,7 +126,11 @@ function inStatement(node) {
   return false;
 }
 
-/** The identifier a chain starts from: `screen` for `screen.getByRole("x").click`. */
+/**
+ * The identifier a chain starts from: `screen` for `screen.getByRole("x").click`.
+ * @param {ESTree.Node | null | undefined} node
+ * @returns {Extract<ESTree.Node, { type: "Identifier" }> | undefined}
+ */
 function rootOf(node) {
   if (node?.type === "Identifier") return node;
   if (node?.type === "MemberExpression") return rootOf(node.object);
@@ -119,25 +141,32 @@ function rootOf(node) {
 /**
  * A Testing Library query call on an imported name: `screen.getByRole("x")`. An awaited one
  * (`(await screen.findByRole("x")).click()`) is not, as in Testing Library's own rule.
+ * @param {ESTree.Node} node
+ * @param {Set<string>} imported
  */
 function isImportedQuery(node, imported) {
   if (node.type !== "CallExpression" || !QUERY.test(nameOf(node.callee) ?? "")) return false;
-  return imported.has(rootOf(node)?.name);
+  const root = rootOf(node);
+  return root !== undefined && imported.has(root.name);
 }
 
+/** @param {string} name */
 const walkMessage = (name) =>
   `${name} walks the DOM: find it the way a user does, screen.getByRole(...) ${RULE_1}`;
 
 // Playwright calls whose callback runs in the page: `page.evaluate(fn)`, `locator.evaluate(fn)`.
 const EVALUATES = new Set(["evaluate", "evaluateAll", "evaluateHandle", "$eval", "$$eval"]);
 
-/** The Playwright call whose in-page callback holds `node`, if any: `evaluate` in `page.evaluate`. */
+/**
+ * The Playwright call whose in-page callback holds `node`, if any: `evaluate` in `page.evaluate`.
+ * @param {ESTree.Node} node
+ */
 function evaluateAround(node) {
   for (let up = node.parent; up; up = up.parent) {
     const call = up.parent;
     if (!isFunction(up) || call?.type !== "CallExpression" || !call.arguments.includes(up))
       continue;
-    if (call.callee.type === "MemberExpression" && EVALUATES.has(nameOf(call.callee))) {
+    if (call.callee.type === "MemberExpression" && EVALUATES.has(nameOf(call.callee) ?? "")) {
       return nameOf(call.callee);
     }
   }
@@ -147,13 +176,18 @@ function evaluateAround(node) {
 /**
  * A read Testing Library's own rule reports: the last link of a chain (`a.parentElement`, not
  * `a.parentElement.id`), not on `props`, inside a statement.
+ * @param {ESTree.MemberExpression} node
  */
 const isTestingLibraryWalk = (node) =>
   !(node.parent?.type === "MemberExpression" && node.parent.object === node) &&
   !(node.object.type === "Identifier" && node.object.name === "props") &&
   inStatement(node);
 
-/** Reports a walk inside a Playwright `evaluate` callback; whether there was one to report. */
+/**
+ * Reports a walk inside a Playwright `evaluate` callback; whether there was one to report.
+ * @param {Context} context
+ * @param {ESTree.StaticMemberExpression | ESTree.PrivateFieldExpression} node
+ */
 function reportInPage(context, node) {
   const evaluate = evaluateAround(node);
   if (!evaluate) return false;
@@ -169,6 +203,7 @@ function reportInPage(context, node) {
 // (`./render.harness.js` with `export { render, screen } from "@testing-library/react"`), and, in
 // any file, inside the in-page callback of a Playwright `evaluate`, `evaluateAll` or `$eval`.
 export const noNodeAccess = rule("find elements by role, not by walking the DOM", (context) => {
+  /** @type {Set<string>} */
   let imported = new Set();
   return {
     Program(node) {
@@ -184,7 +219,7 @@ export const noNodeAccess = rule("find elements by role, not by walking the DOM"
     },
     CallExpression(node) {
       const callee = node.callee;
-      if (callee.type !== "MemberExpression" || !NODE_EVENTS.has(nameOf(callee))) return;
+      if (callee.type !== "MemberExpression" || !NODE_EVENTS.has(nameOf(callee) ?? "")) return;
       if (!isImportedQuery(callee.object, imported)) return;
       context.report({ node: callee.property, message: walkMessage(`${nameOf(callee)}()`) });
     },
