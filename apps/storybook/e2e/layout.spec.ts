@@ -21,8 +21,10 @@ for (const width of [768, 1280]) {
   test(`at ${width}px a SidebarLayout with railLabel shows the rail and no summary`, async ({
     page,
   }) => {
-    const { nav, summary } = await open(page, width);
-    await expect(summary).toBeHidden();
-    await expect(nav).toBeVisible();
+    const { nav, summary } = await test.step("open the story", () => open(page, width));
+    await test.step("the rail shows and the summary does not", async () => {
+      await expect(summary).toBeHidden();
+      await expect(nav).toBeVisible();
+    });
   });
 }

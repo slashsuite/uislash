@@ -24,43 +24,49 @@ const posted = (page: Page, name: string) =>
 
 const caption = (page: Page) => page.getByText(/^(From .* to .*\.|No period yet\.)$/);
 
-// DoPresets holds the range in its own state and prints it, and posts it under `from` and `to`.
-test.describe("DateRangePicker", () => {
-  test("typing both sides reports the range and posts each side", async ({ page }) => {
+/** Clears the range from the calendar, then types October 2026 into both sides. */
+const typeBothSides = async (page: Page) => {
+  await test.step("open the story and clear the range", async () => {
     await story(page, "do-presets");
     await page.getByRole("button", { name: /^Calendar/ }).click();
     await page.getByRole("button", { name: "Clear" }).click();
     await expect(caption(page)).toHaveText("No period yet.");
-
+  });
+  await test.step("type both sides", async () => {
     await segment(page, "day", "Start").click();
     await page.keyboard.type("01102026");
     await segment(page, "day", "End").click();
     await page.keyboard.type("31102026");
-
-    await expect(caption(page)).toHaveText("From 2026-10-01 to 2026-10-31.");
-    await expect.poll(() => posted(page, "from")).toBe("2026-10-01");
-    await expect.poll(() => posted(page, "to")).toBe("2026-10-31");
   });
+};
 
-  test("an end before the start reports null and marks the field invalid", async ({ page }) => {
+/** Types an end day before the start and leaves the field. */
+const typeEndBeforeStart = async (page: Page) => {
+  await test.step("open the story", async () => {
     await story(page, "do-presets");
     await expect(caption(page)).toHaveText("From 2026-10-01 to 2026-10-31.");
+  });
+  await test.step("type an end before the start and leave the field", async () => {
     await segment(page, "day", "End").click();
     await page.keyboard.type("15092026");
     await page.keyboard.press("Tab");
-
-    await expect(caption(page)).toHaveText("No period yet.");
-    // The first copy is drawn under the field; the second is the hidden polite live region's.
-    await expect(page.getByText("The end date is before the start date.").first()).toBeVisible();
-    await expect(segment(page, "day", "End")).toHaveAttribute("aria-invalid", "true");
-    await expect.poll(() => posted(page, "from")).toBe("");
   });
+};
 
-  test("two clicks in the calendar pick the range and close it", async ({ page }) => {
+/** Opens the calendar with a click and returns its grid. */
+const openCalendar = (page: Page) =>
+  test.step("open the calendar", async () => {
     await story(page, "do-presets");
     await page.getByRole("button", { name: /^Calendar/ }).click();
     const grid = page.getByRole("grid");
     await expect(grid).toBeVisible();
+    return grid;
+  });
+
+/** Clicks the 10th, then the 20th, in the calendar. */
+const pickTenToTwenty = async (page: Page) => {
+  const grid = await openCalendar(page);
+  await test.step("click the 10th, then the 20th", async () => {
     await grid
       .getByRole("gridcell", { name: /\b10\b/ })
       .first()
@@ -69,78 +75,170 @@ test.describe("DateRangePicker", () => {
       .getByRole("gridcell", { name: /\b20\b/ })
       .first()
       .click();
-
-    await expect(grid).toBeHidden();
-    await expect(caption(page)).toHaveText("From 2026-10-10 to 2026-10-20.");
   });
+  return grid;
+};
 
-  test("the keyboard alone picks a range in the calendar", async ({ page }) => {
-    await story(page, "do-presets");
-    await page.getByRole("button", { name: /^Calendar/ }).focus();
-    await page.keyboard.press("Enter");
-    const grid = page.getByRole("grid");
-    await expect(grid).toBeVisible();
-    // The grid opens on the range's start, 1 October 2026.
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("Enter");
-    // React Aria moves focus one day on after the first Enter, to 3 October, to show a range is open.
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-
-    await expect(grid).toBeHidden();
-    await expect(caption(page)).toHaveText("From 2026-10-02 to 2026-10-10.");
-  });
-
-  test("Escape closes the calendar without changing the range", async ({ page }) => {
-    await story(page, "do-presets");
-    await page.getByRole("button", { name: /^Calendar/ }).click();
-    const grid = page.getByRole("grid");
-    await expect(grid).toBeVisible();
+/** Clicks one day in the calendar, then presses Escape. */
+const escapeHalfPicked = async (page: Page) => {
+  const grid = await openCalendar(page);
+  await test.step("click the 12th, then press Escape", async () => {
     await grid
       .getByRole("gridcell", { name: /\b12\b/ })
       .first()
       .click();
     await page.keyboard.press("Escape");
+  });
+  return grid;
+};
 
-    await expect(grid).toBeHidden();
-    await expect(caption(page)).toHaveText("From 2026-10-01 to 2026-10-31.");
+/** Presses the "Last 7 days" preset in the calendar. */
+const pickPreset = async (page: Page) => {
+  const grid = await openCalendar(page);
+  await test.step("press Last 7 days", async () => {
+    await page.getByRole("button", { name: "Last 7 days" }).click();
+  });
+  return grid;
+};
+
+// DoPresets holds the range in its own state and prints it, and posts it under `from` and `to`.
+test.describe("DateRangePicker", () => {
+  test("typing both sides reports the range", async ({ page }) => {
+    await typeBothSides(page);
+    await test.step("the caption shows the range", async () => {
+      await expect(caption(page)).toHaveText("From 2026-10-01 to 2026-10-31.");
+    });
   });
 
-  test("a preset reports its range and closes the calendar", async ({ page }) => {
-    await story(page, "do-presets");
-    await page.getByRole("button", { name: /^Calendar/ }).click();
-    const grid = page.getByRole("grid");
-    await expect(grid).toBeVisible();
-    await page.getByRole("button", { name: "Last 7 days" }).click();
+  test("typing both sides posts each side", async ({ page }) => {
+    await typeBothSides(page);
+    await test.step("each side is posted", async () => {
+      await expect.poll(() => posted(page, "from")).toBe("2026-10-01");
+      await expect.poll(() => posted(page, "to")).toBe("2026-10-31");
+    });
+  });
 
-    await expect(grid).toBeHidden();
-    await expect(caption(page)).toHaveText("From 2026-10-25 to 2026-10-31.");
-    await expect(sideText(page, "Start")).toHaveText("25/10/2026");
-    await expect(sideText(page, "End")).toHaveText("31/10/2026");
+  test("an end before the start reports null", async ({ page }) => {
+    await typeEndBeforeStart(page);
+    await test.step("no period is reported or posted", async () => {
+      await expect(caption(page)).toHaveText("No period yet.");
+      await expect.poll(() => posted(page, "from")).toBe("");
+    });
+  });
+
+  test("an end before the start marks the field invalid", async ({ page }) => {
+    await typeEndBeforeStart(page);
+    await test.step("the field says why and is invalid", async () => {
+      // The first copy is drawn under the field; the second is the hidden polite live region's.
+      await expect(page.getByText("The end date is before the start date.").first()).toBeVisible();
+      await expect(segment(page, "day", "End")).toHaveAttribute("aria-invalid", "true");
+    });
   });
 });
 
+test.describe("DateRangePicker calendar", () => {
+  test("two clicks in the calendar pick the range", async ({ page }) => {
+    await pickTenToTwenty(page);
+    await test.step("the caption shows the range", async () => {
+      await expect(caption(page)).toHaveText("From 2026-10-10 to 2026-10-20.");
+    });
+  });
+
+  test("two clicks in the calendar close it", async ({ page }) => {
+    const grid = await pickTenToTwenty(page);
+    await test.step("the calendar is closed", async () => {
+      await expect(grid).toBeHidden();
+    });
+  });
+
+  test("the keyboard alone picks a range in the calendar", async ({ page }) => {
+    const grid = await test.step("open the calendar with Enter", async () => {
+      await story(page, "do-presets");
+      await page.getByRole("button", { name: /^Calendar/ }).focus();
+      await page.keyboard.press("Enter");
+      const opened = page.getByRole("grid");
+      await expect(opened).toBeVisible();
+      return opened;
+    });
+    await test.step("pick two days with the arrows and Enter", async () => {
+      // The grid opens on the range's start, 1 October 2026.
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Enter");
+      // React Aria moves focus one day on after the first Enter, to 3 October, to show a range is open.
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+    });
+    await test.step("the calendar closes on the picked range", async () => {
+      await expect(grid).toBeHidden();
+      await expect(caption(page)).toHaveText("From 2026-10-02 to 2026-10-10.");
+    });
+  });
+
+  test("Escape closes the calendar", async ({ page }) => {
+    const grid = await escapeHalfPicked(page);
+    await test.step("the calendar is closed", async () => {
+      await expect(grid).toBeHidden();
+    });
+  });
+
+  test("Escape in the calendar leaves the range unchanged", async ({ page }) => {
+    await escapeHalfPicked(page);
+    await test.step("the caption still shows the old range", async () => {
+      await expect(caption(page)).toHaveText("From 2026-10-01 to 2026-10-31.");
+    });
+  });
+
+  test("a preset reports its range", async ({ page }) => {
+    await pickPreset(page);
+    await test.step("the caption and both sides show the preset's range", async () => {
+      await expect(caption(page)).toHaveText("From 2026-10-25 to 2026-10-31.");
+      await expect(sideText(page, "Start")).toHaveText("25/10/2026");
+      await expect(sideText(page, "End")).toHaveText("31/10/2026");
+    });
+  });
+
+  test("a preset closes the calendar", async ({ page }) => {
+    const grid = await pickPreset(page);
+    await test.step("the calendar is closed", async () => {
+      await expect(grid).toBeHidden();
+    });
+  });
+});
+
+/** Opens the in-dialog story's calendar; returns the dialog and the grid. */
+const openInDialog = (page: Page) =>
+  test.step("open the calendar in the dialog", async () => {
+    await story(page, "in-dialog");
+    const modal = page.getByRole("dialog", { name: "Filter the timeline" });
+    await expect(modal).toBeVisible();
+    await modal.getByRole("button", { name: /^Calendar/ }).click();
+    const grid = page.getByRole("grid");
+    await expect(grid).toBeVisible();
+    return { modal, grid };
+  });
+
 // A modal <dialog> makes everything outside it inert, and react-aria portals the calendar to
 // <body>: the calendar must still open above the dialog and pick a range.
-test(`DateRangePicker in a Dialog opens its calendar above it and picks a range`, async ({
-  page,
-}) => {
-  await story(page, "in-dialog");
-  const modal = page.getByRole("dialog", { name: "Filter the timeline" });
-  await expect(modal).toBeVisible();
+test(`DateRangePicker in a Dialog opens its calendar above it`, async ({ page }) => {
+  const { grid } = await openInDialog(page);
+  await test.step("the whole calendar is on screen", async () => {
+    await expect(grid).toBeInViewport({ ratio: 1 });
+  });
+});
 
-  await modal.getByRole("button", { name: /^Calendar/ }).click();
-  const grid = page.getByRole("grid");
-  await expect(grid).toBeVisible();
-  await expect(grid).toBeInViewport({ ratio: 1 });
-
-  await grid.getByRole("gridcell", { name: /\b5\b/ }).first().click();
-  await grid
-    .getByRole("gridcell", { name: /\b15\b/ })
-    .first()
-    .click();
-  await expect(grid).toBeHidden();
-  await expect(sideText(page, "Start")).toHaveText("05/10/2026");
-  await expect(sideText(page, "End")).toHaveText("15/10/2026");
-  await expect(modal).toBeVisible();
+test(`DateRangePicker in a Dialog picks a range in its calendar`, async ({ page }) => {
+  const { modal, grid } = await openInDialog(page);
+  await test.step("click the 5th, then the 15th", async () => {
+    await grid.getByRole("gridcell", { name: /\b5\b/ }).first().click();
+    await grid
+      .getByRole("gridcell", { name: /\b15\b/ })
+      .first()
+      .click();
+  });
+  await test.step("the range is picked and the dialog stays", async () => {
+    await expect(grid).toBeHidden();
+    await expect(sideText(page, "Start")).toHaveText("05/10/2026");
+    await expect(sideText(page, "End")).toHaveText("15/10/2026");
+    await expect(modal).toBeVisible();
+  });
 });

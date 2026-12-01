@@ -16,30 +16,48 @@ const open = async (page: Page, id: string) => {
   return modal;
 };
 
-test("Tall: the footer button is fully on screen and the body's last line is reached by scrolling the body", async ({
-  page,
-}) => {
-  const modal = await open(page, "feedback-dialog--tall");
-  const accept = modal.getByRole("button", { name: "Accept" });
-  const last = modal.getByText(/^14\./);
-
-  await expect(modal.getByRole("heading", { name: "Terms of service" })).toBeInViewport({
-    ratio: 1,
+test("Tall: the footer button is fully on screen", async ({ page }) => {
+  const { modal, accept } = await test.step("open the story", async () => {
+    const dialog = await open(page, "feedback-dialog--tall");
+    return { modal: dialog, accept: dialog.getByRole("button", { name: "Accept" }) };
   });
-  await expect(accept).toBeInViewport({ ratio: 1 });
-  // The last line is below the body's edge until the body is scrolled.
-  await expect(last).not.toBeInViewport({ ratio: 1 });
-
-  await last.scrollIntoViewIfNeeded();
-  await expect(last).toBeInViewport({ ratio: 1 });
-  await expect(accept).toBeInViewport({ ratio: 1 });
-  await expect(modal.getByRole("heading", { name: "Terms of service" })).toBeInViewport({
-    ratio: 1,
+  await test.step("the title and the footer button are fully on screen", async () => {
+    await expect(modal.getByRole("heading", { name: "Terms of service" })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(accept).toBeInViewport({ ratio: 1 });
   });
+  await test.step("scroll the body to its last line", async () => {
+    await modal.getByText(/^14\./).scrollIntoViewIfNeeded();
+  });
+  await test.step("a click on the footer button closes the dialog", async () => {
+    await accept.click();
+    await expect(modal).toBeHidden();
+  });
+});
 
-  // The footer button is not covered: a real click lands on it and closes the dialog.
-  await accept.click();
-  await expect(modal).toBeHidden();
+test("Tall: the body's last line is reached by scrolling the body", async ({ page }) => {
+  const { modal, accept, last } = await test.step("open the story", async () => {
+    const dialog = await open(page, "feedback-dialog--tall");
+    return {
+      modal: dialog,
+      accept: dialog.getByRole("button", { name: "Accept" }),
+      last: dialog.getByText(/^14\./),
+    };
+  });
+  await test.step("the last line is below the body's edge", async () => {
+    await expect(last).not.toBeInViewport({ ratio: 1 });
+  });
+  await test.step("scroll to the last line", async () => {
+    await last.scrollIntoViewIfNeeded();
+  });
+  await test.step("the last line, the footer button and the title are all on screen", async () => {
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await expect(accept).toBeInViewport({ ratio: 1 });
+    await expect(modal.getByRole("heading", { name: "Terms of service" })).toBeInViewport({
+      ratio: 1,
+    });
+  });
 });
 
 // Each story with what must stay fully on screen beside the footer's buttons: the error's alert.
@@ -49,9 +67,11 @@ for (const { id, also } of [
   { id: "feedback-dialog--focus-at-the-bottom", also: [] },
 ] as const) {
   test(`${id}: the footer stays on screen`, async ({ page }) => {
-    const modal = await open(page, id);
-    await expect(modal.getByRole("button", { name: "Accept" })).toBeInViewport({ ratio: 1 });
-    await expect(modal.getByRole("button", { name: "Cancel" })).toBeInViewport({ ratio: 1 });
-    for (const role of also) await expect(modal.getByRole(role)).toBeInViewport({ ratio: 1 });
+    const modal = await test.step("open the story", async () => open(page, id));
+    await test.step("the footer's buttons and what goes with them are fully on screen", async () => {
+      await expect(modal.getByRole("button", { name: "Accept" })).toBeInViewport({ ratio: 1 });
+      await expect(modal.getByRole("button", { name: "Cancel" })).toBeInViewport({ ratio: 1 });
+      for (const role of also) await expect(modal.getByRole(role)).toBeInViewport({ ratio: 1 });
+    });
   });
 }

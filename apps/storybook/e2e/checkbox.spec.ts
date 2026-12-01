@@ -7,39 +7,73 @@ async function open(page: Page, story: string) {
 }
 
 test("a click on an unticked Checkbox in a Card toggles it", async ({ page }) => {
-  await open(page, "forms-checkbox--in-card");
   const box = page.getByRole("checkbox", { name: "Weekly summary" });
-  await expect(box).not.toBeChecked();
-  await box.click();
-  await expect(box).toBeChecked();
-  await box.click();
-  await expect(box).not.toBeChecked();
+  await test.step("open the story", async () => {
+    await open(page, "forms-checkbox--in-card");
+    await expect(box).not.toBeChecked();
+  });
+  await test.step("a click ticks it", async () => {
+    await box.click();
+    await expect(box).toBeChecked();
+  });
+  await test.step("a second click unticks it", async () => {
+    await box.click();
+    await expect(box).not.toBeChecked();
+  });
 });
 
 test("a click on a ticked box in a Card or table row toggles it", async ({ page }) => {
-  await open(page, "forms-checkbox--in-card");
+  await test.step("open the story", async () => {
+    await open(page, "forms-checkbox--in-card");
+  });
   for (const name of ["Email me when a shop I follow posts", "Select Hack Cove Finds"]) {
-    const box = page.getByRole("checkbox", { name });
-    await expect(box).toBeChecked();
-    await box.click();
-    await expect(box).not.toBeChecked();
-    await box.click();
-    await expect(box).toBeChecked();
+    await test.step(`click "${name}" twice`, async () => {
+      const box = page.getByRole("checkbox", { name });
+      await expect(box).toBeChecked();
+      await box.click();
+      await expect(box).not.toBeChecked();
+      await box.click();
+      await expect(box).toBeChecked();
+    });
   }
 });
 
-test("Checkbox: clicking the label or pressing Space toggles it", async ({ page }) => {
-  await open(page, "forms-checkbox--unchecked");
+test("Checkbox: clicking the label toggles it", async ({ page }) => {
   const box = page.getByRole("checkbox", { name: "Open now" });
-  await page.getByText("Open now", { exact: true }).click();
-  await expect(box).toBeChecked();
-  await box.focus();
-  await page.keyboard.press("Space");
-  await expect(box).not.toBeChecked();
+  await test.step("open the story", async () => {
+    await open(page, "forms-checkbox--unchecked");
+  });
+  await test.step("click the label", async () => {
+    await page.getByText("Open now", { exact: true }).click();
+  });
+  await test.step("the box is ticked", async () => {
+    await expect(box).toBeChecked();
+  });
+});
+
+test("Checkbox: pressing Space toggles it", async ({ page }) => {
+  const box = page.getByRole("checkbox", { name: "Open now" });
+  await test.step("open the story and tick the box", async () => {
+    await open(page, "forms-checkbox--unchecked");
+    await page.getByText("Open now", { exact: true }).click();
+  });
+  await test.step("press Space on the box", async () => {
+    await box.focus();
+    await page.keyboard.press("Space");
+  });
+  await test.step("the box is unticked", async () => {
+    await expect(box).not.toBeChecked();
+  });
 });
 
 test("Checkbox: Tab moves keyboard focus onto it", async ({ page }) => {
-  await open(page, "forms-checkbox--unchecked");
-  await page.keyboard.press("Tab");
-  await expect(page.getByRole("checkbox", { name: "Open now" })).toBeFocused();
+  await test.step("open the story", async () => {
+    await open(page, "forms-checkbox--unchecked");
+  });
+  await test.step("press Tab", async () => {
+    await page.keyboard.press("Tab");
+  });
+  await test.step("the box has focus", async () => {
+    await expect(page.getByRole("checkbox", { name: "Open now" })).toBeFocused();
+  });
 });

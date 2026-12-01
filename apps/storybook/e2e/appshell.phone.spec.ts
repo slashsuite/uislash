@@ -36,13 +36,12 @@ const menuButton = (menu: Locator) => menu.getByRole("button", { name: "Menu", e
 /** The nav's and the subnav's links: in the panel, so hidden until it opens below `md`. */
 const menuLinks = (menu: Locator) => menu.getByRole("navigation").getByRole("link");
 
-/** Whether the panel the Menu button targets is shown, as the browser keeps it (`:popover-open`). */
-const isOpen = (menu: Locator) =>
-  menuButton(menu).evaluate(
-    (button) =>
-      button instanceof HTMLButtonElement &&
-      !!button.popoverTargetElement?.matches(":popover-open"),
-  );
+/**
+ * The Menu's own links, the nav's: the panel holds them and is drawn only while open, so they show
+ * exactly when the Menu is open.
+ */
+const mainLinks = (menu: Locator) =>
+  menu.getByRole("navigation", { name: "Main" }).getByRole("link");
 
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -60,95 +59,166 @@ const navOverflow = (menu: Locator) =>
 const reach = (target: Locator) => target.click({ trial: true });
 
 for (const { id, links } of stories) {
-  test(`${id}: every link is behind the Menu button and the page does not scroll sideways`, async ({
-    page,
-  }) => {
-    const menu = await open(page, id);
-    const button = menuButton(menu);
+  test(`${id}: every link is behind the Menu button`, async ({ page }) => {
+    const menu = await test.step("open the story", async () => open(page, id));
 
-    // Closed: the links are not on screen, and nothing scrolls sideways.
-    await expect(menuLinks(menu).first()).toBeHidden();
-    expect(await noSidewaysScroll(page), `${id}: sideways scroll, closed`).toBeLessThanOrEqual(0);
+    await test.step("closed: the links are not on screen", async () => {
+      await expect(menuLinks(menu).first()).toBeHidden();
+    });
 
-    // Open: every nav and subnav link is there and can be reached.
-    await button.click();
-    await expect.poll(() => isOpen(menu)).toBe(true);
-    const all = menuLinks(menu);
-    await expect(all).toHaveCount(links);
-    expect(await navOverflow(menu), `${id}: a nav in the Menu scrolls sideways`).toBe(0);
-    for (const link of await all.all()) await reach(link);
-    expect(await noSidewaysScroll(page), `${id}: sideways scroll, open`).toBeLessThanOrEqual(0);
+    await test.step("open the Menu: every nav and subnav link is there and can be reached", async () => {
+      await menuButton(menu).click();
+      await expect(mainLinks(menu).first()).toBeVisible();
+      const all = menuLinks(menu);
+      await expect(all).toHaveCount(links);
+      expect(await navOverflow(menu), `${id}: a nav in the Menu scrolls sideways`).toBe(0);
+      for (const link of await all.all()) await reach(link);
+    });
+  });
+
+  test(`${id}: the page does not scroll sideways`, async ({ page }) => {
+    const menu = await test.step("open the story", async () => open(page, id));
+
+    await test.step("closed: nothing scrolls sideways", async () => {
+      expect(await noSidewaysScroll(page), `${id}: sideways scroll, closed`).toBeLessThanOrEqual(0);
+    });
+
+    await test.step("open: nothing scrolls sideways", async () => {
+      await menuButton(menu).click();
+      await expect(mainLinks(menu).first()).toBeVisible();
+      expect(await noSidewaysScroll(page), `${id}: sideways scroll, open`).toBeLessThanOrEqual(0);
+    });
   });
 }
 
-test("the Menu button works from the keyboard: Enter and Space open it, Tab enters the links, Escape closes it and returns to the button", async ({
-  page,
-}) => {
-  const menu = await open(page, "layout-appshell--long-page");
+test("the Menu button works from the keyboard: Enter and Space open it", async ({ page }) => {
+  const menu = await test.step("open the long page", async () =>
+    open(page, "layout-appshell--long-page"));
   const button = menuButton(menu);
 
-  await button.focus();
-  await page.keyboard.press("Enter");
-  await expect.poll(() => isOpen(menu)).toBe(true);
-  await page.keyboard.press("Tab");
-  await expect(menuLinks(menu).first()).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect.poll(() => isOpen(menu)).toBe(false);
-  await expect(button).toBeFocused();
-
-  await page.keyboard.press("Space");
-  await expect.poll(() => isOpen(menu)).toBe(true);
-  // Tab through every link: each is focusable, in the order nav then subnav.
-  const names: string[] = [];
-  for (let i = 0; i < 13; i++) {
-    await page.keyboard.press("Tab");
-    names.push(await page.evaluate(() => document.activeElement?.textContent ?? ""));
-  }
-  expect(names[0]).toBe("Overview");
-  expect(names.at(-1)).toBe("Audit");
+  await test.step("Enter opens it", async () => {
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(mainLinks(menu).first()).toBeVisible();
+  });
+  await test.step("close it with Escape", async () => {
+    await page.keyboard.press("Escape");
+    await expect(mainLinks(menu).first()).toBeHidden();
+  });
+  await test.step("Space opens it", async () => {
+    await page.keyboard.press("Space");
+    await expect(mainLinks(menu).first()).toBeVisible();
+  });
 });
 
-test("menuControls are at the foot of the Menu, each operable, after the nav", async ({ page }) => {
-  const menu = await open(page, "layout-appshell--menu-controls");
+test("the Menu button works from the keyboard: Tab enters the links", async ({ page }) => {
+  const menu = await test.step("open the long page", async () =>
+    open(page, "layout-appshell--long-page"));
+
+  await test.step("open the Menu with Space", async () => {
+    await menuButton(menu).focus();
+    await page.keyboard.press("Space");
+    await expect(mainLinks(menu).first()).toBeVisible();
+  });
+  await test.step("Tab through every link, nav then subnav", async () => {
+    await page.keyboard.press("Tab");
+    await expect(menu.getByRole("link", { name: "Overview", exact: true })).toBeFocused();
+    for (let i = 1; i < 13; i++) await page.keyboard.press("Tab");
+    await expect(menu.getByRole("link", { name: "Audit", exact: true })).toBeFocused();
+  });
+});
+
+test("the Menu button works from the keyboard: Escape closes it and returns to the button", async ({
+  page,
+}) => {
+  const menu = await test.step("open the long page", async () =>
+    open(page, "layout-appshell--long-page"));
   const button = menuButton(menu);
 
+  await test.step("open the Menu with Enter and Tab into it", async () => {
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect(mainLinks(menu).first()).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(menuLinks(menu).first()).toBeFocused();
+  });
+  await test.step("Escape closes it and the button has focus", async () => {
+    await page.keyboard.press("Escape");
+    await expect(mainLinks(menu).first()).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+});
+
+test("menuControls are in the Menu, each operable", async ({ page }) => {
+  const menu = await test.step("open the story", async () =>
+    open(page, "layout-appshell--menu-controls"));
   const project = page.getByLabel("Project");
   const environment = page.getByLabel("Environment");
   const signOut = page.getByRole("button", { name: "Sign out" });
-  await expect(project).toBeHidden();
 
-  await button.click();
-  await expect.poll(() => isOpen(menu)).toBe(true);
-  for (const control of [project, environment, signOut]) {
-    await expect(control).toBeVisible();
-    await reach(control);
-  }
-  await project.selectOption("api");
-  await expect(project).toHaveValue("api");
-  await environment.selectOption("staging");
-  await expect(environment).toHaveValue("staging");
-  await expect(signOut).toBeEnabled();
-  await signOut.click();
-
-  // The controls come after the nav's links, in the same panel.
-  const last = menuLinks(menu).last();
-  await expect(last).toBeVisible();
-  expect(
-    await last.evaluate(
-      (el, control) => !!(el.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING),
-      await project.elementHandle(),
-    ),
-  ).toBe(true);
-  expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0);
+  await test.step("closed: the controls are hidden", async () => {
+    await expect(project).toBeHidden();
+  });
+  await test.step("open the Menu: each control can be reached", async () => {
+    await menuButton(menu).click();
+    await expect(mainLinks(menu).first()).toBeVisible();
+    for (const control of [project, environment, signOut]) {
+      await expect(control).toBeVisible();
+      await reach(control);
+    }
+  });
+  await test.step("pick a project and an environment, and sign out", async () => {
+    await project.selectOption("api");
+    await expect(project).toHaveValue("api");
+    await environment.selectOption("staging");
+    await expect(environment).toHaveValue("staging");
+    await expect(signOut).toBeEnabled();
+    await signOut.click();
+  });
 });
 
-test("controls that overflow the row clip, and the Menu button stays on screen and opens the nav", async ({
+test("menuControls are at the foot of the Menu, after the nav", async ({ page }) => {
+  const menu = await test.step("open the story", async () =>
+    open(page, "layout-appshell--menu-controls"));
+
+  await test.step("open the Menu", async () => {
+    await menuButton(menu).click();
+    await expect(mainLinks(menu).first()).toBeVisible();
+  });
+  await test.step("the controls come after the nav's links, in the same panel", async () => {
+    const last = menuLinks(menu).last();
+    await expect(last).toBeVisible();
+    expect(
+      await last.evaluate(
+        (el, control) => !!(el.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING),
+        await page.getByLabel("Project").elementHandle(),
+      ),
+    ).toBe(true);
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0);
+  });
+});
+
+test("controls that overflow the row clip", async ({ page }) => {
+  const menu = await test.step("open the crowded story", async () =>
+    open(page, "layout-appshell--crowded-controls"));
+  await test.step("open the Menu: the page does not scroll sideways", async () => {
+    await menuButton(menu).click();
+    await expect(mainLinks(menu).first()).toBeVisible();
+    expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0);
+  });
+});
+
+test("controls that overflow the row leave the Menu button on screen, and it opens the nav", async ({
   page,
 }) => {
-  const menu = await open(page, "layout-appshell--crowded-controls");
-  // No `force`: the click lands only if the Menu button is on screen and on top.
-  await menuButton(menu).click();
-  await expect.poll(() => isOpen(menu)).toBe(true);
-  for (const link of await menuLinks(menu).all()) await reach(link);
-  expect(await noSidewaysScroll(page)).toBeLessThanOrEqual(0);
+  const menu = await test.step("open the crowded story", async () =>
+    open(page, "layout-appshell--crowded-controls"));
+  await test.step("click the Menu button", async () => {
+    // No `force`: the click lands only if the Menu button is on screen and on top.
+    await menuButton(menu).click();
+    await expect(mainLinks(menu).first()).toBeVisible();
+  });
+  await test.step("every link can be reached", async () => {
+    for (const link of await menuLinks(menu).all()) await reach(link);
+  });
 });

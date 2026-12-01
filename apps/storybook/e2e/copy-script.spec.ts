@@ -35,30 +35,53 @@ async function staticPage(page: Page): Promise<void> {
   await page.addScriptTag({ content: copyScript });
 }
 
-test("a static copy button shows and announces Copied on a click, and lets it go when the run ends", async ({
-  page,
-}) => {
+/** The static page, its copy button and status region, and the page errors heard. */
+const openStatic = async (page: Page) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await staticPage(page);
   const region = page.getByRole("region", { name: "Static page" });
   const button = region.getByRole("button", { name: "Copy", exact: true });
   const status = region.getByRole("status");
-  await expect(button.getByText("Copy", { exact: true })).toBeVisible();
-  await expect(button.getByText("Copied", { exact: true })).toBeHidden();
-  await expect(status).toHaveText("");
+  return { errors, button, status };
+};
 
-  await button.click();
-  await expect(button.getByText("Copied", { exact: true })).toBeVisible();
-  await expect(button.getByText("Copy", { exact: true })).toBeHidden();
-  await expect(status).toHaveText("Copied");
-  const copied = await page.evaluate((): unknown => Reflect.get(window, "copied"));
-  expect(copied).toEqual([await button.getAttribute("data-copy-text")]);
+test("a static copy button shows and announces Copied on a click", async ({ page }) => {
+  const { button, status } = await test.step("open the static page", async () => openStatic(page));
+  await test.step("the button reads Copy and the status is empty", async () => {
+    await expect(button.getByText("Copy", { exact: true })).toBeVisible();
+    await expect(button.getByText("Copied", { exact: true })).toBeHidden();
+    await expect(status).toHaveText("");
+  });
+  await test.step("click the button", async () => {
+    await button.click();
+  });
+  await test.step("it shows and announces Copied and copies its text", async () => {
+    await expect(button.getByText("Copied", { exact: true })).toBeVisible();
+    await expect(button.getByText("Copy", { exact: true })).toBeHidden();
+    await expect(status).toHaveText("Copied");
+    const copied = await page.evaluate((): unknown => Reflect.get(window, "copied"));
+    expect(copied).toEqual([await button.getAttribute("data-copy-text")]);
+  });
+});
 
-  // End the two-second run now rather than wait it out: the label comes back and the region empties.
-  await button.evaluate((el) => el.getAnimations({ subtree: true }).forEach((run) => run.finish()));
-  await expect(button.getByText("Copy", { exact: true })).toBeVisible();
-  await expect(button.getByText("Copied", { exact: true })).toBeHidden();
-  await expect(status).toHaveText("");
-  expect(errors).toEqual([]);
+test("a static copy button lets Copied go when the run ends", async ({ page }) => {
+  const { errors, button, status } = await test.step("open the static page", async () =>
+    openStatic(page));
+  await test.step("click the button", async () => {
+    await button.click();
+    await expect(status).toHaveText("Copied");
+  });
+  await test.step("end the run", async () => {
+    // End the two-second run now rather than wait it out: the label comes back and the region empties.
+    await button.evaluate((el) =>
+      el.getAnimations({ subtree: true }).forEach((run) => run.finish()),
+    );
+  });
+  await test.step("the label comes back and the status empties, with no page error", async () => {
+    await expect(button.getByText("Copy", { exact: true })).toBeVisible();
+    await expect(button.getByText("Copied", { exact: true })).toBeHidden();
+    await expect(status).toHaveText("");
+    expect(errors).toEqual([]);
+  });
 });

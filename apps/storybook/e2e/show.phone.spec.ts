@@ -11,23 +11,41 @@ const phoneSize = (page: Page) => {
   return size;
 };
 
-test("the builds show as rows, and no table is rendered", async ({ page }) => {
-  await page.goto(storyUrl("layout-show--default"));
-  const rows = page.getByRole("list", { name: "Builds" });
-  await expect(rows).toBeVisible();
-  await expect(page.getByRole("table", { name: "Builds" })).toBeHidden();
-  await expect(page.getByRole("table")).toHaveCount(0);
+test("the builds show as rows", async ({ page }) => {
+  await test.step("open the story", async () => {
+    await page.goto(storyUrl("layout-show--default"));
+  });
+  await test.step("the builds list shows", async () => {
+    await expect(page.getByRole("list", { name: "Builds" })).toBeVisible();
+  });
+});
+
+test("no table is rendered", async ({ page }) => {
+  await test.step("open the story", async () => {
+    await page.goto(storyUrl("layout-show--default"));
+    await page.getByRole("list", { name: "Builds" }).waitFor();
+  });
+  await test.step("no table is there", async () => {
+    await expect(page.getByRole("table", { name: "Builds" })).toBeHidden();
+    await expect(page.getByRole("table")).toHaveCount(0);
+  });
 });
 
 test("a field inside a Show keeps its value when the width hides it and shows it again", async ({
   page,
 }) => {
   const phone = phoneSize(page);
-  await page.goto(storyUrl("layout-show--default"));
   const note = page.getByRole("textbox", { name: "Note for a narrow screen" });
-  await note.fill("Ship it on Friday");
-  await page.setViewportSize({ width: 1280, height: phone.height });
-  await expect(note).toBeHidden();
-  await page.setViewportSize(phone);
-  await expect(note).toHaveValue("Ship it on Friday");
+  await test.step("open the story and fill the note", async () => {
+    await page.goto(storyUrl("layout-show--default"));
+    await note.fill("Ship it on Friday");
+  });
+  await test.step("widen the page past the Show", async () => {
+    await page.setViewportSize({ width: 1280, height: phone.height });
+    await expect(note).toBeHidden();
+  });
+  await test.step("narrow it back and the note keeps its value", async () => {
+    await page.setViewportSize(phone);
+    await expect(note).toHaveValue("Ship it on Friday");
+  });
 });

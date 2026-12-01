@@ -98,6 +98,28 @@ const isDocsProse = (path: string, pkg: string): boolean =>
   (UI_REACT.has(pkg) && path.startsWith("docs/"));
 const outsideBackticks = (line: string): string => line.replace(/`[^`]*`/g, "``");
 
+// The Storybook e2e proves behaviour; how a page looks is the visual shot's. A spec that measures
+// boxes or reads styles is checking the look, so each such line names why it is about what a user
+// can do (`// look-ok: <why>`, its own line only). Themes reach a spec through the one helper that
+// picks the reference theme, so a spec does not walk the theme files itself.
+const STORYBOOK = "@slashsuite/storybook";
+const LOOK = /\bgetBoundingClientRect\b|\bgetComputedStyle\b|\bboundingBox\(/;
+const THEME_FILES_IMPORT = /\bthemeFiles\b/;
+const LOOK_OK = /\/\/.*\blook-ok:\s*\S/;
+const THEME_HELPER = "e2e/reference-theme.ts";
+const LOOK_RULE =
+  "an e2e that measures or reads styles checks the look, which is the visual shot's; move it there, or say why a user needs it with `// look-ok: <why>`";
+const THEME_FILES_RULE = "an e2e that uses themeFiles; take the theme from e2e/reference-theme.ts";
+
+/** A look check or a theme walk in the Storybook e2e, unless the line says why. */
+function e2eLookHits(line: string, file: FileKind): string[] {
+  if (!file.storybookE2e || LOOK_OK.test(line)) return [];
+  const hits: string[] = [];
+  if (LOOK.test(line)) hits.push(LOOK_RULE);
+  if (file.path !== THEME_HELPER && THEME_FILES_IMPORT.test(line)) hits.push(THEME_FILES_RULE);
+  return hits;
+}
+
 const isTest = (path: string): boolean =>
   /\.test\.tsx?$/.test(path) ||
   path.endsWith(".stories.tsx") ||
@@ -119,6 +141,8 @@ type FileKind = {
   /** A component that imports `@slashsuite/core`, which takes every token from there. */
   onCore: boolean;
   prose: boolean;
+  /** A file under `apps/storybook/e2e`. */
+  storybookE2e: boolean;
 };
 
 /** The rules that read every file: a dash, and "violet" in docs prose. */
@@ -170,6 +194,10 @@ function timeHits(line: string, previous: string, file: FileKind): string[] {
   return timed ? [TIME_RULE] : [];
 }
 
+/** A file of the Storybook e2e, which the look rules hold. */
+const isStorybookE2e = (path: string, pkg: string): boolean =>
+  pkg === STORYBOOK && path.startsWith("e2e/");
+
 /** Every message for one line, in the order the rules are listed above. */
 function lineHits(line: string, previous: string, file: FileKind): string[] {
   const hits = anyFileHits(line, file);
@@ -179,6 +207,7 @@ function lineHits(line: string, previous: string, file: FileKind): string[] {
     ...componentHits(line, file),
     ...commentHits(line),
     ...timeHits(line, previous, file),
+    ...e2eLookHits(line, file),
   ];
 }
 
@@ -205,6 +234,7 @@ export function slopRules(
     palette: (component && path.endsWith(".tsx")) || tables ? palette : undefined,
     onCore: component && IMPORTS_CORE.test(text),
     prose: isDocsProse(path, pkg),
+    storybookE2e: isStorybookE2e(path, pkg),
   };
   const lines = text.split("\n");
   return lines.flatMap((line, i) =>

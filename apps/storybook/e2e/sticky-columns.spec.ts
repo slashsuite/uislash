@@ -21,20 +21,26 @@ async function scrollToEnd(page: Page) {
 test("a SidebarLayout rail taller than the viewport scrolls itself and reaches its last link", async ({
   page,
 }) => {
-  await page.setViewportSize(desktop);
-  await page.goto(storyUrl("page-layouts-sidebarlayout--tall-rail"));
   const nav = page.getByRole("navigation", { name: "Sections" });
-  await nav.waitFor();
-  await scrollToEnd(page);
   const last = nav.getByRole("link", { name: "Section 60", exact: true });
-  // The rail is taller than the room: at the page's end its last link is still below the fold.
-  await expect(last).not.toBeInViewport();
-  // A wheel over the rail scrolls the rail itself, to its last link.
-  await nav.getByRole("link", { name: "Section 1", exact: true }).hover();
-  await page.mouse.wheel(0, 10_000);
-  await expect(last).toBeInViewport();
-  // The page still scrolls on its own: the rail did not trap the wheel's work.
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+  await test.step("open the story on a desktop", async () => {
+    await page.setViewportSize(desktop);
+    await page.goto(storyUrl("page-layouts-sidebarlayout--tall-rail"));
+    await nav.waitFor();
+  });
+  await test.step("scroll to the page's end: the last link is below the fold", async () => {
+    await scrollToEnd(page);
+    // The rail is taller than the room: at the page's end its last link is still below the fold.
+    await expect(last).not.toBeInViewport();
+  });
+  await test.step("a wheel over the rail scrolls it to its last link", async () => {
+    await nav.getByRole("link", { name: "Section 1", exact: true }).hover();
+    await page.mouse.wheel(0, 10_000);
+    await expect(last).toBeInViewport();
+  });
+  await test.step("the page still scrolls on its own", async () => {
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(400);
+  });
 });
 
 /** The rail's links, on a desktop, once the story has rendered. */
@@ -53,18 +59,24 @@ const railAt = async (page: Page, id: string) => {
 test("a SidebarLayout rail with its current link low in the list scrolls it into view, not the page", async ({
   page,
 }) => {
-  const nav = await railAt(page, "page-layouts-sidebarlayout--current-low");
-  const current = nav.getByRole("link", { name: "Section 45", exact: true });
-  await expect(current).toHaveAttribute("aria-current", "page");
-  // Section 45 starts far below the fold: in view means the rail scrolled to it.
-  await expect(current).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => window.scrollY), "the page did not move").toBe(0);
+  const nav = await test.step("open the story on a desktop", async () =>
+    railAt(page, "page-layouts-sidebarlayout--current-low"));
+  await test.step("the current link is in view and the page did not move", async () => {
+    const current = nav.getByRole("link", { name: "Section 45", exact: true });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    // Section 45 starts far below the fold: in view means the rail scrolled to it.
+    await expect(current).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY), "the page did not move").toBe(0);
+  });
 });
 
 test("a SidebarLayout rail whose current link is at the top stays at the top", async ({ page }) => {
-  const nav = await railAt(page, "page-layouts-sidebarlayout--tall-rail");
-  const current = nav.getByRole("link", { name: "Section 1", exact: true });
-  await expect(current).toHaveAttribute("aria-current", "page");
-  await expect(current).toBeInViewport({ ratio: 1 });
-  expect(await page.evaluate(() => window.scrollY), "the page did not move").toBe(0);
+  const nav = await test.step("open the story on a desktop", async () =>
+    railAt(page, "page-layouts-sidebarlayout--tall-rail"));
+  await test.step("the current link is in view and the page did not move", async () => {
+    const current = nav.getByRole("link", { name: "Section 1", exact: true });
+    await expect(current).toHaveAttribute("aria-current", "page");
+    await expect(current).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY), "the page did not move").toBe(0);
+  });
 });

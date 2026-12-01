@@ -110,24 +110,31 @@ const cases: Record<string, Case> = {
 
 for (const [name, { story, open, root, pattern, untrustedEscape }] of Object.entries(cases)) {
   test(`${name} meets its pattern`, async ({ page }) => {
-    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
-    await open?.(page);
-    const widget = root(page);
-    await expect(widget).toBeVisible();
-    await page.addScriptTag({ content: bundle });
-    const message = await widget.evaluate(async (element, kind) => {
-      try {
-        await globalThis.checkPattern(element, kind);
-        return "";
-      } catch (error) {
-        return error instanceof Error ? error.message : String(error);
-      }
-    }, pattern);
-    // The message is a heading line, then one "- " line per problem.
-    const problems = message
-      .split("\n")
-      .filter((line) => !line.startsWith("checkPattern found"))
-      .filter((line) => !(untrustedEscape && escapeRule.test(line)));
-    expect(problems.join("\n")).toBe("");
+    const widget = await test.step("open the story", async () => {
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await open?.(page);
+      const shown = root(page);
+      await expect(shown).toBeVisible();
+      return shown;
+    });
+    const message = await test.step("run the pattern check on the widget", async () => {
+      await page.addScriptTag({ content: bundle });
+      return widget.evaluate(async (element, kind) => {
+        try {
+          await globalThis.checkPattern(element, kind);
+          return "";
+        } catch (error) {
+          return error instanceof Error ? error.message : String(error);
+        }
+      }, pattern);
+    });
+    await test.step("no rule of the pattern is broken", async () => {
+      // The message is a heading line, then one "- " line per problem.
+      const problems = message
+        .split("\n")
+        .filter((line) => !line.startsWith("checkPattern found"))
+        .filter((line) => !(untrustedEscape && escapeRule.test(line)));
+      expect(problems.join("\n")).toBe("");
+    });
   });
 }

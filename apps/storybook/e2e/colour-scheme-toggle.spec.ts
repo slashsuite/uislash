@@ -21,20 +21,26 @@ for (const { id, name, light, dark } of stories) {
   test(`ColourSchemeToggle ${name}: the accessible name follows the class on <html>`, async ({
     page,
   }) => {
-    await page.goto(story(id));
     const toggle = page.getByRole("button", { name: /^Switch to (light|dark) theme$/ });
-    await expect(toggle).toHaveCount(1);
+    await test.step("open the story", async () => {
+      await page.goto(story(id));
+      await expect(toggle).toHaveCount(1);
+    });
 
     const setScheme = (classes: string) =>
       page.evaluate((value) => document.documentElement.setAttribute("class", value), classes);
 
-    await setScheme(light);
-    await expect(toggle).toHaveAccessibleName("Switch to dark theme");
-
-    await setScheme(dark);
-    await expect(toggle).toHaveAccessibleName("Switch to light theme");
-
-    await setScheme(light);
-    await expect(toggle).toHaveAccessibleName("Switch to dark theme");
+    await test.step("the light class names the switch to dark", async () => {
+      await setScheme(light);
+      await expect(toggle).toHaveAccessibleName("Switch to dark theme");
+    });
+    await test.step("the dark class names the switch to light", async () => {
+      await setScheme(dark);
+      await expect(toggle).toHaveAccessibleName("Switch to light theme");
+    });
+    await test.step("the light class again names the switch to dark", async () => {
+      await setScheme(light);
+      await expect(toggle).toHaveAccessibleName("Switch to dark theme");
+    });
   });
 }

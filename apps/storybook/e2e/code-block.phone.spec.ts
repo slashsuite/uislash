@@ -37,30 +37,43 @@ const pageDoesNotScrollSideways = (page: Page) =>
   }));
 
 for (const id of wrapping) {
-  test(`${id} does not clip the pre, and the page does not scroll sideways`, async ({ page }) => {
-    await open(page, id);
-    const { scroll, client } = await pageDoesNotScrollSideways(page);
-    expect(scroll).toBeLessThanOrEqual(client);
+  test(`${id} does not clip the pre`, async ({ page }) => {
+    await test.step("open the story", () => open(page, id));
+    await test.step("the end of the line shows inside the box", async () => {
+      // Nothing to scroll: the end of every line is laid out inside the box, on screen.
+      expect(await lineEndShows(code(page))).toBe(true);
+    });
+  });
 
-    // Nothing to scroll: the end of every line is laid out inside the box, on screen.
-    expect(await lineEndShows(code(page))).toBe(true);
+  test(`${id}: the page does not scroll sideways`, async ({ page }) => {
+    await test.step("open the story", () => open(page, id));
+    await test.step("the page is no wider than the viewport", async () => {
+      const { scroll, client } = await pageDoesNotScrollSideways(page);
+      expect(scroll).toBeLessThanOrEqual(client);
+    });
   });
 }
 
 for (const id of scrolling) {
-  test(`${id} scrolls inside its box to the end of the line, and the page does not scroll sideways`, async ({
-    page,
-  }) => {
-    await open(page, id);
-    const { scroll, client } = await pageDoesNotScrollSideways(page);
-    expect(scroll).toBeLessThanOrEqual(client);
+  test(`${id} scrolls inside its box to the end of the line`, async ({ page }) => {
+    await test.step("open the story", () => open(page, id));
+    await test.step("the end of the line is clipped by the box", async () => {
+      // The line is longer than the box: its end is clipped rather than widening the figure.
+      expect(await lineEndShows(code(page))).toBe(false);
+    });
+    await test.step("a sideways wheel over the code reaches the end of the line", async () => {
+      await code(page).hover();
+      await page.mouse.wheel(10_000, 0);
+      await expect.poll(() => lineEndShows(code(page))).toBe(true);
+    });
+  });
 
-    // The line is longer than the box: its end is clipped rather than widening the figure.
-    expect(await lineEndShows(code(page))).toBe(false);
-    // A sideways wheel over the code scrolls it all the way along, to the line's end.
-    await code(page).hover();
-    await page.mouse.wheel(10_000, 0);
-    await expect.poll(() => lineEndShows(code(page))).toBe(true);
+  test(`${id}: the page does not scroll sideways`, async ({ page }) => {
+    await test.step("open the story", () => open(page, id));
+    await test.step("the page is no wider than the viewport", async () => {
+      const { scroll, client } = await pageDoesNotScrollSideways(page);
+      expect(scroll).toBeLessThanOrEqual(client);
+    });
   });
 }
 
@@ -74,16 +87,22 @@ const sources = {
 
 for (const [id, source] of Object.entries(sources)) {
   test(`selecting ${id} gives the source text, with no characters added`, async ({ page }) => {
-    await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-    await code(page).waitFor();
-    const selected = await code(page).evaluate((el) => {
-      const selection = getSelection();
-      selection?.selectAllChildren(el);
-      return selection?.toString() ?? "";
+    await test.step("open the story", async () => {
+      await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+      await code(page).waitFor();
     });
-    expect(selected).toBe(source);
-    // The DOM text is the source too: the words are boxed, never re-spelled (no non-breaking hyphen).
-    expect(await code(page).evaluate((el) => el.textContent)).toBe(source);
+    await test.step("select the code: the selection is the source", async () => {
+      const selected = await code(page).evaluate((el) => {
+        const selection = getSelection();
+        selection?.selectAllChildren(el);
+        return selection?.toString() ?? "";
+      });
+      expect(selected).toBe(source);
+    });
+    await test.step("the code's text is the source", async () => {
+      // The DOM text is the source too: the words are boxed, never re-spelled (no non-breaking hyphen).
+      expect(await code(page).evaluate((el) => el.textContent)).toBe(source);
+    });
   });
 }
 
@@ -91,10 +110,14 @@ test("a real copy of the selected code puts the source text on the clipboard", a
   page,
   context,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/iframe.html?id=text-code--long-line&viewMode=story");
-  await code(page).evaluate((el) => getSelection()?.selectAllChildren(el));
-  await page.keyboard.press("ControlOrMeta+c");
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toBe(sources["text-code--long-line"]);
+  await test.step("open the story and select the code", async () => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/iframe.html?id=text-code--long-line&viewMode=story");
+    await code(page).evaluate((el) => getSelection()?.selectAllChildren(el));
+  });
+  await test.step("copy it: the clipboard holds the source", async () => {
+    await page.keyboard.press("ControlOrMeta+c");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe(sources["text-code--long-line"]);
+  });
 });

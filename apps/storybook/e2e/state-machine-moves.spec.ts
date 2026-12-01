@@ -63,32 +63,61 @@ const open = async (page: Page) => {
   for (const name of ARRIVED) await expect(page.getByRole("img", { name })).toBeVisible();
 };
 
-test("three dots run back to their boxes, one dot slides out of the way, and each lands", async ({
-  page,
-}) => {
+/** The story landed, then its items sent back, their moves held where they are. */
+const startMovingBack = async (page: Page) => {
   await open(page);
   await page.getByRole("button", { name: "Move them back" }).click();
-  const moves = await holdMoves(page);
-  expect(moves.filter((m) => m.kind === "run")).toHaveLength(3);
-  expect(moves.filter((m) => m.kind === "slide")).toHaveLength(1);
-  // While a dot runs, its place in the new box waits empty.
-  for (const name of WERE) await expect(page.getByRole("img", { name })).toBeHidden();
-  await expect(page.getByRole("img", { name: "Team interview, in In review" })).toBeVisible();
+  return holdMoves(page);
+};
 
-  await finishMoves(page);
-  for (const name of WERE) await expect(page.getByRole("img", { name })).toBeVisible();
-  // A run that has landed is gone, so a dot never sits on the line.
-  await expect.poll(() => countRuns(page)).toBe(0);
+test("three dots run back to their boxes", async ({ page }) => {
+  const moves = await test.step("open the story and move them back", async () =>
+    startMovingBack(page));
+  await test.step("three dots run", async () => {
+    expect(moves.filter((m) => m.kind === "run")).toHaveLength(3);
+  });
+  await test.step("while a dot runs, its place in the new box waits empty", async () => {
+    for (const name of WERE) await expect(page.getByRole("img", { name })).toBeHidden();
+    await expect(page.getByRole("img", { name: "Team interview, in In review" })).toBeVisible();
+  });
+});
+
+test("one dot slides out of the way", async ({ page }) => {
+  const moves = await test.step("open the story and move them back", async () =>
+    startMovingBack(page));
+  await test.step("one dot slides", async () => {
+    expect(moves.filter((m) => m.kind === "slide")).toHaveLength(1);
+  });
+});
+
+test("each dot lands", async ({ page }) => {
+  await test.step("open the story and move them back", async () => {
+    await startMovingBack(page);
+  });
+  await test.step("finish the moves", async () => {
+    await finishMoves(page);
+  });
+  await test.step("each dot is in its box and no run is left on the line", async () => {
+    for (const name of WERE) await expect(page.getByRole("img", { name })).toBeVisible();
+    // A run that has landed is gone, so a dot never sits on the line.
+    await expect.poll(() => countRuns(page)).toBe(0);
+  });
 });
 
 test("under reduced motion every dot is in its new place at once, with no run or slide", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(STORY);
-  for (const name of ARRIVED) await expect(page.getByRole("img", { name })).toBeVisible();
-  await page.getByRole("button", { name: "Move them back" }).click();
-  for (const name of WERE) await expect(page.getByRole("img", { name })).toBeVisible();
-  const moves = await holdMoves(page);
-  expect(moves.filter((m) => m.kind === "slide")).toHaveLength(0);
+  await test.step("open the story under reduced motion", async () => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(STORY);
+    for (const name of ARRIVED) await expect(page.getByRole("img", { name })).toBeVisible();
+  });
+  await test.step("move them back", async () => {
+    await page.getByRole("button", { name: "Move them back" }).click();
+  });
+  await test.step("every dot is in its old place with no slide", async () => {
+    for (const name of WERE) await expect(page.getByRole("img", { name })).toBeVisible();
+    const moves = await holdMoves(page);
+    expect(moves.filter((m) => m.kind === "slide")).toHaveLength(0);
+  });
 });

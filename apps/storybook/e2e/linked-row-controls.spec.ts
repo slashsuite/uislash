@@ -29,67 +29,113 @@ const tableRow = (page: Page) => page.getByRole("row", { name: /Q-1042/ });
 
 test.describe("a linked ListRow with a link and a button in trailing", () => {
   test("the inner button takes the click, and the row's link does not follow", async ({ page }) => {
-    await page.goto(story("list-row-with-controls"));
-    const start = page.url();
     const accept = page.getByRole("button", { name: "Accept", exact: true });
-    await recordClicks(page, { accept, row: listRowLink(page) });
-    await accept.click();
-    expect(await clicks(page)).toEqual(["accept"]);
-    expect(page.url()).toBe(start);
+    const start = await test.step("open the story and listen for clicks", async () => {
+      await page.goto(story("list-row-with-controls"));
+      const url = page.url();
+      await recordClicks(page, { accept, row: listRowLink(page) });
+      return url;
+    });
+    await test.step("click the button", async () => {
+      await accept.click();
+    });
+    await test.step("only the button heard it and the page did not move", async () => {
+      expect(await clicks(page)).toEqual(["accept"]);
+      expect(page.url()).toBe(start);
+    });
   });
 
   test("the inner link follows its own href, not the row's", async ({ page }) => {
-    await page.goto(story("list-row-with-controls"));
-    await page.getByRole("link", { name: "Notes", exact: true }).click();
-    await expect(page).toHaveURL(/#grace-notes$/);
+    await test.step("open the story", async () => {
+      await page.goto(story("list-row-with-controls"));
+    });
+    await test.step("click the inner link", async () => {
+      await page.getByRole("link", { name: "Notes", exact: true }).click();
+    });
+    await test.step("the page is at the link's href", async () => {
+      await expect(page).toHaveURL(/#grace-notes$/);
+    });
   });
 
   test("the row's label is under the row link: a click on it follows the row", async ({ page }) => {
-    await page.goto(story("list-row-with-controls"));
-    // `force` skips Playwright's check that the text is topmost: the point is that the row link is.
-    await page.getByText("Grace Hopper", { exact: true }).click({ force: true });
-    await expect(page).toHaveURL(/#grace$/);
+    await test.step("open the story", async () => {
+      await page.goto(story("list-row-with-controls"));
+    });
+    await test.step("click the row's label", async () => {
+      // `force` skips Playwright's check that the text is topmost: the point is that the row link is.
+      await page.getByText("Grace Hopper", { exact: true }).click({ force: true });
+    });
+    await test.step("the page is at the row's href", async () => {
+      await expect(page).toHaveURL(/#grace$/);
+    });
   });
 
   test("Tab reaches the row link, then its link, then its button", async ({ page }) => {
-    await page.goto(story("list-row-with-controls"));
-    await page.getByRole("link", { name: "Notes", exact: true }).waitFor();
-    await page.keyboard.press("Tab");
-    await expect(listRowLink(page)).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "Notes", exact: true })).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Accept", exact: true })).toBeFocused();
+    await test.step("open the story", async () => {
+      await page.goto(story("list-row-with-controls"));
+      await page.getByRole("link", { name: "Notes", exact: true }).waitFor();
+    });
+    await test.step("Tab reaches the row link", async () => {
+      await page.keyboard.press("Tab");
+      await expect(listRowLink(page)).toBeFocused();
+    });
+    await test.step("Tab reaches the inner link", async () => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: "Notes", exact: true })).toBeFocused();
+    });
+    await test.step("Tab reaches the button", async () => {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("button", { name: "Accept", exact: true })).toBeFocused();
+    });
   });
 });
 
 test.describe("a TableRow with a stretched TextLink, a second link and a button", () => {
   test("the inner button takes the click, and the row's link does not follow", async ({ page }) => {
-    await page.goto(story("table-row-with-controls"));
-    const start = page.url();
     const resend = tableRow(page).getByRole("button", { name: "Resend", exact: true });
-    const link = tableRow(page).getByRole("link", { name: "Q-1042", exact: true });
-    await recordClicks(page, { resend, link });
-    await resend.click();
-    expect(await clicks(page)).toEqual(["resend"]);
-    expect(page.url()).toBe(start);
+    const start = await test.step("open the story and listen for clicks", async () => {
+      await page.goto(story("table-row-with-controls"));
+      const url = page.url();
+      const link = tableRow(page).getByRole("link", { name: "Q-1042", exact: true });
+      await recordClicks(page, { resend, link });
+      return url;
+    });
+    await test.step("click the button", async () => {
+      await resend.click();
+    });
+    await test.step("only the button heard it and the page did not move", async () => {
+      expect(await clicks(page)).toEqual(["resend"]);
+      expect(page.url()).toBe(start);
+    });
   });
 
   test("the second link follows its own href, not the row's", async ({ page }) => {
-    await page.goto(story("table-row-with-controls"));
-    await tableRow(page).getByRole("link", { name: "Naledi Dlamini", exact: true }).click();
-    await expect(page).toHaveURL(/#Q-1042-client$/);
+    await test.step("open the story", async () => {
+      await page.goto(story("table-row-with-controls"));
+    });
+    await test.step("click the second link", async () => {
+      await tableRow(page).getByRole("link", { name: "Naledi Dlamini", exact: true }).click();
+    });
+    await test.step("the page is at the link's href", async () => {
+      await expect(page).toHaveURL(/#Q-1042-client$/);
+    });
   });
 
   test("a click on the row away from its controls follows the row's href", async ({ page }) => {
-    await page.goto(story("table-row-with-controls"));
-    // The actions cell's start corner is padding (its button sits at the end); only the stretched
-    // link reaches there. `force` skips Playwright's check that the cell is topmost: the point is
-    // that the row link is.
-    await tableRow(page)
-      .getByRole("cell")
-      .last()
-      .click({ force: true, position: { x: 2, y: 2 } });
-    await expect(page).toHaveURL(/#Q-1042$/);
+    await test.step("open the story", async () => {
+      await page.goto(story("table-row-with-controls"));
+    });
+    await test.step("click the actions cell's padding", async () => {
+      // The actions cell's start corner is padding (its button sits at the end); only the stretched
+      // link reaches there. `force` skips Playwright's check that the cell is topmost: the point is
+      // that the row link is.
+      await tableRow(page)
+        .getByRole("cell")
+        .last()
+        .click({ force: true, position: { x: 2, y: 2 } });
+    });
+    await test.step("the page is at the row's href", async () => {
+      await expect(page).toHaveURL(/#Q-1042$/);
+    });
   });
 });
