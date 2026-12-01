@@ -21,13 +21,23 @@ const INLINE = /(\*\*[^*]+\*\*|!?\[[^\]]*\]\([^)\s]*\))/g;
 const LINK = /^\[([^\]]*)\]\(([^)\s]*)\)$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]*)\)$/;
 
+/** A line's parts, split at each inline mark, each with where it starts in the line: its key. */
+function parts(text: string): { at: number; p: string }[] {
+  let at = 0;
+  return text.split(INLINE).map((p) => {
+    const part = { at, p };
+    at += p.length;
+    return part;
+  });
+}
+
 /** A line's inline parts; plain words stay plain text, so a table cell of them reads as prose and wraps. */
 function inline(text: string): ReactNode[] {
-  return text.split(INLINE).flatMap((p, i) => {
+  return parts(text).flatMap(({ at, p }) => {
     if (p === "") return [];
     if (p.startsWith("**") && p.endsWith("**") && p.length > 4) {
       return (
-        <strong key={i} className="font-semibold text-slate-900">
+        <strong key={at} className="font-semibold text-slate-900">
           {p.slice(2, -2)}
         </strong>
       );
@@ -37,7 +47,7 @@ function inline(text: string): ReactNode[] {
       const [, words = "", href = ""] = link;
       if (!SAFE_HREF.test(href)) return words;
       return (
-        <TextLink key={i} href={href} underline>
+        <TextLink key={at} href={href} underline>
           {words}
         </TextLink>
       );
@@ -74,25 +84,27 @@ function alignOf(rule: string): CellAlign {
 /** A GFM table: its head row, its rule and its body rows, named by the heading above it. */
 function table(lines: string[], label: string, key: number): ReactElement {
   const [head = "", rule = "", ...body] = lines;
-  const titles = cells(head);
   const align = cells(rule).map(alignOf);
+  // Each column and each body row with its number, which keys it: two can read the same.
+  const columns = cells(head).map((title, column) => ({ title, column, align: align[column] }));
+  const rows = body.map((row, n) => ({ n, cells: cells(row) }));
   return (
     <Table key={key} label={label}>
       <TableHead>
         <TableRow>
-          {titles.map((title, i) => (
-            <TableHeaderCell key={i} align={align[i]}>
-              {inline(title)}
+          {columns.map((c) => (
+            <TableHeaderCell key={c.column} align={c.align}>
+              {inline(c.title)}
             </TableHeaderCell>
           ))}
         </TableRow>
       </TableHead>
       <TableBody>
-        {body.map((row, r) => (
-          <TableRow key={r}>
-            {titles.map((_, i) => (
-              <TableCell key={i} align={align[i]}>
-                {inline(cells(row)[i] ?? "")}
+        {rows.map((row) => (
+          <TableRow key={row.n}>
+            {columns.map((c) => (
+              <TableCell key={c.column} align={c.align}>
+                {inline(row.cells[c.column] ?? "")}
               </TableCell>
             ))}
           </TableRow>
@@ -153,8 +165,8 @@ function parse(md: string): Block[] {
 
 /** A run of list items of one kind, as a `ul` or an `ol` that counts from the first item's number. */
 function list(items: Item[], kind: "ul" | "ol", key: number): ReactNode {
-  const lis = items.map((it, i) => (
-    <li key={i} className="text-sm text-slate-700">
+  const lis = items.map((it) => (
+    <li key={it.id} className="text-sm text-slate-700">
       {inline(it.text)}
     </li>
   ));
@@ -216,13 +228,16 @@ function single(block: Block, key: number, h: Headings, label: string): ReactNod
 
 type Headings = { H2: `h${HeadingLevel}`; H3: `h${HeadingLevel}` };
 
-type Item = { start: number; text: string };
+/** A list item; its `id` is its block's place in the source. */
+type Item = { id: number; start: number; text: string };
 
 /** The run of list items of one kind from `from`, and the index after it. */
 function run(all: Block[], from: number, kind: "ul" | "ol"): [Item[], number] {
   const items: Item[] = [];
   let i = from;
-  for (let b = all[i]; b?.kind === kind; b = all[++i]) items.push(b);
+  for (let b = all[i]; b?.kind === kind; b = all[++i]) {
+    items.push({ id: i, start: b.start, text: b.text });
+  }
   return [items, i];
 }
 

@@ -1,5 +1,5 @@
 import type { CalendarDate } from "@internationalized/date";
-import { type ReactElement, type ReactNode, useContext } from "react";
+import { type ReactElement, type ReactNode, useContext, useMemo } from "react";
 import {
   Button,
   DateFieldContext,
@@ -105,7 +105,15 @@ function SideInput({
 }): ReactNode {
   const field = useContext(DateFieldContext);
   const slots = field && "slots" in field ? field.slots : undefined;
-  const own = slots?.[slot] ?? {};
+  const value = useMemo(
+    () => ({
+      slots: {
+        ...slots,
+        [slot]: { ...slots?.[slot], isReadOnly: side.leaving, onBlur: side.onLeft },
+      },
+    }),
+    [slots, slot, side.leaving, side.onLeft],
+  );
   return (
     <div
       role="group"
@@ -113,14 +121,7 @@ function SideInput({
       className="flex items-center"
       onBlurCapture={side.onBlurCapture}
     >
-      <DateFieldContext.Provider
-        value={{
-          slots: {
-            ...slots,
-            [slot]: { ...own, isReadOnly: side.leaving, onBlur: side.onLeft },
-          },
-        }}
-      >
+      <DateFieldContext.Provider value={value}>
         <DateInput slot={slot} className="flex">
           {(segment) => (
             <FieldSegment segment={segment} {...(segment.type === "day" ? { onRead } : {})} />

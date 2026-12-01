@@ -17,9 +17,28 @@ import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const tsc = resolve(root, "../../node_modules/.bin/tsc");
-const pkg: { name: string; version: string; devDependencies: Record<string, string> } = JSON.parse(
-  readFileSync(join(root, "package.json"), "utf8"),
-);
+type Manifest = { name: string; version: string; devDependencies: Record<string, string> };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+/** ui-react's package.json, as far as this script reads it. */
+function isManifest(value: unknown): value is Manifest {
+  if (!isRecord(value)) return false;
+  const dev = value["devDependencies"];
+  return (
+    typeof value["name"] === "string" &&
+    typeof value["version"] === "string" &&
+    isRecord(dev) &&
+    Object.values(dev).every((range) => typeof range === "string")
+  );
+}
+
+const manifest: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+if (!isManifest(manifest)) {
+  throw new Error("packages/ui-react/package.json has no name, version or devDependencies");
+}
+const pkg = manifest;
 
 if (!existsSync(join(root, "dist", "index.d.ts"))) {
   throw new Error("packages/ui-react/dist is missing: run `bunx moon run ui-react:build` first");

@@ -84,6 +84,9 @@ function subscribe(onChange: () => void): () => void {
 // cannot choose, so it is rendered only once the client knows the scheme.
 const never = (): (() => void) => () => {};
 
+/** The classes the schemes put on `<html>` when the app names none. */
+const DEFAULT_SCHEMES: ColourSchemeClasses = { light: "", dark: "dark" };
+
 /**
  * A sun/moon button that switches `<html>` between light and dark and remembers the choice. It shows the scheme you would switch to.
  * A click that lands on the system's own scheme forgets the stored choice, so the page follows the system again; a click away from it stores the choice.
@@ -102,7 +105,7 @@ const never = (): (() => void) => () => {};
  */
 export function ColourSchemeToggle({
   onChange,
-  schemes = { light: "", dark: "dark" },
+  schemes = DEFAULT_SCHEMES,
   defaultValue,
   store = true,
   size = "md",

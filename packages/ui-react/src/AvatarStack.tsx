@@ -86,16 +86,18 @@ export function AvatarStack({
     hidden.length > 0 ? `${names.join(", ")} and ${hidden.length} more` : names.join(", ");
   return (
     <span role="img" aria-label={label} className="inline-flex items-center" {...rest}>
-      {shown.map((person, index) => (
-        <AvatarMark
-          key={`${index}:${person.name}`}
-          name={person.name}
-          src={person.src}
-          size={size}
-          shape={shape}
-          ring={cx(RING, index > 0 && overlap)}
-        />
-      ))}
+      {shown
+        .map((person, place) => ({ person, place }))
+        .map(({ person, place }) => (
+          <AvatarMark
+            key={`${place}:${person.name}`}
+            name={person.name}
+            src={person.src}
+            size={size}
+            shape={shape}
+            ring={cx(RING, place > 0 && overlap)}
+          />
+        ))}
       {hidden.length > 0 && (
         <span
           aria-hidden="true"

@@ -11,6 +11,12 @@ import { Caption } from "./typography.js";
 /** One link in a `SiteFooter`'s row: its words, where it goes, and whether it opens a new tab. */
 export type SiteFooterLink = { label: string; href: string; external?: boolean | undefined };
 
+/** No links: no row of them. */
+const NO_LINKS: readonly SiteFooterLink[] = [];
+
+/** No fine print. */
+const NO_NOTES: readonly ReactNode[] = [];
+
 /**
  * The footer a site puts in `AppShell`'s `footer` slot: the site's mark linked home with a contact
  * line beside it, a row of the site's own links (Privacy, Terms, GitHub), then lines of fine print.
@@ -21,8 +27,8 @@ export function SiteFooter({
   brand,
   brandHref,
   brandLabel,
-  links = [],
-  notes = [],
+  links = NO_LINKS,
+  notes = NO_NOTES,
   children,
   ...rest
 }: {
@@ -67,9 +73,11 @@ export function SiteFooter({
           ))}
         </MetaList>
       )}
-      {notes.map((note, index) => (
-        <Caption key={index}>{note}</Caption>
-      ))}
+      {notes
+        .map((note, line) => ({ note, line }))
+        .map(({ note, line }) => (
+          <Caption key={line}>{note}</Caption>
+        ))}
     </Stack>
   );
 }

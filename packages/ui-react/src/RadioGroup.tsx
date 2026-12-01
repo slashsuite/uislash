@@ -1,4 +1,11 @@
-import { createContext, type ReactElement, type ReactNode, useContext, useId } from "react";
+import {
+  createContext,
+  type ReactElement,
+  type ReactNode,
+  useContext,
+  useId,
+  useMemo,
+} from "react";
 import {
   FieldError,
   Label,
@@ -99,6 +106,7 @@ export function RadioGroup({
   Passthrough): ReactElement {
   const { loading: waiting, owner } = useLoading(loading);
   const type = useFieldType();
+  const look = useMemo(() => ({ size, variant }), [size, variant]);
   return (
     <AriaRadioGroup
       {...definedProps(rest)}
@@ -113,7 +121,7 @@ export function RadioGroup({
       </Label>
       {/* react-aria's group drops `aria-busy` from its root's props, so the options carry the wait. */}
       <div {...busy(owner, waiting)} className="flex flex-col gap-2.5">
-        <RadioLook.Provider value={{ size, variant }}>
+        <RadioLook.Provider value={look}>
           <LoadingScope loading={waiting}>{children}</LoadingScope>
         </RadioLook.Provider>
         <BusyLabel owner={owner} loading={waiting} label={loadingLabel} />

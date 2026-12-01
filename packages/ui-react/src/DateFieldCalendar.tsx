@@ -1,5 +1,12 @@
 import type { CalendarDate } from "@internationalized/date";
-import { type ReactElement, type ReactNode, useCallback, useContext, useState } from "react";
+import {
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import {
   Button,
   DatePicker as AriaDatePicker,
@@ -76,11 +83,11 @@ function PickerInput({
   children: ReactNode;
 }): ReactElement {
   const field = useContext(DateFieldContext);
-  return (
-    <DateFieldContext.Provider value={{ ...field, isReadOnly: leaving, onBlur: onLeft }}>
-      {children}
-    </DateFieldContext.Provider>
+  const value = useMemo(
+    () => ({ ...field, isReadOnly: leaving, onBlur: onLeft }),
+    [field, leaving, onLeft],
   );
+  return <DateFieldContext.Provider value={value}>{children}</DateFieldContext.Provider>;
 }
 
 /**

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { isInaccessible } from "@testing-library/dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "./render.harness.js";
 import { TrendChart, type TrendSeries } from "./TrendChart.js";
 import { drawn, largest, runs, scaleMax } from "./trend.js";
@@ -85,14 +85,12 @@ describe("TrendChart", () => {
     ).toEqual(["Opened", "Closed"]);
     const body = within(table).getAllByRole("row").slice(1);
     expect(
-      body.map((row) => [
-        ...within(row)
+      body.map((row) =>
+        within(row)
           .getAllByRole("rowheader")
+          .concat(within(row).getAllByRole("cell"))
           .map((c) => c.textContent),
-        ...within(row)
-          .getAllByRole("cell")
-          .map((c) => c.textContent),
-      ]),
+      ),
     ).toEqual([
       ["W1", "3", "2"],
       ["W2", "", "5"],
@@ -122,5 +120,24 @@ describe("TrendChart", () => {
   it("draws no list for one series", () => {
     render(<TrendChart label="x" buckets={weeks(1)} series={one([1])} />);
     expect(screen.queryByRole("list")).toBeNull();
+  });
+
+  it("keeps two buckets of one name and two series of one label apart", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <TrendChart
+        label="Repeats"
+        buckets={["W1", "W1"]}
+        series={[
+          { label: "Closed", tone: "info", values: [1, 2] },
+          { label: "Closed", tone: "positive", values: [3, 4] },
+        ]}
+      />,
+    );
+    const table = screen.getByRole("table", { name: "Repeats" });
+    expect(within(table).getAllByRole("rowheader")).toHaveLength(2);
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(2);
+    expect(errors.mock.calls.some((call) => String(call[0]).includes("same key"))).toBe(false);
+    errors.mockRestore();
   });
 });

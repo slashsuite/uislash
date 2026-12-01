@@ -55,39 +55,41 @@ export function Stepper({
       aria-label={label}
       className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center"
     >
-      {steps.map((step, index) => {
-        const state = stateOf(index + 1, current);
-        return (
-          <li
-            key={index}
-            aria-current={state === "current" ? "step" : undefined}
-            className={cx("flex min-w-0 items-center gap-2", index < last && "sm:flex-1")}
-          >
-            <span
-              aria-hidden="true"
-              className={cx(
-                "flex size-7 shrink-0 items-center justify-center rounded-full border-2 font-medium tabular-nums",
-                MARKER[state],
-              )}
+      {steps
+        .map((step, index) => ({ step, index }))
+        .map(({ step, index }) => {
+          const state = stateOf(index + 1, current);
+          return (
+            <li
+              key={index}
+              aria-current={state === "current" ? "step" : undefined}
+              className={cx("flex min-w-0 items-center gap-2", index < last && "sm:flex-1")}
             >
-              {state === "done" ? <Icon name="check" size="sm" /> : index + 1}
-            </span>
-            <span className={LABEL[state]}>
-              {step}
-              {state === "done" && <span className="sr-only"> ({doneLabel})</span>}
-            </span>
-            {index < last && (
               <span
                 aria-hidden="true"
                 className={cx(
-                  "hidden h-0 min-w-4 flex-1 border-t-2 sm:block",
-                  state === "done" ? "border-violet-600" : "border-slate-300",
+                  "flex size-7 shrink-0 items-center justify-center rounded-full border-2 font-medium tabular-nums",
+                  MARKER[state],
                 )}
-              />
-            )}
-          </li>
-        );
-      })}
+              >
+                {state === "done" ? <Icon name="check" size="sm" /> : index + 1}
+              </span>
+              <span className={LABEL[state]}>
+                {step}
+                {state === "done" && <span className="sr-only"> ({doneLabel})</span>}
+              </span>
+              {index < last && (
+                <span
+                  aria-hidden="true"
+                  className={cx(
+                    "hidden h-0 min-w-4 flex-1 border-t-2 sm:block",
+                    state === "done" ? "border-violet-600" : "border-slate-300",
+                  )}
+                />
+              )}
+            </li>
+          );
+        })}
     </ol>
   );
 }

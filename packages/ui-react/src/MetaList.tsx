@@ -68,14 +68,16 @@ export function MetaList({
           mono && "font-mono",
         )}
       >
-        {items.map((child, index) => (
-          <li key={index} className="inline-flex items-center whitespace-nowrap">
-            <span aria-hidden="true" className={cx("inline-block text-center", slot.slot)}>
-              {separator !== "none" && <Caption as="span">{separator}</Caption>}
-            </span>
-            <LoadingScope loading={loading}>{child}</LoadingScope>
-          </li>
-        ))}
+        {items
+          .map((child, place) => ({ child, place }))
+          .map(({ child, place }) => (
+            <li key={place} className="inline-flex items-center whitespace-nowrap">
+              <span aria-hidden="true" className={cx("inline-block text-center", slot.slot)}>
+                {separator !== "none" && <Caption as="span">{separator}</Caption>}
+              </span>
+              <LoadingScope loading={loading}>{child}</LoadingScope>
+            </li>
+          ))}
         {owner && loading && (
           <li className="sr-only">
             <BusyLabel owner={owner} loading={loading} label={loadingLabel} />

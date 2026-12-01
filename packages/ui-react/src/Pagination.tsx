@@ -6,6 +6,9 @@ import { renderLink } from "./link.js";
 import type { Passthrough } from "./props.js";
 import { pillTabClass } from "./Tabs.js";
 
+/** "Page 2 of 4": the summary below `sm` when the app names none. */
+const pageOf: (at: number, count: number) => string = (at, count) => `Page ${at} of ${count}`;
+
 /** The most slots the number row holds, so it keeps one width as the page moves. */
 const SLOTS = 7;
 
@@ -75,7 +78,7 @@ export function Pagination({
   pageHref,
   previousLabel = "Previous",
   nextLabel = "Next",
-  pageLabel = (at, count) => `Page ${at} of ${count}`,
+  pageLabel = pageOf,
   ...rest
 }: {
   /** Names the `<nav>`. Two pagers on a page (above and below a list) each need their own. */
@@ -103,6 +106,8 @@ export function Pagination({
   if (pageCount <= 1) return null;
   const at = clamp(page, pageCount);
   const edge = { pageCount, pageHref, step };
+  // Each slot with its place in the row: a gap's key, since the row can hold two gaps.
+  const slots = pageWindow(at, pageCount).map((slot, place) => ({ slot, place }));
   return (
     <nav {...rest} aria-label={label}>
       <div className="flex items-center gap-1">
@@ -110,9 +115,9 @@ export function Pagination({
           {previousLabel}
         </Edge>
         <ol className="hidden items-center gap-1 sm:flex">
-          {pageWindow(at, pageCount).map((slot, index) =>
+          {slots.map(({ slot, place }) =>
             slot === "gap" ? (
-              <li key={`gap-${index}`} aria-hidden="true" className="px-1 text-sm text-slate-400">
+              <li key={`gap-${place}`} aria-hidden="true" className="px-1 text-sm text-slate-400">
                 …
               </li>
             ) : (

@@ -12,6 +12,13 @@ import { Input } from "./Input.js";
 import type { Size } from "./size.js";
 import { render, screen, user } from "./render.harness.js";
 
+/** Types "hi" into the textbox named `name` and gives back its value. */
+async function typed(name: string): Promise<string> {
+  const input = screen.getByRole<HTMLInputElement>("textbox", { name });
+  await user().type(input, "hi");
+  return input.value;
+}
+
 /** Prints what a part inside reads, so the test asserts the value, not a class. */
 function Probe({ own }: { own?: Size }) {
   return (
@@ -104,11 +111,8 @@ describe("density", () => {
         <Input aria-label="Default" />
       </>,
     );
-    for (const name of ["Compact", "Default"]) {
-      const input = screen.getByRole<HTMLInputElement>("textbox", { name });
-      await user().type(input, "hi");
-      expect(input.value).toBe("hi");
-    }
+    expect(await typed("Compact")).toBe("hi");
+    expect(await typed("Default")).toBe("hi");
   });
 
   it("a Button with no size in a sized container renders", () => {

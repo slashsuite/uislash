@@ -201,7 +201,7 @@ function routeLayout(g: FlowGraph, { ids, groups, kept }: Laid, across: boolean)
   return {
     width: Math.ceil(grown.x),
     height: Math.ceil(grown.y),
-    nodes: [...ids].map((id) => ({ id, ...place(raw(id)) })),
+    nodes: [...ids].map((id) => Object.assign({ id }, place(raw(id)))),
     groups: groups.map((name) => ({ name, ...place(raw(groupKey(name))) })),
     edges: routes.map(({ e, index }, i) => {
       const points = (lines[i] ?? []).map((p) => {

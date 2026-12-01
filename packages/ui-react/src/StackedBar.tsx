@@ -97,15 +97,20 @@ export function Legend({
           <BusyLabel owner={owner} loading={waiting} label={loadingLabel} />
         </li>
       )}
-      {items.map((item) => (
-        <li key={item.label} className="flex items-center gap-1.5">
-          <span aria-hidden="true" className={cx("size-2.5 shrink-0 rounded-full", SWATCH(item))} />
-          <span>{item.label}</span>
-          {item.detail !== undefined && (
-            <span className="tabular-nums text-slate-500">{item.detail}</span>
-          )}
-        </li>
-      ))}
+      {items
+        .map((item, place) => ({ item, place }))
+        .map(({ item, place }) => (
+          <li key={`${place}:${item.label}`} className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={cx("size-2.5 shrink-0 rounded-full", SWATCH(item))}
+            />
+            <span>{item.label}</span>
+            {item.detail !== undefined && (
+              <span className="tabular-nums text-slate-500">{item.detail}</span>
+            )}
+          </li>
+        ))}
     </ul>
   );
 }

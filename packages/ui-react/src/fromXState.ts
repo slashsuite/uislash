@@ -184,12 +184,11 @@ export function fromXState(
         return to
           .map((t) => targetState(t, from, ids))
           .filter((t) => t !== from && keys.has(t))
-          .map((t): StateMachineTransition => ({
-            from,
-            to: t,
-            event: name,
-            ...(actor === undefined ? {} : { actor }),
-          }));
+          .map((t): StateMachineTransition => {
+            const move: StateMachineTransition = { from, to: t, event: name };
+            if (actor !== undefined) move.actor = actor;
+            return move;
+          });
       }),
     ),
   );

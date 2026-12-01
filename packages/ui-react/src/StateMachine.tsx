@@ -66,6 +66,9 @@ export type StateMachineItem = {
   href?: string | undefined;
 };
 
+/** No items: every state empty. */
+const NO_ITEMS: readonly StateMachineItem[] = [];
+
 /** Each kind's box tone, and the tag that says it in words. */
 const KIND_TONE: Record<StateMachineKind, ViewTone> = {
   initial: "neutral",
@@ -233,7 +236,7 @@ export function StateMachine({
   label,
   states,
   transitions,
-  items = [],
+  items = NO_ITEMS,
   active,
   roleTones: pinned,
   loading,

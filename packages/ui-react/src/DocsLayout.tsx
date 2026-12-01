@@ -20,6 +20,9 @@ export type DocsNavGroup = { title?: string | undefined; items: SwitchLink[] };
 /** One entry of "On this page": a heading's id, its text and its level. */
 export type DocsHeading = { id: string; label: string; level: 2 | 3 };
 
+/** No headings: no "On this page" list. */
+const NO_CONTENTS: DocsHeading[] = [];
+
 /** The page before or after this one in reading order. */
 export type DocsNeighbour = { label: string; href: string };
 
@@ -176,7 +179,7 @@ export function DocsLayout({
   title,
   description,
   breadcrumbs,
-  contents = [],
+  contents = NO_CONTENTS,
   current,
   contentsLabel = "On this page",
   previous,

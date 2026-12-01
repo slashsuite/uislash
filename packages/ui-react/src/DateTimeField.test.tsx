@@ -21,10 +21,18 @@ function inForm(field: ReactElement) {
   return render(<form aria-label="Booking">{field}</form>);
 }
 
+/** Types each of `keys` in turn, each after the one before it has landed. */
+async function press(u: ReturnType<typeof user>, keys: readonly string[]): Promise<void> {
+  const [key, ...rest] = keys;
+  if (key === undefined) return;
+  await u.keyboard(key);
+  await press(u, rest);
+}
+
 async function typeAll(...keys: string[]) {
   const u = user();
   await u.click(segment(0));
-  for (const key of keys) await u.keyboard(key);
+  await press(u, keys);
   return u;
 }
 

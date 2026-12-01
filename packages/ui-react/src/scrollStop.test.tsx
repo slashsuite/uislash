@@ -42,16 +42,23 @@ function summaryHidden() {
   };
 }
 
+/** The stops from the focused one on, pressing Tab after each, until focus leaves the page or `left` runs out. */
+async function stopsFrom(
+  person: ReturnType<typeof user>,
+  left: number,
+  stops: HTMLElement[],
+): Promise<HTMLElement[]> {
+  if (left === 0 || document.activeElement === document.body) return stops;
+  if (document.activeElement instanceof HTMLElement) stops.push(document.activeElement);
+  await person.tab();
+  return stopsFrom(person, left - 1, stops);
+}
+
 /** Every element a person reaches by pressing Tab from the top of the page, in order. */
 async function tabStops(): Promise<HTMLElement[]> {
   const person = user();
-  const stops: HTMLElement[] = [];
   await person.tab();
-  for (let n = 0; n < 20 && document.activeElement !== document.body; n += 1) {
-    if (document.activeElement instanceof HTMLElement) stops.push(document.activeElement);
-    await person.tab();
-  }
-  return stops;
+  return stopsFrom(person, 20, []);
 }
 
 /** The tab stops that hold `text`: the aside's scroller, when it takes a stop. */
