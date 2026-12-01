@@ -8,23 +8,33 @@ import { expect, test } from "@playwright/test";
 const ERROR = "Could not create the flag: the key is taken.";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/iframe.html?id=feedback-dialog--do-form&viewMode=story");
-  await page.getByRole("button", { name: "New flag" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await test.step("open the dialog", async () => {
+    await page.goto("/iframe.html?id=feedback-dialog--do-form&viewMode=story");
+    await page.getByRole("button", { name: "New flag" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
 });
 
 test("Enter in a field submits the form and shows its error in the dialog", async ({ page }) => {
   const modal = page.getByRole("dialog");
-  await expect(modal.getByRole("alert")).toHaveCount(0);
-  await modal.getByLabel("Key").fill("beta-checkout");
-  await modal.getByLabel("Key").press("Enter");
-  await expect(modal.getByRole("alert")).toHaveText(ERROR);
-  await expect(modal).toBeVisible();
+  await test.step("fill the key and press Enter", async () => {
+    await expect(modal.getByRole("alert")).toHaveCount(0);
+    await modal.getByLabel("Key").fill("beta-checkout");
+    await modal.getByLabel("Key").press("Enter");
+  });
+  await test.step("the error shows in the dialog, which stays open", async () => {
+    await expect(modal.getByRole("alert")).toHaveText(ERROR);
+    await expect(modal).toBeVisible();
+  });
 });
 
 test("the footer's submit button submits the form", async ({ page }) => {
   const modal = page.getByRole("dialog");
-  await modal.getByRole("button", { name: "Create" }).click();
-  await expect(modal.getByRole("alert")).toHaveText(ERROR);
-  await expect(modal).toBeVisible();
+  await test.step("click Create", async () => {
+    await modal.getByRole("button", { name: "Create" }).click();
+  });
+  await test.step("the error shows in the dialog, which stays open", async () => {
+    await expect(modal.getByRole("alert")).toHaveText(ERROR);
+    await expect(modal).toBeVisible();
+  });
 });

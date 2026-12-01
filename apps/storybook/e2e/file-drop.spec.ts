@@ -28,42 +28,63 @@ for (const [where, position] of [
   ["its centre", undefined],
   ["a corner of its padding", { x: 3, y: 3 }],
 ] as const) {
-  test(`a click at ${where} lands on the input, whose chooser takes the file the zone then names`, async ({
-    page,
-  }) => {
-    await page.goto(story);
-    // The zone is the label: the prompt is its text. A file input has no role, so it is found by that name.
-    const zone = page.getByText(prompt, { exact: true });
-    const input = page.getByLabel(prompt, { exact: true });
-    await expect(input).toHaveAttribute("type", "file");
-    await recordClicks(page);
-
+  /** Clicks the zone at `where` and returns the chooser it opened. */
+  const clickZone = async (page: Page) => {
     const chooser = page.waitForEvent("filechooser");
-    await zone.click(position === undefined ? {} : { position });
-    const picked = await chooser;
-    expect(await clicks(page)).toEqual(["input"]);
-    expect(picked.isMultiple()).toBe(false);
+    await page.getByText(prompt, { exact: true }).click(position === undefined ? {} : { position });
+    return chooser;
+  };
 
-    await picked.setFiles({
-      name: "statement.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("a,b"),
+  test(`a click at ${where} lands on the input`, async ({ page }) => {
+    await test.step("open the story and listen for clicks", async () => {
+      await page.goto(story);
+      // The zone is the label: the prompt is its text. A file input has no role, so it is found by that name.
+      const input = page.getByLabel(prompt, { exact: true });
+      await expect(input).toHaveAttribute("type", "file");
+      await recordClicks(page);
     });
-    await expect(page.getByText("statement.csv", { exact: true })).toBeVisible();
-    const files = page
-      .getByLabel("statement.csv", { exact: true })
-      .evaluate((el) =>
-        el instanceof HTMLInputElement ? [...(el.files ?? [])].map((f) => f.name) : [],
-      );
-    expect(await files).toEqual(["statement.csv"]);
+    const picked = await test.step(`click the zone at ${where}`, async () => clickZone(page));
+    await test.step("the click landed on the input, which opened a single-file chooser", async () => {
+      expect(await clicks(page)).toEqual(["input"]);
+      expect(picked.isMultiple()).toBe(false);
+    });
+  });
+
+  test(`a file chosen after a click at ${where} is named in the zone`, async ({ page }) => {
+    await test.step("open the story", async () => {
+      await page.goto(story);
+    });
+    const picked = await test.step(`click the zone at ${where}`, async () => clickZone(page));
+    await test.step("choose a file", async () => {
+      await picked.setFiles({
+        name: "statement.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from("a,b"),
+      });
+    });
+    await test.step("the zone names the file and the input holds it", async () => {
+      await expect(page.getByText("statement.csv", { exact: true })).toBeVisible();
+      const files = page
+        .getByLabel("statement.csv", { exact: true })
+        .evaluate((el) =>
+          el instanceof HTMLInputElement ? [...(el.files ?? [])].map((f) => f.name) : [],
+        );
+      expect(await files).toEqual(["statement.csv"]);
+    });
   });
 }
 
 test("files set on the zone's input show their name in the zone", async ({ page }) => {
-  await page.goto(story);
-  await page
-    .getByLabel(prompt, { exact: true })
-    .setInputFiles({ name: "march.csv", mimeType: "text/csv", buffer: Buffer.from("a,b") });
-  await expect(page.getByText("march.csv", { exact: true })).toBeVisible();
-  await expect(page.getByText(prompt, { exact: true })).toBeHidden();
+  await test.step("open the story", async () => {
+    await page.goto(story);
+  });
+  await test.step("set a file on the input", async () => {
+    await page
+      .getByLabel(prompt, { exact: true })
+      .setInputFiles({ name: "march.csv", mimeType: "text/csv", buffer: Buffer.from("a,b") });
+  });
+  await test.step("the zone shows the file's name in place of the prompt", async () => {
+    await expect(page.getByText("march.csv", { exact: true })).toBeVisible();
+    await expect(page.getByText(prompt, { exact: true })).toBeHidden();
+  });
 });

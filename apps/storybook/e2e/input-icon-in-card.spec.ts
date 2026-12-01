@@ -20,24 +20,34 @@ const icons = (page: Page) =>
   page.getByRole("article", { name: "Filter stores" }).getByRole("img", { includeHidden: true });
 
 test("a click on an Input's icon in a Card focuses the field", async ({ page }) => {
-  await page.goto(story);
-  await expect(icons(page)).toHaveCount(4);
+  await test.step("open the story", async () => {
+    await page.goto(story);
+    await expect(icons(page)).toHaveCount(4);
+  });
   for (const [i, field] of fields(page).entries()) {
-    const icon = icons(page).nth(i);
-    await expect(icon).toBeVisible();
-    // A real mouse click at the icon's centre; `force` skips Playwright's check that the icon is
-    // the topmost element there, since the field under it is meant to take the click.
-    await icon.click({ force: true });
-    await expect(field).toBeFocused();
+    await test.step(`click icon ${i + 1} and its field has focus`, async () => {
+      const icon = icons(page).nth(i);
+      await expect(icon).toBeVisible();
+      // A real mouse click at the icon's centre; `force` skips Playwright's check that the icon is
+      // the topmost element there, since the field under it is meant to take the click.
+      await icon.click({ force: true });
+      await expect(field).toBeFocused();
+    });
   }
 });
 
 test("the clear button in a Card takes a real click and clears the field", async ({ page }) => {
-  await page.goto(story);
   const clear = page.getByRole("button", { name: "Clear search" });
-  await expect(clear).toBeVisible();
-  // No `force`: Playwright clicks only once the button is the topmost element at its centre.
-  await clear.click();
-  await expect(page.getByLabel("Search, filled")).toHaveValue("");
-  await expect(page.getByLabel("Search, filled")).toBeFocused();
+  await test.step("open the story", async () => {
+    await page.goto(story);
+    await expect(clear).toBeVisible();
+  });
+  await test.step("click the clear button", async () => {
+    // No `force`: Playwright clicks only once the button is the topmost element at its centre.
+    await clear.click();
+  });
+  await test.step("the field is empty and has focus", async () => {
+    await expect(page.getByLabel("Search, filled")).toHaveValue("");
+    await expect(page.getByLabel("Search, filled")).toBeFocused();
+  });
 });

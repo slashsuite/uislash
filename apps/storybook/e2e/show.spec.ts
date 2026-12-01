@@ -13,8 +13,11 @@ const builds = async (page: Page, width: number) => {
 
 for (const width of [768, 1280]) {
   test(`at ${width}px the builds table shows from sm and the rows are hidden`, async ({ page }) => {
-    const { table, rows } = await builds(page, width);
-    await expect(table).toBeVisible();
-    await expect(rows).toBeHidden();
+    const { table, rows } = await test.step(`open the story at ${width}px`, async () =>
+      builds(page, width));
+    await test.step("the table shows and the rows are hidden", async () => {
+      await expect(table).toBeVisible();
+      await expect(rows).toBeHidden();
+    });
   });
 }

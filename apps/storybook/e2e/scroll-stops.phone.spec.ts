@@ -16,22 +16,40 @@ const rail = (page: Page) => page.getByRole("complementary", { name: "All sectio
 const column = (page: Page) => rail(page).getByRole("group");
 
 test.describe("a SidebarLayout with railLabel folds its column on a phone", () => {
-  test("it is closed and the summary shows", async ({ page }) => {
-    await page.goto(storyUrl("page-layouts-sidebarlayout--long-rail"));
-    await expect(column(page)).toHaveJSProperty("open", false);
-    await expect(rail(page).getByText("All sections")).toBeVisible();
-    await expect(rail(page).getByRole("link").first()).toBeHidden();
+  test("it is closed", async ({ page }) => {
+    await test.step("open the story", async () => {
+      await page.goto(storyUrl("page-layouts-sidebarlayout--long-rail"));
+    });
+    await test.step("the column is closed and its links hidden", async () => {
+      await expect(column(page)).toHaveJSProperty("open", false);
+      await expect(rail(page).getByRole("link").first()).toBeHidden();
+    });
+  });
+
+  test("the summary shows", async ({ page }) => {
+    await test.step("open the story", async () => {
+      await page.goto(storyUrl("page-layouts-sidebarlayout--long-rail"));
+    });
+    await test.step("the summary is visible", async () => {
+      await expect(rail(page).getByText("All sections")).toBeVisible();
+    });
   });
 
   test("resizing across md follows, both ways", async ({ page }) => {
     const phone = phoneSize(page);
-    await page.goto(storyUrl("page-layouts-sidebarlayout--long-rail"));
-    await expect(column(page)).toHaveJSProperty("open", false);
-    await page.setViewportSize({ width: 1280, height: phone.height });
-    await expect(column(page)).toHaveJSProperty("open", true);
-    await expect(rail(page).getByRole("link", { name: "Section 1", exact: true })).toBeVisible();
-    await page.setViewportSize(phone);
-    await expect(column(page)).toHaveJSProperty("open", false);
-    await expect(rail(page).getByText("All sections")).toBeVisible();
+    await test.step("open the story", async () => {
+      await page.goto(storyUrl("page-layouts-sidebarlayout--long-rail"));
+      await expect(column(page)).toHaveJSProperty("open", false);
+    });
+    await test.step("widen past md and the column opens", async () => {
+      await page.setViewportSize({ width: 1280, height: phone.height });
+      await expect(column(page)).toHaveJSProperty("open", true);
+      await expect(rail(page).getByRole("link", { name: "Section 1", exact: true })).toBeVisible();
+    });
+    await test.step("narrow back to the phone and the column folds", async () => {
+      await page.setViewportSize(phone);
+      await expect(column(page)).toHaveJSProperty("open", false);
+      await expect(rail(page).getByText("All sections")).toBeVisible();
+    });
   });
 });

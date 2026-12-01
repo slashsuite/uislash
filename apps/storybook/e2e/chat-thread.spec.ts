@@ -32,29 +32,34 @@ async function addMessage(page: Page, count: number) {
 test("a ChatThread sticks to the bottom until the reader scrolls up, and again once they scroll back", async ({
   page,
 }) => {
-  await page.goto(STORY);
   const box = thread(page);
-  await expect(box).toBeVisible();
-  await settle(page);
-  expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight), "the box overflows").toBe(
-    true,
-  );
+  await test.step("open the story", async () => {
+    await page.goto(STORY);
+    await expect(box).toBeVisible();
+    await settle(page);
+    expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight), "the box overflows").toBe(
+      true,
+    );
+  });
 
-  // It starts at the bottom, and a new message keeps it there.
-  expect(await distanceFromBottom(box)).toBeLessThanOrEqual(1);
-  const before = await box.evaluate((el) => el.scrollTop);
-  await addMessage(page, 21);
-  expect(await distanceFromBottom(box)).toBeLessThanOrEqual(1);
-  expect(await box.evaluate((el) => el.scrollTop)).toBeGreaterThan(before);
+  await test.step("it starts at the bottom, and a new message keeps it there", async () => {
+    expect(await distanceFromBottom(box)).toBeLessThanOrEqual(1);
+    const before = await box.evaluate((el) => el.scrollTop);
+    await addMessage(page, 21);
+    expect(await distanceFromBottom(box)).toBeLessThanOrEqual(1);
+    expect(await box.evaluate((el) => el.scrollTop)).toBeGreaterThan(before);
+  });
 
-  // Scrolled up, a new message leaves the reader exactly where they were.
-  await scrollBox(page, box, 100);
-  await addMessage(page, 22);
-  expect(await box.evaluate((el) => el.scrollTop)).toBe(100);
-  expect(await distanceFromBottom(box)).toBeGreaterThan(32);
+  await test.step("scrolled up, a new message leaves the reader where they were", async () => {
+    await scrollBox(page, box, 100);
+    await addMessage(page, 22);
+    expect(await box.evaluate((el) => el.scrollTop)).toBe(100);
+    expect(await distanceFromBottom(box)).toBeGreaterThan(32);
+  });
 
-  // Scrolled back down, it follows again.
-  await scrollBox(page, box, "bottom");
-  await addMessage(page, 23);
-  expect(await distanceFromBottom(box)).toBeLessThanOrEqual(1);
+  await test.step("scrolled back down, it follows again", async () => {
+    await scrollBox(page, box, "bottom");
+    await addMessage(page, 23);
+    expect(await distanceFromBottom(box)).toBeLessThanOrEqual(1);
+  });
 });

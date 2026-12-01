@@ -269,6 +269,46 @@ describe("slopRules: a component's classes", () => {
   });
 });
 
+describe("slopRules: the Storybook e2e leaves the look to the visual shot", () => {
+  const sb = "@slashsuite/storybook";
+  const style = "const c = await el.evaluate((n) => getComputedStyle(n).color);";
+  const look = "an e2e that measures or reads styles checks the look";
+
+  it("refuses getComputedStyle, getBoundingClientRect and boundingBox( with no look-ok", () => {
+    expect(slopRules("e2e/a.spec.ts", style, sb)).toEqual([
+      expect.stringContaining(`e2e/a.spec.ts:1: ${look}`),
+    ]);
+    expect(slopRules("e2e/a.spec.ts", "el.getBoundingClientRect();", sb)).toHaveLength(1);
+    expect(slopRules("e2e/a.spec.ts", "await card.boundingBox();", sb)).toHaveLength(1);
+  });
+
+  it("allows the line with a look-ok reason, and only that line", () => {
+    expect(slopRules("e2e/a.spec.ts", `${style} // look-ok: x`, sb)).toEqual([]);
+    expect(slopRules("e2e/a.spec.ts", `// look-ok: x\n${style}`, sb)).toHaveLength(1);
+    expect(slopRules("e2e/a.spec.ts", `${style} // look-ok:`, sb)).toHaveLength(1);
+  });
+
+  it("refuses themeFiles in a spec, an import split over lines included, and allows it in reference-theme.ts", () => {
+    const line = 'import { themeFiles } from "@slashsuite/themes-shared/files";';
+    expect(slopRules("e2e/a.spec.ts", line, sb)).toEqual([
+      "e2e/a.spec.ts:1: an e2e that uses themeFiles; take the theme from e2e/reference-theme.ts",
+    ]);
+    expect(slopRules("e2e/reference-theme.ts", line, sb)).toEqual([]);
+    const split = 'import {\n  themeFiles,\n  themeIds,\n} from "@slashsuite/themes-shared/files";';
+    expect(slopRules("e2e/a.spec.ts", split, sb)).toEqual([
+      expect.stringContaining("e2e/a.spec.ts:2: an e2e that uses themeFiles"),
+    ]);
+  });
+
+  it("does not touch the same line outside apps/storybook/e2e", () => {
+    const line = 'import { themeFiles } from "@slashsuite/themes-shared/files";';
+    expect(slopRules("src/Overview.tsx", style, sb)).toEqual([]);
+    expect(slopRules("src/Overview.tsx", line, sb)).toEqual([]);
+    expect(slopRules("e2e/a.spec.ts", style, "@slashsuite/hack-cove-site")).toEqual([]);
+    expect(slopRules("e2e/a.spec.ts", line, "x")).toEqual([]);
+  });
+});
+
 describe("slopRules: both npm scopes name the component package", () => {
   it("applies the docs-prose rule under @hackcove/ui-react and under @slashsuite/ui-react", () => {
     for (const name of ["@hackcove/ui-react", "@slashsuite/ui-react"]) {

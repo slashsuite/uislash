@@ -10,7 +10,7 @@ async function tabTo(page: Page, name: string, max = 40): Promise<void> {
   const link = page.getByRole("link", { name, exact: true });
   for (let i = 0; i < max; i += 1) {
     await page.keyboard.press("Tab");
-    if (await link.evaluate((el) => el === document.activeElement)) return;
+    if (await link.evaluate((el) => el.matches(":focus"))) return;
   }
   throw new Error(`Tab never reached the link "${name}"`);
 }
@@ -21,18 +21,35 @@ const cases = [
 ];
 
 for (const { story, title, last } of cases) {
-  test(`${story}: tabbing to the last link scrolls the body and the title stays put`, async ({
-    page,
-  }) => {
-    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+  test(`${story}: tabbing to the last link scrolls the body`, async ({ page }) => {
     const card = page.getByRole("article", { name: title });
-    await expect(card).toBeVisible();
     const link = card.getByRole("link", { name: last, exact: true });
-    // Below the box's bottom edge before the body scrolls.
-    await expect(link).not.toBeInViewport();
-    await tabTo(page, last);
-    await expect(link).toBeFocused();
-    await expect(link).toBeInViewport();
-    await expect(card.getByRole("heading", { name: title })).toBeInViewport();
+    await test.step("open the story", async () => {
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await expect(card).toBeVisible();
+      // Below the box's bottom edge before the body scrolls.
+      await expect(link).not.toBeInViewport();
+    });
+    await test.step("tab to the last link", async () => {
+      await tabTo(page, last);
+    });
+    await test.step("the link has focus and is in view", async () => {
+      await expect(link).toBeFocused();
+      await expect(link).toBeInViewport();
+    });
+  });
+
+  test(`${story}: the title stays put when tabbing to the last link`, async ({ page }) => {
+    const card = page.getByRole("article", { name: title });
+    await test.step("open the story", async () => {
+      await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+      await expect(card).toBeVisible();
+    });
+    await test.step("tab to the last link", async () => {
+      await tabTo(page, last);
+    });
+    await test.step("the title is still in view", async () => {
+      await expect(card.getByRole("heading", { name: title })).toBeInViewport();
+    });
   });
 }

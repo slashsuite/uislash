@@ -12,20 +12,33 @@ const open = async (page: Page, width: number) => {
   };
 };
 
-test("at 768px a SideColumn with fold folds the aside below lg, and its summary opens it", async ({
-  page,
-}) => {
-  const { summary, button } = await open(page, 768);
-  await expect(summary).toBeVisible();
-  await expect(button).toBeHidden();
-  await summary.click();
-  await expect(button).toBeVisible();
+test("at 768px a SideColumn with fold folds the aside below lg", async ({ page }) => {
+  const { summary, button } = await test.step("open the story at 768px", async () =>
+    open(page, 768));
+  await test.step("the summary shows and the aside is folded", async () => {
+    await expect(summary).toBeVisible();
+    await expect(button).toBeHidden();
+  });
+});
+
+test("at 768px a SideColumn with fold: its summary opens the aside", async ({ page }) => {
+  const { summary, button } = await test.step("open the story at 768px", async () =>
+    open(page, 768));
+  await test.step("click the summary", async () => {
+    await summary.click();
+  });
+  await test.step("the aside shows", async () => {
+    await expect(button).toBeVisible();
+  });
 });
 
 test("at 1280px a SideColumn with fold shows the aside from lg, with no summary", async ({
   page,
 }) => {
-  const { summary, button } = await open(page, 1280);
-  await expect(summary).toBeHidden();
-  await expect(button).toBeVisible();
+  const { summary, button } = await test.step("open the story at 1280px", async () =>
+    open(page, 1280));
+  await test.step("the aside shows with no summary", async () => {
+    await expect(summary).toBeHidden();
+    await expect(button).toBeVisible();
+  });
 });

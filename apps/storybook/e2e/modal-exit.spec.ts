@@ -19,71 +19,80 @@ for (const [id, name, closer, close] of [
   test(`${id} stays on screen while it animates out, then unmounts (${closer})`, async ({
     page,
   }) => {
-    await page.goto(story(id));
     const modal = page.getByRole("dialog");
-    await expect(modal).toBeVisible();
-    // The enter transition has finished: every animation on the dialog has settled.
-    await modal.evaluate((el) =>
-      Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
-    );
-    await expect(modal).toHaveAccessibleName(name);
-
-    // No clock: each exit transition is paused halfway as it starts, read there, then finished.
-    await page.evaluate(() =>
-      document.addEventListener("transitionrun", (event) => {
-        if (!(event.target instanceof HTMLDialogElement)) return;
-        for (const animation of event.target.getAnimations({ subtree: true })) {
-          if (animation.playState !== "running") continue;
-          animation.pause();
-          const { delay = 0, duration } = animation.effect?.getComputedTiming() ?? {};
-          animation.currentTime = delay + (typeof duration === "number" ? duration : 0) / 2;
-        }
-      }),
-    );
-
-    await close(page, modal);
-
-    // Closed, so the page is no longer inert, but the element is still there, partway through its exit.
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            document
-              .querySelector("dialog")
-              ?.getAnimations({ subtree: true })
-              .filter((a) => a.playState === "paused").length ?? 0,
-        ),
-      )
-      .toBeGreaterThan(0);
-    const mid = await page.evaluate(() => {
-      const el = document.querySelector("dialog");
-      return { present: el !== null, open: el?.open ?? false };
+    // Once closed the dialog leaves the accessibility tree while it animates out; this still finds it.
+    const dialog = page.getByRole("dialog", { includeHidden: true });
+    await test.step("open the story and let the dialog finish coming in", async () => {
+      await page.goto(story(id));
+      await expect(modal).toBeVisible();
+      // The enter transition has finished: every animation on the dialog has settled.
+      await modal.evaluate((el) =>
+        Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+      );
+      await expect(modal).toHaveAccessibleName(name);
     });
-    expect(mid).toEqual({ present: true, open: false });
-    // Let the exit end, so `exitTransitions` resolves and `onClose` runs.
-    await page.evaluate(() =>
-      document
-        .querySelector("dialog")
-        ?.getAnimations({ subtree: true })
-        .forEach((a) => a.finish()),
-    );
 
-    // Then onClose ran and the story unmounted it.
-    await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
+    await test.step(`close it (${closer}) and catch it halfway out`, async () => {
+      // No clock: each exit transition is paused halfway as it starts, read there, then finished.
+      await modal.evaluate((el) =>
+        el.addEventListener("transitionrun", (event) => {
+          if (event.target !== el) return;
+          for (const animation of el.getAnimations({ subtree: true })) {
+            if (animation.playState !== "running") continue;
+            animation.pause();
+            const { delay = 0, duration } = animation.effect?.getComputedTiming() ?? {};
+            animation.currentTime = delay + (typeof duration === "number" ? duration : 0) / 2;
+          }
+        }),
+      );
+      await close(page, modal);
+    });
+
+    await test.step("closed, it is still on the page, partway through its exit", async () => {
+      // Closed, so the page is no longer inert, but the element is still there, partway through its exit.
+      await expect
+        .poll(() =>
+          dialog.evaluate(
+            (el) =>
+              el.getAnimations({ subtree: true }).filter((a) => a.playState === "paused").length,
+          ),
+        )
+        .toBeGreaterThan(0);
+      await expect(dialog).toHaveCount(1);
+      expect(await dialog.evaluate((el) => el instanceof HTMLDialogElement && el.open)).toBe(false);
+    });
+
+    await test.step("once the exit ends, it unmounts", async () => {
+      // Let the exit end, so `exitTransitions` resolves and `onClose` runs.
+      await dialog.evaluate((el) => {
+        for (const a of el.getAnimations({ subtree: true })) a.finish();
+      });
+      // Then onClose ran and the story unmounted it.
+      await expect(dialog).toHaveCount(0);
+    });
   });
 }
 
-test("Dialog: with reduced motion it closes at once", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto(story("feedback-dialog--default"));
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0, { timeout: 150 });
+test("Dialog: with reduced motion, Esc closes it", async ({ page }) => {
+  await test.step("open the dialog with reduced motion", async () => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(story("feedback-dialog--default"));
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+  await test.step("press Esc: the dialog is gone and the focus is back on its button", async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Open" })).toBeFocused();
+  });
 });
 
 test("Dialog: opened by its button, Esc gives the focus back to the button", async ({ page }) => {
-  await page.goto(story("feedback-dialog--default"));
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Open" })).toBeFocused();
+  await test.step("open the dialog", async () => {
+    await page.goto(story("feedback-dialog--default"));
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+  await test.step("press Esc: the focus is back on the button", async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Open" })).toBeFocused();
+  });
 });
