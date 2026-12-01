@@ -48,8 +48,10 @@ export async function post(
   const oldSummary = mineOf(
     await call(target, "GET", `/issues/${target.pr}/comments?per_page=100`),
   );
-  for (const { id } of oldInline) await call(target, "DELETE", `/pulls/comments/${id}`);
-  for (const { id } of oldSummary) await call(target, "DELETE", `/issues/comments/${id}`);
+  await Promise.all([
+    ...oldInline.map(({ id }) => call(target, "DELETE", `/pulls/comments/${id}`)),
+    ...oldSummary.map(({ id }) => call(target, "DELETE", `/issues/comments/${id}`)),
+  ]);
   let loose = placed.loose;
   if (placed.inline.length > 0) {
     try {
