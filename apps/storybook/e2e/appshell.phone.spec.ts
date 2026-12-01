@@ -17,7 +17,7 @@ const stories = [
   { id: "layout-appshell--phone-menu", links: 7 + 6 },
   { id: "layout-appshell--header-slots", links: 7 },
   // Its menuControls sit below the nav in the menu; the links are the nav's.
-  { id: "layout-appshell--menu-controls", links: 7 },
+  { id: "layout-appshell--menu-controls", links: 4 },
   // Its controls overflow the row; the Menu stays on screen beside them.
   { id: "layout-appshell--crowded-controls", links: 7 },
 ];

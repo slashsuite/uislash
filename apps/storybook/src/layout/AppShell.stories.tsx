@@ -193,11 +193,13 @@ const environmentPicker = pick("Environment", [
  * `menuControls`: pickers and actions that do not fit a phone row. From `md` the two Selects and
  * Sign out sit at the row's end, before `controls` (the theme toggle); below `md` they are at the
  * foot of the Menu, after the nav. They are rendered once, so a picker keeps its value at every width. Pick
- * Phone (375) in the viewport toolbar and open the Menu.
+ * Phone (375) in the viewport toolbar and open the Menu. Its nav is four links, so the row fits the
+ * header's Container in any theme's fallback font, which the e2e relies on.
  */
 export const MenuControls: S = {
   render: () => (
     <DemoShell
+      navLabels={["Overview", "Builds", "Reviews", "Settings"]}
       controls={<ColourSchemeToggle />}
       menuControls={
         <>
