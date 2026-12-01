@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { referenceTheme } from "./reference-theme.js";
 
-const storyUrl = (id: string) => `/iframe.html?id=${id}&viewMode=story&globals=theme:default`;
+const storyUrl = (id: string) =>
+  `/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`;
 
 for (const [id, what] of [
   ["page-layouts-sidebarlayout--tall-rail", "rail"],

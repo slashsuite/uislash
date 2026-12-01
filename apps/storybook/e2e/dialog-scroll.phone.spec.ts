@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
+import { referenceTheme } from "./reference-theme.js";
 
 /**
  * On a phone, a windowed Dialog is capped to the screen and scrolls its body, so a tall one keeps its
  * title and its footer on screen.
  */
 const open = async (page: Page, id: string) => {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`);
   const modal = page.getByRole("dialog");
   await expect(modal).toBeVisible();
   // The slide-in has finished: every animation on the dialog has settled, so it is where it will stay.

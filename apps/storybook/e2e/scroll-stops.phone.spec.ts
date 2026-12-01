@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { referenceTheme } from "./reference-theme.js";
 
-const storyUrl = (id: string) => `/iframe.html?id=${id}&viewMode=story&globals=theme:default`;
+const storyUrl = (id: string) =>
+  `/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`;
 
 /** The phone project's viewport, put back after a test widens the page. */
 const phoneSize = (page: Page) => {

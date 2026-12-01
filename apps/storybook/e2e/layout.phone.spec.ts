@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { referenceTheme } from "./reference-theme.js";
 
 /** On a phone: the rail folds behind its summary, and the page never scrolls sideways. */
-const storyUrl = (id: string) => `/iframe.html?id=${id}&viewMode=story&globals=theme:default`;
+const storyUrl = (id: string) =>
+  `/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`;
 
 test("a SidebarLayout with railLabel folds the rail behind its summary, which opens it", async ({
   page,

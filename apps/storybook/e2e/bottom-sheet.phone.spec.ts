@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { referenceTheme } from "./reference-theme.js";
 
 /**
  * BottomSheet over a dummy full-screen view, on a phone: the handle steps the snaps from the keyboard, the view
@@ -7,7 +8,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  * role, never a class or a pixel. Reduced motion switches the settle off, so a box read after a snap
  * change is the resting one (no wait on a transition).
  */
-const story = (id: string) => `/iframe.html?id=feedback-bottomsheet--${id}&viewMode=story`;
+const story = (id: string) =>
+  `/iframe.html?id=feedback-bottomsheet--${id}&viewMode=story&globals=theme:${referenceTheme}`;
 
 async function open(page: Page, id: string) {
   await page.emulateMedia({ reducedMotion: "reduce" });

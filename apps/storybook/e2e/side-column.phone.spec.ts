@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { referenceTheme } from "./reference-theme.js";
 
-const storyUrl = (id: string) => `/iframe.html?id=${id}&viewMode=story&globals=theme:default`;
+const storyUrl = (id: string) =>
+  `/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`;
 
 test("a SideColumn with fold folds the aside, and its summary opens it", async ({ page }) => {
   await page.goto(storyUrl("layout-sidecolumn--folded-aside"));

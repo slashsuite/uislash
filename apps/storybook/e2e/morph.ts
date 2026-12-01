@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { referenceTheme } from "./reference-theme.js";
 
 /** What morph.spec.ts and morph.phone.spec.ts share: the Default story and the transition probes. */
-export const STORY = "feedback-morph--default";
+const STORY = "feedback-morph--default";
 
 // Counts calls to document.startViewTransition and hands back what the original returned.
 export const COUNT_TRANSITIONS = () => {
