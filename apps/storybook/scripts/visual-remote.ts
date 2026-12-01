@@ -30,6 +30,7 @@ import {
   type Selection,
 } from "./visual-tools.js";
 import { indexOf } from "./visual-index.js";
+import { phase } from "./visual-timing.js";
 import {
   baselineFailure,
   buildIn,
@@ -280,13 +281,17 @@ const sendLine = (target: string, mode: UploadMode) =>
 export async function uploadGroup(subproject: string, dir: string, mode: UploadMode) {
   const snapshots = join(dir, "branch");
   log(sendLine(`${PIXELSLASH_PROJECT}/${subproject}`, mode));
-  await uploadSnapshots(
-    snapshots,
-    repoRoot,
-    subproject,
-    ...(mode === "main" ? ["--branch", "main"] : []),
+  await phase(subproject, "send", () =>
+    uploadSnapshots(
+      snapshots,
+      repoRoot,
+      subproject,
+      ...(mode === "main" ? ["--branch", "main"] : []),
+    ),
   );
-  return settled(subproject, recordedBuild(snapshots), POLL_TIMEOUT_MS);
+  return phase(subproject, "server", () =>
+    settled(subproject, recordedBuild(snapshots), POLL_TIMEOUT_MS),
+  );
 }
 
 /**
@@ -315,13 +320,16 @@ export async function uploadBundle(subproject: string, selection: Selection, mod
     ...tokenPathFlags(),
     ...(mode === "main" ? ["--branch", "main"] : []),
   ];
-  const { exitCode, signal, tail } = await runTeed(cmd, repoRoot, {
-    VISUAL_INCLUDE: JSON.stringify(include),
-    VISUAL_THEMES: JSON.stringify(selection.themes),
+  const id = await phase(subproject, "send", async () => {
+    const { exitCode, signal, tail } = await runTeed(cmd, repoRoot, {
+      VISUAL_INCLUDE: JSON.stringify(include),
+      VISUAL_THEMES: JSON.stringify(selection.themes),
+    });
+    if (exitCode !== 0) throw new VisualError(stepFailure(cmd.join(" "), repoRoot, signal));
+    const built = bundleBuildId(tail);
+    if (built === undefined)
+      throw new VisualError(`${subproject}: \`pixelslash upload --bundle\` printed no build id`);
+    return built;
   });
-  if (exitCode !== 0) throw new VisualError(stepFailure(cmd.join(" "), repoRoot, signal));
-  const id = bundleBuildId(tail);
-  if (id === undefined)
-    throw new VisualError(`${subproject}: \`pixelslash upload --bundle\` printed no build id`);
-  return settled(subproject, id, RENDER_TIMEOUT_MS);
+  return phase(subproject, "server", () => settled(subproject, id, RENDER_TIMEOUT_MS));
 }
