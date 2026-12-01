@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { inOrder } from "../scripts/inOrder.js";
 
 const story = (id: string) => `/iframe.html?id=${id}&viewMode=story`;
 
@@ -29,10 +30,14 @@ test("Drawer: focus stays inside", async ({ page }) => {
   await test.step("Tab never reaches the page behind", async () => {
     // The page behind is inert and Tab wraps inside the drawer: never the Open button.
     const behind = page.getByRole("button", { name: "Open", exact: true });
-    for (let press = 0; press < 6; press++) {
-      await page.keyboard.press("Tab");
-      await expect(behind).not.toBeFocused();
-    }
+    // Order matters: each Tab is pressed and checked before the next.
+    await inOrder(
+      Array.from({ length: 6 }, () => "Tab"),
+      async (key) => {
+        await page.keyboard.press(key);
+        await expect(behind).not.toBeFocused();
+      },
+    );
   });
 });
 

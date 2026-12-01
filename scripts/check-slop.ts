@@ -14,9 +14,19 @@ const pkg = manifest.name;
 // The colour utilities ui-react's components may use; only that package has the file, and core's
 // token tables are held to it too.
 const paletteFile = pkg === "@slashsuite/core" ? "../ui-react/palette.json" : "palette.json";
-const roles: Record<string, string[]> | undefined = existsSync(paletteFile)
+/** palette.json's shape: each role names its utilities. */
+const isRoles = (value: unknown): value is Record<string, string[]> =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every(
+    (list) => Array.isArray(list) && list.every((item) => typeof item === "string"),
+  );
+const parsedPalette: unknown = existsSync(paletteFile)
   ? JSON.parse(readFileSync(paletteFile, "utf8"))
   : undefined;
+if (parsedPalette !== undefined && !isRoles(parsedPalette))
+  throw new Error(`check-slop: ${paletteFile} is not a map of role to utilities`);
+const roles = parsedPalette;
 const palette = roles && new Set(Object.values(roles).flat());
 // Every source the project owns: its folders, and its root's CSS, docs, config and scripts. The
 // changelog is written by `nx release`, and generated files are not edited by hand.

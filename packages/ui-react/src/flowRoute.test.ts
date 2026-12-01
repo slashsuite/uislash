@@ -73,15 +73,17 @@ const MOVES: readonly [string, string, string][] = [
 ];
 
 /** Each state a box the size `StateMachine` gives it: its label over a tag row and nine dot slots. */
-const machine = STATES.map((id) => ({
-  id,
-  ...guessNode({
-    id,
-    label: id.replaceAll("_", " "),
-    content: "x",
-    contentSize: boxContentSize(0),
-  }),
-}));
+const machine = STATES.map((id) =>
+  Object.assign(
+    { id },
+    guessNode({
+      id,
+      label: id.replaceAll("_", " "),
+      content: "x",
+      contentSize: boxContentSize(0),
+    }),
+  ),
+);
 const moves = MOVES.map(([from, to, label]) => ({
   from,
   to,

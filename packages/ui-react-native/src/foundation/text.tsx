@@ -13,6 +13,7 @@ import {
   type ReactElement,
   type ReactNode,
   useContext,
+  useMemo,
 } from "react";
 import { Text } from "react-native";
 
@@ -31,9 +32,8 @@ export type TextStyleProviderProps = { style: NativeStyle; children?: ReactNode 
 /** Hands `style` down to the text inside, over the style already in force. */
 export function TextStyleProvider({ style, children }: TextStyleProviderProps): ReactElement {
   const outer = useContext(TextStyleContext);
-  return (
-    <TextStyleContext.Provider value={{ ...outer, ...style }}>{children}</TextStyleContext.Provider>
-  );
+  const value = useMemo(() => ({ ...outer, ...style }), [outer, style]);
+  return <TextStyleContext.Provider value={value}>{children}</TextStyleContext.Provider>;
 }
 
 /** Whether a child is text React Native needs inside a Text. */

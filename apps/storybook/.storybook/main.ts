@@ -2,8 +2,12 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
+import type { Alias, AliasOptions } from "vite";
 
 const storybookDir = fileURLToPath(new URL("..", import.meta.url));
+/** Vite's aliases come as a list or as an object of `find: replacement`. */
+const isAliasList = (aliases: AliasOptions): aliases is readonly Alias[] => Array.isArray(aliases);
+
 /** A package's source entry, so an edit shows without a build. */
 const source = (path: string): string =>
   fileURLToPath(new URL(`../../../packages/${path}`, import.meta.url));
@@ -24,10 +28,10 @@ const config: StorybookConfig = {
   viteFinal: async (cfg) => {
     cfg.plugins = [...(cfg.plugins ?? []), tailwindcss()];
     // Stories import the packages by name; read their source so an edit shows without a build.
-    const existing = cfg.resolve?.alias;
-    const aliases = Array.isArray(existing)
+    const existing = cfg.resolve?.alias ?? {};
+    const aliases = isAliasList(existing)
       ? existing
-      : Object.entries(existing ?? {}).map(([find, replacement]) => ({ find, replacement }));
+      : Object.entries(existing).map(([find, replacement]) => ({ find, replacement }));
     cfg.resolve = {
       ...cfg.resolve,
       alias: [

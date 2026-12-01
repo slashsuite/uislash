@@ -1,4 +1,4 @@
-import { useCallback, useContext, useState } from "react";
+import { useCallback, useContext, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useInCard } from "./cardContext.js";
 import { cx } from "./cx.js";
@@ -29,6 +29,9 @@ export { TableExpandCell } from "./TableExpandCell.js";
 export type { TableSort } from "./tableSort.js";
 import { BoneRows, EmptyRow } from "./tableEmpty.js";
 import { BusyLabel, busy, type LoadingProps, LoadingScope, useLoading } from "./skeleton.js";
+
+/** A table that does not stack draws no column titles on its rows. */
+const NO_TITLES: readonly ReactNode[] = [];
 
 /**
  * A list of records in a rounded, bordered card. Compose it
@@ -84,7 +87,7 @@ export function Table({
   const numeric = numericColumns(children, TableHead, TableRow);
   const columns = columnCount(children, TableHead, TableRow);
   const stack = narrow === "stack";
-  const titles = stack ? columnTitles(children, TableHead, TableRow) : [];
+  const titles = stack ? columnTitles(children, TableHead, TableRow) : NO_TITLES;
   const [said, setSaid] = useState("");
   const announce = useCallback(
     (column: string, sort: "ascending" | "descending") => setSaid(sortedLabel(column, sort)),
@@ -95,8 +98,12 @@ export function Table({
   // Until measured (a page rendered on the server) and while too wide, the box scrolls sideways.
   // Once it fits, it clips instead: a clipping box is no scroll container, so the head can stick.
   const fits = measured && !overflows;
+  const context = useMemo(
+    () => ({ plain, fits, size, numeric, columns, announce, stack, titles }),
+    [plain, fits, size, numeric, columns, announce, stack, titles],
+  );
   return (
-    <TableContext.Provider value={{ plain, fits, size, numeric, columns, announce, stack, titles }}>
+    <TableContext.Provider value={context}>
       <DensityProvider size={size}>
         <div
           ref={attach}

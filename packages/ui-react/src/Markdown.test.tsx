@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Markdown } from "./Markdown.js";
 import { render, screen, within } from "./render.harness.js";
 import { Section } from "./Section.js";
@@ -101,5 +101,20 @@ describe("Markdown", () => {
   it("names a table with no heading above it by tableLabel", () => {
     render(<Markdown md={"| a | b |\n|---|---|\n| 1 | 2 |"} tableLabel="Tabel" />);
     expect(screen.getByRole("table", { name: "Tabel" })).toBeInstanceOf(HTMLElement);
+  });
+
+  it("draws each of two equal items, lines, marks and table cells", () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(
+      <Markdown
+        md={"- same\n- same\n\n**HC** and **HC**\n\n| a | a |\n|---|---|\n| x | x |\n| x | x |"}
+      />,
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.getAllByText("HC")).toHaveLength(2);
+    expect(screen.getAllByRole("columnheader")).toHaveLength(2);
+    expect(screen.getAllByRole("cell")).toHaveLength(4);
+    expect(errors.mock.calls.some((call) => String(call[0]).includes("same key"))).toBe(false);
+    errors.mockRestore();
   });
 });

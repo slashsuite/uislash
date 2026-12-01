@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { referenceTheme } from "./reference-theme.js";
+import { inOrder } from "../scripts/inOrder.js";
 
 /**
  * BottomSheet over a dummy full-screen view, on a phone: the handle steps the snaps from the keyboard, the view
@@ -126,12 +127,15 @@ test.describe("drag", () => {
         type: "touchStart",
         touchPoints: [{ x, y: from }],
       });
-      for (let i = 1; i <= 12; i += 1) {
-        await cdp.send("Input.dispatchTouchEvent", {
-          type: "touchMove",
-          touchPoints: [{ x, y: from - ((from - 1) * i) / 12 }],
-        });
-      }
+      // Order matters: the finger moves one step at a time.
+      await inOrder(
+        Array.from({ length: 12 }, (_, n) => n + 1),
+        async (i) =>
+          cdp.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x, y: from - ((from - 1) * i) / 12 }],
+          }),
+      );
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     });
     await test.step("it lands on the last snap", async () => {
@@ -167,11 +171,19 @@ test.describe("scroll containment", () => {
     });
     await test.step("wheel down over the body to its end", async () => {
       await page.mouse.move(x, y);
-      for (let i = 0; i < 6; i += 1) await page.mouse.wheel(0, 1500);
+      // Order matters: each wheel turn lands before the next.
+      await inOrder(
+        Array.from({ length: 6 }, () => 1500),
+        async (delta) => page.mouse.wheel(0, delta),
+      );
       await expect(last).toBeInViewport({ ratio: 1 });
     });
     await test.step("wheel on past its end: the body holds and the page never scrolls", async () => {
-      for (let i = 0; i < 4; i += 1) await page.mouse.wheel(0, 1500);
+      // Order matters: each wheel turn lands before the next.
+      await inOrder(
+        Array.from({ length: 4 }, () => 1500),
+        async (delta) => page.mouse.wheel(0, delta),
+      );
       await expect(last).toBeInViewport({ ratio: 1 });
       expect(await pageScroll(page)).toBe(0);
     });
@@ -183,19 +195,25 @@ test.describe("scroll containment", () => {
     await test.step("swipe up over the body ten times", async () => {
       const cdp = await page.context().newCDPSession(page);
       // Ten swipes up (1500px, past the body's end), each a finger dragged 150px over the body in 10 moves, then lifted.
-      for (let swipe = 0; swipe < 10; swipe += 1) {
-        await cdp.send("Input.dispatchTouchEvent", {
-          type: "touchStart",
-          touchPoints: [{ x, y: y + 75 }],
-        });
-        for (let i = 1; i <= 10; i += 1) {
+      // Order matters: each swipe, and each move in it, lands before the next.
+      await inOrder(
+        Array.from({ length: 10 }, (_, swipe) => swipe),
+        async () => {
           await cdp.send("Input.dispatchTouchEvent", {
-            type: "touchMove",
-            touchPoints: [{ x, y: y + 75 - 15 * i }],
+            type: "touchStart",
+            touchPoints: [{ x, y: y + 75 }],
           });
-        }
-        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      }
+          await inOrder(
+            Array.from({ length: 10 }, (_, n) => n + 1),
+            async (i) =>
+              cdp.send("Input.dispatchTouchEvent", {
+                type: "touchMove",
+                touchPoints: [{ x, y: y + 75 - 15 * i }],
+              }),
+          );
+          await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        },
+      );
     });
     await test.step("the body reached its end and the page never scrolled", async () => {
       await expect(last).toBeInViewport({ ratio: 1 });

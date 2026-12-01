@@ -68,32 +68,35 @@ export function Breadcrumbs({
   return (
     <nav {...rest} aria-label={label} className="min-w-0">
       <ol className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-        {items.map((crumb, index) => {
-          const current = index === last;
-          return (
-            <li
-              key={index}
-              // A link crumb carries `aria-current` itself; a plain one marks its item.
-              aria-current={current && !isCrumb(crumb) ? "page" : undefined}
-              className="flex min-w-0 items-center gap-2"
-            >
-              {index > 0 && (
-                <span aria-hidden="true" className="text-slate-400">
-                  /
-                </span>
-              )}
-              {current ? (
-                <span className="min-w-0 font-medium [overflow-wrap:anywhere] text-slate-900">
-                  <CrumbContent crumb={crumb} current={current} />
-                </span>
-              ) : (
-                <Truncated text={crumbText(crumb)} className="max-w-48 min-w-0 text-slate-500">
-                  <CrumbContent crumb={crumb} current={current} />
-                </Truncated>
-              )}
-            </li>
-          );
-        })}
+        {items
+          // A plain crumb is any node, with no id and free to repeat, so its depth keys it.
+          .map((crumb, depth) => ({ crumb, depth }))
+          .map(({ crumb, depth }) => {
+            const current = depth === last;
+            return (
+              <li
+                key={isCrumb(crumb) ? crumb.href : depth}
+                // A link crumb carries `aria-current` itself; a plain one marks its item.
+                aria-current={current && !isCrumb(crumb) ? "page" : undefined}
+                className="flex min-w-0 items-center gap-2"
+              >
+                {depth > 0 && (
+                  <span aria-hidden="true" className="text-slate-400">
+                    /
+                  </span>
+                )}
+                {current ? (
+                  <span className="min-w-0 font-medium [overflow-wrap:anywhere] text-slate-900">
+                    <CrumbContent crumb={crumb} current={current} />
+                  </span>
+                ) : (
+                  <Truncated text={crumbText(crumb)} className="max-w-48 min-w-0 text-slate-500">
+                    <CrumbContent crumb={crumb} current={current} />
+                  </Truncated>
+                )}
+              </li>
+            );
+          })}
       </ol>
     </nav>
   );

@@ -21,8 +21,22 @@ import { utilitiesOf } from "../packages/themes-shared/src/utilities.js";
 const dir = import.meta.dirname;
 const read = (file: string): string => readFileSync(`${dir}/${file}`, "utf8");
 const strip = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
-const pkg = JSON.parse(read("package.json"));
-const palette: Record<string, string[]> = JSON.parse(read("../packages/ui-react/palette.json"));
+/** A parsed JSON object, its values unread. */
+function record(value: unknown): Record<string, unknown> {
+  if (typeof value !== "object" || value === null) throw new Error("expected a JSON object");
+  return Object.fromEntries(Object.entries(value));
+}
+const pkg = record(JSON.parse(read("package.json")));
+/** palette.json's shape: each role names its utilities. */
+const isRoles = (value: unknown): value is Record<string, string[]> =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every(
+    (list) => Array.isArray(list) && list.every((item) => typeof item === "string"),
+  );
+const parsedPalette: unknown = JSON.parse(read("../packages/ui-react/palette.json"));
+if (!isRoles(parsedPalette)) throw new Error("palette.json is not a map of role to utilities");
+const palette = parsedPalette;
 const escapeRe = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The plain-disabled marker of a solid Button, which a theme that restyles one flattens (HC-148). */
 const DISABLED = /\.disabled\\:opacity-50:disabled:is\(/;
@@ -62,11 +76,12 @@ const files = readdirSync(dir)
 it("is one package, and lists no theme", () => {
   expect(pkg.name).toBe("@slashsuite/themes");
   expect(pkg.license).toBe("MIT");
-  expect(Object.keys(pkg.exports)).toEqual(["./*.css", "./*.native.json", "./package.json"]);
-  expect(pkg.exports["./*.css"]).toBe("./*.css");
-  expect(pkg.exports["./*.native.json"]).toBe("./*.native.json");
+  const exports = record(pkg.exports);
+  expect(Object.keys(exports)).toEqual(["./*.css", "./*.native.json", "./package.json"]);
+  expect(exports["./*.css"]).toBe("./*.css");
+  expect(exports["./*.native.json"]).toBe("./*.native.json");
   expect(pkg.files).toEqual(["*.css", "*.native.json", "NOTICE", "LICENSE"]);
-  expect(Object.keys(pkg.peerDependencies)).toEqual(["tailwindcss"]);
+  expect(Object.keys(record(pkg.peerDependencies))).toEqual(["tailwindcss"]);
   expect(pkg.dependencies).toBeUndefined();
 });
 

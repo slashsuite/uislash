@@ -15,6 +15,8 @@ import {
   RULE_8,
 } from "./shared.js";
 
+/** @import { Context, ESTree } from "@oxlint/plugins" */
+
 // Page methods whose first argument is a selector: `page.click('#x')`. A locator's own method of
 // the same name takes no string first (`locator.click()`, `locator.fill('value')`).
 const SELECTOR_FIRST = new Set([
@@ -52,10 +54,15 @@ const SELECTOR_THEN_VALUE = new Set([
 const HANDLE_QUERIES = new Set(["$", "$$", "$eval", "$$eval"]);
 
 const PAGE = /^(page|frame|\w+Page|\w+Frame)$/;
+/** @param {ESTree.Node | null | undefined} node */
 const isValue = (node) => isString(node) || node?.type === "ArrayExpression";
 
+/**
+ * @param {ESTree.MemberExpression} callee
+ * @param {ESTree.Argument[]} args
+ */
 function takesSelector(callee, args) {
-  const method = nameOf(callee);
+  const method = nameOf(callee) ?? "";
   if (HANDLE_QUERIES.has(method)) return true;
   if (SELECTOR_FIRST.has(method)) return isString(args[0]);
   if (!SELECTOR_THEN_VALUE.has(method) || args.length < 2 || !isString(args[0])) return false;
@@ -88,10 +95,14 @@ const OBJECT_MATCHERS = new Set(["toMatchObject", "toEqual", "toStrictEqual"]);
 const LOOK_KEYS = new Set(["className", "class", "style", "classList"]);
 const LOOK_MESSAGE = "assert the state the user sees; the look is the visual check's";
 
+/**
+ * @param {Context} context
+ * @param {ESTree.Argument | undefined} expected
+ */
 function reportLookKeys(context, expected) {
   if (expected?.type !== "ObjectExpression") return;
   for (const property of expected.properties) {
-    if (property.type !== "Property" || !LOOK_KEYS.has(keyOf(property))) continue;
+    if (property.type !== "Property" || !LOOK_KEYS.has(keyOf(property) ?? "")) continue;
     context.report({
       node: property,
       message: `${keyOf(property)} in an expected object checks look: ${LOOK_MESSAGE} ${RULE_7}`,
@@ -101,9 +112,13 @@ function reportLookKeys(context, expected) {
 
 export const noStyleAssertions = rule("assert behaviour, not class or style", (context) => ({
   CallExpression(node) {
-    const method = nameOf(node.callee);
+    const method = nameOf(node.callee) ?? "";
     const [first] = node.arguments;
-    if (ATTRIBUTE_READS.has(method) && isString(first) && LOOK_ATTRIBUTE.test(textOf(first))) {
+    if (
+      ATTRIBUTE_READS.has(method) &&
+      isString(first) &&
+      LOOK_ATTRIBUTE.test(textOf(first) ?? "")
+    ) {
       context.report({
         node,
         message: `${method}('${textOf(first)}') checks look: ${LOOK_MESSAGE} ${RULE_7}`,
@@ -113,14 +128,15 @@ export const noStyleAssertions = rule("assert behaviour, not class or style", (c
   },
 }));
 
+/** @type {Set<string | undefined>} */
 const SKIPS = new Set(["skip", "fixme", "fail"]);
 
-/** The reason a skip gives: the last string argument (a `+` chain counts as one). */
+/**
+ * The reason a skip gives: the last string argument (a `+` chain counts as one).
+ * @param {ESTree.Argument[]} args
+ */
 function reasonOf(args) {
-  return args
-    .map(textOf)
-    .filter((text) => text !== undefined)
-    .at(-1);
+  return args.map(textOf).findLast((text) => text !== undefined);
 }
 
 export const skipNamesTicket = rule("a skip names its ticket", (context) => ({
@@ -155,7 +171,10 @@ export const noAdhocScreenshot = rule("shots belong to the visual check", (conte
 
 const TIMER_OWNERS = new Set(["window", "globalThis", "self"]);
 
-/** The statement a node is part of, so a comment above a call formatted over several lines counts. */
+/**
+ * The statement a node is part of, so a comment above a call formatted over several lines counts.
+ * @param {ESTree.Node} node
+ */
 function statementOf(node) {
   let at = node;
   while (
@@ -170,6 +189,10 @@ function statementOf(node) {
 // A `timeout` option on any call (an action, an `expect`, `goto`, `request.get`, `test.use`) and
 // `test.setTimeout(...)`. A comment naming a ticket on the line or the line above lets one stand.
 export const noRaisedTimeout = rule("timeouts stay at the config's defaults", (context) => {
+  /**
+   * @param {ESTree.Node} node
+   * @param {string} what
+   */
   const report = (node, what) => {
     const lines = [node.loc.start.line, statementOf(node).loc.start.line];
     if (lines.some((line) => ticketNear(context, line))) return;
@@ -188,7 +211,7 @@ export const noRaisedTimeout = rule("timeouts stay at the config's defaults", (c
     CallExpression(node) {
       const callee = node.callee;
       if (callee.type !== "MemberExpression" || nameOf(callee) !== "setTimeout") return;
-      if (TIMER_OWNERS.has(nameOf(callee.object))) return;
+      if (TIMER_OWNERS.has(nameOf(callee.object) ?? "")) return;
       report(node, "setTimeout()");
     },
   };
@@ -204,11 +227,14 @@ const DECLARATION = new Set([
   "ExportDefaultDeclaration",
 ]);
 
-/** The function a node is in, or undefined at the top level. */
+/**
+ * The function a node is in, or undefined at the top level.
+ * @param {ESTree.Node} node
+ */
 function enclosingFunction(node) {
   let fn = node.parent;
   while (fn && !FUNCTION.has(fn.type)) fn = fn.parent;
-  return fn;
+  return fn ?? undefined;
 }
 
 const TEST_CALL = new Set(["test", "it"]);
@@ -217,6 +243,7 @@ const TEST_CALL = new Set(["test", "it"]);
  * Where a query's test starts: the function passed to `test(...)` or `it(...)` around it, so a reason
  * at the top of the test also covers a query in a callback inside it (`expect.poll`, `map`); the
  * innermost function when no test is around it (a helper).
+ * @param {ESTree.Node} node
  */
 function testBodyOf(node) {
   const innermost = enclosingFunction(node);
@@ -232,10 +259,11 @@ function testBodyOf(node) {
 /**
  * The declaration a helper starts on, so its doc comment (the one ending on the line above) counts; undefined
  * for a function passed to a call, such as `test`, or for none.
+ * @param {ESTree.Node | undefined} fn
  */
 function helperDeclaration(fn) {
   let decl = fn?.parent?.type === "CallExpression" ? undefined : fn;
-  while (decl && DECLARATION.has(decl.parent?.type)) decl = decl.parent;
+  while (decl && DECLARATION.has(decl.parent?.type ?? "")) decl = decl.parent ?? undefined;
   return decl;
 }
 
@@ -243,6 +271,8 @@ function helperDeclaration(fn) {
  * Whether a reason covers the query: a comment on its own line earlier in its test or function, the
  * doc comment of a helper, or the line above a call outside any function. A directive is not a reason,
  * and a comment trailing code is about that code.
+ * @param {Context} context
+ * @param {ESTree.Node} node
  */
 function hasReason(context, node) {
   const line = node.loc.start.line;
@@ -250,8 +280,10 @@ function hasReason(context, node) {
   const from = fn ? fn.loc.start.line : line - 1;
   const decl = helperDeclaration(fn);
   const lines = context.sourceCode.text.split("\n");
+  /** @param {ESTree.Comment} comment */
   const ownLine = (comment) =>
-    lines[comment.loc.start.line - 1].slice(0, comment.loc.start.column).trim() === "";
+    (lines[comment.loc.start.line - 1] ?? "").slice(0, comment.loc.start.column).trim() === "";
+  /** @param {ESTree.Comment} comment */
   const placed = (comment) =>
     (comment.loc.start.line >= from && comment.loc.end.line < line) ||
     (decl !== undefined && comment.loc.end.line === decl.loc.start.line - 1);

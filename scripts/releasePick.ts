@@ -80,19 +80,35 @@ function npmVersions(name: string): string[] | null {
   return (Array.isArray(parsed) ? parsed : [parsed]).map(String);
 }
 
+/** One field of a parsed JSON value, unread; undefined when the value is not an object. */
+const field = (value: unknown, key: string): unknown =>
+  typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+/** A field that must be a string, or the run fails naming where it was read. */
+function stringAt(value: unknown, key: string, where: string): string {
+  const found = field(value, key);
+  if (typeof found !== "string") fail(`${where} has no ${key}.`);
+  return found;
+}
+
 function nameAt(ref: string, path: string): string | null {
   const r = run(["git", "show", `${ref}:${path}`]);
   if (!r.ok) return null;
-  const pkg: { name?: string } = JSON.parse(r.out);
-  return pkg.name ?? null;
+  const name = field(JSON.parse(r.out), "name");
+  return typeof name === "string" ? name : null;
 }
 
 /** The releasable projects Nx knows, narrowed to PROJECT when it is set. */
 function releasableProjects(): string[] {
-  const nx: { release: { projects: string[] } } = JSON.parse(readFileSync("nx.json", "utf8"));
-  const shown: string[] = JSON.parse(
-    must(["bunx", "nx", "show", "projects", "-p", nx.release.projects.join(","), "--json"]),
+  const projects = field(field(JSON.parse(readFileSync("nx.json", "utf8")), "release"), "projects");
+  if (!isStrings(projects)) fail("nx.json has no release.projects list.");
+  const shown: unknown = JSON.parse(
+    must(["bunx", "nx", "show", "projects", "-p", projects.join(","), "--json"]),
   );
+  if (!isStrings(shown)) fail("nx show projects did not print a list of names.");
   if (shown.length === 0) fail("No releasable project (nx.json release.projects).");
   const only = process.env.PROJECT ?? "";
   if (only === "") return shown;
@@ -103,8 +119,15 @@ function releasableProjects(): string[] {
 
 /** What git and npm say about one project. */
 function factsFor(project: string): Facts {
-  const root: string = JSON.parse(must(["bunx", "nx", "show", "project", project, "--json"])).root;
-  const pkg: { name: string } = JSON.parse(readFileSync(`${root}/package.json`, "utf8"));
+  const shown: unknown = JSON.parse(must(["bunx", "nx", "show", "project", project, "--json"]));
+  const root = stringAt(shown, "root", `nx show project ${project}`);
+  const pkg = {
+    name: stringAt(
+      JSON.parse(readFileSync(`${root}/package.json`, "utf8")),
+      "name",
+      `${root}/package.json`,
+    ),
+  };
   const lastTag = must(["git", "tag", "-l", `${project}@*`, "--sort=-v:refname"]).split("\n")[0];
   const tagged = lastTag !== undefined && lastTag !== "";
   return {

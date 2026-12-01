@@ -59,7 +59,7 @@ export function Stepper({
         const state = stateOf(index + 1, current);
         return (
           <li
-            key={index}
+            key={step}
             aria-current={state === "current" ? "step" : undefined}
             className={cx("flex min-w-0 items-center gap-2", index < last && "sm:flex-1")}
           >

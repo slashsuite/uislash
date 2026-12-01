@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { inOrder } from "../scripts/inOrder.js";
 import { referenceTheme } from "./reference-theme.js";
 
 async function open(page: Page, story: string) {
@@ -26,16 +27,17 @@ test("a click on a ticked box in a Card or table row toggles it", async ({ page 
   await test.step("open the story", async () => {
     await open(page, "forms-checkbox--in-card");
   });
-  for (const name of ["Email me when a shop I follow posts", "Select Hack Cove Finds"]) {
-    await test.step(`click "${name}" twice`, async () => {
+  // Order matters: each box is clicked twice and checked before the next.
+  await inOrder(["Email me when a shop I follow posts", "Select Hack Cove Finds"], async (name) =>
+    test.step(`click "${name}" twice`, async () => {
       const box = page.getByRole("checkbox", { name });
       await expect(box).toBeChecked();
       await box.click();
       await expect(box).not.toBeChecked();
       await box.click();
       await expect(box).toBeChecked();
-    });
-  }
+    }),
+  );
 });
 
 test("Checkbox: clicking the label toggles it", async ({ page }) => {

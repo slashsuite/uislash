@@ -14,12 +14,15 @@ const LAYOUT: Record<StoryFixture<ButtonFixtureItem>["layout"], string> = {
 export function ButtonFixture({ fixture }: { fixture: StoryFixture<ButtonFixtureItem> }) {
   return (
     <div className={LAYOUT[fixture.layout]}>
-      {fixture.items.map(({ label, ...props }, index) => (
-        // The fixture is fixed data, so its order is the identity.
-        <Button key={index} {...props}>
-          {label}
-        </Button>
-      ))}
+      {fixture.items.map((item) => {
+        const { label, ...props } = item;
+        // No two items in a fixture are alike, so an item's fields together are its identity.
+        return (
+          <Button key={JSON.stringify(item)} {...props}>
+            {label}
+          </Button>
+        );
+      })}
     </div>
   );
 }

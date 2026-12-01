@@ -75,10 +75,10 @@ function skyPill(tag: Tag, component: string, context: Context): void {
 }
 
 /** The parts that take their container's size; a field keeps `md` wherever it sits. */
-const SIZED = ["Button", "IconButton", "Pill"];
+const SIZED = new Set(["Button", "IconButton", "Pill"]);
 
 /** The parts that start the size over: a modal, and a card or row of the default size. */
-const RESETS = ["Dialog", "Drawer", "Card", "ListRow"];
+const RESETS = new Set(["Dialog", "Drawer", "Card", "ListRow"]);
 
 /** The size the nearest density container in the file sets, if one does: the first one decides. */
 function containerSize(tag: Tag, context: Context): string | undefined {
@@ -86,14 +86,14 @@ function containerSize(tag: Tag, context: Context): string | undefined {
     const size = literalOf(attributeOf(outer.tag, "size"));
     if (outer.name === "Table") return size ?? "sm";
     if ((outer.name === "Card" || outer.name === "ListRow") && size === "sm") return "sm";
-    if (RESETS.includes(outer.name)) return undefined;
+    if (RESETS.has(outer.name)) return undefined;
   }
   return undefined;
 }
 
 /** A control's `size` that equals its container's is the default now, so it goes. */
 function containerSizes(tag: Tag, component: string, context: Context): void {
-  if (!SIZED.includes(component)) return;
+  if (!SIZED.has(component)) return;
   const size = attributeOf(tag, "size");
   if (size !== undefined && literalOf(size) === containerSize(tag, context)) {
     remove(context, size);

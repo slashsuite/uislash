@@ -3,8 +3,16 @@ import { attributeOf, literalOf, nameOf, remove, replace, valueOf } from "../att
 import { type Context, report, type Tag, type TagRule } from "../source.js";
 
 /** The parts whose `render` gave way to a plain `href`. */
-const LINKED = ["Button", "IconButton", "TextLink", "Pill", "Card", "ListRow", "AppShellBrand"];
-const STATUS_PAGES = ["NotFound", "ErrorPage", "Offline", "Maintenance", "Forbidden"];
+const LINKED = new Set([
+  "Button",
+  "IconButton",
+  "TextLink",
+  "Pill",
+  "Card",
+  "ListRow",
+  "AppShellBrand",
+]);
+const STATUS_PAGES = new Set(["NotFound", "ErrorPage", "Offline", "Maintenance", "Forbidden"]);
 
 function unwrap(node: ts.Expression): ts.Expression {
   return ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node;
@@ -39,7 +47,7 @@ function linkTarget(node: ts.Expression | undefined): string | undefined {
 /** `render={(p) => <Link to="/x" {...p} />}` is `href="/x"`. */
 function renderToHref(tag: Tag, component: string, context: Context): void {
   const render = attributeOf(tag, "render");
-  if (render === undefined || !LINKED.includes(component)) return;
+  if (render === undefined || !LINKED.has(component)) return;
   const target = linkTarget(valueOf(render));
   if (target === undefined) {
     report(context, render, `${component} render is gone: give it an href, by hand`);
@@ -52,7 +60,7 @@ function renderToHref(tag: Tag, component: string, context: Context): void {
 
 /** A status page links home by itself: a `renderHome` to `/` goes, and any other home is reported. */
 function statusHome(tag: Tag, component: string, context: Context): void {
-  if (!STATUS_PAGES.includes(component)) return;
+  if (!STATUS_PAGES.has(component)) return;
   const home = attributeOf(tag, "renderHome");
   if (home !== undefined) {
     if (linkTarget(valueOf(home)) === "/") remove(context, home);

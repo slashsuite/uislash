@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { inOrder } from "../scripts/inOrder.js";
 
 const story = (id: string) => `/iframe.html?id=${id}&viewMode=story`;
 
@@ -55,7 +56,8 @@ const URGENT = [
 
 /** Presses each key in turn. */
 async function press(page: Page, keys: string[]) {
-  for (const key of keys) await page.keyboard.press(key);
+  // Order matters: a key goes only once the one before it has landed.
+  await inOrder(keys, async (key) => page.keyboard.press(key));
 }
 
 /** The Default story's item titles, top to bottom: Urgent, then High. */
@@ -79,10 +81,14 @@ async function pickUp(page: Page, rowIndex: number) {
   // Focus the first row as the other keyboard specs do, rather than counting on a first Tab.
   await row(grid, ROWS[0]).focus();
   await expect(row(grid, ROWS[0])).toBeFocused();
-  for (let index = 1; index <= rowIndex; index++) {
-    await page.keyboard.press("ArrowDown");
-    await expect(row(grid, ROWS[index] ?? "")).toBeFocused();
-  }
+  // Order matters: each ArrowDown waits for focus to land before the next.
+  await inOrder(
+    Array.from({ length: rowIndex }, (_, n) => ROWS[n + 1] ?? ""),
+    async (name) => {
+      await page.keyboard.press("ArrowDown");
+      await expect(row(grid, name)).toBeFocused();
+    },
+  );
   await page.keyboard.press("ArrowRight");
   await expect(grid.getByRole("button", { name: `Reorder ${ROWS[rowIndex] ?? ""}` })).toBeFocused();
   await startDrag(page, ROWS[rowIndex] ?? "");

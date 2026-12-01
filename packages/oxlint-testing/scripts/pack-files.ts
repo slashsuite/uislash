@@ -9,10 +9,20 @@ import { readFileSync } from "node:fs";
 
 type Report = { files?: { path: string }[] };
 
-const raw = readFileSync(0, "utf8");
-const [report] = Object.values<Report>(JSON.parse(raw));
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
 
-if (!report?.files) {
+const isReport = (value: unknown): value is Report =>
+  isRecord(value) &&
+  (value.files === undefined ||
+    (Array.isArray(value.files) &&
+      value.files.every((file: unknown) => isRecord(file) && typeof file.path === "string")));
+
+const raw = readFileSync(0, "utf8");
+const parsed: unknown = JSON.parse(raw);
+const [report] = isRecord(parsed) ? Object.values(parsed) : [];
+
+if (!isReport(report) || !report.files) {
   throw new Error(`npm pack --dry-run --json printed no file list:\n${raw}`);
 }
 

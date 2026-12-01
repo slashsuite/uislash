@@ -12,8 +12,8 @@ import {
 } from "../attributes.js";
 import { type Context, meaningfulChildren, report, type Tag, type TagRule } from "../source.js";
 
-const INLINE = ["Text", "Caption", "Overline"];
-const HEADINGS = ["Display", "Lead", "PageHeading", "SectionHeading", "SubsectionHeading"];
+const INLINE = new Set(["Text", "Caption", "Overline"]);
+const HEADINGS = new Set(["Display", "Lead", "PageHeading", "SectionHeading", "SubsectionHeading"]);
 
 /** The `color` values that have a `tone` with the same meaning. */
 const COLOR_TO_TONE: Readonly<Record<string, string>> = {
@@ -26,11 +26,11 @@ const COLOR_TO_TONE: Readonly<Record<string, string>> = {
 function textColor(tag: Tag, component: string, context: Context): void {
   const color = attributeOf(tag, "color");
   if (color === undefined) return;
-  if (HEADINGS.includes(component)) {
+  if (HEADINGS.has(component)) {
     report(context, color, `${component} color is gone: each heading has its fixed ink`);
     return;
   }
-  if (!INLINE.includes(component)) return;
+  if (!INLINE.has(component)) return;
   const value = literalOf(color);
   const tone = COLOR_TO_TONE[value ?? ""];
   if (tone !== undefined) replace(context, color, `tone="${tone}"`);
@@ -54,8 +54,8 @@ function calloutTone(tag: Tag, component: string, context: Context): void {
 
 /** `tone: "violet"` in a chart's data is `accent`. Every object literal in the file is read. */
 export function vizTones(context: Context): void {
-  const charts = ["StackedBar", "Legend", "TrendChart"];
-  if (![...context.imports.named.values()].some((name) => charts.includes(name))) return;
+  const charts = new Set(["StackedBar", "Legend", "TrendChart"]);
+  if (![...context.imports.named.values()].some((name) => charts.has(name))) return;
   const visit = (node: ts.Node): void => {
     if (
       ts.isPropertyAssignment(node) &&
@@ -116,7 +116,7 @@ function passthrough(tag: Tag, component: string, context: Context): void {
 
 /** `truncate` on `Text` and `Caption` is `lines={1}`; an `Overline` takes no clamp. */
 function truncateLines(tag: Tag, component: string, context: Context): void {
-  if (!INLINE.includes(component)) return;
+  if (!INLINE.has(component)) return;
   const truncate = attributeOf(tag, "truncate");
   if (truncate === undefined) return;
   if (component === "Overline") {

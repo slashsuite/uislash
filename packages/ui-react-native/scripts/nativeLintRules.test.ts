@@ -20,7 +20,7 @@ describe("native lint", () => {
   });
 
   it("names the class that does not resolve", () => {
-    const [finding] = lintSource(fixture("bad.tsx"), nativeThemes).filter(
+    const finding = lintSource(fixture("bad.tsx"), nativeThemes).find(
       (each) => each.rule === "unresolved-class",
     );
     expect(finding?.message).toContain("shadow-glow");

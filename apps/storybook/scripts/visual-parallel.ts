@@ -52,18 +52,23 @@ export async function eachAtOnce<T>(
   const queue = [...items];
   const failed: VisualError[] = [];
   let bug: unknown;
-  const worker = async () => {
-    for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
-      try {
-        await task(item);
-      } catch (error) {
-        if (!(error instanceof VisualError)) bug ??= error;
-        else {
-          failed.push(error);
-          process.stderr.write(`visual: ${error.message}\n`);
-        }
+  const runOne = async (item: T) => {
+    try {
+      await task(item);
+    } catch (error) {
+      if (!(error instanceof VisualError)) bug ??= error;
+      else {
+        failed.push(error);
+        process.stderr.write(`visual: ${error.message}\n`);
       }
     }
+  };
+  // Each worker takes the next item off the queue once its last one has finished.
+  const worker = async (): Promise<void> => {
+    const item = queue.shift();
+    if (item === undefined) return;
+    await runOne(item);
+    return worker();
   };
   await Promise.all(Array.from({ length: Math.min(parallel, items.length) }, worker));
   if (bug !== undefined) throw bug;

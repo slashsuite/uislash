@@ -37,17 +37,17 @@ const text = (node: unknown, key: string): string | undefined => {
 /** The name of an identifier node (`size`, `Row`), or `undefined`. */
 const nameOf = (node: unknown): string | undefined => text(node, "name");
 
-const WRAPPERS = [
+const WRAPPERS = new Set([
   "TSAsExpression",
   "TSSatisfiesExpression",
   "TSNonNullExpression",
   "ParenthesizedExpression",
-];
+]);
 
 /** `x as const`, `x satisfies T`, `(x)` and `x!` are the value `x`. */
 function unwrap(node: unknown): unknown {
   let current = node;
-  while (WRAPPERS.includes(typeOf(current) ?? "")) current = child(current, "expression");
+  while (WRAPPERS.has(typeOf(current) ?? "")) current = child(current, "expression");
   return current;
 }
 
@@ -119,7 +119,7 @@ function constArrays(root: unknown): Map<string, unknown[]> {
   return arrays;
 }
 
-const FUNCTIONS = ["ArrowFunctionExpression", "FunctionExpression", "FunctionDeclaration"];
+const FUNCTIONS = new Set(["ArrowFunctionExpression", "FunctionExpression", "FunctionDeclaration"]);
 
 const paramNames = (fn: unknown): string[] =>
   children(fn, "params").flatMap((p) => {
@@ -206,7 +206,7 @@ function bindingOf(
 ): Binding | undefined {
   for (let i = ancestors.length - 1; i >= 0; i--) {
     const node = ancestors[i];
-    if (!isRecord(node) || !FUNCTIONS.includes(typeOf(node) ?? "")) continue;
+    if (!isRecord(node) || !FUNCTIONS.has(typeOf(node) ?? "")) continue;
     const binding = bindingIn(node, ancestors[i - 1], name, arrays);
     if (binding !== "unbound") return binding;
   }

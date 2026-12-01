@@ -23,6 +23,12 @@ const BAR_SPAN = 0.7;
 
 const FORMAT = new Intl.NumberFormat("en-US");
 
+/** A bucket with its number from 0, which keys it: two buckets can share a name. */
+type Bucket = { at: number; name: string };
+
+/** A series with its number from 0, which keys its marks and its column: two can share a label. */
+type Placed = { at: number; s: TrendSeries };
+
 /** Each series' values as drawn, one per bucket: negative is 0, missing is `null`. */
 type Drawn = readonly (readonly (number | null)[])[];
 
@@ -65,6 +71,8 @@ export function TrendChart({
   const values = series.map((s) => buckets.map((_, i) => drawn(s.values[i])));
   const max = scaleMax(largest(values));
   const ticks = [max, max / 2, 0];
+  const columns = buckets.map((name, at): Bucket => ({ at, name }));
+  const placed = series.map((s, at): Placed => ({ at, s }));
   return (
     <figure {...rest} {...busy(owner, waiting)} aria-label={label} className="flex flex-col gap-3">
       <div aria-hidden="true" className="flex gap-2 pt-2 text-sm tabular-nums text-slate-500">
@@ -73,9 +81,9 @@ export function TrendChart({
           {waiting ? (
             <Bone shape="block h-48 rounded-lg" />
           ) : (
-            <Plot ticks={ticks} max={max} kind={kind} series={series} values={values} />
+            <Plot ticks={ticks} max={max} kind={kind} series={placed} values={values} />
           )}
-          <XAxis buckets={buckets} />
+          <XAxis buckets={columns} />
         </div>
       </div>
       {series.length === 2 && (
@@ -86,7 +94,7 @@ export function TrendChart({
       {waiting ? (
         <BusyLabel owner={owner} loading={waiting} label={loadingLabel} />
       ) : (
-        <FigureTable label={label} buckets={buckets} series={series} />
+        <FigureTable label={label} buckets={columns} series={placed} />
       )}
     </figure>
   );
@@ -143,23 +151,23 @@ function YAxis({ ticks, max }: { ticks: readonly number[]; max: number }): React
 }
 
 /** One equal column per bucket; past 8 buckets, every k-th label from the first. */
-function XAxis({ buckets }: { buckets: readonly string[] }): ReactElement {
+function XAxis({ buckets }: { buckets: readonly Bucket[] }): ReactElement {
   const every = Math.max(1, Math.ceil(buckets.length / MAX_X_LABELS));
   return (
     <div
       className="grid text-center"
       style={{ gridTemplateColumns: `repeat(${buckets.length}, minmax(0, 1fr))` }}
     >
-      {buckets.map((bucket, i) => (
-        <span key={`${bucket}-${i}`} className="whitespace-nowrap">
-          {i % every === 0 ? bucket : null}
+      {buckets.map((bucket) => (
+        <span key={bucket.at} className="whitespace-nowrap">
+          {bucket.at % every === 0 ? bucket.name : null}
         </span>
       ))}
     </div>
   );
 }
 
-type MarksProps = { series: readonly TrendSeries[]; values: Drawn; max: number };
+type MarksProps = { series: readonly Placed[]; values: Drawn; max: number };
 
 /** A rect per present value, the series side by side in each bucket. */
 function Bars({ series, values, max }: MarksProps): ReactElement {
@@ -168,23 +176,25 @@ function Bars({ series, values, max }: MarksProps): ReactElement {
   const inset = (width * (1 - BAR_SPAN)) / 2;
   return (
     <>
-      {series.map((s, si) =>
-        values[si]?.map((value, i) => {
-          if (value === null) return null;
-          const y = plotY(value, max);
-          return (
-            <rect
-              key={`${si}-${i}`}
-              data-bucket={i}
-              className={VIZ_TONE[s.tone]}
-              fill="currentColor"
-              x={round(width * i + inset + bar * si)}
-              y={round(y)}
-              width={round(bar)}
-              height={round(100 - y)}
-            />
-          );
-        }),
+      {series.map(({ at: si, s }) =>
+        values[si]
+          ?.map((value, i) => ({ value, i }))
+          .map(({ value, i }) => {
+            if (value === null) return null;
+            const y = plotY(value, max);
+            return (
+              <rect
+                key={`${si}-${i}`}
+                data-bucket={i}
+                className={VIZ_TONE[s.tone]}
+                fill="currentColor"
+                x={round(width * i + inset + bar * si)}
+                y={round(y)}
+                width={round(bar)}
+                height={round(100 - y)}
+              />
+            );
+          }),
       )}
     </>
   );
@@ -195,7 +205,7 @@ function Lines({ series, values, max }: MarksProps): ReactElement {
   const width = 100 / Math.max(1, values[0]?.length ?? 1);
   return (
     <>
-      {series.map((s, si) =>
+      {series.map(({ at: si, s }) =>
         runs(
           (values[si] ?? []).map((value, i) =>
             value === null ? null : { x: width * (i + 0.5), y: plotY(value, max) },
@@ -225,8 +235,8 @@ function FigureTable({
   series,
 }: {
   label: string;
-  buckets: readonly string[];
-  series: readonly TrendSeries[];
+  buckets: readonly Bucket[];
+  series: readonly Placed[];
 }): ReactElement {
   return (
     <table className="sr-only">
@@ -234,19 +244,19 @@ function FigureTable({
       <thead>
         <tr>
           <td />
-          {series.map((s, si) => (
-            <th key={si} scope="col">
+          {series.map(({ at, s }) => (
+            <th key={at} scope="col">
               {s.label}
             </th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {buckets.map((bucket, i) => (
-          <tr key={`${bucket}-${i}`}>
-            <th scope="row">{bucket}</th>
-            {series.map((s, si) => (
-              <td key={si}>{spoken(s.values[i])}</td>
+        {buckets.map((bucket) => (
+          <tr key={bucket.at}>
+            <th scope="row">{bucket.name}</th>
+            {series.map(({ at, s }) => (
+              <td key={at}>{spoken(s.values[bucket.at])}</td>
             ))}
           </tr>
         ))}

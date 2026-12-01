@@ -21,6 +21,33 @@ type Manifest = {
 };
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
+/** One field of a parsed JSON value, unread; undefined when the value is not an object. */
+const field = (value: unknown, key: string): unknown =>
+  typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+const isSpecs = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every((spec) => typeof spec === "string");
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+function isManifest(value: unknown): value is Manifest {
+  const nx = field(value, "nx");
+  const isPrivate = field(value, "private");
+  return (
+    typeof field(value, "name") === "string" &&
+    typeof field(value, "version") === "string" &&
+    (isPrivate === undefined || typeof isPrivate === "boolean") &&
+    (nx === undefined ||
+      (typeof nx === "object" &&
+        nx !== null &&
+        ["string", "undefined"].includes(typeof field(nx, "name")))) &&
+    ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"].every(
+      (type) => field(value, type) === undefined || isSpecs(field(value, type)),
+    )
+  );
+}
+
 const manifests = new Map<string, Manifest>();
 const folders = [
   "themes",
@@ -31,12 +58,13 @@ const folders = [
 for (const folder of folders) {
   const path = join(folder, "package.json");
   if (!existsSync(join(root, path))) continue;
-  const manifest: Manifest = JSON.parse(read(path));
+  const manifest: unknown = JSON.parse(read(path));
+  if (!isManifest(manifest)) throw new Error(`${path} is not a package manifest`);
   manifests.set(manifest.nx?.name ?? manifest.name, manifest);
 }
 const byName = new Map([...manifests.values()].map((m) => [m.name, m]));
-const nx: { release: { projects: string[] } } = JSON.parse(read("nx.json"));
-const released = nx.release.projects;
+const released = field(field(JSON.parse(read("nx.json")), "release"), "projects");
+if (!isStrings(released)) throw new Error("nx.json has no release.projects list");
 const depTypes = [
   "dependencies",
   "devDependencies",
@@ -49,12 +77,14 @@ const bunOnly = ["workspace:", "file:", "catalog:"];
 // package cannot say `catalog:`, so it writes the catalog's version out, and this holds it there. A
 // peer written as a range (`>=19`, `^4`) is what consumers may bring, not a version this repo
 // installs, so only an exact peer (oxlint's `1.95.0`) is held to it.
-const rootManifest: {
-  catalog?: Record<string, string>;
-  catalogs?: Record<string, Record<string, string>>;
-} = JSON.parse(read("package.json"));
+const rootManifest: unknown = JSON.parse(read("package.json"));
+const named = field(rootManifest, "catalogs") ?? {};
+const namedCatalogs: unknown[] =
+  typeof named === "object" && named !== null ? Object.values(named) : [named];
+const catalogs = [field(rootManifest, "catalog") ?? {}, ...namedCatalogs];
+if (!catalogs.every(isSpecs)) throw new Error("package.json: a catalog maps names to versions");
 const catalogVersions = new Map<string, string[]>();
-for (const catalog of [rootManifest.catalog ?? {}, ...Object.values(rootManifest.catalogs ?? {})]) {
+for (const catalog of catalogs) {
   for (const [dep, spec] of Object.entries(catalog)) {
     catalogVersions.set(dep, [...(catalogVersions.get(dep) ?? []), spec]);
   }

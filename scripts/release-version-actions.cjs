@@ -11,6 +11,10 @@
 const { execFileSync } = require("node:child_process");
 const jsVersionActions = require("@nx/js/src/release/version-actions");
 
+/**
+ * @param {string} cwd
+ * @param {{ dryRun: boolean, verbose: boolean }} options
+ */
 async function afterAllProjectsVersioned(cwd, { dryRun, verbose }) {
   if (dryRun) {
     if (verbose) console.log("Would run `bun install --lockfile-only`, but --dry-run was set.");

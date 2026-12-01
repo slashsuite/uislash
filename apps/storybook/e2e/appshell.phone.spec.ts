@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { referenceTheme } from "./reference-theme.js";
+import { inOrder } from "../scripts/inOrder.js";
 
 /**
  * AppShell on a phone: the nav and the subnav are behind one Menu button, every link in them can be
@@ -72,7 +73,8 @@ for (const { id, links } of stories) {
       const all = menuLinks(menu);
       await expect(all).toHaveCount(links);
       expect(await navOverflow(menu), `${id}: a nav in the Menu scrolls sideways`).toBe(0);
-      for (const link of await all.all()) await reach(link);
+      // Order matters: each link is scrolled to and reached before the next.
+      await inOrder(await all.all(), reach);
     });
   });
 
@@ -123,7 +125,11 @@ test("the Menu button works from the keyboard: Tab enters the links", async ({ p
   await test.step("Tab through every link, nav then subnav", async () => {
     await page.keyboard.press("Tab");
     await expect(menu.getByRole("link", { name: "Overview", exact: true })).toBeFocused();
-    for (let i = 1; i < 13; i++) await page.keyboard.press("Tab");
+    // Order matters: each Tab lands before the next.
+    await inOrder(
+      Array.from({ length: 12 }, () => "Tab"),
+      async (key) => page.keyboard.press(key),
+    );
     await expect(menu.getByRole("link", { name: "Audit", exact: true })).toBeFocused();
   });
 });
@@ -162,10 +168,11 @@ test("menuControls are in the Menu, each operable", async ({ page }) => {
   await test.step("open the Menu: each control can be reached", async () => {
     await menuButton(menu).click();
     await expect(mainLinks(menu).first()).toBeVisible();
-    for (const control of [project, environment, signOut]) {
+    // Order matters: each control is checked and reached before the next.
+    await inOrder([project, environment, signOut], async (control) => {
       await expect(control).toBeVisible();
       await reach(control);
-    }
+    });
   });
   await test.step("pick a project and an environment, and sign out", async () => {
     await project.selectOption("api");
@@ -219,6 +226,7 @@ test("controls that overflow the row leave the Menu button on screen, and it ope
     await expect(mainLinks(menu).first()).toBeVisible();
   });
   await test.step("every link can be reached", async () => {
-    for (const link of await menuLinks(menu).all()) await reach(link);
+    // Order matters: each link is scrolled to and reached before the next.
+    await inOrder(await menuLinks(menu).all(), reach);
   });
 });

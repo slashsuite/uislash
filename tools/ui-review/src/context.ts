@@ -24,8 +24,16 @@ export function componentsOf(indexSource: string): Set<string> {
   return names;
 }
 
+const isRoles = (value: unknown): value is Record<string, string[]> =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every(
+    (utilities) => Array.isArray(utilities) && utilities.every((u) => typeof u === "string"),
+  );
+
 export function paletteOf(json: string): Map<string, string> {
-  const roles: Record<string, string[]> = JSON.parse(json);
+  const roles: unknown = JSON.parse(json);
+  if (!isRoles(roles)) throw new Error("palette.json maps each role to a list of utilities");
   return new Map(
     Object.entries(roles).flatMap(([role, utilities]) => utilities.map((u) => [u, role])),
   );

@@ -7,16 +7,29 @@
  */
 import { readFileSync } from "node:fs";
 
-type Report = { files?: { path: string }[] };
+type PackedFile = { path: string };
+
+/** `value[key]` when `value` is an object, `undefined` otherwise. */
+function field(value: unknown, key: string): unknown {
+  if (typeof value !== "object" || value === null) return undefined;
+  const fields: Map<string, unknown> = new Map(Object.entries(value));
+  return fields.get(key);
+}
+
+const isFileList = (value: unknown): value is PackedFile[] =>
+  Array.isArray(value) && value.every((file) => typeof field(file, "path") === "string");
 
 const raw = readFileSync(0, "utf8");
-const [report] = Object.values<Report>(JSON.parse(raw));
+const parsed: unknown = JSON.parse(raw);
+const reports: unknown[] =
+  typeof parsed === "object" && parsed !== null ? Object.values(parsed) : [];
+const files = field(reports[0], "files");
 
-if (!report?.files) {
+if (!isFileList(files)) {
   throw new Error(`npm pack --dry-run --json printed no file list:\n${raw}`);
 }
 
-const packed = report.files.map((file) => file.path).toSorted();
+const packed = files.map((file) => file.path).toSorted();
 const expected = [
   ".oxlintrc.json",
   "LICENSE",

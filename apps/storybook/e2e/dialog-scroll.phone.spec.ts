@@ -71,7 +71,9 @@ for (const { id, also } of [
     await test.step("the footer's buttons and what goes with them are fully on screen", async () => {
       await expect(modal.getByRole("button", { name: "Accept" })).toBeInViewport({ ratio: 1 });
       await expect(modal.getByRole("button", { name: "Cancel" })).toBeInViewport({ ratio: 1 });
-      for (const role of also) await expect(modal.getByRole(role)).toBeInViewport({ ratio: 1 });
+      await Promise.all(
+        also.map((role) => expect(modal.getByRole(role)).toBeInViewport({ ratio: 1 })),
+      );
     });
   });
 }

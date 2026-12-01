@@ -89,7 +89,7 @@ export function moveOf(
   if (String(target.key) === id) return null;
   const section = place.section === undefined ? {} : { section: place.section };
   if (place.tail) {
-    const last = place.tail.filter((item) => item !== id).at(-1);
+    const last = place.tail.findLast((item) => item !== id);
     return last === undefined
       ? { id, ...section }
       : { id, ...section, target: { id: last, position: "after" } };

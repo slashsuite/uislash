@@ -6,6 +6,9 @@ import { renderLink } from "./link.js";
 import type { Passthrough } from "./props.js";
 import { pillTabClass } from "./Tabs.js";
 
+/** "Page 2 of 4": the summary below `sm` when the app names none. */
+const pageOf: (at: number, count: number) => string = (at, count) => `Page ${at} of ${count}`;
+
 /** The most slots the number row holds, so it keeps one width as the page moves. */
 const SLOTS = 7;
 
@@ -23,14 +26,17 @@ function range(from: number, to: number): number[] {
  * The slots of the number row: always the first and the last page, the current page and its two
  * neighbours, and a gap for a run of two or more hidden pages. A gap never hides a single page,
  * and the row never holds more than seven slots. Page 1 of 20 is `1 2 3 4 5 … 20`, page 10 is
- * `1 … 9 10 11 … 20`.
+ * `1 … 9 10 11 … 20`. A gap is named for its side of the current page, which keys it.
  */
-export function pageWindow(page: number, pageCount: number): Array<number | "gap"> {
+export function pageWindow(
+  page: number,
+  pageCount: number,
+): Array<number | "gap-start" | "gap-end"> {
   if (pageCount <= SLOTS) return range(1, pageCount);
   const at = clamp(page, pageCount);
-  if (at <= 4) return [...range(1, 5), "gap", pageCount];
-  if (at >= pageCount - 3) return [1, "gap", ...range(pageCount - 4, pageCount)];
-  return [1, "gap", at - 1, at, at + 1, "gap", pageCount];
+  if (at <= 4) return [...range(1, 5), "gap-end", pageCount];
+  if (at >= pageCount - 3) return [1, "gap-start", ...range(pageCount - 4, pageCount)];
+  return [1, "gap-start", at - 1, at, at + 1, "gap-end", pageCount];
 }
 
 /** Previous or Next: a link in the outline look, or the same box as plain text at the edge. */
@@ -75,7 +81,7 @@ export function Pagination({
   pageHref,
   previousLabel = "Previous",
   nextLabel = "Next",
-  pageLabel = (at, count) => `Page ${at} of ${count}`,
+  pageLabel = pageOf,
   ...rest
 }: {
   /** Names the `<nav>`. Two pagers on a page (above and below a list) each need their own. */
@@ -110,9 +116,9 @@ export function Pagination({
           {previousLabel}
         </Edge>
         <ol className="hidden items-center gap-1 sm:flex">
-          {pageWindow(at, pageCount).map((slot, index) =>
-            slot === "gap" ? (
-              <li key={`gap-${index}`} aria-hidden="true" className="px-1 text-sm text-slate-400">
+          {pageWindow(at, pageCount).map((slot) =>
+            typeof slot === "string" ? (
+              <li key={slot} aria-hidden="true" className="px-1 text-sm text-slate-400">
                 …
               </li>
             ) : (

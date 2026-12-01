@@ -12,10 +12,27 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+type Manifest = { name: string; version: string; peerDependencies: Record<string, string> };
+type Report = { diagnostics: { code: string }[] };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const isManifest = (value: unknown): value is Manifest =>
+  isRecord(value) &&
+  typeof value.name === "string" &&
+  typeof value.version === "string" &&
+  isRecord(value.peerDependencies) &&
+  Object.values(value.peerDependencies).every((range) => typeof range === "string");
+
+const isReport = (value: unknown): value is Report =>
+  isRecord(value) &&
+  Array.isArray(value.diagnostics) &&
+  value.diagnostics.every((d: unknown) => isRecord(d) && typeof d.code === "string");
+
 const root = resolve(import.meta.dirname, "..");
-const pkg: { name: string; version: string; peerDependencies: Record<string, string> } = JSON.parse(
-  readFileSync(join(root, "package.json"), "utf8"),
-);
+const pkg: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+if (!isManifest(pkg)) throw new Error("package.json has no name, version or peerDependencies");
 
 // One dir per checkout, so concurrent worktrees do not collide.
 const app = join(
@@ -68,7 +85,8 @@ try {
   mustRun(["bun", "install", "--prefer-offline"], app);
   // The report is stdout alone; oxlint may print a notice on stderr.
   const { out } = run(["node_modules/.bin/oxlint", "-f", "json", "e2e"], app);
-  const report: { diagnostics: { code: string }[] } = JSON.parse(out);
+  const report: unknown = JSON.parse(out);
+  if (!isReport(report)) throw new Error(`oxlint printed no diagnostics report:\n${out}`);
   const codes = new Set(report.diagnostics.map((d) => d.code));
   const missing = ["ui-testing(no-selector-actions)", "playwright(no-raw-locators)"].filter(
     (code) => !codes.has(code),

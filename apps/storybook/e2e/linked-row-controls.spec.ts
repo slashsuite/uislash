@@ -11,14 +11,16 @@ const story = (id: string) => `/iframe.html?id=data-listrow--${id}&viewMode=stor
 /** Each of `controls` notes `name` in the page's `hits` when a click reaches it. */
 async function recordClicks(page: Page, controls: Record<string, Locator>): Promise<void> {
   await page.evaluate(() => Object.assign(window, { hits: [] }));
-  for (const [name, control] of Object.entries(controls)) {
-    await control.evaluate((el, label) => {
-      el.addEventListener("click", () => {
-        const hits: unknown = Reflect.get(window, "hits");
-        if (Array.isArray(hits)) hits.push(label);
-      });
-    }, name);
-  }
+  await Promise.all(
+    Object.entries(controls).map(([name, control]) =>
+      control.evaluate((el, label) => {
+        el.addEventListener("click", () => {
+          const hits: unknown = Reflect.get(window, "hits");
+          if (Array.isArray(hits)) hits.push(label);
+        });
+      }, name),
+    ),
+  );
 }
 
 /** What `recordClicks` heard, as the page holds it. */

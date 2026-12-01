@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.shared.json",
   "include": [
     "src",
-    ".storybook",
+    ".storybook/**/*",
     "e2e",
     "scripts",
     "playwright.config.ts",

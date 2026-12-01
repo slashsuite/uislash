@@ -100,11 +100,11 @@ function unpinWrap(tag: Tag, component: string, context: Context): void {
   } else report(context, wrap, "wrap is set in code: a Cluster wraps by default now, check it");
 }
 
-const NUMERIC_CELLS = ["TableCell", "TableEditCell"];
+const NUMERIC_CELLS = new Set(["TableCell", "TableEditCell"]);
 
 /** A `numeric` cell's `align="start"` goes: end aligned figures are the look. */
 function unpinNumericStart(tag: Tag, component: string, context: Context): void {
-  if (!NUMERIC_CELLS.includes(component)) return;
+  if (!NUMERIC_CELLS.has(component)) return;
   const align = attributeOf(tag, "align");
   const numeric = attributeOf(tag, "numeric");
   if (align === undefined || numeric === undefined || literalOf(align) !== "start") return;
@@ -116,7 +116,7 @@ function unpinNumericStart(tag: Tag, component: string, context: Context): void 
 
 /** A `numeric` cell's `align="end"`, which the 0.11 pass keeps, is what `numeric` does by itself. */
 function unpinNumericEnd(tag: Tag, component: string, context: Context): void {
-  if (!NUMERIC_CELLS.includes(component)) return;
+  if (!NUMERIC_CELLS.has(component)) return;
   const align = attributeOf(tag, "align");
   if (align !== undefined && literalOf(align) === "end" && isOn(attributeOf(tag, "numeric"))) {
     remove(context, align);

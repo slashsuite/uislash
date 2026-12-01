@@ -209,9 +209,9 @@ test("at 1280 menuControls are in the header, once each", async ({ page }) => {
     await expect(project).toHaveCount(1);
     await expect(environment).toHaveCount(1);
     await expect(signOut(page)).toHaveCount(1);
-    for (const control of [project, environment, signOut(page)]) {
-      await expect(control).toBeVisible();
-    }
+    await Promise.all(
+      [project, environment, signOut(page)].map((control) => expect(control).toBeVisible()),
+    );
     // Exposed with its role and name (Playwright's role engine), as well as painted.
     await expect(header.getByRole("combobox", { name: "Project" })).toBeVisible();
   });

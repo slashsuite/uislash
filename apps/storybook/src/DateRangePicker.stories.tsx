@@ -8,6 +8,7 @@ import {
   fromISODate,
 } from "@slashsuite/ui-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { inOrder } from "../scripts/inOrder.js";
 import * as examples from "../../../packages/ui-react/docs/examples/DateRangePicker.examples.js";
 
 /**
@@ -66,7 +67,8 @@ const octoberPresets = lastDays(october.end);
  */
 async function typeDigits(canvasElement: HTMLElement, index: number, digits: string) {
   canvasElement.querySelectorAll<HTMLElement>('[role="spinbutton"]')[index]?.focus();
-  for (const data of digits) {
+  // Order matters: each digit is typed only once the one before it has gone in.
+  await inOrder(Array.from(digits), async (data) => {
     await new Promise<void>((resolve) => queueMicrotask(resolve));
     document.activeElement?.dispatchEvent(
       new InputEvent("beforeinput", {
@@ -76,7 +78,7 @@ async function typeDigits(canvasElement: HTMLElement, index: number, digits: str
         cancelable: true,
       }),
     );
-  }
+  });
 }
 
 export const Default: S = {

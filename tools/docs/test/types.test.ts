@@ -41,12 +41,14 @@ describe("types.json", () => {
 describe("props.json and types.json: no internal type names", () => {
   // A name `src/index.ts` does not export is defined on no page, so a reader cannot look it up.
   const printed: [string, string][] = [
-    ...Object.values(propsJson).flatMap((doc) => [
-      ...("signature" in doc && typeof doc.signature === "string"
+    ...Object.values(propsJson).flatMap((doc) =>
+      ("signature" in doc && typeof doc.signature === "string"
         ? [[doc.name, doc.signature] as [string, string]]
-        : []),
-      ...doc.props.map((prop): [string, string] => [`${doc.name}.${prop.name}`, prop.type ?? ""]),
-    ]),
+        : []
+      ).concat(
+        doc.props.map((prop): [string, string] => [`${doc.name}.${prop.name}`, prop.type ?? ""]),
+      ),
+    ),
     ...Object.values(typesJson).map((type): [string, string] => [type.name, type.definition]),
   ];
 

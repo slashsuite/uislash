@@ -17,7 +17,7 @@ function roleLayout(): FlowLayout {
   }));
   const sizes = uniformSizes(nodes, {});
   return layoutFlow(
-    nodes.map((n) => ({ id: n.id, ...sizes.get(n.id)! })),
+    nodes.map((n) => Object.assign({ id: n.id }, sizes.get(n.id)!)),
     role.transitions.map((t) => ({
       from: t.from,
       to: t.to,

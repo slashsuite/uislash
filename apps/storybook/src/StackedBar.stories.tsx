@@ -80,7 +80,10 @@ export const Sizes: S = {
 export const Edges: S = {
   render: () => (
     <div className="flex max-w-md flex-col gap-3">
-      <StackedBar items={snapshot.map((s) => ({ ...s, value: 0 }))} label="Nothing yet" />
+      <StackedBar
+        items={snapshot.map((s) => ({ label: s.label, value: 0, tone: s.tone }))}
+        label="Nothing yet"
+      />
       <StackedBar
         items={[
           { label: "Passed", value: 1, tone: "positive" },
@@ -144,7 +147,11 @@ const shops = [
 export const Categories: S = {
   render: () => (
     <StackedBar
-      items={shops.map((shop, i) => ({ ...shop, tone: CATS[i] ?? "cat1" }))}
+      items={shops.map((shop, i) => ({
+        label: shop.label,
+        value: shop.value,
+        tone: CATS[i] ?? "cat1",
+      }))}
       label="Shops by category"
       legend
     />

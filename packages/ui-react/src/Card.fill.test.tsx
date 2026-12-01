@@ -11,7 +11,8 @@ describe("Card fill", () => {
         body
       </Card>
     );
-    expect(link.props.href).toBe("/x");
+    const props: unknown = link.props;
+    expect(props).toHaveProperty("href", "/x");
   });
 
   it.each([true, false])("is still an article named by its title (bar %s)", (bar) => {

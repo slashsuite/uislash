@@ -21,6 +21,15 @@ const read = (file: string) => readFileSync(join(src, file), "utf8");
 const root = join(import.meta.dirname, "..", "..", "..");
 const barrel = join(root, "packages", "ui-react", "src", "index.ts");
 
+/** Adds `entry` to the snapshots in the capture dir's `manifest.json`. */
+function addSnapshot(dir: string, entry: { name: string; file: string }) {
+  const manifest: unknown = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+  const snapshots = isRecord(manifest) ? manifest["snapshots"] : undefined;
+  if (!Array.isArray(snapshots)) throw new Error(`${dir}/manifest.json lists no snapshots`);
+  snapshots.push(entry);
+  writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifest));
+}
+
 /** A PNG with only a header (signature, IHDR) and no pixel data: all `pngSize` reads. */
 function headerPng(width: number, height: number) {
   const ihdr = Buffer.alloc(13);
@@ -86,9 +95,7 @@ describe("mergeCapture", () => {
     const from = capture({ "a@theme=two": [1280, 800] });
     writeFileSync(join(from, "a@theme=two", "mobile.png"), headerPng(390, 900));
     const entry = { name: "a@theme=two", file: "a@theme=two/mobile.png" };
-    const manifest = JSON.parse(readFileSync(join(from, "manifest.json"), "utf8"));
-    manifest.snapshots.push(entry);
-    writeFileSync(join(from, "manifest.json"), JSON.stringify(manifest));
+    addSnapshot(from, entry);
     mergeCapture(from, into);
     expect(shotSizes(into).map((shot) => shot.height)).toEqual([800, 900]);
   });

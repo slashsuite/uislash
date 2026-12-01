@@ -20,9 +20,31 @@ type Override = { files: string[]; rules: Record<string, Severity | [Severity, .
  */
 type Hit = { file: string; line: number; rule: string; message: string };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const isSeverity = (value: unknown): value is Severity =>
+  value === "off" || value === "warn" || value === "error";
+
+const isOverride = (value: unknown): value is Override =>
+  isRecord(value) &&
+  Array.isArray(value.files) &&
+  value.files.every((glob: unknown) => typeof glob === "string") &&
+  isRecord(value.rules) &&
+  Object.values(value.rules).every(
+    (setting) => isSeverity(setting) || (Array.isArray(setting) && isSeverity(setting[0])),
+  );
+
 /** Every rule an override of the config turns on, as the config names it (`playwright/no-raw-locators`). */
 export function ownedRules(): Set<string> {
-  const config: { overrides: Override[] } = JSON.parse(readFileSync(configPath, "utf8"));
+  const config: unknown = JSON.parse(readFileSync(configPath, "utf8"));
+  if (
+    !isRecord(config) ||
+    !Array.isArray(config.overrides) ||
+    !config.overrides.every(isOverride)
+  ) {
+    throw new Error(`${configPath} has no overrides of the expected shape`);
+  }
   const on = new Set<string>();
   for (const override of config.overrides) {
     for (const [rule, setting] of Object.entries(override.rules)) {
@@ -40,6 +62,21 @@ type Diagnostic = {
   filename: string;
   labels: { span: { line: number } }[];
 };
+
+const isLabel = (value: unknown): boolean =>
+  isRecord(value) && isRecord(value.span) && typeof value.span.line === "number";
+
+function isDiagnostic(value: unknown): value is Diagnostic {
+  if (!isRecord(value) || !Array.isArray(value.labels)) return false;
+  const { code, message, help, filename } = value;
+  return (
+    typeof code === "string" &&
+    typeof message === "string" &&
+    (help === undefined || typeof help === "string") &&
+    typeof filename === "string" &&
+    value.labels.every(isLabel)
+  );
+}
 
 /** `ui-testing(no-selector-actions)` to `ui-testing/no-selector-actions`; eslint's core rules are bare. */
 function ruleOf(code: string): string {
@@ -60,7 +97,14 @@ export function lint(paths: string[], cwd: string): Hit[] {
     throw new Error(`oxlint printed no report (exit ${result.status}):\n${out}${result.stderr}`);
   }
   const owned = ownedRules();
-  const report: { diagnostics: Diagnostic[] } = JSON.parse(out);
+  const report: unknown = JSON.parse(out);
+  if (
+    !isRecord(report) ||
+    !Array.isArray(report.diagnostics) ||
+    !report.diagnostics.every(isDiagnostic)
+  ) {
+    throw new Error(`oxlint printed no diagnostics of the expected shape:\n${out}`);
+  }
   return report.diagnostics
     .map((d) => ({
       file: d.filename,
