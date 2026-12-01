@@ -1,4 +1,4 @@
-import { Children, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { Passthrough } from "./props.js";
 import { cx } from "./cx.js";
 import {
@@ -69,9 +69,13 @@ export function MetaList({
         )}
       >
         {items
+          // Children.toArray keys each element; bare text has no key and can repeat, so its place keys it.
           .map((child, place) => ({ child, place }))
           .map(({ child, place }) => (
-            <li key={place} className="inline-flex items-center whitespace-nowrap">
+            <li
+              key={isValidElement(child) ? child.key : place}
+              className="inline-flex items-center whitespace-nowrap"
+            >
               <span aria-hidden="true" className={cx("inline-block text-center", slot.slot)}>
                 {separator !== "none" && <Caption as="span">{separator}</Caption>}
               </span>

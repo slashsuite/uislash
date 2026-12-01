@@ -74,6 +74,7 @@ export function SiteFooter({
         </MetaList>
       )}
       {notes
+        // A note is any node, with no id and free to repeat, so its line keys it.
         .map((note, line) => ({ note, line }))
         .map(({ note, line }) => (
           <Caption key={line}>{note}</Caption>

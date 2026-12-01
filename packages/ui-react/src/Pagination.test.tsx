@@ -12,27 +12,27 @@ describe("pageWindow", () => {
     [1, 2, [1, 2]],
     [2, 2, [1, 2]],
     [4, 7, [1, 2, 3, 4, 5, 6, 7]],
-    [1, 8, [1, 2, 3, 4, 5, "gap", 8]],
-    [4, 8, [1, 2, 3, 4, 5, "gap", 8]],
-    [5, 8, [1, "gap", 4, 5, 6, 7, 8]],
-    [8, 8, [1, "gap", 4, 5, 6, 7, 8]],
-    [1, 20, [1, 2, 3, 4, 5, "gap", 20]],
-    [2, 20, [1, 2, 3, 4, 5, "gap", 20]],
-    [3, 20, [1, 2, 3, 4, 5, "gap", 20]],
-    [4, 20, [1, 2, 3, 4, 5, "gap", 20]],
-    [5, 20, [1, "gap", 4, 5, 6, "gap", 20]],
-    [10, 20, [1, "gap", 9, 10, 11, "gap", 20]],
-    [17, 20, [1, "gap", 16, 17, 18, 19, 20]],
-    [19, 20, [1, "gap", 16, 17, 18, 19, 20]],
-    [20, 20, [1, "gap", 16, 17, 18, 19, 20]],
-    [0, 20, [1, 2, 3, 4, 5, "gap", 20]],
-    [-1, 20, [1, 2, 3, 4, 5, "gap", 20]],
-    [99, 20, [1, "gap", 16, 17, 18, 19, 20]],
+    [1, 8, [1, 2, 3, 4, 5, "gap-end", 8]],
+    [4, 8, [1, 2, 3, 4, 5, "gap-end", 8]],
+    [5, 8, [1, "gap-start", 4, 5, 6, 7, 8]],
+    [8, 8, [1, "gap-start", 4, 5, 6, 7, 8]],
+    [1, 20, [1, 2, 3, 4, 5, "gap-end", 20]],
+    [2, 20, [1, 2, 3, 4, 5, "gap-end", 20]],
+    [3, 20, [1, 2, 3, 4, 5, "gap-end", 20]],
+    [4, 20, [1, 2, 3, 4, 5, "gap-end", 20]],
+    [5, 20, [1, "gap-start", 4, 5, 6, "gap-end", 20]],
+    [10, 20, [1, "gap-start", 9, 10, 11, "gap-end", 20]],
+    [17, 20, [1, "gap-start", 16, 17, 18, 19, 20]],
+    [19, 20, [1, "gap-start", 16, 17, 18, 19, 20]],
+    [20, 20, [1, "gap-start", 16, 17, 18, 19, 20]],
+    [0, 20, [1, 2, 3, 4, 5, "gap-end", 20]],
+    [-1, 20, [1, 2, 3, 4, 5, "gap-end", 20]],
+    [99, 20, [1, "gap-start", 16, 17, 18, 19, 20]],
   ] as const)("page %i of %i is %j", (page, pageCount, slots) => {
     expect(pageWindow(page, pageCount)).toEqual(slots);
   });
 
-  it("never holds more than seven slots, and a gap never hides a single page", () => {
+  it("never holds more than seven slots, a gap never hides a single page, and each gap is on its named side", () => {
     for (let pageCount = 1; pageCount <= 30; pageCount += 1) {
       for (let page = 1; page <= pageCount; page += 1) {
         const slots = pageWindow(page, pageCount);
@@ -40,10 +40,16 @@ describe("pageWindow", () => {
         // Each gap with the slots either side of it: two page numbers at least three apart.
         const gaps = slots
           .map((slot, index) => [slots[index - 1], slot, slots[index + 1]] as const)
-          .filter(([, slot]) => slot === "gap");
+          .filter(([, slot]) => typeof slot === "string");
         for (const [before, , after] of gaps) {
           expect([typeof before, typeof after]).toEqual(["number", "number"]);
           expect(Number(after) - Number(before) - 1).toBeGreaterThanOrEqual(2);
+        }
+        for (const [, , after] of gaps.filter(([, gap]) => gap === "gap-start")) {
+          expect(Number(after)).toBeLessThanOrEqual(page);
+        }
+        for (const [before] of gaps.filter(([, gap]) => gap === "gap-end")) {
+          expect(Number(before)).toBeGreaterThanOrEqual(page);
         }
         expect(slots).toContain(page);
       }

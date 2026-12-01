@@ -69,12 +69,13 @@ export function Breadcrumbs({
     <nav {...rest} aria-label={label} className="min-w-0">
       <ol className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
         {items
+          // A plain crumb is any node, with no id and free to repeat, so its depth keys it.
           .map((crumb, depth) => ({ crumb, depth }))
           .map(({ crumb, depth }) => {
             const current = depth === last;
             return (
               <li
-                key={depth}
+                key={isCrumb(crumb) ? crumb.href : depth}
                 // A link crumb carries `aria-current` itself; a plain one marks its item.
                 aria-current={current && !isCrumb(crumb) ? "page" : undefined}
                 className="flex min-w-0 items-center gap-2"

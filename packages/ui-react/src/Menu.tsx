@@ -177,11 +177,9 @@ export function Menu({
         className={FRAME}
       >
         <AriaMenu className="outline-none" {...(pointer ? { autoFocus: "first" as const } : {})}>
-          {items
-            .map((item, place) => ({ item, place }))
-            .map(({ item, place }) => (
-              <Item key={`${place}:${item.label}`} item={item} />
-            ))}
+          {items.map((item) => (
+            <Item key={item.label} item={item} />
+          ))}
         </AriaMenu>
       </Popover>
     </MenuTrigger>

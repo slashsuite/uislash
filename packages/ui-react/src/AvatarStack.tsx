@@ -87,6 +87,7 @@ export function AvatarStack({
   return (
     <span role="img" aria-label={label} className="inline-flex items-center" {...rest}>
       {shown
+        // Two people can share a name and have no picture, so the place in the row keys each.
         .map((person, place) => ({ person, place }))
         .map(({ person, place }) => (
           <AvatarMark
