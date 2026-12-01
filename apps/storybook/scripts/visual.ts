@@ -103,6 +103,7 @@ import {
 import { eachAtOnce, parallelFrom, uploadWorkers } from "./visual-parallel.js";
 import { checkSubprojects, uploadBundle, uploadGroup, uploadMode } from "./visual-remote.js";
 import { readResult } from "./visual-result.js";
+import { phase } from "./visual-timing.js";
 import {
   uploadSummaryLine,
   uploadTotalLine,
@@ -272,8 +273,10 @@ async function uploadOne(plan: SavedPlan, group: PlannedGroup, dir: string, mode
       throw new VisualError(`${group.slug}: the plan gives it no capture`);
     return uploadBundle(group.slug, selection, mode);
   }
-  await capture(branchStatic, join(dir, "branch"), group.captures, uploadWorkers());
-  checkShotSizes(join(dir, "branch"), group.slug);
+  await phase(group.slug, "capture", async () => {
+    await capture(branchStatic, join(dir, "branch"), group.captures, uploadWorkers());
+    checkShotSizes(join(dir, "branch"), group.slug);
+  });
   return uploadGroup(group.slug, dir, mode);
 }
 
