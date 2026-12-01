@@ -24,10 +24,8 @@ describe("parseColour", () => {
   });
 
   it("reads hsl() and oklch()", () => {
-    const red = parseColour("hsl(0 100% 50%)")?.rgb ?? [];
-    expect(red.map(Math.round)).toEqual([255, 0, 0]);
-    const white = parseColour("oklch(1 0 0)")?.rgb ?? [];
-    expect(white.map(Math.round)).toEqual([255, 255, 255]);
+    expect(parseColour("hsl(0 100% 50%)")?.rgb.map(Math.round)).toEqual([255, 0, 0]);
+    expect(parseColour("oklch(1 0 0)")?.rgb.map(Math.round)).toEqual([255, 255, 255]);
     const black = parseColour("oklch(0 0 0 / .5)");
     expect(black?.rgb.map(Math.round)).toEqual([0, 0, 0]);
     expect(black?.alpha).toBe(0.5);

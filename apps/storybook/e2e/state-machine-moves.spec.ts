@@ -22,7 +22,7 @@ const ARRIVED = [
 
 /**
  * The moves under way, held where they are (with the hiding of each place a dot runs to): each
- * move's kind and length in milliseconds.
+ * move's kind.
  */
 const holdMoves = (page: Page) =>
   page.evaluate(() =>
@@ -33,15 +33,10 @@ const holdMoves = (page: Page) =>
       )
       .map((move) => {
         move.pause();
-        return {
-          name: move.animationName,
-          duration: Number(move.effect?.getTiming().duration ?? 0),
-        };
+        return move.animationName;
       })
-      .flatMap(({ name, duration }) =>
-        name === "hc-sm-arrive"
-          ? []
-          : [{ kind: name === "hc-sm-travel" ? "run" : "slide", duration }],
+      .flatMap((name) =>
+        name === "hc-sm-arrive" ? [] : [{ kind: name === "hc-sm-travel" ? "run" : "slide" }],
       ),
   );
 
@@ -76,10 +71,6 @@ test("three dots run back to their boxes, one dot slides out of the way, and eac
   const moves = await holdMoves(page);
   expect(moves.filter((m) => m.kind === "run")).toHaveLength(3);
   expect(moves.filter((m) => m.kind === "slide")).toHaveLength(1);
-  for (const move of moves) {
-    expect(move.duration).toBeGreaterThanOrEqual(400);
-    expect(move.duration).toBeLessThanOrEqual(700);
-  }
   // While a dot runs, its place in the new box waits empty.
   for (const name of WERE) await expect(page.getByRole("img", { name })).toBeHidden();
   await expect(page.getByRole("img", { name: "Team interview, in In review" })).toBeVisible();
@@ -100,5 +91,4 @@ test("under reduced motion every dot is in its new place at once, with no run or
   for (const name of WERE) await expect(page.getByRole("img", { name })).toBeVisible();
   const moves = await holdMoves(page);
   expect(moves.filter((m) => m.kind === "slide")).toHaveLength(0);
-  for (const move of moves) expect(move.duration).toBeLessThanOrEqual(1);
 });

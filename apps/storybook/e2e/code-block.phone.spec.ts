@@ -1,17 +1,14 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { themeFiles } from "@slashsuite/themes-shared/files";
+import { referenceTheme } from "./reference-theme.js";
 
-// The layout runs once, in the reference theme (the first theme file in sorted order); how each theme
-// looks is the visual check's.
-const themes = themeFiles(`${import.meta.dirname}/../../../themes`);
+// On a phone, in the reference theme; how each theme looks is the visual check's.
 
 /** Each story holds one long one-line command (or line of code) in a box at most 24rem wide. */
 const wrapping = ["text-code--long-line", "text-code--copy", "text-code--long-token"];
 const scrolling = ["text-code--scroll", "text-code--copy-scroll", "text-codeexample--long-code"];
 
-const open = async (page: Page, id: string, theme: { id: string }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${theme.id}`);
+const open = async (page: Page, id: string) => {
+  await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`);
   await code(page).waitFor();
 };
 
@@ -39,41 +36,32 @@ const pageDoesNotScrollSideways = (page: Page) =>
     client: document.documentElement.clientWidth,
   }));
 
-test("the themes folder lists at least one theme", () => {
-  expect(themes.length).toBeGreaterThan(0);
-});
+for (const id of wrapping) {
+  test(`${id} does not clip the pre, and the page does not scroll sideways`, async ({ page }) => {
+    await open(page, id);
+    const { scroll, client } = await pageDoesNotScrollSideways(page);
+    expect(scroll).toBeLessThanOrEqual(client);
 
-const theme = themes[0];
-if (theme) {
-  for (const id of wrapping) {
-    test(`390px: ${id} does not clip the pre, and the page does not scroll sideways`, async ({
-      page,
-    }) => {
-      await open(page, id, theme);
-      const { scroll, client } = await pageDoesNotScrollSideways(page);
-      expect(scroll).toBeLessThanOrEqual(client);
+    // Nothing to scroll: the end of every line is laid out inside the box, on screen.
+    expect(await lineEndShows(code(page))).toBe(true);
+  });
+}
 
-      // Nothing to scroll: the end of every line is laid out inside the box, on screen.
-      expect(await lineEndShows(code(page))).toBe(true);
-    });
-  }
+for (const id of scrolling) {
+  test(`${id} scrolls inside its box to the end of the line, and the page does not scroll sideways`, async ({
+    page,
+  }) => {
+    await open(page, id);
+    const { scroll, client } = await pageDoesNotScrollSideways(page);
+    expect(scroll).toBeLessThanOrEqual(client);
 
-  for (const id of scrolling) {
-    test(`390px: ${id} scrolls inside its box to the end of the line, and the page does not scroll sideways`, async ({
-      page,
-    }) => {
-      await open(page, id, theme);
-      const { scroll, client } = await pageDoesNotScrollSideways(page);
-      expect(scroll).toBeLessThanOrEqual(client);
-
-      // The line is longer than the box: its end is clipped rather than widening the figure.
-      expect(await lineEndShows(code(page))).toBe(false);
-      // A sideways wheel over the code scrolls it all the way along, to the line's end.
-      await code(page).hover();
-      await page.mouse.wheel(10_000, 0);
-      await expect.poll(() => lineEndShows(code(page))).toBe(true);
-    });
-  }
+    // The line is longer than the box: its end is clipped rather than widening the figure.
+    expect(await lineEndShows(code(page))).toBe(false);
+    // A sideways wheel over the code scrolls it all the way along, to the line's end.
+    await code(page).hover();
+    await page.mouse.wheel(10_000, 0);
+    await expect.poll(() => lineEndShows(code(page))).toBe(true);
+  });
 }
 
 /** What each story holds, as the source gave it: the text a reader selects and copies. */
@@ -85,10 +73,7 @@ const sources = {
 };
 
 for (const [id, source] of Object.entries(sources)) {
-  test(`390px: selecting ${id} gives the source text, with no characters added`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test(`selecting ${id} gives the source text, with no characters added`, async ({ page }) => {
     await page.goto(`/iframe.html?id=${id}&viewMode=story`);
     await code(page).waitFor();
     const selected = await code(page).evaluate((el) => {
@@ -107,7 +92,6 @@ test("a real copy of the selected code puts the source text on the clipboard", a
   context,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/iframe.html?id=text-code--long-line&viewMode=story");
   await code(page).evaluate((el) => getSelection()?.selectAllChildren(el));
   await page.keyboard.press("ControlOrMeta+c");

@@ -61,12 +61,19 @@ for (const catalog of [rootManifest.catalog ?? {}, ...Object.values(rootManifest
 }
 const isExact = (spec: string) => /^\d/.test(spec);
 
+/** A released project's dependencies of one type, as [name, spec]. */
+const depsOf = (project: string, type: (typeof depTypes)[number]) =>
+  Object.entries(manifests.get(project)?.[type] ?? {});
+
+/** Held to a catalog: a catalogued dependency, and for a peer, only an exact one. */
+const heldToCatalog = (type: (typeof depTypes)[number], dep: string, spec: string) =>
+  catalogVersions.has(dep) && (type !== "peerDependencies" || isExact(spec));
+
 describe("released manifests", () => {
   it.each(released)("%s names every dependency by a version npm can read", (project) => {
-    const manifest = manifests.get(project);
-    expect(manifest, `no package.json for ${project}`).toBeDefined();
+    expect(manifests.get(project), `no package.json for ${project}`).toBeDefined();
     const local = depTypes.flatMap((type) =>
-      Object.entries(manifest?.[type] ?? {})
+      depsOf(project, type)
         .filter(([, spec]) => bunOnly.some((protocol) => spec.startsWith(protocol)))
         .map(([dep, spec]) => `${type}.${dep}: ${spec}`),
     );
@@ -76,11 +83,11 @@ describe("released manifests", () => {
   it.each(released)("%s needs no private package to install", (project) => {
     // A private package is not on npm, so only a devDependency, which an app never installs, may
     // name it.
-    const manifest = manifests.get(project);
     const unpublished = depTypes
       .filter((type) => type !== "devDependencies")
       .flatMap((type) =>
-        Object.keys(manifest?.[type] ?? {})
+        depsOf(project, type)
+          .map(([dep]) => dep)
           .filter((dep) => byName.get(dep)?.private === true)
           .map((dep) => `${type}.${dep}`),
       );
@@ -88,13 +95,9 @@ describe("released manifests", () => {
   });
 
   it.each(released)("%s writes a catalog's version for every catalogued dependency", (project) => {
-    const manifest = manifests.get(project);
     const drift = depTypes.flatMap((type) =>
-      Object.entries(manifest?.[type] ?? {})
-        .filter(
-          ([dep, spec]) =>
-            catalogVersions.has(dep) && (type !== "peerDependencies" || isExact(spec)),
-        )
+      depsOf(project, type)
+        .filter(([dep, spec]) => heldToCatalog(type, dep, spec))
         .filter(([dep, spec]) => !catalogVersions.get(dep)?.includes(spec))
         .map(
           ([dep, spec]) =>
