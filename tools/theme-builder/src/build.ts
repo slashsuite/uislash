@@ -302,20 +302,46 @@ export function themeFailures(css: string, palette: Palette): string[] {
   ];
 }
 
+const isPalette = (value: unknown): value is Palette =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every(
+    (utilities) => Array.isArray(utilities) && utilities.every((u) => typeof u === "string"),
+  );
+
 /** ui-react's palette, the utilities every theme remaps. */
 export function readPalette(): Palette {
-  const palette: Palette = JSON.parse(
+  const palette: unknown = JSON.parse(
     readFileSync(join(ROOT, "packages/ui-react/palette.json"), "utf8"),
   );
+  if (!isPalette(palette)) throw new Error("palette.json maps each role to a list of utilities");
   return palette;
 }
+
+/** One field of a parsed JSON value, unread; undefined when the value is not an object. */
+const field = (value: unknown, key: string): unknown =>
+  typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined;
+const ACCENT_KEYS = ["name", "fill", "fillHover", "label", "text", "textHover", "edge"];
+const THEME_KEYS = ["id", "base", "name", "about"];
+
+const isThemeSpec = (value: unknown): value is ThemeSpec =>
+  THEME_KEYS.every((key) => typeof field(value, key) === "string") &&
+  ACCENT_KEYS.every((key) => typeof field(field(value, "accent"), key) === "string");
+
+const isSpec = (value: unknown): value is Spec => {
+  const themes = field(value, "themes");
+  return Array.isArray(themes) && themes.every(isThemeSpec);
+};
 
 /** Every theme of a spec file, built and measured. `specPath` is the file, inside the repo. */
 export function buildSpec(specPath: string, palette = readPalette()): Built[] {
   const absolute = resolve(specPath);
   const shown = relative(ROOT, absolute);
   if (shown.startsWith("..")) throw new Error(`${specPath}: a spec lives inside the repo`);
-  const spec: Spec = JSON.parse(readFileSync(absolute, "utf8"));
+  const spec: unknown = JSON.parse(readFileSync(absolute, "utf8"));
+  if (!isSpec(spec)) {
+    throw new Error(`${specPath}: a spec is { themes: [{ id, base, name, about, accent }] }`);
+  }
   return spec.themes.map((theme) => {
     const css = render(theme, shown);
     return {
