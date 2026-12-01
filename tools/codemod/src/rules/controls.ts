@@ -11,11 +11,11 @@ import {
   type TagRule,
 } from "../source.js";
 
-const DATES = ["DateField", "DateRangePicker"];
+const DATES = new Set(["DateField", "DateRangePicker"]);
 
 /** `isInvalid errorMessage="…"` is `error="…"`; either one alone is for a person. */
 function dateErrors(tag: Tag, component: string, context: Context): void {
-  if (!DATES.includes(component)) return;
+  if (!DATES.has(component)) return;
   const invalid = attributeOf(tag, "isInvalid");
   const message = attributeOf(tag, "errorMessage");
   if (invalid !== undefined && message !== undefined) {

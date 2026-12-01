@@ -25,12 +25,12 @@ function listRowDivided(tag: Tag, component: string, context: Context): void {
   report(context, tag, "divided is gone: put the rows in a Stack divided");
 }
 
-const TRUNCATED = ["SubsectionHeading", "TableCell"];
+const TRUNCATED = new Set(["SubsectionHeading", "TableCell"]);
 
 /** `truncate` on a heading or a cell is `lines={1}`, as on `Text` in 0.11. */
 function truncateLines(tag: Tag, component: string, context: Context): void {
   const truncate = attributeOf(tag, "truncate");
-  if (!TRUNCATED.includes(component) || truncate === undefined) return;
+  if (!TRUNCATED.has(component) || truncate === undefined) return;
   if (isOn(truncate)) replace(context, truncate, "lines={1}");
   else if (valueOf(truncate)?.kind === ts.SyntaxKind.FalseKeyword) remove(context, truncate);
   else report(context, truncate, `${component} truncate is lines={1}: rewrite this one by hand`);
