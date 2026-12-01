@@ -23,8 +23,9 @@ const { values } = parseArgs({
     out: { type: "string" },
   },
 });
-const arms = values.arms.split(",").filter(Boolean);
-if (arms.length === 0 || !arms.every(isArm))
+const named = values.arms.split(",").filter(Boolean);
+const arms = named.filter(isArm);
+if (arms.length === 0 || arms.length !== named.length)
   throw new Error(`--arms takes a comma-separated list of ${ARMS.join(", ")}`);
 const runs = Number(values.runs);
 if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs takes a whole number above 0");
@@ -131,9 +132,13 @@ function table(rows: Row[]) {
 
 const template = makeTemplate(repo, out);
 const rows: Row[] = [];
-for (let n = 1; n <= runs; n++) {
+/** Round n runs every arm at once; the rounds run one after another, saving results after each. */
+async function rounds(n: number): Promise<void> {
+  if (n > runs) return;
   rows.push(...(await Promise.all(arms.map((arm) => run(template, arm, n)))));
   writeFileSync(join(out, "results.json"), JSON.stringify(rows, null, 2));
+  await rounds(n + 1);
 }
+await rounds(1);
 table(rows);
 console.log(`\nresults: ${join(out, "results.json")}`);

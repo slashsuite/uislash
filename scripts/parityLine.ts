@@ -43,10 +43,14 @@ export function check(changed: string[], twins: string[], body: string): string[
 }
 
 function twinsFromManifest(): string[] {
-  const manifest: { components: Record<string, unknown> } = JSON.parse(
-    readFileSync("packages/core/parity.json", "utf8"),
-  );
-  return Object.keys(manifest.components);
+  const manifest: unknown = JSON.parse(readFileSync("packages/core/parity.json", "utf8"));
+  const components =
+    typeof manifest === "object" && manifest !== null && "components" in manifest
+      ? manifest.components
+      : undefined;
+  if (typeof components !== "object" || components === null)
+    throw new Error("packages/core/parity.json has no components");
+  return Object.keys(components);
 }
 
 if (import.meta.main) {

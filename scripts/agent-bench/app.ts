@@ -45,7 +45,9 @@ const MAIN_TSX =
 /** The package's devDependency versions, so the app's React matches the one the package builds on. */
 function devVersions(pkgDir: string): (name: string) => string {
   const pkg: unknown = JSON.parse(readFileSync(join(pkgDir, "package.json"), "utf8"));
-  const dev = typeof pkg === "object" && pkg !== null ? Reflect.get(pkg, "devDependencies") : {};
+  const found: unknown =
+    typeof pkg === "object" && pkg !== null ? Reflect.get(pkg, "devDependencies") : undefined;
+  const dev = typeof found === "object" && found !== null ? found : {};
   return (name) => {
     const v: unknown = Reflect.get(dev, name);
     if (typeof v !== "string") throw new Error(`ui-react has no devDependency ${name}`);
