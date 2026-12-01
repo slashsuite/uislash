@@ -15,7 +15,21 @@ type Report = { files?: { path: string }[] };
 
 const dir = resolve(import.meta.dirname, "..");
 const raw = readFileSync(0, "utf8");
-const [report] = Object.values<Report>(JSON.parse(raw));
+const parsed: unknown = JSON.parse(raw);
+const isReport = (value: unknown): value is Report =>
+  typeof value === "object" &&
+  value !== null &&
+  (!("files" in value) ||
+    (Array.isArray(value.files) &&
+      value.files.every(
+        (file: unknown) =>
+          typeof file === "object" &&
+          file !== null &&
+          "path" in file &&
+          typeof file.path === "string",
+      )));
+const [report] =
+  typeof parsed === "object" && parsed !== null ? Object.values(parsed).filter(isReport) : [];
 
 // npm reports an error of its own as JSON too, with no file list; print that instead of "missing".
 if (!report?.files) {

@@ -11,9 +11,17 @@ import {
 } from "../../packages/core/src/themeNative.js";
 
 const themes = new URL("../", import.meta.url);
-const roles: Record<string, string[]> = JSON.parse(
+/** palette.json's shape: each role names its utilities. */
+const isRoles = (value: unknown): value is Record<string, string[]> =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every(
+    (list) => Array.isArray(list) && list.every((item) => typeof item === "string"),
+  );
+const roles: unknown = JSON.parse(
   readFileSync(new URL("../../packages/ui-react/palette.json", import.meta.url), "utf8"),
 );
+if (!isRoles(roles)) throw new Error("palette.json is not a map of role to utilities");
 const palette = [...new Set(Object.values(roles).flat())];
 const problems: string[] = [];
 for (const file of readdirSync(themes)
