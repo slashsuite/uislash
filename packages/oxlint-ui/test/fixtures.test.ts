@@ -33,13 +33,25 @@ function marked(file: string): string[] {
     });
 }
 
-// The plugin is plain JS with no types; its rule names are all this suite reads from it.
+/** `value.rules`, when `value` is an object that holds an object there. */
+function rulesIn(value: unknown): object {
+  if (typeof value === "object" && value !== null && "rules" in value) {
+    const { rules } = value;
+    if (typeof rules === "object" && rules !== null) return rules;
+  }
+  throw new Error(`no rules table in ${JSON.stringify(value)}`);
+}
+
+// The plugin's rule names are all this suite reads from it.
 const pluginPath: string = join(root, "plugin.js");
-const plugin: { default: { rules: Record<string, unknown> } } = await import(pluginPath);
-const rules = Object.keys(plugin.default.rules).map((rule) => `uislash/${rule}`);
-const config: { rules: Record<string, string> } = JSON.parse(
-  readFileSync(join(root, ".oxlintrc.json"), "utf8"),
-);
+const pluginModule: unknown = await import(pluginPath);
+const plugin =
+  typeof pluginModule === "object" && pluginModule !== null && "default" in pluginModule
+    ? pluginModule.default
+    : undefined;
+const rules = Object.keys(rulesIn(plugin)).map((rule) => `uislash/${rule}`);
+const configJson: unknown = JSON.parse(readFileSync(join(root, ".oxlintrc.json"), "utf8"));
+const config = { rules: rulesIn(configJson) };
 const fixtureOf = (kind: string) => (rule: string) =>
   `fixtures/${kind}/${rule.replace("uislash/", "")}.tsx`;
 

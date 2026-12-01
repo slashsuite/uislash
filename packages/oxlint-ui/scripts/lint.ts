@@ -20,6 +20,38 @@ type Diagnostic = {
   labels: { span: { line: number } }[];
 };
 
+/** `value[key]` when `value` is an object, `undefined` otherwise. */
+function field(value: unknown, key: string): unknown {
+  if (typeof value !== "object" || value === null) return undefined;
+  const fields: Map<string, unknown> = new Map(Object.entries(value));
+  return fields.get(key);
+}
+
+const isLabel = (value: unknown): boolean =>
+  typeof field(field(value, "span"), "line") === "number";
+
+/** One entry of oxlint's JSON report, in the shape `Diagnostic` reads. */
+function isDiagnostic(value: unknown): value is Diagnostic {
+  const code = field(value, "code");
+  const labels = field(value, "labels");
+  return (
+    (code === undefined || typeof code === "string") &&
+    typeof field(value, "message") === "string" &&
+    typeof field(value, "filename") === "string" &&
+    Array.isArray(labels) &&
+    labels.every(isLabel)
+  );
+}
+
+/** The diagnostics of oxlint's JSON report; throws when `report` is not one. */
+function diagnosticsOf(report: unknown): Diagnostic[] {
+  const diagnostics = field(report, "diagnostics");
+  if (!Array.isArray(diagnostics) || !diagnostics.every(isDiagnostic)) {
+    throw new Error(`oxlint printed a report this suite cannot read:\n${JSON.stringify(report)}`);
+  }
+  return diagnostics;
+}
+
 /** `uislash(raw-colour)` to `uislash/raw-colour`. */
 function ruleOf(code: string | undefined): string {
   const match = /^([\w-]+)\((.+)\)$/.exec(code ?? "");
@@ -36,8 +68,8 @@ export function lint(paths: string[], cwd: string): Hit[] {
   if (!out.trimStart().startsWith("{")) {
     throw new Error(`oxlint printed no report (exit ${result.status}):\n${out}${result.stderr}`);
   }
-  const report: { diagnostics: Diagnostic[] } = JSON.parse(out);
-  return report.diagnostics
+  const report: unknown = JSON.parse(out);
+  return diagnosticsOf(report)
     .map((d) => ({
       file: d.filename,
       line: d.labels[0]?.span.line ?? 0,

@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
+/** @import { Context, ESTree, Plugin, Rule, Visitor } from "@oxlint/plugins" */
+
 /**
  * The UISlash rules, loaded by oxlint's `jsPlugins` as `uislash`: the hard rules the `ui-review`
  * pull request check runs on a diff, here on the AST of every file an app lints. Plain ESM over
@@ -15,7 +17,61 @@ if (!existsSync(DATA)) {
     "@slashsuite/oxlint-ui: ui-react.json is missing. It is written when the package is packed; in the uislash repo, run `bun packages/oxlint-ui/scripts/data.ts`.",
   );
 }
-const data = JSON.parse(readFileSync(DATA, "utf8"));
+
+/**
+ * What `ui-react.json` holds (`scripts/data.ts` writes it).
+ * @typedef {object} UiData
+ * @property {string[]} components
+ * @property {Record<string, string>} palette
+ * @property {string[]} namedColours
+ * @property {Record<string, string>} rawElements
+ * @property {Record<string, string>} inputTypes
+ * @property {string[]} plainInputs
+ */
+
+/**
+ * @param {unknown} value
+ * @returns {value is string[]}
+ */
+const isStrings = (value) =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+/**
+ * @param {unknown} value
+ * @returns {value is Record<string, string>}
+ */
+const isTable = (value) =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every((item) => typeof item === "string");
+
+/**
+ * @param {unknown} value
+ * @returns {value is UiData}
+ */
+function isUiData(value) {
+  if (typeof value !== "object" || value === null) return false;
+  /** @type {Map<string, unknown>} */
+  const fields = new Map(Object.entries(value));
+  return (
+    ["components", "namedColours", "plainInputs"].every((key) => isStrings(fields.get(key))) &&
+    ["palette", "rawElements", "inputTypes"].every((key) => isTable(fields.get(key)))
+  );
+}
+
+/** @returns {UiData} */
+function readData() {
+  /** @type {unknown} */
+  const raw = JSON.parse(readFileSync(DATA, "utf8"));
+  if (!isUiData(raw)) {
+    throw new Error(
+      "@slashsuite/oxlint-ui: ui-react.json does not hold the tables the plugin reads. In the uislash repo, run `bun packages/oxlint-ui/scripts/data.ts`.",
+    );
+  }
+  return raw;
+}
+
+const data = readData();
 const components = new Set(data.components);
 const palette = new Map(Object.entries(data.palette));
 
@@ -40,12 +96,21 @@ const FUNCTION = "(?<![\\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\(";
 const NAMED = `(?<![\\w-])(?:${data.namedColours.join("|")})(?![\\w-])`;
 const STYLE_COLOUR = new RegExp(`${HEX}|${FUNCTION}|${NAMED}`, "gi");
 
+/**
+ * @param {string} description
+ * @param {(context: Context) => Visitor} create
+ * @returns {Rule}
+ */
 const rule = (description, create) => ({
   meta: { type: "problem", docs: { description } },
   create,
 });
 
-/** A JSX name as written: `Button`, `svg:g`, `UI.Button`. */
+/**
+ * A JSX name as written: `Button`, `svg:g`, `UI.Button`.
+ * @param {ESTree.JSXElementName | ESTree.JSXAttributeName} node
+ * @returns {string}
+ */
 function jsxName(node) {
   if (node.type === "JSXIdentifier") return node.name;
   if (node.type === "JSXNamespacedName") return `${node.namespace.name}:${node.name.name}`;
@@ -53,8 +118,13 @@ function jsxName(node) {
   return "";
 }
 
-/** The local names a file imports, as values, from `@slashsuite/ui-react`. */
+/**
+ * The local names a file imports, as values, from `@slashsuite/ui-react`.
+ * @param {ESTree.Program} program
+ * @returns {Set<string>}
+ */
 function importedFromUi(program) {
+  /** @type {Set<string>} */
   const names = new Set();
   for (const statement of program.body) {
     if (statement.type !== "ImportDeclaration" || statement.importKind === "type") continue;
@@ -69,24 +139,60 @@ function importedFromUi(program) {
 }
 
 const SKIPPED_KEYS = new Set(["parent", "loc", "range"]);
+/**
+ * @param {unknown} value
+ * @returns {value is ESTree.Node}
+ */
 const isNode = (value) =>
-  value !== null && typeof value === "object" && typeof value.type === "string";
+  value !== null && typeof value === "object" && "type" in value && typeof value.type === "string";
 
-/** The AST nodes directly under `node`. */
+/**
+ * A property's value as a list: an array as it is, anything else as a list of one.
+ * @param {unknown} value
+ * @returns {unknown[]}
+ */
+const listOf = (value) => (Array.isArray(value) ? value : [value]);
+
+/**
+ * The AST nodes directly under `node`.
+ * @param {ESTree.Node} node
+ * @returns {ESTree.Node[]}
+ */
 function childrenOf(node) {
-  return Object.entries(node)
+  /** @type {[string, unknown][]} */
+  const entries = Object.entries(node);
+  return entries
     .filter(([key]) => !SKIPPED_KEYS.has(key))
-    .flatMap(([, value]) => (Array.isArray(value) ? value : [value]))
+    .flatMap(([, value]) => listOf(value))
     .filter(isNode);
 }
 
-/** The text of a string literal or a template literal's text, as written; `undefined` otherwise. */
+/**
+ * The text of a string literal or a template literal's text, as written; `undefined` otherwise.
+ * @param {ESTree.Node} node
+ * @returns {string | undefined}
+ */
 function stringText(node) {
   if (node.type === "Literal" && typeof node.value === "string") return node.raw ?? node.value;
   return node.type === "TemplateElement" ? node.value.raw : undefined;
 }
 
-/** Each string piece of the code under `node`: string literals and template literal text. */
+/**
+ * One string piece of the code: its text, the line it starts on and its node.
+ * @typedef {{ text: string, line: number, node: ESTree.Node }} StringPiece
+ */
+
+/**
+ * What a rule reports on one line: the first node there and each match found on it.
+ * @typedef {{ node: ESTree.Node, found: string[] }} LineEntry
+ */
+
+/**
+ * Each string piece of the code under `node`: string literals and template literal text.
+ * @param {ESTree.Node} node
+ * @param {StringPiece[]} found
+ * @returns {StringPiece[]}
+ */
 function stringsUnder(node, found = []) {
   const text = stringText(node);
   if (text !== undefined) found.push({ text, line: node.loc.start.line, node });
@@ -94,7 +200,13 @@ function stringsUnder(node, found = []) {
   return found;
 }
 
-/** Every match of `pattern` in the strings, by the line it sits on, keeping the first node. */
+/**
+ * Every match of `pattern` in the strings, by the line it sits on, keeping the first node.
+ * @param {StringPiece[]} strings
+ * @param {RegExp} pattern
+ * @param {Map<number, LineEntry>} byLine
+ * @returns {Map<number, LineEntry>}
+ */
 function matchesByLine(strings, pattern, byLine = new Map()) {
   for (const { text, line, node } of strings) {
     for (const match of text.matchAll(pattern)) {
@@ -107,7 +219,12 @@ function matchesByLine(strings, pattern, byLine = new Map()) {
   return byLine;
 }
 
-/** Report one message per line, at that line. */
+/**
+ * Report one message per line, at that line.
+ * @param {Context} context
+ * @param {Map<number, LineEntry>} byLine
+ * @param {(found: string[]) => string} message
+ */
 function reportByLine(context, byLine, message) {
   for (const [line, { found }] of [...byLine].toSorted(([a], [b]) => a - b)) {
     context.report({
@@ -117,7 +234,12 @@ function reportByLine(context, byLine, message) {
   }
 }
 
-/** A rule that reads every string piece in the file once it is parsed. */
+/**
+ * A rule that reads every string piece in the file once it is parsed.
+ * @param {string} description
+ * @param {(context: Context, strings: StringPiece[]) => void} check
+ * @returns {Rule}
+ */
 const onStrings = (description, check) =>
   rule(description, (context) => ({
     "Program:exit"(program) {
@@ -125,6 +247,7 @@ const onStrings = (description, check) =>
     },
   }));
 
+/** @type {Rule} */
 const styleBlock = rule("no <style> element in JSX", (context) => ({
   JSXOpeningElement(node) {
     if (jsxName(node.name) !== "style") return;
@@ -136,6 +259,7 @@ const styleBlock = rule("no <style> element in JSX", (context) => ({
   },
 }));
 
+/** @type {Rule} */
 const rawColour = onStrings("no stock Tailwind colour utility", (context, strings) => {
   const stock = matchesByLine(strings, COLOUR);
   const arbitrary = matchesByLine(strings, ARBITRARY_COLOUR);
@@ -151,7 +275,9 @@ const rawColour = onStrings("no stock Tailwind colour utility", (context, string
   });
 });
 
+/** @type {Rule} */
 const darkVariant = onStrings("no dark: variant", (context, strings) => {
+  /** @type {Map<number, LineEntry>} */
   const byLine = new Map();
   for (const { text, line, node } of strings) {
     text.split("\n").forEach((part, i) => {
@@ -166,7 +292,9 @@ const darkVariant = onStrings("no dark: variant", (context, strings) => {
   );
 });
 
+/** @type {Rule} */
 const stylingProp = rule("no className or style on a @slashsuite/ui-react component", (context) => {
+  /** @type {Set<string>} */
   let imported = new Set();
   return {
     Program(program) {
@@ -188,24 +316,39 @@ const stylingProp = rule("no className or style on a @slashsuite/ui-react compon
   };
 });
 
+/** @param {string} name */
 const duplicateMessage = (name) =>
   `Local component \`${name}\` has the same name as an @slashsuite/ui-react export. If it does the same job, import the UISlash one, and if that one does not fit, ask uislash for what is missing rather than building a look-alike. If it is a different thing, rename it so it is not mistaken for the UISlash one.`;
 
 const WRAPPERS = new Set(["memo", "forwardRef"]);
 
-/** An initialiser that makes a component: a function, `memo(…)`, `forwardRef(…)`, `React.…`. */
+/**
+ * An initialiser that makes a component: a function, `memo(…)`, `forwardRef(…)`, `React.…`.
+ * @param {ESTree.Expression | null} init
+ * @returns {boolean}
+ */
 function makesComponent(init) {
   if (!init) return false;
   if (init.type === "ArrowFunctionExpression" || init.type === "FunctionExpression") return true;
   const callee = init.type === "CallExpression" ? init.callee : init;
   if (callee.type === "Identifier") return init !== callee && WRAPPERS.has(callee.name);
-  return callee.type === "MemberExpression" && callee.object.name === "React";
+  return (
+    callee.type === "MemberExpression" &&
+    callee.object.type === "Identifier" &&
+    callee.object.name === "React"
+  );
 }
 
+/** @type {Rule} */
 const duplicateComponent = rule(
   "no local component named like a @slashsuite/ui-react export",
   (context) => {
+    /** @type {Set<string>} */
     let imported = new Set();
+    /**
+     * @param {ESTree.Node} node
+     * @param {string} name
+     */
     const check = (node, name) => {
       if (components.has(name) && !imported.has(name)) {
         context.report({ node, message: duplicateMessage(name) });
@@ -235,6 +378,7 @@ const duplicateComponent = rule(
   },
 );
 
+/** @type {Rule} */
 const inlineColour = rule("no colour literal in a style value", (context) => ({
   JSXAttribute(node) {
     if (jsxName(node.name) !== "style" || !node.value) return;
@@ -251,7 +395,12 @@ const inlineColour = rule("no colour literal in a style value", (context) => ({
   },
 }));
 
-/** The part to use for a raw element, `undefined` when the element is allowed. */
+/**
+ * The part to use for a raw element, `undefined` when the element is allowed.
+ * @param {string} element
+ * @param {string | undefined} inputType
+ * @returns {string | undefined}
+ */
 function partFor(element, inputType) {
   if (!Object.hasOwn(data.rawElements, element)) return undefined;
   if (element !== "input" || inputType === undefined) return data.rawElements[element];
@@ -259,13 +408,20 @@ function partFor(element, inputType) {
   return Object.hasOwn(data.inputTypes, inputType) ? data.inputTypes[inputType] : "`Input`";
 }
 
-/** An `<input>`'s `type`, when it is written as a plain string. */
+/**
+ * An `<input>`'s `type`, when it is written as a plain string.
+ * @param {ESTree.JSXOpeningElement} node
+ * @returns {string | undefined}
+ */
 function inputTypeOf(node) {
-  const type = node.attributes.find((a) => a.type === "JSXAttribute" && jsxName(a.name) === "type");
+  const type = node.attributes
+    .filter((a) => a.type === "JSXAttribute")
+    .find((a) => jsxName(a.name) === "type");
   const value = type?.value;
   return value?.type === "Literal" && /^[\w-]+$/.test(value.value) ? value.value : undefined;
 }
 
+/** @type {Rule} */
 const rawElement = rule("no raw HTML element that has a @slashsuite/ui-react part", (context) => ({
   JSXOpeningElement(node) {
     if (!JSX_FILE.test(context.filename)) return;
@@ -279,7 +435,8 @@ const rawElement = rule("no raw HTML element that has a @slashsuite/ui-react par
   },
 }));
 
-export default {
+/** @type {Plugin} */
+const plugin = {
   meta: { name: "uislash" },
   rules: {
     "style-block": styleBlock,
@@ -291,3 +448,5 @@ export default {
     "raw-element": rawElement,
   },
 };
+
+export default plugin;

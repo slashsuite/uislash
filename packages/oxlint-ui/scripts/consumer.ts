@@ -13,10 +13,47 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+type Manifest = { name: string; version: string; peerDependencies: Record<string, string> };
+type Diagnostic = { code: string; filename: string };
+
+/** `value[key]` when `value` is an object, `undefined` otherwise. */
+function field(value: unknown, key: string): unknown {
+  if (typeof value !== "object" || value === null) return undefined;
+  const fields: Map<string, unknown> = new Map(Object.entries(value));
+  return fields.get(key);
+}
+
+const isStringTable = (value: unknown): value is Record<string, string> =>
+  typeof value === "object" &&
+  value !== null &&
+  Object.values(value).every((item) => typeof item === "string");
+
+function isManifest(value: unknown): value is Manifest {
+  return (
+    typeof field(value, "name") === "string" &&
+    typeof field(value, "version") === "string" &&
+    isStringTable(field(value, "peerDependencies"))
+  );
+}
+
+const isDiagnostic = (value: unknown): value is Diagnostic =>
+  typeof field(value, "code") === "string" && typeof field(value, "filename") === "string";
+
+/** The diagnostics of oxlint's JSON report; throws when `out` is not one. */
+function diagnosticsOf(out: string): Diagnostic[] {
+  const report: unknown = JSON.parse(out);
+  const diagnostics = field(report, "diagnostics");
+  if (!Array.isArray(diagnostics) || !diagnostics.every(isDiagnostic)) {
+    throw new Error(`the installed oxlint printed a report this check cannot read:\n${out}`);
+  }
+  return diagnostics;
+}
+
 const root = resolve(import.meta.dirname, "..");
-const pkg: { name: string; version: string; peerDependencies: Record<string, string> } = JSON.parse(
-  readFileSync(join(root, "package.json"), "utf8"),
-);
+const manifest: unknown = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+if (!isManifest(manifest))
+  throw new Error(`${join(root, "package.json")} lacks name, version or peerDependencies`);
+const pkg = manifest;
 
 // One dir per checkout, so concurrent worktrees do not collide.
 const app = join(
@@ -67,8 +104,7 @@ try {
   mustRun(["bun", "install", "--prefer-offline"], app);
   // The report is stdout alone; oxlint may print a notice on stderr.
   const { out } = run(["node_modules/.bin/oxlint", "-f", "json", "src"], app);
-  const report: { diagnostics: { code: string; filename: string }[] } = JSON.parse(out);
-  const ours = report.diagnostics.filter((d) => d.code.startsWith("uislash("));
+  const ours = diagnosticsOf(out).filter((d) => d.code.startsWith("uislash("));
   const codes = new Set(ours.filter((d) => d.filename.endsWith("Save.tsx")).map((d) => d.code));
   const missing = ["uislash(raw-element)", "uislash(raw-colour)"].filter((c) => !codes.has(c));
   if (missing.length > 0) {
