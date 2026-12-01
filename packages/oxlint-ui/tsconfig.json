@@ -1,4 +1,8 @@
 {
   "extends": "../../tsconfig.shared.json",
-  "include": ["scripts", "test"]
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["plugin.js", "scripts", "test"]
 }
