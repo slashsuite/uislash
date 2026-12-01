@@ -77,10 +77,7 @@ const NAMES = [
   "play",
 ] as const;
 
-/** `true` only while `NAMES` lists every `IconName`: a missing one makes this line a type error. */
-export const iconSetIsListed: [Exclude<IconName, (typeof NAMES)[number]>] extends [never]
-  ? true
-  : never = true;
-
-/** Every icon name, in the set's order. */
-export const iconNames: readonly IconName[] = NAMES;
+/** Every icon name, in the set's order. A name `NAMES` leaves out makes this line a type error. */
+export const iconNames: [Exclude<IconName, (typeof NAMES)[number]>] extends [never]
+  ? readonly IconName[]
+  : never = NAMES;

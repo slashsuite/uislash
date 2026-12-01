@@ -24,7 +24,7 @@ export const STACK_GAP: Record<StackGap, string> = {
 export type StackRowFrom = "sm" | "md" | "lg";
 
 /** The breakpoint where a `rowFrom` Stack turns from a column into a row. */
-export const STACK_ROW_FROM: Record<StackRowFrom, string> = {
+const STACK_ROW_FROM: Record<StackRowFrom, string> = {
   sm: "sm:flex-row",
   md: "md:flex-row",
   lg: "lg:flex-row",

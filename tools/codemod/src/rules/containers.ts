@@ -10,14 +10,14 @@ import {
 } from "../source.js";
 
 /** `Stack` and `Section` with no `gap` were `md`; pin it, so nothing moves inside a container. */
-export function stackGap(tag: Tag, component: string, context: Context): void {
+function stackGap(tag: Tag, component: string, context: Context): void {
   if ((component === "Stack" || component === "Section") && !attributeOf(tag, "gap")) {
     insert(context, tag, 'gap="md"');
   }
 }
 
 /** `Cluster` was one line and `xs` apart; pin both, so a row does not start to wrap or spread. */
-export function clusterDefaults(tag: Tag, component: string, context: Context): void {
+function clusterDefaults(tag: Tag, component: string, context: Context): void {
   if (component !== "Cluster") return;
   if (attributeOf(tag, "wrap") === undefined) insert(context, tag, "wrap={false}");
   if (attributeOf(tag, "gap") === undefined) insert(context, tag, 'gap="xs"');
@@ -34,7 +34,7 @@ function loneEmptyState(tag: Tag, context: Context): ts.JsxChild | undefined {
 }
 
 /** A bare `Card dashed` round a lone `EmptyState` is the `EmptyState`: it draws the dashed frame itself. */
-export function dashedCard(tag: Tag, component: string, context: Context): void {
+function dashedCard(tag: Tag, component: string, context: Context): void {
   const dashed = attributeOf(tag, "dashed");
   if (component !== "Card" || dashed === undefined) return;
   const only = loneEmptyState(tag, context);

@@ -20,7 +20,7 @@ export type TagRule = (tag: Tag, component: string, context: Context) => void;
 export type Report = { line: number; message: string };
 
 /** A report as a rule makes it: at an offset in the source, before any edit. */
-export type Note = { at: number; message: string };
+type Note = { at: number; message: string };
 
 /** What the package's imports bind in one file. */
 export type Imports = {
@@ -121,7 +121,7 @@ export function enclosing(tag: Tag, imports: Imports): { name: string; tag: Tag 
 }
 
 /** The element's children, when the tag opens an element with a closing tag. */
-export function childrenOf(tag: Tag): readonly ts.JsxChild[] {
+function childrenOf(tag: Tag): readonly ts.JsxChild[] {
   return ts.isJsxOpeningElement(tag) && ts.isJsxElement(tag.parent) ? tag.parent.children : [];
 }
 

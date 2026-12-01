@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { MODEL } from "./prompt.js";
 
 /** Pinned like an action; bump it on purpose. */
-export const OPENCODE_PACKAGE = "opencode-ai@1.19.4";
+const OPENCODE_PACKAGE = "opencode-ai@1.19.4";
 
 const MESSAGE =
   "Follow the instructions below and reply with the JSON object they ask for, nothing else.";

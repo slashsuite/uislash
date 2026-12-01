@@ -39,7 +39,7 @@ export function slotsFor(count: number, open: boolean): number {
  * or the rows of an open box's full list. A box with few or no items reserves the same rows, so
  * its size does not depend on how many items it holds.
  */
-export function rowsFor(slots: number): number {
+function rowsFor(slots: number): number {
   return Math.ceil(Math.max(LIMIT, slots) / COLS);
 }
 

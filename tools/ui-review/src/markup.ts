@@ -6,9 +6,9 @@ import { INPUT_TYPES, NAMED_COLOURS, PLAIN_INPUTS, RAW_ELEMENTS } from "./tables
  * The code a rule reads in a file, comments blanked: its whole new text when the caller has it,
  * or else its added lines joined. `lineAt` turns an index in `source` into the file's line number.
  */
-export type Code = { source: string; lineAt: (index: number) => number };
+type Code = { source: string; lineAt: (index: number) => number };
 
-export function codeOf(file: ReviewFile): Code {
+function codeOf(file: ReviewFile): Code {
   const text = file.content ?? file.added.map((added) => added.text).join("\n");
   const source = blankComments(text);
   const starts = [0];
@@ -69,7 +69,7 @@ const HEX = "(?<!url\\()#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\
 const FUNCTION = "(?<![\\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\\(";
 const NAMED = `(?<![\\w-])(?:${NAMED_COLOURS.join("|")})(?![\\w-])`;
 /** A colour written in a CSS value: hex, a colour function, or a named colour. */
-export const STYLE_COLOUR = new RegExp(`${HEX}|${FUNCTION}|${NAMED}`, "gi");
+const STYLE_COLOUR = new RegExp(`${HEX}|${FUNCTION}|${NAMED}`, "gi");
 
 /** Every colour in the strings of one `style` value, each at its index in `source`. */
 function coloursIn(value: { at: number; text: string }) {
@@ -96,7 +96,7 @@ function styleColours(code: Code): Map<number, string[]> {
   return byLine;
 }
 
-export function inlineColourMessage(colours: readonly string[]): string {
+function inlineColourMessage(colours: readonly string[]): string {
   return `Colour ${colours.map((c) => `\`${c}\``).join(", ")} in a \`style\` value. Colour belongs to the theme and to @slashsuite/ui-react parts: use the part (or its \`tone\`) that carries it, or ask uislash for one.`;
 }
 
@@ -110,14 +110,14 @@ export function inlineColours(file: ReviewFile, isCode: boolean): Finding[] {
 }
 
 /** The part to use for a raw element, `undefined` when the element is allowed. */
-export function partFor(element: string, inputType: string | undefined): string | undefined {
+function partFor(element: string, inputType: string | undefined): string | undefined {
   if (!Object.hasOwn(RAW_ELEMENTS, element)) return undefined;
   if (element !== "input" || inputType === undefined) return RAW_ELEMENTS[element];
   if (PLAIN_INPUTS.includes(inputType)) return undefined;
   return Object.hasOwn(INPUT_TYPES, inputType) ? INPUT_TYPES[inputType] : "`Input`";
 }
 
-export function rawElementMessage(element: string, part: string): string {
+function rawElementMessage(element: string, part: string): string {
   return `Raw <${element}>. @slashsuite/ui-react has the part for it: use ${part}, which carries the theme, focus and states. If it does not fit, ask uislash for the variant rather than building one.`;
 }
 

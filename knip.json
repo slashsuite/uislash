@@ -1,0 +1,36 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    "scripts": {
+      "entry": ["*.ts", "agent-bench/check.ts", "release-version-actions.cjs"],
+      "project": ["**/*.{ts,cjs}"]
+    },
+    "apps/storybook": {
+      "entry": ["pixelslash.config.ts", "scripts/e2e-abort.ts", "e2e/check-pattern.entry.ts"]
+    },
+    "packages/oxlint-testing": {
+      "entry": ["scripts/*.ts"],
+      "project": ["rules/**/*.js", "scripts/**/*.ts", "test/**/*.ts"],
+      "vitest": {
+        "entry": ["test/**/*.test.ts"]
+      },
+      "playwright": false
+    },
+    "packages/oxlint-ui": {
+      "entry": ["scripts/*.ts"],
+      "project": ["scripts/**/*.ts", "test/**/*.ts"],
+      "vitest": {
+        "entry": ["test/**/*.test.ts"]
+      }
+    },
+    "packages/ui-react-native": {
+      "project": ["src/**/*.{ts,tsx}", "scripts/*.ts", "test/**/*.{ts,tsx}"]
+    },
+    "packages/ui-react": {
+      "entry": ["src/index.ts", "scripts/*.ts"]
+    },
+    "tools/codemod": {
+      "entry": ["src/run.ts"]
+    }
+  }
+}

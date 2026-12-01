@@ -44,7 +44,7 @@ export type ThemeSpec = {
 };
 
 /** A spec file: one brand, usually its light and its dark theme. */
-export type Spec = { themes: ThemeSpec[] };
+type Spec = { themes: ThemeSpec[] };
 
 /** A built theme: its file name and text, and every contract it fails. Write it only when empty. */
 export type Built = {
@@ -276,7 +276,7 @@ function statusDistances(css: string): { from: string; to: string; apart: number
 }
 
 /** The status pairs closer than their bar, one readable line each: a report, not a contract. */
-export function statusWarnings(css: string): string[] {
+function statusWarnings(css: string): string[] {
   return statusDistances(css)
     .map((pair) => ({ ...pair, bar: pair.from.startsWith("bg-") ? FILL_APART : TEXT_APART }))
     .filter(({ apart, bar }) => apart < bar)

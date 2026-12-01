@@ -14,7 +14,7 @@
  */
 import { STATE_OF_VARIANT, type NativeStyle, type NativeTheme } from "@slashsuite/core";
 
-export const SLOTS = ["idle", "pressed", "focused", "disabled"] as const;
+const SLOTS = ["idle", "pressed", "focused", "disabled"] as const;
 export type Slot = (typeof SLOTS)[number];
 export type Resolved = {
   box: Record<Slot, NativeStyle>;

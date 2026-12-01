@@ -5,7 +5,7 @@ import type { Passthrough } from "./props.js";
 import { Display, Overline } from "./typography.js";
 
 /** The one keyframes name the glow drifts on; a consumer's own CSS never needs it. */
-export const HERO_DRIFT = "hc-hero-tide";
+const HERO_DRIFT = "hc-hero-tide";
 
 // What Tailwind classes cannot say: the soft fade at the layer's four edges (two masks, intersected,
 // so no ribbon ends in a hard line where the layer clips it) and the drift. The drift is a slow

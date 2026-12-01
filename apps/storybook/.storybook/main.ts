@@ -13,7 +13,10 @@ const config: StorybookConfig = {
   // preview.tsx, Storybook's sidebar follows the order of `stories`: Overview, then the site's
   // sections in rail order, each with its pages in page order. Nothing here lists a component.
   stories: () =>
-    execFileSync("bun", ["scripts/sidebar.ts"], { cwd: storybookDir, encoding: "utf8" })
+    execFileSync("bun", [fileURLToPath(new URL("../scripts/sidebar.ts", import.meta.url))], {
+      cwd: storybookDir,
+      encoding: "utf8",
+    })
       .split("\n")
       .filter(Boolean)
       .map((path) => `../${path.replace(/^apps\/storybook\//, "")}`),

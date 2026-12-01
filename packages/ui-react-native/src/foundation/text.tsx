@@ -37,7 +37,7 @@ export function TextStyleProvider({ style, children }: TextStyleProviderProps): 
 }
 
 /** Whether a child is text React Native needs inside a Text. */
-export const isBareText = (child: ReactNode): child is string | number =>
+const isBareText = (child: ReactNode): child is string | number =>
   typeof child === "string" || typeof child === "number";
 
 /** A Text in the style in force. */

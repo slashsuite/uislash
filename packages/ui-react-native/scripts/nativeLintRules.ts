@@ -47,7 +47,7 @@ function bare(child: ts.JsxChild): boolean {
 }
 
 /** Bare text that is a direct child of a container element. */
-export function bareText(source: string): Finding[] {
+function bareText(source: string): Finding[] {
   const findings: Finding[] = [];
   const file = ts.createSourceFile(
     "lint.tsx",
@@ -72,7 +72,7 @@ export function bareText(source: string): Finding[] {
   return findings;
 }
 
-export function unresolvedClass(source: string, themes: NativeTheme[]): Finding[] {
+function unresolvedClass(source: string, themes: NativeTheme[]): Finding[] {
   const findings: Finding[] = [];
   for (const match of source.matchAll(/\b(?:useStyles|resolve)\(\s*(["'])([^"'\n]*)\1/g)) {
     for (const theme of themes) {
@@ -91,7 +91,7 @@ export function unresolvedClass(source: string, themes: NativeTheme[]): Finding[
   return findings;
 }
 
-export function colourLiteral(source: string): Finding[] {
+function colourLiteral(source: string): Finding[] {
   const findings: Finding[] = [];
   for (const match of source.matchAll(/["'`](#[0-9a-fA-F]{3,8}|(?:rgb|rgba|hsl|hsla)\()/g)) {
     findings.push({
@@ -103,7 +103,7 @@ export function colourLiteral(source: string): Finding[] {
   return findings;
 }
 
-export function stylesheet(source: string): Finding[] {
+function stylesheet(source: string): Finding[] {
   return [...source.matchAll(/\bStyleSheet\.create\b/g)].map((match) => ({
     rule: "stylesheet",
     line: lineOf(source, match.index),

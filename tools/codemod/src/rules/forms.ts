@@ -7,7 +7,7 @@ import { usesOf } from "./imports.js";
  * How the file names a package export it may not import yet: its local name when it is imported,
  * `ns.Name` through a namespace import, or the bare name, added to the first named import.
  */
-export function importName(context: Context, name: string): string {
+function importName(context: Context, name: string): string {
   for (const [local, exported] of context.imports.named) if (exported === name) return local;
   const [namespace] = context.imports.namespaces;
   if (namespace !== undefined) return `${namespace}.${name}`;
@@ -40,7 +40,7 @@ export function renameNamespaced(tag: Tag, to: string, context: Context): void {
 }
 
 /** `FilterGroup` is a `Fieldset` round a `ButtonGroup` of its chips, which keeps them in a wrapping row. */
-export function filterGroup(tag: Tag, component: string, context: Context): void {
+function filterGroup(tag: Tag, component: string, context: Context): void {
   if (component !== "FilterGroup") return;
   renameNamespaced(tag, "Fieldset", context);
   if (!ts.isJsxOpeningElement(tag) || !ts.isJsxElement(tag.parent)) return;
@@ -55,7 +55,7 @@ export function filterGroup(tag: Tag, component: string, context: Context): void
  * `Input align="end"` was always a figure: it is `numeric`, which also sets `inputMode="decimal"`,
  * so that line goes. `align="start"` was the default. Any other value is a person's call.
  */
-export function inputAlign(tag: Tag, component: string, context: Context): void {
+function inputAlign(tag: Tag, component: string, context: Context): void {
   if (component !== "Input") return;
   const align = attributeOf(tag, "align");
   if (align === undefined) return;

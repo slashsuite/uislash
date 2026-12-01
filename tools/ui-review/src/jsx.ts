@@ -74,7 +74,7 @@ function skipValue(source: string, from: number): number {
 type Attribute = { name: string; at: number; end: number };
 
 /** The attributes of the opening tag whose name ends at `from`, and nothing after its `>`. */
-export function attributesOf(source: string, from: number): Attribute[] {
+function attributesOf(source: string, from: number): Attribute[] {
   const found: Attribute[] = [];
   let i = from;
   while (i < source.length && source[i] !== ">") {

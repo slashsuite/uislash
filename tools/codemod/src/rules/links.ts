@@ -24,7 +24,7 @@ function linkElement(node: ts.Expression | undefined): ts.JsxSelfClosingElement 
  * The path a `render` arrow links to, when it is `(p) => <Link to="/x" {...p} />` or
  * `(p) => <a href="/x" {...p} />` and nothing else; undefined for any other shape.
  */
-export function linkTarget(node: ts.Expression | undefined): string | undefined {
+function linkTarget(node: ts.Expression | undefined): string | undefined {
   const body = linkElement(node);
   if (body === undefined) return undefined;
   const props = body.attributes.properties;
@@ -37,7 +37,7 @@ export function linkTarget(node: ts.Expression | undefined): string | undefined 
 }
 
 /** `render={(p) => <Link to="/x" {...p} />}` is `href="/x"`. */
-export function renderToHref(tag: Tag, component: string, context: Context): void {
+function renderToHref(tag: Tag, component: string, context: Context): void {
   const render = attributeOf(tag, "render");
   if (render === undefined || !LINKED.includes(component)) return;
   const target = linkTarget(valueOf(render));
@@ -51,7 +51,7 @@ export function renderToHref(tag: Tag, component: string, context: Context): voi
 }
 
 /** A status page links home by itself: a `renderHome` to `/` goes, and any other home is reported. */
-export function statusHome(tag: Tag, component: string, context: Context): void {
+function statusHome(tag: Tag, component: string, context: Context): void {
   if (!STATUS_PAGES.includes(component)) return;
   const home = attributeOf(tag, "renderHome");
   if (home !== undefined) {
@@ -86,7 +86,7 @@ function itemsOf(tag: Tag, component: string): ts.JsxAttribute | undefined {
 }
 
 /** In inline crumbs and link items: `render` to a literal path is `href`, and `active` is `selected`. */
-export function linkItems(tag: Tag, component: string, context: Context): void {
+function linkItems(tag: Tag, component: string, context: Context): void {
   for (const item of inlineItems(itemsOf(tag, component))) {
     const render = property(item, "render", context);
     if (render !== undefined) {

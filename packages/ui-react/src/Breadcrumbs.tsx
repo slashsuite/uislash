@@ -5,7 +5,7 @@ import type { Passthrough } from "./props.js";
 import { Truncated } from "./truncated.js";
 
 /** The classes of a crumb that links somewhere, for a router's own <Link>. */
-export const crumbLinkClass = cx("rounded hover:underline", focusRing);
+const crumbLinkClass = cx("rounded hover:underline", focusRing);
 
 /**
  * A crumb that links: `href`, drawn by the app's router link through `LinkProvider` for an in-app

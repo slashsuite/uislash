@@ -16,7 +16,7 @@ import type { Counts } from "./visual-upload.js";
 
 export type { Counts };
 
-export const appDir = join(import.meta.dirname, "..");
+const appDir = join(import.meta.dirname, "..");
 export const repoRoot = join(appDir, "..", "..");
 export const out = join(appDir, ".pixelslash");
 export const config = join(appDir, "pixelslash.config.ts");

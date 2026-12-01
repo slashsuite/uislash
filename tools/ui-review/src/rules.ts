@@ -51,7 +51,7 @@ const found = (rule: RuleId, file: ReviewFile, line: number, message: string): F
 });
 
 /** A stylesheet that only wires Tailwind and a theme in (`@import`, `@source`) is the one allowed. */
-export function newCss(file: ReviewFile): Finding[] {
+function newCss(file: ReviewFile): Finding[] {
   const [first] = file.added;
   const uncommented = file.added
     .map((added) => added.text)
@@ -76,7 +76,7 @@ function textsOf(file: ReviewFile): (added: AddedLine) => string {
   return (added) => lines.get(added.line) ?? added.text;
 }
 
-export function rawColours(file: ReviewFile, ctx: Context): Finding[] {
+function rawColours(file: ReviewFile, ctx: Context): Finding[] {
   if (!isCode(file.path) && !isStylesheet(file.path)) return [];
   const textOf = textsOf(file);
   return file.added.flatMap((added) => {
@@ -98,7 +98,7 @@ export function rawColours(file: ReviewFile, ctx: Context): Finding[] {
   });
 }
 
-export function darkVariants(file: ReviewFile): Finding[] {
+function darkVariants(file: ReviewFile): Finding[] {
   if (!isCode(file.path) && !isStylesheet(file.path)) return [];
   const textOf = textsOf(file);
   return file.added
@@ -113,7 +113,7 @@ export function darkVariants(file: ReviewFile): Finding[] {
     );
 }
 
-export function stylingPropsRule(file: ReviewFile): Finding[] {
+function stylingPropsRule(file: ReviewFile): Finding[] {
   if (!isCode(file.path) || file.content === undefined) return [];
   const addedAt = new Set(file.added.map((added) => added.line));
   return stylingProps(file.content)
@@ -132,7 +132,7 @@ function duplicateMessage(name: string): string {
   return `Local component \`${name}\` has the same name as an @slashsuite/ui-react export. If it does the same job, import the UISlash one, and if that one does not fit, ask uislash for what is missing rather than building a look-alike. If it is a different thing, rename it so it is not mistaken for the UISlash one.`;
 }
 
-export function duplicateComponents(file: ReviewFile, ctx: Context): Finding[] {
+function duplicateComponents(file: ReviewFile, ctx: Context): Finding[] {
   if (!isCode(file.path)) return [];
   const stem = /([^/]+?)(?:\.[^./]+)$/.exec(file.path)?.[1] ?? "";
   const [first] = file.added;

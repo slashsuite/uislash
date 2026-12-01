@@ -62,7 +62,7 @@ function cellsOf(row: Tag): { column: number; tag: Tag }[] {
 const isNumeric = (tag: Tag | undefined) => tag !== undefined && isOn(attributeOf(tag, "numeric"));
 
 /** A head cell `align="end"` over a column whose first body row's cell is `numeric` is `numeric`. */
-export function numericHead(tag: Tag, component: string, context: Context): void {
+function numericHead(tag: Tag, component: string, context: Context): void {
   if (component !== "Table" || !ts.isJsxOpeningElement(tag)) return;
   const headRow = firstRow(tag.parent, "TableHead", context);
   const bodyRow = firstRow(tag.parent, "TableBody", context);
@@ -81,13 +81,13 @@ export function numericHead(tag: Tag, component: string, context: Context): void
  * stays, a pin like that `start`: with it gone a second run could not tell the cell from a 0.10 one
  * and would write `start`. The `--unpin` step drops both.
  */
-export function numericCell(tag: Tag, component: string, context: Context): void {
+function numericCell(tag: Tag, component: string, context: Context): void {
   if ((component !== "TableCell" && component !== "TableEditCell") || !isNumeric(tag)) return;
   if (attributeOf(tag, "align") === undefined) insert(context, tag, 'align="start"');
 }
 
 /** A `Table` needs a `label` now. */
-export function tableLabel(tag: Tag, component: string, context: Context): void {
+function tableLabel(tag: Tag, component: string, context: Context): void {
   if (component !== "Table") return;
   if (attributeOf(tag, "label") === undefined && attributeOf(tag, "caption") === undefined) {
     report(context, tag, "a Table needs a label, the name a screen reader hears");

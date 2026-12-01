@@ -13,7 +13,7 @@ export const ARMS = ["A", "C"] as const;
 export type Arm = (typeof ARMS)[number];
 export const isArm = (v: string): v is Arm => ARMS.some((a) => a === v);
 
-export function sh(cmd: string[], cwd: string): string {
+function sh(cmd: string[], cwd: string): string {
   const r = Bun.spawnSync(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
   if (r.exitCode !== 0)
     throw new Error(`${cmd.join(" ")}: ${r.stderr.toString()}${r.stdout.toString()}`);

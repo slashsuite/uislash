@@ -9,7 +9,7 @@ import { TEXT_TONE, type TextTone } from "./typography.js";
 const LINK = "rounded font-medium underline-offset-2 transition-colors";
 
 /** The classes of an inline text link, for a router's own <Link> that should look like one. */
-export const linkClass = cx(LINK, "text-violet-600 hover:text-violet-700", focusRing);
+const linkClass = cx(LINK, "text-violet-600 hover:text-violet-700", focusRing);
 
 // A toned link takes its tone's text colour, shared with Table's cells and the inline roles, and
 // underlines on hover in place of a hover shade.
@@ -22,7 +22,7 @@ const toneClass = (tone: Exclude<TextTone, "neutral">): string =>
  * `link-stretch` marks the link, so a `TableRow` or `Card` that lifts its other links and buttons
  * above it leaves this one alone.
  */
-export const linkStretchClass = "link-stretch after:absolute after:inset-0";
+const linkStretchClass = "link-stretch after:absolute after:inset-0";
 
 /**
  * A TextLink's colour: a text tone, as on the inline roles, or `quiet`, the primary ink at rest and
