@@ -1,3 +1,20 @@
+## 0.5.3 (2026-12-02)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.17.2
+
+## 0.17.2 (2026-12-02)
+
+### 🩹 Fixes
+
+- **ui-react:** show a chevron on each side of a Tabs row that has more ([#289](https://github.com/slashsuite/uislash/pull/289))
+- **ui-react:** keep SegmentedControl's rounded ends when options carry a title ([#288](https://github.com/slashsuite/uislash/pull/288))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.3.3 (2026-12-01)
 
 ### 🩹 Fixes
