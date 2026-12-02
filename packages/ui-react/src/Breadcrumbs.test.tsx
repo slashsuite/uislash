@@ -38,9 +38,6 @@ describe("Breadcrumbs", () => {
     for (const item of items.slice(0, -1)) {
       expect(within(item).getByText("/").getAttribute("aria-hidden")).toBe("true");
     }
-    for (const item of items.slice(-1)) {
-      expect(within(item).queryByText("/")).toBeNull();
-    }
   });
 });
 

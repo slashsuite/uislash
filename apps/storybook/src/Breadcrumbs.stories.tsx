@@ -59,13 +59,13 @@ export const LongTruncates: S = {
 /** At a phone's width the trail wraps: each line starts with a crumb, and the line above ends with its separator. */
 export const WrapsNarrow: S = {
   render: () => (
-    <div className="flex w-[390px]">
+    <div className="flex max-w-[390px]">
       <Breadcrumbs
         items={[
           link("/", "Northwind Labs"),
           link("/project", "Checkout web"),
           link("/builds", "Builds"),
-          link("/build", "feature/saved-payment-methods"),
+          link("/build", "Branch saved-payment-methods-v2"),
           "Payment step with a saved card selected, on a small phone",
         ]}
       />
