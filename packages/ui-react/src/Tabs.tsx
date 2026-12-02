@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { hasReason } from "./blocked.js";
+import { Icon } from "./Icon.js";
 import { cx, focusRing, forcedFill } from "./cx.js";
 import { controlText, type TypeStep, useTypeStep } from "./density.js";
 import { useScrollEdges } from "./scrollEdges.js";
@@ -32,12 +33,34 @@ const OFF_LIVE = "hover:text-violet-700";
 
 // The rule under the row; the tab list inside it sits over the rule by a pixel, so the current
 // tab's underline covers it.
-const UNDERLINE_RULE = "border-b border-slate-200 forced-colors:border-[color:Canvas]!";
+const UNDERLINE_RULE =
+  "group/tabs flex border-b border-slate-200 forced-colors:border-[color:Canvas]!";
 // One line that never wraps: a row wider than its box scrolls sideways, with no scrollbar, and
 // fades out on the side that has more (a mask, so it follows any theme; it flips right to left).
 // While the keyboard's focus is in the row the fade is off, so a focused tab at an edge stays whole.
 const UNDERLINE_ROW =
-  "-mb-px flex gap-x-4 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none] *:shrink-0 [--fade-dir:to_right] rtl:[--fade-dir:to_left] data-more-start:[--fade-start:1.5rem] data-more-end:[--fade-end:1.5rem] data-more:[mask-image:linear-gradient(var(--fade-dir),transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] data-more:has-focus-visible:[mask-image:none]";
+  "-mb-px flex min-w-0 flex-1 gap-x-4 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none] *:shrink-0 [--fade-dir:to_right] rtl:[--fade-dir:to_left] data-more-start:[--fade-start:1.5rem] data-more-end:[--fade-end:1.5rem] data-more:[mask-image:linear-gradient(var(--fade-dir),transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] data-more:has-focus-visible:[mask-image:none]";
+
+// A chevron at each side of the row that has more, so a faded label reads as "more this way",
+// not a cut word. Each shows only while the row carries its edge's attribute (useScrollEdges), so a
+// row that fits shows neither. Hidden from the keyboard and screen readers: the arrow keys, Home
+// and End already reach every tab and scroll it into view.
+const MORE =
+  "hidden min-h-8 shrink-0 cursor-pointer items-center bg-transparent px-1 text-slate-600 hover:text-violet-700";
+const MORE_START = "group-has-[[data-more-start]]/tabs:flex -scale-x-100 rtl:scale-x-100";
+const MORE_END = "group-has-[[data-more-end]]/tabs:flex rtl:-scale-x-100";
+
+/** Scrolls the row about 80% of its width toward `side`, in either direction of text. */
+function scrollRow(row: HTMLElement | null, side: "start" | "end"): void {
+  if (!row) return;
+  const rtl = getComputedStyle(row).direction === "rtl";
+  const toEnd = side === "end" ? 1 : -1;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  row.scrollBy({
+    left: row.clientWidth * 0.8 * toEnd * (rtl ? -1 : 1),
+    behavior: reduce ? "auto" : "smooth",
+  });
+}
 
 // A transparent border, so a pill is as tall as a `Button` of the same size; the current pill's
 // border shows, so it is told apart by its outline as well as its fill.
@@ -186,7 +209,26 @@ function TabList({
       }}
     />
   );
-  return stacked ? list : <div className={UNDERLINE_RULE}>{list}</div>;
+  if (stacked) return list;
+  const more = (side: "start" | "end") => (
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-hidden="true"
+      data-testid={`tabs-more-${side}`}
+      className={cx(MORE, side === "start" ? MORE_START : MORE_END)}
+      onClick={() => scrollRow(row, side)}
+    >
+      <Icon name="chevron-right" size="md" />
+    </button>
+  );
+  return (
+    <div className={UNDERLINE_RULE}>
+      {more("start")}
+      {list}
+      {more("end")}
+    </div>
+  );
 }
 
 /**
