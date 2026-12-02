@@ -49,24 +49,37 @@ export const Default: S = {
   },
 };
 
-/** A row too wide for its box stays one line and scrolls sideways, fading out on the side that has more. */
+const many = [
+  "Overview",
+  "Activity",
+  "Deployments",
+  "Environments",
+  "Observability",
+  "Integrations",
+  "Settings",
+].map((label) => ({ value: label.toLowerCase(), label, panel: <Text>Showing {label}.</Text> }));
+
+function TooWideRow({ initial }: { initial: string }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <div className="max-w-xs">
+      <Tabs label="Project views" items={many} value={value} onChange={setValue} />
+    </div>
+  );
+}
+
+/** A row too wide for its box stays one line and scrolls sideways, fading out on the side that has more, with a chevron there that scrolls it. */
 export const TooWide: S = {
-  render: () => {
-    const [value, setValue] = useState("overview");
-    const many = [
-      "Overview",
-      "Activity",
-      "Deployments",
-      "Environments",
-      "Observability",
-      "Integrations",
-      "Settings",
-    ].map((label) => ({ value: label.toLowerCase(), label, panel: <Text>Showing {label}.</Text> }));
-    return (
-      <div className="max-w-xs">
-        <Tabs label="Project views" items={many} value={value} onChange={setValue} />
-      </div>
-    );
+  render: () => <TooWideRow initial="overview" />,
+};
+
+/** The same row scrolled to its middle: a chevron shows at each side. */
+export const TooWideScrolled: S = {
+  render: () => <TooWideRow initial="observability" />,
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector<HTMLElement>('[role="tablist"]');
+    if (!row) throw new Error("no tablist");
+    row.scrollLeft = (row.scrollWidth - row.clientWidth) / 2;
   },
 };
 
