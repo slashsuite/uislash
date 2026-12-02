@@ -80,11 +80,6 @@ export function Breadcrumbs({
                 aria-current={current && !isCrumb(crumb) ? "page" : undefined}
                 className="flex min-w-0 items-center gap-2"
               >
-                {depth > 0 && (
-                  <span aria-hidden="true" className="text-slate-400">
-                    /
-                  </span>
-                )}
                 {current ? (
                   <span className="min-w-0 font-medium [overflow-wrap:anywhere] text-slate-900">
                     <CrumbContent crumb={crumb} current={current} />
@@ -93,6 +88,11 @@ export function Breadcrumbs({
                   <Truncated text={crumbText(crumb)} className="max-w-48 min-w-0 text-slate-500">
                     <CrumbContent crumb={crumb} current={current} />
                   </Truncated>
+                )}
+                {depth < last && (
+                  <span aria-hidden="true" className="text-slate-400">
+                    /
+                  </span>
                 )}
               </li>
             );

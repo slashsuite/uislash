@@ -11,14 +11,14 @@ describe("Breadcrumbs", () => {
     render(<Breadcrumbs items={["Org", "Project"]} />);
     const list = within(trail()).getByRole("list");
     const items = within(list).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent)).toEqual(["Org", "/Project"]);
+    expect(items.map((item) => item.textContent)).toEqual(["Org/", "Project"]);
   });
 
   it("marks only the last crumb as the current page", () => {
     render(<Breadcrumbs items={["Org", "Project", "Build"]} />);
     const items = within(trail()).getAllByRole("listitem");
     expect(items.map((item) => item.getAttribute("aria-current"))).toEqual([null, null, "page"]);
-    expect(items[2]?.textContent).toBe("/Build");
+    expect(items[2]?.textContent).toBe("Build");
   });
 
   it("puts one separator between each pair of crumbs, hidden from assistive tech", () => {
@@ -29,6 +29,18 @@ describe("Breadcrumbs", () => {
       expect(separator.getAttribute("aria-hidden")).toBe("true");
     }
     expect(within(trail()).getAllByRole("listitem")).toHaveLength(4);
+  });
+
+  it("ends every crumb but the last with its separator, so a wrapped line starts with a crumb", () => {
+    render(<Breadcrumbs items={["Org", "Project", "Build", "Snap"]} />);
+    const items = within(trail()).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Org/", "Project/", "Build/", "Snap"]);
+    for (const item of items.slice(0, -1)) {
+      expect(within(item).getByText("/").getAttribute("aria-hidden")).toBe("true");
+    }
+    for (const item of items.slice(-1)) {
+      expect(within(item).queryByText("/")).toBeNull();
+    }
   });
 });
 
