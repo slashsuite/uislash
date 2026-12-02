@@ -63,6 +63,25 @@ export const WithDisabledReason: S = {
   },
 };
 
+/** Every option has a `title`, shown as its tooltip; the first and last options keep their rounded ends. */
+export const WithTitles: S = {
+  render: () => {
+    const [value, setValue] = useState("fit");
+    return (
+      <SegmentedControl
+        label="Scale"
+        items={[
+          { value: "fit", label: "Fit", title: "Fit the shot to the pane" },
+          { value: "actual", label: "1:1", title: "Actual pixels" },
+          { value: "zoom", label: "Zoom", title: "Zoom to the change" },
+        ]}
+        value={value}
+        onChange={setValue}
+      />
+    );
+  },
+};
+
 /** A `count` sits muted after the label and is part of the option's name ("Shots 12"). */
 export const WithCounts: S = {
   render: () => {
