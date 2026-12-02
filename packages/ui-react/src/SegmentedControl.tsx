@@ -9,7 +9,7 @@ export type Segment = SwitchItem;
 
 // The focus ring sits inside the option, since the group's rounded edge would clip an outer one.
 const RING = "focus-visible:outline-2 focus-visible:outline-violet-600";
-const BASE = `border-l border-slate-300 transition first:rounded-l-full first:border-l-0 last:rounded-r-full ${RING} focus-visible:-outline-offset-2`;
+const BASE = `border-l border-slate-300 transition first-of-type:rounded-l-full first-of-type:border-l-0 last-of-type:rounded-r-full ${RING} focus-visible:-outline-offset-2`;
 /**
  * An option's padding, by `size`; its text is a control's (`controlText`). With the group's border,
  * the heights of a `Button`.
@@ -60,7 +60,7 @@ const OPTION: Record<Layout, string> = {
   narrow: cx(
     "border-slate-300 text-center transition",
     RING,
-    "@min-[32rem]:flex-auto @min-[32rem]:border-l @min-[32rem]:first:rounded-l-full @min-[32rem]:first:border-l-0 @min-[32rem]:last:rounded-r-full @min-[32rem]:focus-visible:-outline-offset-2",
+    "@min-[32rem]:flex-auto @min-[32rem]:border-l @min-[32rem]:first-of-type:rounded-l-full @min-[32rem]:first-of-type:border-l-0 @min-[32rem]:last-of-type:rounded-r-full @min-[32rem]:focus-visible:-outline-offset-2",
     "@max-[32rem]:-mt-px @max-[32rem]:-ml-px @max-[32rem]:flex-[1_1_30%] @max-[32rem]:border-t @max-[32rem]:border-l @max-[32rem]:focus-visible:-outline-offset-3",
   ),
 };
