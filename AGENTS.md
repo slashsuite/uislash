@@ -5,6 +5,7 @@ The UISlash design system: React components (`@slashsuite/ui-react`) and the the
 here only for `nx release` (`docs/releasing.md`).
 `README.md` is the user-facing contract (install, usage, how to add a theme);
 `CONTRIBUTING.md` is the guide for contributors.
+`GLOSSARY.md` holds the domain words, one per idea; use them, and add a new or changed term there.
 
 This file is the operating agreement for agents working here. Maintainers' tooling may load extra,
 private agent rules on top of it.
