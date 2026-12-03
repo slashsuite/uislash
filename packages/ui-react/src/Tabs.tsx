@@ -31,6 +31,12 @@ const ON = "border-violet-600 text-violet-700 forced-colors:border-[color:Highli
 const OFF = "border-transparent text-slate-600 forced-colors:border-[color:Canvas]!";
 const OFF_LIVE = "hover:text-violet-700";
 
+// `quietMarks`: an image or icon in a tab that is not current is grey and faded, and comes back to
+// full colour while the tab is hovered or has the keyboard's focus. Not a colour, so every theme
+// draws it as it is.
+const QUIET =
+  "[&_img]:opacity-60 [&_img]:grayscale [&_svg]:opacity-60 [&_svg]:grayscale [&_img]:transition [&_svg]:transition hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0 hover:[&_svg]:opacity-100 hover:[&_svg]:grayscale-0 focus-visible:[&_img]:opacity-100 focus-visible:[&_img]:grayscale-0 focus-visible:[&_svg]:opacity-100 focus-visible:[&_svg]:grayscale-0";
+
 // The rule under the row; the tab list inside it sits over the rule by a pixel, so the current
 // tab's underline covers it.
 const UNDERLINE_RULE =
@@ -103,8 +109,15 @@ export function pillTabClass(
   );
 }
 
-export type TabsProps = SwitchProps<TabButton> &
-  (
+export type TabsProps = SwitchProps<TabButton> & {
+  /**
+   * Quiet every image and icon (`img`, `svg`) in a tab that is not current: grey and faded, back to
+   * full colour while the tab is hovered or focused. The current tab keeps its colour. For a row of
+   * product marks, so the current one stands out.
+   * @default false
+   */
+  quietMarks?: boolean;
+} & (
     | {
         /**
          * `horizontal` is a row of underline tabs over a bottom rule, one line that scrolls
@@ -181,11 +194,13 @@ const hasPanels = (items: Tab[]): items is TabButton[] =>
 function TabList({
   size,
   stacked,
+  quietMarks,
   ids,
   ...props
 }: SwitchProps<TabButton> & {
   size: Size;
   stacked: boolean;
+  quietMarks: boolean;
   ids: (index: number) => { tab: string; panel: string } | undefined;
 }): ReactElement {
   const step = useTypeStep();
@@ -208,6 +223,7 @@ function TabList({
               ? pillTabClass(active, disabled, size, step)
               : cx(BASE, active ? ON : OFF, !active && !disabled && OFF_LIVE),
             disabled && "opacity-50",
+            quietMarks && !active && QUIET,
           ),
       }}
     />
@@ -248,11 +264,12 @@ function TabList({
  * `panel` is rendered as its `tabpanel`, wired to the tab and hidden while another is current. An
  * item may carry a `count`, and a button one `disabledReason` (it stays reachable by the arrows and
  * its reason is a tooltip) or a bare `disabled`; `disabled` on the row disables every tab. `label`
- * names the tab list.
+ * names the tab list. `quietMarks` greys the marks in every tab but the current one.
  */
 export function Tabs({
   size = "md",
   orientation = "horizontal",
+  quietMarks = false,
   ...props
 }: TabsProps): ReactElement {
   const stacked = orientation === "vertical";
@@ -263,7 +280,9 @@ export function Tabs({
     panels?.[index]?.panel === undefined
       ? undefined
       : { tab: `${base}-tab-${index}`, panel: `${base}-panel-${index}` };
-  const list = <TabList {...props} size={size} stacked={stacked} ids={ids} />;
+  const list = (
+    <TabList {...props} size={size} stacked={stacked} quietMarks={quietMarks} ids={ids} />
+  );
   if (!panels || props.onChange === undefined) return list;
   const { value, onChange, disabled } = props;
   return (

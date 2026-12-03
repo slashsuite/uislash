@@ -289,7 +289,7 @@ function statusWarnings(css: string): string[] {
 /**
  * Every contract a theme's CSS fails, one readable line each: the scope, palette coverage, and the
  * contrast, distinction and selection contracts `themes/themes.test.ts` holds every theme to. The
- * status distances are not here: the suite's own peach sits under them beside the warn tone, so
+ * status distances are not here: the suite's own light accent sits under them beside the warn tone, so
  * they are reported (`statusWarnings`) for a person to weigh, not refused.
  */
 export function themeFailures(css: string, palette: Palette): string[] {

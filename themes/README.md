@@ -17,7 +17,7 @@ edited by hand; `themes.test.ts` fails on a stale one. Import it as
 | Thrifty Paper | `thrifty-paper.css` | `.thrifty-paper` | light: cream paper, ink text, clay accent |
 | Thriftloop | `thriftloop.css` | `.thriftloop` | light: butter paper, brown ink, clay accent |
 | Thriftloop Dark | `thriftloop-dark.css` | `.thriftloop-dark` | dark: deep teal night, lit-window clay; declares the `dark` variant on its own scope |
-| Slash suite | `slash-suite.css` | `.slash-suite` | light: Slash Day, a cool blue-grey canvas, navy ink, peach accent |
+| Slash suite | `slash-suite.css` | `.slash-suite` | light: Slash Day, a cool blue-grey canvas, navy ink, orange accent |
 | Slash suite dark | `slash-suite-dark.css` | `.slash-suite-dark` | dark: Slash Night, a deep navy ground, peach pastel accent; declares the `dark` variant on its own scope |
 
 Status: `0.x`. License: MIT.
@@ -166,14 +166,15 @@ positive `#047857` / `#ecfdf5` · warn `#b45309` / `#fffbeb` · note `#0f766e` /
 ### Slash suite and Slash suite dark
 
 The Slash suite pair, built from Catppuccin Latte and Mocha (the credit is the same, see above), with
-the suite's peach as the accent. Slash Day is the light ground: canvas `#eef2f9` · card `#ffffff` ·
+the suite's peach as the accent (an orange on the light ground). Slash Day is the light ground: canvas `#eef2f9` · card `#ffffff` ·
 subtle `#e6e9f1` · deep `#dee1ea` · lines `#d8dbe5`, `#c6c9d5`, `#b4b7c5` · ink `#24273a` (Macchiato's
 base) · ink-2 `#3a3d52` · mute `#5b5e74` · faint `#85879c`. Slash Night is the dark one: crust
 `#080d1c` · canvas `#0d1326` · card `#19233e` · s0 `#25304d` · s1 `#374463` · s2 `#485574` · ink
 `#e2e8fc` · ink-2 `#ccd4ee` · mute `#c6cce2` · faint `#b1b8d0`.
 
-The fills take the Mocha peach pastel `#fab387` in both, with a dark label. On Day the accent text,
-edges and focus rings are the deep peach `#a03604`, since a pastel line is under 3:1 on white. The
+On Night the fills take the Mocha peach pastel `#fab387`, with a dark label. On Day the fill is a vivid
+orange `#e0660c` with the same dark label, its edges and focus rings the hovered tone `#d2600a`, so a
+button reads as one shape, and the accent text is the deep orange `#9e3b00`. The
 status tones stay Latte's; the avatar initials are the accent's label, so on Day the avatar fills, the
 positive button among them, are Latte's own colours, which the dark label clears. On Night everything is
 the pastel, except the accent text (`#fbc5a1`, lifted so it clears AA on the Callout tints), and the status tones are Mocha's.

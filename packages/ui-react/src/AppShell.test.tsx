@@ -5,6 +5,13 @@ import { schemeClass } from "./colourScheme.js";
 import { Show } from "./Show.js";
 import { follows, render, screen, user, within } from "./render.harness.js";
 
+/** The `n`th copy of the "Section" subnav, in markup order: the Menu's phone copy first. */
+function sectionNav(n: number): HTMLElement {
+  const found = screen.getAllByRole("navigation", { name: "Section", hidden: true })[n];
+  if (!found) throw new Error(`no subnav copy ${n}`);
+  return found;
+}
+
 // jsdom has no layout, so these are the slot-order tests only. The nav that folds into the Menu
 // from `md` when it does not fit is proved in the e2e (`appshell-nav-fold.spec.ts`),
 // not here by faking a ResizeObserver measurement. The safe-area insets and where an anchor lands
@@ -110,6 +117,52 @@ describe("AppShell", () => {
     expect(follows(nav, signOut)).toBeTruthy();
     expect(follows(signOut, extra)).toBeTruthy();
     expect(follows(extra, theme)).toBeTruthy();
+  });
+
+  it("reads a subnav placed in the row after the nav and menuControls, before header and controls", () => {
+    render(
+      <AppShell
+        brand={<a href="/">Logo</a>}
+        nav={<nav aria-label="Main">tabs</nav>}
+        menuControls={<button type="button">Sign out</button>}
+        subnav={<nav aria-label="Section">pages</nav>}
+        subnavPlacement="row"
+        header={<span>extra</span>}
+        controls={<button type="button">Theme</button>}
+      >
+        page
+      </AppShell>,
+    );
+    // Two copies of the subnav, each `display: none` at the other width: the phone's in the Menu
+    // panel and the one in the row, which follows the panel's parts and comes before `header` and
+    // `controls`, so it is in the one row and there is no second. The height is the e2e's.
+    const brand = screen.getByRole("link", { name: "Logo" });
+    const nav = screen.getByRole("navigation", { name: "Main", hidden: true });
+    const signOut = screen.getByRole("button", { name: "Sign out", hidden: true });
+    const phone = sectionNav(0);
+    const inRow = sectionNav(1);
+    const extra = screen.getByText("extra");
+    const theme = screen.getByRole("button", { name: "Theme" });
+    expect(screen.getAllByRole("navigation", { name: "Section", hidden: true })).toHaveLength(2);
+    expect(follows(brand, nav)).toBeTruthy();
+    expect(follows(nav, phone)).toBeTruthy();
+    expect(follows(phone, signOut)).toBeTruthy();
+    expect(follows(signOut, inRow)).toBeTruthy();
+    expect(follows(inRow, extra)).toBeTruthy();
+    expect(follows(extra, theme)).toBeTruthy();
+  });
+
+  it("draws a subnav placed below in its own row, after the first row's controls", () => {
+    render(
+      <AppShell
+        nav={<nav aria-label="Main">tabs</nav>}
+        subnav={<nav aria-label="Section">pages</nav>}
+        controls={<button type="button">Theme</button>}
+      >
+        page
+      </AppShell>,
+    );
+    expect(follows(screen.getByRole("button", { name: "Theme" }), sectionNav(1))).toBeTruthy();
   });
 });
 

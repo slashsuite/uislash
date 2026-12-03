@@ -17,21 +17,21 @@ const fixture = join(import.meta.dirname, "fixtures/mauve.json");
 const read = (id: string): string => readFileSync(join(THEMES, `${id}.css`), "utf8");
 
 /** The suite's own light accent, as a spec would write it. */
-const PEACH: Accent = {
-  name: "peach",
-  fill: "#fab387",
-  fillHover: "#ef9f6e",
+const ORANGE: Accent = {
+  name: "orange",
+  fill: "#e0660c",
+  fillHover: "#d2600a",
   label: "#080d1c",
-  text: "#a03604",
+  text: "#9e3b00",
   textHover: "#8a2e03",
-  edge: "#a03604",
+  edge: "#d2600a",
 };
 const theme = (accent: Partial<Accent> = {}, extra: Partial<ThemeSpec> = {}): ThemeSpec => ({
   id: "brand-check",
   base: "slash-suite",
   name: "Brand check",
   about: "a theme the tests build and never write.",
-  accent: { ...PEACH, ...accent },
+  accent: { ...ORANGE, ...accent },
   ...extra,
 });
 
@@ -41,7 +41,7 @@ const values = (css: string): Record<string, Record<string, string>> =>
 
 describe("render", () => {
   it("rebuilds the base exactly when the accent is the base's own", () => {
-    // Rebuilt with the suite's own peach, every utility paints what the base paints: the builder
+    // Rebuilt with the suite's own orange, every utility paints what the base paints: the builder
     // touches the accent's slots and nothing else.
     const css = render(theme(), "test");
     expect(values(css)).toEqual(values(read("slash-suite")));
@@ -57,7 +57,7 @@ describe("render", () => {
       "hover:text-violet-700": { color: "#6f02cf" },
       "focus-visible:outline-violet-600": { "outline-color": "#7c26e0" },
       // A tint keeps the base's alpha in the new colour.
-      "bg-violet-50": { "background-color": "rgba(203, 166, 247, 0.2)" },
+      "bg-violet-50": { "background-color": "rgba(203, 166, 247, 0.12)" },
     });
     expect(css).toMatch(/--hc-accent: #7c26e0;/);
     expect(css).toMatch(/\.mauve-check ::selection,\n\.mauve-check::selection \{/);
