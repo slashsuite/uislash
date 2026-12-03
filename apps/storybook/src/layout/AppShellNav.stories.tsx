@@ -3,11 +3,13 @@ import {
   AppShell,
   AppShellBrand,
   Button,
+  Card,
   Cluster,
   ColourSchemeToggle,
   FullBleedLayout,
   PageHeader,
   Show,
+  Stack,
   Tabs,
 } from "@slashsuite/ui-react";
 import { layoutPage } from "../../../../packages/ui-react/docs/examples/DemoShell.js";
@@ -250,6 +252,61 @@ export const SuiteHeader: S = {
           title="PixelSlash"
           description="The suite's header: tools, then the tool's pages."
         />
+      </FullBleedLayout>
+    </AppShell>
+  ),
+};
+
+/** A page long enough to scroll well past the rail, so the rail is seen to stick. */
+const builds = Array.from({ length: 20 }, (_, i) => `Build ${140 - i}`);
+
+const sidebarPages: Record<string, string[]> = {
+  OmniSlash: ["Overview"],
+  UISlash: ["Components", "llms.txt"],
+  TaskSlash: ["Overview"],
+  FlakeSlash: ["Overview", "Docs"],
+  PixelSlash: ["Overview", "How it works", "Compare", "Pricing", "Docs"],
+  ToggleSlash: ["Overview"],
+};
+
+/**
+ * The suite's tools as a `sidenav`: the header keeps the brand and the toggle, and the tools and
+ * their pages are a rail left of the page from `lg`, each tool a group that opens and closes, the
+ * current one (PixelSlash) open. Below `lg` the rail is in the Menu. Twelve links in all.
+ */
+export const SuiteSidebar: S = {
+  render: () => (
+    <AppShell
+      bleed="full"
+      brand={<AppShellBrand href="#" logo={mark("#0f172a")} label="slashslash.build" />}
+      sidenav={suiteTools.map(({ label, fill }) => ({
+        label,
+        mark: mark(fill),
+        current: label === "PixelSlash",
+        items: (sidebarPages[label] ?? []).map((page, i) => ({
+          label: page,
+          href: `#${label}-${page}`,
+          selected: label === "PixelSlash" && i === 0,
+        })),
+      }))}
+      controls={<ColourSchemeToggle size="sm" />}
+    >
+      <FullBleedLayout padded>
+        <Stack gap="xl">
+          <PageHeader
+            title="PixelSlash"
+            description="The suite in a rail: each tool and its pages, the current tool open."
+            actions={<Button>Start a build</Button>}
+          />
+          <Stack gap="md">
+            {builds.map((build) => (
+              <Card key={build} title={build}>
+                Every story in every theme, shot and compared with the baseline on main. A change
+                that moves a pixel waits for a review; one that moves none passes on its own.
+              </Card>
+            ))}
+          </Stack>
+        </Stack>
       </FullBleedLayout>
     </AppShell>
   ),

@@ -22,6 +22,8 @@ export const STICKY_SCROLL_MD =
  */
 export const STICKY_BAR_MD = "md:text-slate-400 md:[scrollbar-color:currentColor_transparent]";
 export const STICKY_INK_MD = "md:text-slate-900";
+export const STICKY_BAR_LG = "lg:text-slate-400 lg:[scrollbar-color:currentColor_transparent]";
+export const STICKY_INK_LG = "lg:text-slate-900";
 export const STICKY_ASIDE_LG = "lg:sticky lg:top-[var(--app-header,0px)] lg:self-start";
 export const STICKY_SCROLL_LG =
   "lg:-m-1 lg:max-h-[calc(100dvh-var(--app-header,0px)-2rem)] lg:overflow-y-auto lg:p-1";
