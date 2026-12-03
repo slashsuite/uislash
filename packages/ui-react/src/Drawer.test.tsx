@@ -8,7 +8,7 @@ import { act, fireEvent, render, screen, user, within } from "./render.harness.j
 beforeEach(stubDialog);
 
 // A finger event at a given place and time: the timestamp is the value under test, so it is
-// set, never read off the clock.
+// set, never read off the clock. user-event cannot set an event's timeStamp, so it is fired here.
 const finger = (
   target: Element,
   type: "pointerdown" | "pointermove" | "pointerup" | "pointercancel",

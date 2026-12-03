@@ -65,6 +65,7 @@ describe("Tabs panels", () => {
     render(<Tabs label="Views" items={items} value="a" onChange={onChange} />);
     expect(panel("Beta").getAttribute("hidden")).toBe("until-found");
     act(() => {
+      // The browser fires beforematch from its own find in page, which no person's event makes.
       fireEvent(panel("Beta"), new Event("beforematch"));
     });
     expect(onChange).toHaveBeenCalledWith("b");
