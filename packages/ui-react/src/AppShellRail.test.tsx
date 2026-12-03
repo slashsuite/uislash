@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AppShell } from "./AppShell.js";
 import type { AppShellNavGroup } from "./AppShellRail.js";
-import { follows, render, screen, within } from "./render.harness.js";
+import { fireEvent, follows, render, screen, within } from "./render.harness.js";
 
 const groups: AppShellNavGroup[] = [
   {
@@ -35,7 +35,8 @@ describe("AppShell sidenav", () => {
     const rail = screen.getByRole("complementary", { name: "Site" });
     expect(within(rail).getAllByRole("group")).toHaveLength(2);
     expect(screen.getAllByRole("link", { name: "Docs", hidden: true })).toHaveLength(2);
-    expect(screen.getAllByRole("group", { hidden: true })).toHaveLength(4);
+    const menu = screen.getByRole("group", { name: "Site", hidden: true });
+    expect(within(menu).getAllByRole("group", { hidden: true })).toHaveLength(2);
   });
 
   it("names the rail with sidenavLabel", () => {
@@ -67,6 +68,32 @@ describe("AppShell sidenav", () => {
     const ids = [...renderToString(shell()).matchAll(/ id="([^"]+)"/g)].map((found) => found[1]);
     expect(ids.length).toBeGreaterThan(0);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("names each copy of the groups with an id of its own", () => {
+    render(shell({ sidenavLabel: "Tools" }));
+    const rail = screen.getByRole("complementary", { name: "Tools" });
+    const menu = screen.getByRole("group", { name: "Tools", hidden: true });
+    expect(rail.id).not.toBe("");
+    expect(menu.id).not.toBe("");
+    expect(rail.id).not.toBe(menu.id);
+  });
+
+  it("keeps a group the user opened open across a re-render", () => {
+    const { rerender } = render(shell());
+    const rail = screen.getByRole("complementary", { name: "Site" });
+    const [alpha] = within(rail).getAllByRole("group");
+    expect(alpha).toHaveProperty("open", false);
+    fireEvent.click(within(rail).getByText("Alpha"));
+    expect(alpha).toHaveProperty("open", true);
+    const fresh = groups.map((group) => ({ ...group, items: [...group.items] }));
+    rerender(
+      <AppShell brand={<a href="/">Brand</a>} sidenav={fresh}>
+        page
+      </AppShell>,
+    );
+    expect(alpha).toHaveProperty("isConnected", true);
+    expect(alpha).toHaveProperty("open", true);
   });
 
   it("draws no rail and no Menu for an empty sidenav", () => {

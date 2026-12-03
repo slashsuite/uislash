@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode, useState } from "react";
+import { type ReactElement, type ReactNode, useId, useState } from "react";
 import { cx } from "./cx.js";
 import { type NavGroup, NavGroups } from "./navGroups.js";
 import { useScrollEdges } from "./scrollEdges.js";
@@ -37,9 +37,24 @@ function sidenavGroups(groups: AppShellNavGroup[], label: string): ReactElement 
   return <NavGroups collapsible groups={navGroups} label={label} />;
 }
 
+/** The Menu's copy of the groups: named `label` like the rail, with an id of its own. */
+function SidenavMenu({
+  groups,
+  label,
+}: {
+  groups: AppShellNavGroup[];
+  label: string;
+}): ReactElement {
+  return (
+    <div role="group" id={`${useId()}-sidenav-menu`} aria-label={label}>
+      {sidenavGroups(groups, label)}
+    </div>
+  );
+}
+
 /** The Menu's copy of the groups (none without a `sidenav`, or with an empty one). */
 export function sidenavMenu(groups: AppShellNavGroup[] | undefined, label: string): ReactNode {
-  return groups?.length ? sidenavGroups(groups, label) : undefined;
+  return groups?.length ? <SidenavMenu groups={groups} label={label} /> : undefined;
 }
 
 /**
@@ -61,6 +76,7 @@ export function AppShellRail({
   useScrollEdges(scroller, "y");
   return (
     <aside
+      id={`${useId()}-sidenav-rail`}
       aria-label={label}
       className={cx(
         "hidden shrink-0 lg:block lg:w-56",

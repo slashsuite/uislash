@@ -127,7 +127,7 @@ function SkipLink({ target, label }: { target: string; label: string }): ReactEl
 /**
  * The main area, the skip link's target: focusable from script only, so it takes the focus with no
  * ring of its own. In a Container unless `bleed`; beside a rail (`inRow`) the row is the Container,
- * so main only grows and keeps the vertical padding.
+ * so main only grows and keeps the vertical padding, `bleed` or not.
  */
 function ShellMain({
   id,
@@ -148,9 +148,8 @@ function ShellMain({
         id={id}
         tabIndex={-1}
         className={cx(
-          "flex min-w-0 flex-1 flex-col outline-none",
-          !bleed && "py-8",
-          !bleed && hideChromeInPrint && "print:p-0",
+          "flex min-w-0 flex-1 flex-col py-8 outline-none",
+          hideChromeInPrint && "print:p-0",
         )}
       >
         {children}
@@ -292,9 +291,9 @@ export type AppShellDensity = "compact";
  * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, 14rem wide, sticky under the
  * header and scrolling itself when taller than the screen). Each group is a native `<details>`, the
  * current one open in the server's markup, so the rail works with no script. Below `lg` the groups
- * are in the Menu, whose button then shows up to `lg`. Main shares the rail's Container, so its
- * content needs no side padding of its own (a `FullBleedLayout` there is not `padded`); an empty
- * `sidenav` draws no rail and no Menu.
+ * are in the Menu, whose button then shows up to `lg`. Main shares the rail's Container and keeps its
+ * vertical padding, `bleed` or not, so its content needs no padding of its own (a `FullBleedLayout`
+ * there is not `padded`); an empty `sidenav` draws no rail and no Menu.
  *
  * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
  * safe-area insets at the sides, the header the top one and the shell the bottom one; and an
