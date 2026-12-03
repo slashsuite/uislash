@@ -167,7 +167,7 @@ function TabPanel({
       aria-labelledby={tabId}
       tabIndex={0}
       hidden={!active}
-      className="min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+      className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
     >
       {children}
     </div>
@@ -266,22 +266,26 @@ export function Tabs({
   return (
     <div className={stacked ? "flex items-start gap-6" : "flex flex-col gap-4"}>
       {list}
-      {panels.map((item, index) => {
-        const own = ids(index);
-        if (!own) return null;
-        return (
-          <TabPanel
-            key={item.value}
-            id={own.panel}
-            tabId={own.tab}
-            active={item.value === value}
-            findable={!(disabled || item.disabled || hasReason(item.disabledReason))}
-            onFound={() => onChange(item.value)}
-          >
-            {item.panel}
-          </TabPanel>
-        );
-      })}
+      {/* One box for every panel, so the gap comes once and a hidden panel (still a box while it is
+          hidden until found) neither adds a gap nor shares the width beside the rail. */}
+      <div className="min-w-0 flex-1">
+        {panels.map((item, index) => {
+          const own = ids(index);
+          if (!own) return null;
+          return (
+            <TabPanel
+              key={item.value}
+              id={own.panel}
+              tabId={own.tab}
+              active={item.value === value}
+              findable={!(disabled || item.disabled || hasReason(item.disabledReason))}
+              onFound={() => onChange(item.value)}
+            >
+              {item.panel}
+            </TabPanel>
+          );
+        })}
+      </div>
     </div>
   );
 }
