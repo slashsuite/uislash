@@ -1,3 +1,20 @@
+## 0.6.5 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.18.5
+
+## 0.18.5 (2026-12-03)
+
+### 🚀 Features
+
+- **ui-react:** lay an AppShell row subnav in the row only from 1440px, so a page that never hydrates shows every control ([#296](https://github.com/slashsuite/uislash/pull/296))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+- Jacobus Langner @madangryscientist
+
 ## 0.5.3 (2026-12-02)
 
 ### 🧱 Updated Dependencies
