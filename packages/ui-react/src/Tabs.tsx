@@ -203,9 +203,12 @@ function TabList({
         onRoot: setRow,
         ids,
         option: (active, disabled) =>
-          stacked
-            ? pillTabClass(active, disabled, size, step)
-            : cx(BASE, active ? ON : OFF, !active && !disabled && OFF_LIVE),
+          cx(
+            stacked
+              ? pillTabClass(active, disabled, size, step)
+              : cx(BASE, active ? ON : OFF, !active && !disabled && OFF_LIVE),
+            disabled && "opacity-50",
+          ),
       }}
     />
   );
