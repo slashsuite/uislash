@@ -35,7 +35,8 @@ const OFF_LIVE = "hover:bg-violet-50 hover:text-violet-700";
 type Layout = "inline" | "fill" | "wrap" | "narrow";
 
 const ROOT: Record<Layout, string> = {
-  inline: "inline-flex rounded-full border border-slate-300",
+  // Its own width, so a flex column (which stretches its children) cannot pull the border past the last option.
+  inline: "inline-flex w-fit rounded-full border border-slate-300",
   fill: "flex w-full rounded-full border border-slate-300",
   // The box clips each option's top and left line where it meets the group's own border.
   wrap: "flex w-full flex-wrap overflow-hidden rounded-2xl border border-slate-300",

@@ -59,6 +59,7 @@ const FULL =
  */
 function useScrollingBody(
   dialog: RefObject<HTMLDialogElement | null>,
+  close: RefObject<HTMLElement | null>,
   titleId: string,
   full: boolean,
 ): {
@@ -74,7 +75,13 @@ function useScrollingBody(
     if (!full && body && document.activeElement === body) {
       dialog.current?.querySelector<HTMLElement>(TABBABLE)?.focus();
     }
-  }, [body, dialog, full]);
+    // With nothing to reach before it, the open lands on the close button, which would show its
+    // ring and tooltip at once: the dialog itself takes the focus instead, and Tab reaches Close.
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && close.current?.contains(focused)) {
+      dialog.current?.focus();
+    }
+  }, [body, close, dialog, full]);
 
   const { props, ring } = scrollStopProps(tabStop, { labelledBy: titleId });
   return {
@@ -186,6 +193,7 @@ export function DialogFrame({
   ...rest
 }: DialogProps & { role?: "alertdialog" }): ReactElement {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeSlot = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
   const closed = useModal(dialog, onClose);
@@ -196,7 +204,7 @@ export function DialogFrame({
     attach,
     props: bodyProps,
     className: bodyClass,
-  } = useScrollingBody(dialog, titleId, full);
+  } = useScrollingBody(dialog, closeSlot, titleId, full);
 
   return (
     <ModalScope>
@@ -205,9 +213,11 @@ export function DialogFrame({
         ref={dialog}
         role={role}
         aria-labelledby={titleId}
+        // Focusable from script only, for a dialog that opens on itself; a container, so no ring.
+        tabIndex={-1}
         onClose={closed}
         {...backdrop}
-        className={cx(BASE, width === "full" ? FULL : `${WINDOW} ${WIDTH[width]}`)}
+        className={cx(BASE, "outline-none", width === "full" ? FULL : `${WINDOW} ${WIDTH[width]}`)}
       >
         <div className={cx("flex flex-col p-5.5", full ? "min-h-0 flex-1" : CAP)}>
           <div className="pe-8">
@@ -229,7 +239,7 @@ export function DialogFrame({
           </FormColumn>
         </div>
         {/* Last in the DOM, so `showModal()` focuses the first field ahead of it; drawn in the corner. */}
-        <div className="absolute end-4 top-4.5">
+        <div ref={closeSlot} className="absolute end-4 top-4.5">
           <IconButton
             size="sm"
             variant="ghost"

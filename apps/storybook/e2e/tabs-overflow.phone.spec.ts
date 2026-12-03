@@ -41,6 +41,19 @@ test.describe("an overflowing Tabs row shows a chevron at each side that has mor
     });
   });
 
+  test("a tap on the end chevron leaves the focus off it", async ({ page }) => {
+    // The chevrons are aria-hidden (the arrow keys already reach every tab), so they have no role to find.
+    const end = page.getByTestId("tabs-more-end");
+    await test.step("open the story", async () => {
+      await page.goto(storyUrl("navigation-tabs--too-wide"));
+      await expect(end).toBeVisible();
+    });
+    await test.step("tap it: the focus is not on it", async () => {
+      await end.tap();
+      await expect(end).not.toBeFocused();
+    });
+  });
+
   test("a row that fits shows neither", async ({ page }) => {
     await test.step("open the story", async () => {
       await page.goto(storyUrl("navigation-tabs--default"));

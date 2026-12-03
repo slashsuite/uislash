@@ -44,9 +44,9 @@ const UNDERLINE_ROW =
 // A chevron at each side of the row that has more, so a faded label reads as "more this way",
 // not a cut word. Each shows only while the row carries its edge's attribute (useScrollEdges), so a
 // row that fits shows neither. Hidden from the keyboard and screen readers: the arrow keys, Home
-// and End already reach every tab and scroll it into view.
+// and End already reach every tab and scroll it into view. At least 32px wide, so a finger finds it.
 const MORE =
-  "hidden min-h-8 shrink-0 cursor-pointer items-center bg-transparent px-1 text-slate-600 hover:text-violet-700";
+  "hidden min-h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center bg-transparent px-1 text-slate-600 hover:text-violet-700";
 const MORE_START = "group-has-[[data-more-start]]/tabs:flex -scale-x-100 rtl:scale-x-100";
 const MORE_END = "group-has-[[data-more-end]]/tabs:flex rtl:-scale-x-100";
 
@@ -167,7 +167,7 @@ function TabPanel({
       aria-labelledby={tabId}
       tabIndex={0}
       hidden={!active}
-      className="min-w-0 flex-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+      className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
     >
       {children}
     </div>
@@ -217,6 +217,9 @@ function TabList({
       aria-hidden="true"
       data-testid={`tabs-more-${side}`}
       className={cx(MORE, side === "start" ? MORE_START : MORE_END)}
+      // A press scrolls the row and leaves the focus where it was: this button is hidden from
+      // assistive tech, so it must never hold the focus.
+      onMouseDown={(event) => event.preventDefault()}
       onClick={() => scrollRow(row, side)}
     >
       <Icon name="chevron-right" size="md" />
@@ -263,22 +266,26 @@ export function Tabs({
   return (
     <div className={stacked ? "flex items-start gap-6" : "flex flex-col gap-4"}>
       {list}
-      {panels.map((item, index) => {
-        const own = ids(index);
-        if (!own) return null;
-        return (
-          <TabPanel
-            key={item.value}
-            id={own.panel}
-            tabId={own.tab}
-            active={item.value === value}
-            findable={!(disabled || item.disabled || hasReason(item.disabledReason))}
-            onFound={() => onChange(item.value)}
-          >
-            {item.panel}
-          </TabPanel>
-        );
-      })}
+      {/* One box for every panel, so the gap comes once and a hidden panel (still a box while it is
+          hidden until found) neither adds a gap nor shares the width beside the rail. */}
+      <div className="min-w-0 flex-1">
+        {panels.map((item, index) => {
+          const own = ids(index);
+          if (!own) return null;
+          return (
+            <TabPanel
+              key={item.value}
+              id={own.panel}
+              tabId={own.tab}
+              active={item.value === value}
+              findable={!(disabled || item.disabled || hasReason(item.disabledReason))}
+              onFound={() => onChange(item.value)}
+            >
+              {item.panel}
+            </TabPanel>
+          );
+        })}
+      </div>
     </div>
   );
 }
