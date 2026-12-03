@@ -21,7 +21,9 @@ not even a package's first version. It is a manual workflow (Actions → Publish
 `main`). It runs the gate, then `nx release`. Two inputs:
 
 - `dry_run` (default on) versions and previews changelogs, and publishes nothing. No commit, tag,
-  push or GitHub release happens either. Untick it to release for real.
+  push or GitHub release happens either. Untick it to release for real. A dry run is titled
+  "Publish (DRY RUN, nothing published)" in the Actions list and its job summary opens with "DRY
+  RUN, nothing published"; a real release keeps the title "Publish".
 - `project` (optional) is only for deliberately releasing one project on its own, such as `ui-react` (a
   re-publish after a failed first publish, say). A release is started with it empty, which releases
   every releasable project (`release.projects` in `nx.json`). One run per project buys extra gate
