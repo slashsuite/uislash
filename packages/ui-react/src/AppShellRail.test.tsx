@@ -96,6 +96,22 @@ describe("AppShell sidenav", () => {
     expect(alpha).toHaveProperty("open", true);
   });
 
+  it("opens the group of the current page when it moves on a re-render", () => {
+    const { rerender } = render(shell());
+    const rail = screen.getByRole("complementary", { name: "Site" });
+    const [alpha, beta] = within(rail).getAllByRole("group");
+    expect(alpha).toHaveProperty("open", false);
+    expect(beta).toHaveProperty("open", true);
+    const moved = groups.map((group) => ({ ...group, current: group.label === "Alpha" }));
+    rerender(
+      <AppShell brand={<a href="/">Brand</a>} sidenav={moved}>
+        page
+      </AppShell>,
+    );
+    expect(alpha).toHaveProperty("open", true);
+    expect(beta).toHaveProperty("open", false);
+  });
+
   it("draws no rail and no Menu for an empty sidenav", () => {
     render(<AppShell sidenav={[]}>x</AppShell>);
     expect(screen.queryByRole("complementary")).toBeNull();
