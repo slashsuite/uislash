@@ -16,6 +16,7 @@ import {
   Text,
   Cluster,
   Show,
+  FullBleedLayout,
 } from "@slashsuite/ui-react";
 import { DemoShell, layoutPage } from "../../../../packages/ui-react/docs/examples/DemoShell.js";
 
@@ -57,6 +58,29 @@ export const LongPage: S = {
   ),
 };
 
+/**
+ * `bleed="full"` drops the header's, subnav's and footer's width as well as main's and keeps their
+ * side padding, so the brand, the subnav, the page title and the footer all start at one x with a
+ * `padded` `FullBleedLayout`, and the band runs across that column at any width.
+ */
+export const BleedFull: S = {
+  render: () => (
+    <DemoShell bleed="full" subnav={subnav} footer="Hack Cove · MIT">
+      <FullBleedLayout padded>
+        <Stack>
+          <PageHeader title="Snapshots" description="Every snapshot of the latest build." />
+          <div className="flex h-48 items-center justify-center rounded-lg bg-slate-100">
+            <Text>A band across the whole padded column</Text>
+          </div>
+          <Card title="Button / Primary">
+            <Text>Changed 0.4% in catppuccin-latte.</Text>
+          </Card>
+        </Stack>
+      </FullBleedLayout>
+    </DemoShell>
+  ),
+};
+
 /** Shorter than the viewport: the title starts at the same x as on the long page. */
 export const ShortPage: S = {
   render: () => (
@@ -85,24 +109,10 @@ export const ThemeCanvas: S = {
   ),
 };
 
-const personal = [
-  "Overview",
-  "Tasks",
-  "Inbox",
-  "Calendar",
-  "Budget",
-  "Habits",
-  "Notes",
-  "Reading",
-  "Travel",
-  "Health",
-  "Journal",
-  "Contacts",
-  "Photos",
-  "Files",
-  "Goals",
-  "Settings",
-];
+const personal =
+  "Overview Tasks Inbox Calendar Budget Habits Notes Reading Travel Health Journal Contacts Photos Files Goals Settings".split(
+    " ",
+  );
 
 /**
  * A subnav of twelve links, far wider than the header. From `md` the row fades out on the side that

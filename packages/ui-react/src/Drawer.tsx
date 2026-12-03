@@ -5,13 +5,14 @@ import {
   type ReactNode,
   type RefObject,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { cx } from "./cx.js";
 import { BodyContext, FormColumn, FormError, ModalScope } from "./Dialog.js";
 import { IconButton } from "./IconButton.js";
-import { useBackdropClose, useModal } from "./modal.js";
+import { focusPastClose, useBackdropClose, useModal } from "./modal.js";
 import type { Passthrough } from "./props.js";
 import { ScrollBody } from "./scrollBody.js";
 import { FLING, releaseVelocity, type SheetSample } from "./sheetSnap.js";
@@ -161,9 +162,14 @@ export function Drawer({
   ...rest
 }: DrawerProps): ReactElement {
   const dialog = useRef<HTMLDialogElement>(null);
+  const close = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
   const closed = useModal(dialog, onClose);
+  // The close button is first in the DOM, so `showModal()` focuses it, which shows its ring and
+  // tooltip at once. After `useModal`'s own layout effect, the open moves on to the first field or
+  // footer button, or to the drawer itself when it has none; Tab still reaches Close.
+  useLayoutEffect(() => focusPastClose(dialog.current, close.current), []);
   const backdrop = useBackdropClose(dialog);
   const { offset, handlers } = useSwipeClose(dialog);
 
@@ -173,6 +179,8 @@ export function Drawer({
         {...rest}
         ref={dialog}
         aria-labelledby={titleId}
+        // Focusable from script only, for a drawer that opens on itself; a container, so no ring.
+        tabIndex={-1}
         onClose={closed}
         {...handlers}
         onPointerDown={(event) => {
@@ -182,7 +190,7 @@ export function Drawer({
         onClick={backdrop.onClick}
         data-swiping={offset === null ? undefined : ""}
         style={offset === null ? undefined : { translate: `${offset}px 0` }}
-        className={cx(PANEL, WIDTH[width])}
+        className={cx(PANEL, "outline-none", WIDTH[width])}
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-5.5 py-3.5">
           <div className="min-w-0">
@@ -193,7 +201,9 @@ export function Drawer({
               </div>
             )}
           </div>
-          <IconButton label={closeLabel} onClick={() => dialog.current?.close()} icon="close" />
+          <div ref={close} className="contents">
+            <IconButton label={closeLabel} onClick={() => dialog.current?.close()} icon="close" />
+          </div>
         </header>
         <FormColumn onSubmit={onSubmit}>
           <ScrollBody

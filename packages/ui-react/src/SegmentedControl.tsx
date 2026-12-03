@@ -30,6 +30,17 @@ export const segmentSizeTables = { size: SIZE, sizeMd: SIZE_MD };
 const ON = "bg-violet-600 font-medium text-violet-50";
 const OFF = "bg-white text-slate-600";
 const OFF_LIVE = "hover:bg-violet-50 hover:text-violet-700";
+/**
+ * The current option of a disabled group, drawn flat rather than at half opacity: half the violet
+ * fill goes muddy under its label on a dark theme. A disabled option that is not current is halved.
+ */
+const DISABLED_ON = "bg-slate-200 font-medium text-slate-600";
+
+/** An option's fill and label, by whether it is current and whether it is disabled. */
+function colours(active: boolean, disabled: boolean): string {
+  if (active) return disabled ? DISABLED_ON : ON;
+  return disabled ? cx(OFF, "opacity-50") : cx(OFF, OFF_LIVE);
+}
 
 /** How the group is laid out: the default inline pill, a filled pill, a wrapping box, or the box only while narrow. */
 type Layout = "inline" | "fill" | "wrap" | "narrow";
@@ -125,13 +136,7 @@ export function SegmentedControl({
         vertical: true,
         root: ROOT[shape],
         option: (active, disabled) =>
-          cx(
-            OPTION[shape],
-            sizeClass(SIZE, SIZE_MD, size),
-            text,
-            active ? ON : OFF,
-            !active && !disabled && OFF_LIVE,
-          ),
+          cx(OPTION[shape], sizeClass(SIZE, SIZE_MD, size), text, colours(active, disabled)),
       }}
     />
   );

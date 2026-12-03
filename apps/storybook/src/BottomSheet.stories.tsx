@@ -53,6 +53,20 @@ function Shops({ start, inlineFrom }: { start: number; inlineFrom?: "md" | "lg" 
   const [snap, setSnap] = useState(start);
   const [height, setHeight] = useState<number | null>(null);
   const [pins, setPins] = useState(0);
+  const sheet = (
+    <BottomSheet
+      label="Shops"
+      snaps={SNAPS}
+      snap={snap}
+      onSnapChange={setSnap}
+      onHeightChange={setHeight}
+      inlineFrom={inlineFrom}
+      header={HEADER}
+      footer={<Button>Show all on the map</Button>}
+    >
+      {rows(20)}
+    </BottomSheet>
+  );
   return (
     <div
       className={
@@ -74,18 +88,12 @@ function Shops({ start, inlineFrom }: { start: number; inlineFrom?: "md" | "lg" 
           {height === null ? "" : `, ${Math.round(height)}px`}.
         </Text>
       </div>
-      <BottomSheet
-        label="Shops"
-        snaps={SNAPS}
-        snap={snap}
-        onSnapChange={setSnap}
-        onHeightChange={setHeight}
-        inlineFrom={inlineFrom}
-        header={HEADER}
-        footer={<Button>Show all on the map</Button>}
-      >
-        {rows(20)}
-      </BottomSheet>
+      {inlineFrom ? (
+        // A flush sheet placed the way an app places it: the app pads the column it sits in.
+        <div className="md:p-4">{sheet}</div>
+      ) : (
+        sheet
+      )}
     </div>
   );
 }

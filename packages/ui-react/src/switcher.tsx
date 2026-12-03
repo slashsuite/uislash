@@ -93,6 +93,7 @@ type Parts = {
   /** The options stack in a column: a tablist says so with `aria-orientation`. */
   stacked?: boolean;
   root: string;
+  /** An option's classes, the dimming of a disabled one included. */
   option: (active: boolean, disabled: boolean) => string;
   /** Handed the group's root element (the box that scrolls, for a Tabs row). */
   onRoot?: (root: HTMLElement | null) => void;
@@ -244,7 +245,7 @@ export function Switcher({
               }}
               className={cx(
                 parts.option(item.value === value, off(item)),
-                off(item) ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                off(item) ? "cursor-not-allowed" : "cursor-pointer",
               )}
             >
               <Label item={item} />
