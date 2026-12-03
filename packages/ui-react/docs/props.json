@@ -7,14 +7,14 @@
   },
   "AppShell": {
     "name": "AppShell",
-    "description": "The page frame: it paints the page canvas and sets the type face, ink and font smoothing\n(`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps\nthe canvas and the font stacks). A sticky one-row header, an optional second `subnav` row, the main area and an\noptional footer. Header, main and footer each sit in a `Container`, so pages never set their own\nwidth or padding. `bleed` drops main's Container (the header keeps its own), for a layout that\nneeds the whole width (`FullBleedLayout`). Main is a flex column. `SidebarLayout` needs no\n`bleed`: its rail and canvas share the header's Container.\n\nThe header row is laid out by its slots, left to right: `brand`, `nav`, then `header` (anything\nthe slots do not cover), then `controls`, pushed to the end. An app writes no wrapper or\nstyling for any of them: an item that only fits a wide screen goes in a `Show from`. A bar\nthat sticks under the header as the page scrolls is a `StickyBar`.\n\nOn a phone (below `md`) the header is one 56px row at every page: `brand`, `header`, `controls`\nand a \"Menu\" button (`menuLabel`), and `nav` and `subnav` move into that menu, so every link is\nreachable and nothing scrolls sideways. The menu is the browser's popover (`popovertarget`), so\nit works with the keyboard, closes on Escape and a click outside, hands focus back to the button,\nand opens on a page that never hydrates. From `md` the header is the\nrow, and the `subnav` row, as they are, except that a `nav` too wide for the row folds into the\nMenu and comes back when the screen is wide enough (measured, with script; a `subnav` never\nfolds, it scrolls sideways with a fade).\n\nThe edges need nothing from the app: with `viewport-fit=cover` every Container clears the\nsafe-area insets at the sides, the header the top one and the shell the bottom one; and an\nelement with an `id` anywhere inside lands below the sticky header when a link or focus scrolls\nto it.\n\n`controls` stay in the row at every width, so keep them few (a theme toggle, the viewer's avatar);\non a phone a crowded `controls` clips, and the Menu button is never the part cut off. Pickers and\nactions that do not fit a phone row go in `menuControls`: rendered once, from `md` they sit at the\nrow's end, before `header` and `controls`, and fold into the Menu with a `nav` that does not fit;\nbelow `md` they are at the foot of the Menu, after `nav` and `subnav`. The markup is in the order\nthe row shows, so the focus moves as the eye does.",
+    "description": "The page frame: it paints the page canvas and sets the type face, ink and font smoothing\n(`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps\nthe canvas and the font stacks). A sticky one-row header, an optional second `subnav` row, the main area and an\noptional footer. Header, main and footer each sit in a `Container`, so pages never set their own\nwidth or padding. `bleed` drops main's Container (the header keeps its own), for a layout that\nneeds the whole width (`FullBleedLayout`); `bleed=\"full\"` also drops the header's and footer's\nwidth and keeps their side padding, so they line up with a `padded` one. Main is a flex column.\n`SidebarLayout` needs no `bleed`: its rail and canvas share the header's Container.\n\nThe header row is laid out by its slots, left to right: `brand`, `nav`, then `header` (anything\nthe slots do not cover), then `controls`, pushed to the end. An app writes no wrapper or\nstyling for any of them: an item that only fits a wide screen goes in a `Show from`. A bar\nthat sticks under the header as the page scrolls is a `StickyBar`.\n\nOn a phone (below `md`) the header is one 56px row at every page: `brand`, `header`, `controls`\nand a \"Menu\" button (`menuLabel`), and `nav` and `subnav` move into that menu, so every link is\nreachable and nothing scrolls sideways. The menu is the browser's popover (`popovertarget`), so\nit works with the keyboard, closes on Escape and a click outside, hands focus back to the button,\nand opens on a page that never hydrates. From `md` the header is the\nrow, and the `subnav` row, as they are, except that a `nav` too wide for the row folds into the\nMenu and comes back when the screen is wide enough (measured, with script; a `subnav` never\nfolds, it scrolls sideways with a fade).\n\nThe edges need nothing from the app: with `viewport-fit=cover` every Container clears the\nsafe-area insets at the sides, the header the top one and the shell the bottom one; and an\nelement with an `id` anywhere inside lands below the sticky header when a link or focus scrolls\nto it.\n\n`controls` stay in the row at every width, so keep them few (a theme toggle, the viewer's avatar);\non a phone a crowded `controls` clips, and the Menu button is never the part cut off. Pickers and\nactions that do not fit a phone row go in `menuControls`: rendered once, from `md` they sit at the\nrow's end, before `header` and `controls`, and fold into the Menu with a `nav` that does not fit;\nbelow `md` they are at the foot of the Menu, after `nav` and `subnav`. The markup is in the order\nthe row shows, so the focus moves as the eye does.",
     "props": [
       {
         "name": "bleed",
-        "type": "boolean",
+        "type": "boolean | \"full\"",
         "required": false,
         "default": "false",
-        "description": "Main without a Container, for a full-bleed layout.\n\nFor a layout that needs the whole width, such as `FullBleedLayout`; `SidebarLayout` needs no\n`bleed`.",
+        "description": "Main without a Container, for a full-bleed layout. `\"full\"` also drops the width of the header\nand footer and keeps their side padding, so the brand and the footer line up with a\n`FullBleedLayout`'s `padded` content.\n\nFor a layout that needs the whole width, such as `FullBleedLayout`; `SidebarLayout` needs no\n`bleed`.",
         "native": false
       },
       {
@@ -1986,7 +1986,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"auto\" | \"xs\" | \"fill\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"auto\" | \"xs\" | \"fill\"",
         "required": false,
         "description": "`full` (default) fills the parent; `fill` grows to fill the room left in a row beside other items (it can shrink to nothing, so buttons stay on the line); `xs`, `sm`, `md`, `lg` are fixed; `auto` adds no width class, so the control is as wide as the browser makes it.",
         "native": false
@@ -4215,7 +4215,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"xl\"",
         "required": false,
         "default": "full",
         "description": "`sm` 96px, `md` 160px, `lg` 256px and `xl` 448px set the width, capped at the parent's; `full`\nfills the parent.",
@@ -4343,7 +4343,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"auto\" | \"xs\" | \"fill\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"auto\" | \"xs\" | \"fill\"",
         "required": false,
         "default": "full",
         "description": "`full` (default) fills the parent; `fill` grows to fill the room left in a row beside other items (it can shrink to nothing, so buttons stay on the line); `xs`, `sm`, `md`, `lg` are fixed; `auto` adds no width class, so the control is as wide as the browser makes it.",
@@ -5065,7 +5065,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"xl\"",
         "required": false,
         "default": "md",
         "description": "`sm` 96px, `md` 160px, `lg` 256px or `xl` 448px wide; `full` fills the parent (a tile in a grid).",
@@ -5447,7 +5447,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"auto\" | \"xs\" | \"fill\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"auto\" | \"xs\" | \"fill\"",
         "required": false,
         "description": "`full` (default) fills the parent; `fill` grows to fill the room left in a row beside other items (it can shrink to nothing, so buttons stay on the line); `xs`, `sm`, `md`, `lg` are fixed; `auto` adds no width class, so the control is as wide as the browser makes it.",
         "native": false
@@ -6315,7 +6315,7 @@
       },
       {
         "name": "width",
-        "type": "\"full\" | \"narrow\" | \"wide\"",
+        "type": "\"full\" | \"wide\" | \"narrow\"",
         "required": false,
         "default": "narrow",
         "description": "The column's width, as a `Stack`'s: `narrow` max-w-3xl, `wide` max-w-5xl, `full` the Container's width.",
@@ -6562,7 +6562,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"xl\"",
         "required": false,
         "default": "full",
         "description": "How wide the frame is: `full` fills its parent; `sm`, `md` and `lg` are 96, 160 and 256px, capped at the parent's width.",
@@ -6684,7 +6684,7 @@
       },
       {
         "name": "width",
-        "type": "\"compact\" | \"full\" | \"default\" | \"narrow\" | \"wide\"",
+        "type": "\"full\" | \"compact\" | \"wide\" | \"default\" | \"narrow\"",
         "required": false,
         "default": "default",
         "description": "Caps the column: `compact` max-w-md (one card or one picture's column), `narrow` max-w-3xl (a\nreading measure), `wide` max-w-5xl, `full` the parent's whole width, `default` sets nothing.",
@@ -6855,7 +6855,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"auto\" | \"xs\" | \"fill\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"auto\" | \"xs\" | \"fill\"",
         "required": false,
         "default": "full inside a `Field`, `auto` outside one",
         "description": "As an `Input`'s `width`.",
@@ -7197,7 +7197,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"auto\" | \"xs\" | \"fill\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"auto\" | \"xs\" | \"fill\"",
         "required": false,
         "default": "full",
         "description": "`full` (default) fills the parent; `fill` grows to fill the room left in a row beside other items (it can shrink to nothing, so buttons stay on the line); `xs`, `sm`, `md`, `lg` are fixed; `auto` adds no width class, so the control is as wide as the browser makes it.",
@@ -7454,7 +7454,7 @@
       },
       {
         "name": "width",
-        "type": "\"compact\" | \"full\" | \"default\" | \"narrow\" | \"wide\"",
+        "type": "\"full\" | \"compact\" | \"wide\" | \"default\" | \"narrow\"",
         "required": false,
         "default": "default",
         "description": "Caps the column: `compact` max-w-md (one card or one picture's column), `narrow` max-w-3xl (a\nreading measure), `wide` max-w-5xl, `full` the parent's whole width, `default` sets nothing.",
@@ -8591,7 +8591,7 @@
       },
       {
         "name": "width",
-        "type": "\"sm\" | \"md\" | \"lg\" | \"auto\" | \"xs\" | \"fill\" | \"full\"",
+        "type": "\"sm\" | \"md\" | \"lg\" | \"full\" | \"auto\" | \"xs\" | \"fill\"",
         "required": false,
         "default": "full",
         "description": "`full` (default) fills the parent; `fill` grows to fill the room left in a row beside other items (it can shrink to nothing, so buttons stay on the line); `xs`, `sm`, `md`, `lg` are fixed; `auto` adds no width class, so the control is as wide as the browser makes it.",

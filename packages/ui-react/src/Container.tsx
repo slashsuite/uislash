@@ -25,19 +25,25 @@ type ContainerProps = {
   children?: ReactNode;
 } & Passthrough;
 
+// The one content width, centred.
+const WIDTH = "mx-auto max-w-6xl";
 // The one content edge: px-4 (px-6 from `sm`), or the safe-area inset where a notch or a rounded
 // corner is wider (an app with `viewport-fit=cover`; the inset is 0 in an ordinary tab).
 const SIDES =
-  "mx-auto w-full max-w-6xl pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))]";
+  "w-full pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))]";
 
-/** Container with the extra classes its own parts need (AppShell's padding): internal, not exported. */
+/**
+ * Container with the extra classes its own parts need (AppShell's padding): internal, not exported.
+ * `wide` leaves the width out and keeps the side padding, for a shell bled edge to edge.
+ */
 export function ContainerFrame({
   as: Tag = "div",
   className,
+  wide = false,
   ref,
   children,
   ...rest
-}: ContainerProps & { className?: string }): ReactElement {
+}: ContainerProps & { className?: string; wide?: boolean }): ReactElement {
   // The tag varies, so the element is handed over by a callback that takes any HTMLElement; a
   // callback ref's cleanup is handed back to React.
   const attach = useCallback(
@@ -49,7 +55,7 @@ export function ContainerFrame({
     [ref],
   );
   return (
-    <Tag {...rest} ref={attach} className={cx(SIDES, className)}>
+    <Tag {...rest} ref={attach} className={cx(!wide && WIDTH, SIDES, className)}>
       {children}
     </Tag>
   );

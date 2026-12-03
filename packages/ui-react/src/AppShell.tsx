@@ -108,10 +108,12 @@ const FADE =
 /** A row in a Container, with the fade on whichever side still has content to scroll to. `onRow` is also handed the row. */
 function ScrollRow({
   className,
+  wide,
   onRow,
   children,
 }: {
   className: string;
+  wide: boolean;
   onRow?: ((row: HTMLElement | null) => void) | undefined;
   children: ReactNode;
 }) {
@@ -125,7 +127,7 @@ function ScrollRow({
     [onRow],
   );
   return (
-    <ContainerFrame ref={attach} className={cx(ROW, FADE, className)}>
+    <ContainerFrame ref={attach} wide={wide} className={cx(ROW, FADE, className)}>
       {children}
     </ContainerFrame>
   );
@@ -195,6 +197,7 @@ function AppShellHeader({
   folded,
   onRow,
   hideChromeInPrint,
+  wide,
   children,
 }: {
   brand: ReactNode;
@@ -206,13 +209,14 @@ function AppShellHeader({
   folded: boolean;
   onRow: (row: HTMLElement | null) => void;
   hideChromeInPrint: boolean;
+  wide: boolean;
   children: ReactNode;
 }): ReactElement {
   const panelId = `${useId()}-menu`;
   const menu = !!(nav || subnav || menuControls);
   return (
     <header className={headerClass(hideChromeInPrint)}>
-      <ScrollRow className="flex h-14" onRow={onRow}>
+      <ScrollRow className="flex h-14" wide={wide} onRow={onRow}>
         {brand && (
           <div className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
             {brand}
@@ -234,7 +238,11 @@ function AppShellHeader({
           </HeaderEnd>
         )}
       </ScrollRow>
-      {subnav && <ScrollRow className="hidden h-12 md:flex">{subnav}</ScrollRow>}
+      {subnav && (
+        <ScrollRow className="hidden h-12 md:flex" wide={wide}>
+          {subnav}
+        </ScrollRow>
+      )}
     </header>
   );
 }
@@ -305,8 +313,9 @@ export type AppShellDensity = "compact";
  * the canvas and the font stacks). A sticky one-row header, an optional second `subnav` row, the main area and an
  * optional footer. Header, main and footer each sit in a `Container`, so pages never set their own
  * width or padding. `bleed` drops main's Container (the header keeps its own), for a layout that
- * needs the whole width (`FullBleedLayout`). Main is a flex column. `SidebarLayout` needs no
- * `bleed`: its rail and canvas share the header's Container.
+ * needs the whole width (`FullBleedLayout`); `bleed="full"` also drops the header's and footer's
+ * width and keeps their side padding, so they line up with a `padded` one. Main is a flex column.
+ * `SidebarLayout` needs no `bleed`: its rail and canvas share the header's Container.
  *
  * The header row is laid out by its slots, left to right: `brand`, `nav`, then `header` (anything
  * the slots do not cover), then `controls`, pushed to the end. An app writes no wrapper or
@@ -381,12 +390,15 @@ export function AppShell({
   /** The page footer: small muted text in a `Container`, under a hairline. Hidden in print with `printChrome={false}`. */
   footer?: ReactNode;
   /**
-   * Main without a Container, for a full-bleed layout.
+   * Main without a Container, for a full-bleed layout. `"full"` also drops the width of the header
+   * and footer and keeps their side padding, so the brand and the footer line up with a
+   * `FullBleedLayout`'s `padded` content.
    *
    * For a layout that needs the whole width, such as `FullBleedLayout`; `SidebarLayout` needs no
    * `bleed`.
+   * @default false
    */
-  bleed?: boolean;
+  bleed?: boolean | "full";
   /**
    * Whether a print shows the header and footer. `false` prints only the page: the header and
    * footer are hidden, and main's Container drops its padding (the page margin is then `@page`'s).
@@ -426,15 +438,18 @@ export function AppShell({
           folded={folded}
           onRow={setRow}
           hideChromeInPrint={hideChromeInPrint}
+          wide={bleed === "full"}
         >
           {header}
         </AppShellHeader>
-        <ShellMain id={mainId} bleed={bleed} hideChromeInPrint={hideChromeInPrint}>
+        <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint}>
           {children}
         </ShellMain>
         {footer && (
           <footer className={cx("border-t border-slate-200", hideChromeInPrint && "print:hidden")}>
-            <ContainerFrame className="py-6 text-sm text-slate-500">{footer}</ContainerFrame>
+            <ContainerFrame wide={bleed === "full"} className="py-6 text-sm text-slate-500">
+              {footer}
+            </ContainerFrame>
           </footer>
         )}
       </div>

@@ -34,7 +34,7 @@ export function DemoShell({
   /** The nav's link labels; the default is the long seven-link nav every Layout story shows. */
   navLabels?: readonly string[];
   footer?: ReactNode;
-  bleed?: boolean;
+  bleed?: boolean | "full";
   printChrome?: boolean;
   children: ReactNode;
 }) {

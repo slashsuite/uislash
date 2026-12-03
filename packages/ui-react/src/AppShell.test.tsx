@@ -26,6 +26,27 @@ describe("AppShell", () => {
     expect(within(screen.getByRole("main")).getByText("page")).not.toBeNull();
   });
 
+  it('keeps the page in main and the slots in order when bleed="full"', () => {
+    render(
+      <AppShell
+        brand={<a href="/">Logo</a>}
+        controls={<button type="button">Theme</button>}
+        footer="foot"
+        bleed="full"
+      >
+        page
+      </AppShell>,
+    );
+    const main = screen.getByRole("main");
+    expect(within(main).getByText("page")).not.toBeNull();
+    const logo = within(screen.getByRole("banner")).getByRole("link", { name: "Logo" });
+    const theme = within(screen.getByRole("banner")).getByRole("button", { name: "Theme" });
+    const foot = within(screen.getByRole("contentinfo")).getByText("foot");
+    expect(follows(logo, theme)).toBeTruthy();
+    expect(follows(theme, main)).toBeTruthy();
+    expect(follows(main, foot)).toBeTruthy();
+  });
+
   it("has a footer only when given one", () => {
     const { unmount } = render(<AppShell header="h">page</AppShell>);
     expect(screen.queryByRole("contentinfo")).toBeNull();
