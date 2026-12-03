@@ -110,6 +110,23 @@ describe("Dialog", () => {
     ).toBe(true);
   });
 
+  it("wraps Shift+Tab from a radio group that is its first stop to the last stop, the Close button", async () => {
+    render(
+      <Dialog title="t" footer={<button type="button">Save</button>} onClose={() => {}}>
+        <fieldset>
+          <legend>Size</legend>
+          <input type="radio" name="size" value="s" aria-label="Small" />
+          <input type="radio" name="size" value="m" aria-label="Medium" defaultChecked />
+          <input type="radio" name="size" value="l" aria-label="Large" />
+        </fieldset>
+      </Dialog>,
+    );
+    const person = user();
+    await person.click(screen.getByRole("radio", { name: "Medium" }));
+    await person.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
+  });
+
   it("calls onClose when the dialog closes (Esc and form method=dialog fire the same event)", async () => {
     const onClose = vi.fn<() => void>();
     render(<Dialog title="t" onClose={onClose} />);

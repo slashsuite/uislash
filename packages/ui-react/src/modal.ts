@@ -9,7 +9,10 @@ async function exitTransitions(dialog: HTMLDialogElement): Promise<void> {
   await Promise.allSettled(running.map((a) => a.finished));
 }
 
-/** The tab stops inside `dialog`, in tab order: shown (jsdom has no `checkVisibility`) and not inert. */
+/**
+ * The tab stops inside `dialog`, in tab order: shown (jsdom has no `checkVisibility`) and not inert.
+ * Tab order here is DOM order: a positive `tabindex` is not honoured.
+ */
 function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
   return [...dialog.querySelectorAll<HTMLElement>(TABBABLE)].filter(
     (el) =>
@@ -17,11 +20,38 @@ function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
   );
 }
 
+/** Whether `a` and `b` are radios of one named group (same `name`, same form owner). */
+const sameRadioGroup = (a: HTMLElement, b: HTMLElement) =>
+  a instanceof HTMLInputElement &&
+  b instanceof HTMLInputElement &&
+  a.type === "radio" &&
+  b.type === "radio" &&
+  a.name !== "" &&
+  a.name === b.name &&
+  a.form === b.form;
+
 /**
- * Keeps Tab and Shift+Tab inside an open modal, wrapping from the last tab stop to the first and
- * back (WAI-ARIA APG, dialog). The browser's own modal `<dialog>` lets Tab leave the page for the
- * browser's toolbar before it comes back.
+ * The tab stops as Tab meets them: a named radio group is one stop, holding all its radios; any
+ * other element (a radio without a name included) is a stop of its own.
  */
+function tabGroups(dialog: HTMLDialogElement): HTMLElement[][] {
+  const groups: HTMLElement[][] = [];
+  for (const el of tabStops(dialog)) {
+    const group = groups.find(([head]) => head !== undefined && sameRadioGroup(head, el));
+    if (group) group.push(el);
+    else groups.push([el]);
+  }
+  return groups;
+}
+
+/**
+ * Where Tab lands in a stop: a radio group's checked radio, else its first radio going forward and
+ * its last going backward, as browsers do; any other stop is its one element.
+ */
+const landing = (group: HTMLElement[], backward: boolean) =>
+  group.find((el) => el instanceof HTMLInputElement && el.checked) ??
+  (backward ? group.at(-1) : group[0]);
+
 const plainTab = (event: KeyboardEvent) =>
   event.key === "Tab" &&
   !event.defaultPrevented &&
@@ -29,21 +59,27 @@ const plainTab = (event: KeyboardEvent) =>
   !event.ctrlKey &&
   !event.metaKey;
 
+/**
+ * Keeps Tab and Shift+Tab inside an open modal, wrapping from the last tab stop to the first and
+ * back (WAI-ARIA APG, dialog). The browser's own modal `<dialog>` lets Tab leave the page for the
+ * browser's toolbar before it comes back.
+ */
 function wrapTab(dialog: HTMLDialogElement) {
   return (event: KeyboardEvent) => {
     if (!plainTab(event)) return;
-    const stops = tabStops(dialog);
-    const first = stops[0];
-    const last = stops.at(-1);
+    const groups = tabGroups(dialog);
+    const first = groups[0];
+    const last = groups.at(-1);
     const active = dialog.ownerDocument.activeElement;
     if (!first || !last) {
       event.preventDefault();
       return;
     }
-    const leaving = event.shiftKey ? active === first || active === dialog : active === last;
+    const within = (group: HTMLElement[]) => group.some((el) => el === active);
+    const leaving = event.shiftKey ? within(first) || active === dialog : within(last);
     if (!leaving) return;
     event.preventDefault();
-    (event.shiftKey ? last : first).focus();
+    landing(event.shiftKey ? last : first, event.shiftKey)?.focus();
   };
 }
 

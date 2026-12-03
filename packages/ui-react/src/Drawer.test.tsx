@@ -101,6 +101,23 @@ describe("Drawer", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("wraps Tab from a radio group that is its last stop to the first stop, the Close button", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <fieldset>
+          <legend>Size</legend>
+          <input type="radio" name="size" value="s" aria-label="Small" />
+          <input type="radio" name="size" value="m" aria-label="Medium" defaultChecked />
+          <input type="radio" name="size" value="l" aria-label="Large" />
+        </fieldset>
+      </Drawer>,
+    );
+    const person = user();
+    await person.click(screen.getByRole("radio", { name: "Medium" }));
+    await person.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
+  });
+
   describe("swipe to dismiss on touch", () => {
     it("follows the finger to the right, and closes on a release past a third of the width", async () => {
       const { dialog, body, onClose } = open();
