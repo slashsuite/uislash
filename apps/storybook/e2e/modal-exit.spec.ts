@@ -73,8 +73,24 @@ for (const [id, name, closer, close] of [
   });
 }
 
-test("Dialog: with reduced motion, Esc closes it", async ({ page }) => {
-  await test.step("open the dialog with reduced motion", async () => {
+test("Dialog: with reduced motion, Esc closes it and nothing on it transitions", async ({
+  page,
+}) => {
+  await test.step("open the dialog with reduced motion, noting each transition it starts", async () => {
+    // A transition that starts on the dialog or its backdrop, coming in or going out, is noted
+    // as it starts; under reduced motion there must be none.
+    await page.addInitScript(() => {
+      const started: string[] = [];
+      Reflect.set(window, "dialogTransitions", started);
+      document.addEventListener(
+        "transitionrun",
+        (event) => {
+          if (event.target instanceof HTMLDialogElement)
+            started.push(`${event.pseudoElement || "dialog"} ${event.propertyName}`);
+        },
+        true,
+      );
+    });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(story("feedback-dialog--default"));
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -83,6 +99,11 @@ test("Dialog: with reduced motion, Esc closes it", async ({ page }) => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog", { includeHidden: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Open" })).toBeFocused();
+  });
+  await test.step("no transition started on the dialog or its backdrop", async () => {
+    expect(await page.evaluate((): unknown => Reflect.get(window, "dialogTransitions"))).toEqual(
+      [],
+    );
   });
 });
 

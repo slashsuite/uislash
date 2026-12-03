@@ -7726,7 +7726,7 @@
         "name": "steps",
         "type": "readonly string[]",
         "required": true,
-        "description": "The steps' names, in order: \"Cart\", \"Shipping\", \"Payment\", \"Review\". Short, one or two words.",
+        "description": "The steps' names, in order: \"Cart\", \"Shipping\", \"Payment\", \"Review\". Short, one or two words. Each name unique.",
         "native": false
       }
     ]

@@ -97,6 +97,7 @@ export function Legend({
           <BusyLabel owner={owner} loading={waiting} label={loadingLabel} />
         </li>
       )}
+      {/* Labels can repeat, so an item's place is part of its key. */}
       {items
         .map((item, place) => ({ item, place }))
         .map(({ item, place }) => (

@@ -36,7 +36,7 @@ export function Stepper({
   doneLabel = "done",
   ...rest
 }: {
-  /** The steps' names, in order: "Cart", "Shipping", "Payment", "Review". Short, one or two words. */
+  /** The steps' names, in order: "Cart", "Shipping", "Payment", "Review". Short, one or two words. Each name unique. */
   steps: readonly string[];
   /** The step in progress, from 1. Past the last step, every step is done. */
   current: number;

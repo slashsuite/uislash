@@ -37,8 +37,9 @@ test("Esc closes the panel with the focus back on the trigger", async ({ page })
   });
   await test.step("the panel closes and the trigger has focus", async () => {
     await expect(panel).toBeHidden();
-    await expect(trigger).toBeFocused();
+    // aria-expanded flips once the toggle event has run, so the focus is read after it.
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
   });
 });
 

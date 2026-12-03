@@ -20,7 +20,7 @@ import type { Size } from "./size.js";
 
 /** One entry of a `Menu`: an action that runs `onClick`, or a link to `href`. Never both. */
 export type MenuAction = {
-  /** The item's text and its accessible name. */
+  /** The item's text and its accessible name. Unique within the menu. */
   label: string;
   /** A leading glyph from the `Icon` set, decorative. */
   icon?: IconName | undefined;

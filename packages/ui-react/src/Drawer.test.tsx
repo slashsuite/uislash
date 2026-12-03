@@ -8,7 +8,7 @@ import { act, fireEvent, render, screen, user, within } from "./render.harness.j
 beforeEach(stubDialog);
 
 // A finger event at a given place and time: the timestamp is the value under test, so it is
-// set, never read off the clock.
+// set, never read off the clock. user-event cannot set an event's timeStamp, so it is fired here.
 const finger = (
   target: Element,
   type: "pointerdown" | "pointermove" | "pointerup" | "pointercancel",
@@ -99,6 +99,23 @@ describe("Drawer", () => {
     await user().click(screen.getByRole("button", { name: "inner" }));
     await user().click(screen.getByRole("heading", { name: "t" }));
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("wraps Tab from a radio group that is its last stop to the first stop, the Close button", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <fieldset>
+          <legend>Size</legend>
+          <input type="radio" name="size" value="s" aria-label="Small" />
+          <input type="radio" name="size" value="m" aria-label="Medium" defaultChecked />
+          <input type="radio" name="size" value="l" aria-label="Large" />
+        </fieldset>
+      </Drawer>,
+    );
+    const person = user();
+    await person.click(screen.getByRole("radio", { name: "Medium" }));
+    await person.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
   });
 
   describe("swipe to dismiss on touch", () => {

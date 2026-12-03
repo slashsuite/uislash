@@ -128,6 +128,8 @@ describe("BottomSheet", () => {
     const onHeightChange = vi.fn<(px: number) => void>();
     render(sheet({ snaps: ["120px", "320px"], onHeightChange }));
     const grip = handle();
+    // A touch drag the system cancels: user-event has no pointercancel, and the sheet matches each
+    // move to its pointer by pointerId, which the events set.
     fireEvent.pointerDown(grip, { pointerId: 1, clientY: 500, button: 0, pointerType: "touch" });
     fireEvent.pointerMove(grip, { pointerId: 1, clientY: 300, pointerType: "touch" });
     fireEvent.pointerMove(grip, { pointerId: 1, clientY: 250, pointerType: "touch" });

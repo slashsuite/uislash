@@ -177,6 +177,7 @@ function Bars({ series, values, max }: MarksProps): ReactElement {
   return (
     <>
       {series.map(({ at: si, s }) =>
+        // A bucket has no identity but its place, so its index is its key.
         values[si]
           ?.map((value, i) => ({ value, i }))
           .map(({ value, i }) => {

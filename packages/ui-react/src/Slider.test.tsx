@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-import { fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Field } from "./Field.js";
-import { render, screen } from "./render.harness.js";
+import { fireEvent, render, screen } from "./render.harness.js";
 import { Slider } from "./Slider.js";
 
 const slider = (name = "Opacity") => screen.getByRole<HTMLInputElement>("slider", { name });
@@ -45,6 +44,7 @@ describe("Slider", () => {
         onChange={(e) => onChange(e.target.valueAsNumber)}
       />,
     );
+    // A range input takes no typed value, and a drag needs layout jsdom lacks: the change is fired.
     fireEvent.change(slider(), { target: { value: "70" } });
     expect(onChange).toHaveBeenCalledExactlyOnceWith(70);
     expect(slider().getAttribute("aria-valuetext")).toBe("70");

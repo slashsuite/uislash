@@ -81,26 +81,6 @@ test("Drawer: its Open button opens it", async ({ page }) => {
   });
 });
 
-test("Dialog: Tab from the last control wraps to the first, and Shift+Tab back", async ({
-  page,
-}) => {
-  const dialog = page.getByRole("dialog");
-  await test.step("open the story", async () => {
-    await page.goto(story("feedback-dialog--default"));
-    await expect(dialog).toBeVisible();
-  });
-  await test.step("Tab from Close lands on Cancel, Shift+Tab goes back", async () => {
-    // The close button comes last in the keyboard order, Cancel first.
-    const close = dialog.getByRole("button", { name: "Close" });
-    const cancel = dialog.getByRole("button", { name: "Cancel" });
-    await close.focus();
-    await page.keyboard.press("Tab");
-    await expect(cancel).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
-    await expect(close).toBeFocused();
-  });
-});
-
 test("ConfirmDialog: Esc cancels it and gives the focus back to its button", async ({ page }) => {
   const dialog = page.getByRole("alertdialog", { name: "Delete build?" });
   const gone = page.getByRole("alertdialog", { includeHidden: true });

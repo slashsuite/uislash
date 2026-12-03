@@ -4,6 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 // jsdom does not evaluate. Read from what the page runs: the CSS animations named HERO_DRIFT.
 
 const story = "/iframe.html?id=layout-hero--landing&viewMode=story";
+/** The story with `pause="none"` and a `HeroPause` placed in a slot of its own. */
+const placed = "/iframe.html?id=layout-hero--pause-placed&viewMode=story";
 
 /**
  * The drift's keyframes name, `HERO_DRIFT` in Hero.tsx. It is not in the package index, and the spec
@@ -11,15 +13,19 @@ const story = "/iframe.html?id=layout-hero--landing&viewMode=story";
  */
 const HERO_DRIFT = "hc-hero-tide";
 
-/** How many of the page's running animations are the Hero's drift. */
-const drifts = (page: Page) =>
+/** The play state of each of the Hero's drifts. */
+const driftStates = (page: Page) =>
   page.evaluate(
     (name) =>
       document
         .getAnimations()
-        .filter((run) => run instanceof CSSAnimation && run.animationName === name).length,
+        .filter((run) => run instanceof CSSAnimation && run.animationName === name)
+        .map((run) => run.playState),
     HERO_DRIFT,
   );
+
+/** How many of the page's running animations are the Hero's drift. */
+const drifts = async (page: Page) => (await driftStates(page)).length;
 
 test("with no motion preference, each of the glow's three ribbons drifts", async ({ page }) => {
   await test.step("open the story with no motion preference", async () => {
@@ -75,3 +81,27 @@ test("turning reduced motion off starts the drift again", async ({ page }) => {
     await expect.poll(() => drifts(page)).toBe(3);
   });
 });
+
+for (const [where, url] of [
+  ["the corner control", story],
+  ["a HeroPause placed elsewhere on the page", placed],
+] as const) {
+  test(`checking ${where} holds the three drifts still`, async ({ page }) => {
+    await test.step("open the story with no motion preference", async () => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(url);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect.poll(() => driftStates(page)).toEqual(["running", "running", "running"]);
+    });
+    await test.step("check Pause the background motion from the keyboard", async () => {
+      // The checkbox is visually hidden under its icon, so it is checked as a keyboard user does.
+      const pause = page.getByRole("checkbox", { name: "Pause the background motion" });
+      await pause.focus();
+      await page.keyboard.press("Space");
+      await expect(pause).toBeChecked();
+    });
+    await test.step("the three drifts are paused", async () => {
+      await expect.poll(() => driftStates(page)).toEqual(["paused", "paused", "paused"]);
+    });
+  });
+}
