@@ -10,14 +10,28 @@ async function exitTransitions(dialog: HTMLDialogElement): Promise<void> {
 }
 
 /**
- * The tab stops inside `dialog`, in tab order: shown (jsdom has no `checkVisibility`) and not inert.
- * Tab order here is DOM order: a positive `tabindex` is not honoured.
+ * The tab stops inside `dialog`, in tab order: shown (jsdom has no `checkVisibility`), not inert and
+ * not disabled by a `<fieldset disabled>` around them. Tab order here is DOM order: a positive
+ * `tabindex` is not honoured.
  */
 function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
   return [...dialog.querySelectorAll<HTMLElement>(TABBABLE)].filter(
     (el) =>
-      (typeof el.checkVisibility !== "function" || el.checkVisibility()) && !el.closest("[inert]"),
+      (typeof el.checkVisibility !== "function" || el.checkVisibility()) &&
+      !el.closest("[inert]") &&
+      !inDisabledFieldset(el),
   );
+}
+
+/**
+ * Whether a `<fieldset disabled>` disables `el`: it sits inside one, and not inside that fieldset's
+ * first `<legend>`, which the browser leaves enabled.
+ */
+function inDisabledFieldset(el: HTMLElement): boolean {
+  const fieldset = el.closest("fieldset[disabled]");
+  if (!fieldset) return false;
+  const legend = fieldset.querySelector(":scope > legend");
+  return !legend?.contains(el) || inDisabledFieldset(fieldset as HTMLElement);
 }
 
 /** Whether `a` and `b` are radios of one named group (same `name`, same form owner). */
@@ -30,19 +44,9 @@ const sameRadioGroup = (a: HTMLElement, b: HTMLElement) =>
   a.name === b.name &&
   a.form === b.form;
 
-/**
- * The tab stops as Tab meets them: a named radio group is one stop, holding all its radios; any
- * other element (a radio without a name included) is a stop of its own.
- */
-function tabGroups(dialog: HTMLDialogElement): HTMLElement[][] {
-  const groups: HTMLElement[][] = [];
-  for (const el of tabStops(dialog)) {
-    const group = groups.find(([head]) => head !== undefined && sameRadioGroup(head, el));
-    if (group) group.push(el);
-    else groups.push([el]);
-  }
-  return groups;
-}
+/** The stop `el` is part of: every radio of its named group, or `el` alone. */
+const groupOf = (stops: HTMLElement[], el: HTMLElement) =>
+  stops.filter((stop) => stop === el || sameRadioGroup(stop, el));
 
 /**
  * Where Tab lands in a stop: a radio group's checked radio, else its first radio going forward and
@@ -67,19 +71,24 @@ const plainTab = (event: KeyboardEvent) =>
 function wrapTab(dialog: HTMLDialogElement) {
   return (event: KeyboardEvent) => {
     if (!plainTab(event)) return;
-    const groups = tabGroups(dialog);
-    const first = groups[0];
-    const last = groups.at(-1);
+    const stops = tabStops(dialog);
+    const first = stops[0];
+    const last = stops.at(-1);
     const active = dialog.ownerDocument.activeElement;
     if (!first || !last) {
       event.preventDefault();
       return;
     }
-    const within = (group: HTMLElement[]) => group.some((el) => el === active);
-    const leaving = event.shiftKey ? within(first) || active === dialog : within(last);
+    // Tab leaves when every stop past the focus, in DOM order, is in its own radio group (which Tab
+    // skips): a group that another control splits is still left from its last radio in the DOM.
+    const at = active instanceof HTMLElement ? stops.indexOf(active) : -1;
+    const own = (el: HTMLElement) =>
+      el === active || (active instanceof HTMLElement && sameRadioGroup(el, active));
+    const past = event.shiftKey ? stops.slice(0, at) : stops.slice(at + 1);
+    const leaving = (event.shiftKey && active === dialog) || (at >= 0 && past.every(own));
     if (!leaving) return;
     event.preventDefault();
-    landing(event.shiftKey ? last : first, event.shiftKey)?.focus();
+    landing(groupOf(stops, event.shiftKey ? last : first), event.shiftKey)?.focus();
   };
 }
 

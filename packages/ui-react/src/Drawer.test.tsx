@@ -118,6 +118,40 @@ describe("Drawer", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
   });
 
+  it("wraps Tab from the last stop to Close, and Shift+Tab from Close back to it, when a button splits a radio group", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <input type="radio" name="size" value="s" aria-label="Small" />
+        <button type="button">Middle</button>
+        <input type="radio" name="size" value="l" aria-label="Large" defaultChecked />
+      </Drawer>,
+    );
+    const close = screen.getByRole("button", { name: "Close" });
+    const large = screen.getByRole("radio", { name: "Large" });
+    const person = user();
+    act(() => large.focus());
+    await person.tab();
+    expect(document.activeElement).toBe(close);
+    await person.tab({ shift: true });
+    expect(document.activeElement).toBe(large);
+  });
+
+  it("counts no control in a disabled fieldset as a stop, so Tab from the last enabled one wraps", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <input aria-label="Name" />
+        <fieldset disabled>
+          <legend>Size</legend>
+          <input type="radio" name="size" value="s" aria-label="Small" />
+        </fieldset>
+      </Drawer>,
+    );
+    const person = user();
+    act(() => screen.getByRole("textbox", { name: "Name" }).focus());
+    await person.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
+  });
+
   describe("swipe to dismiss on touch", () => {
     it("follows the finger to the right, and closes on a release past a third of the width", async () => {
       const { dialog, body, onClose } = open();
