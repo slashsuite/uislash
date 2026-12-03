@@ -1,5 +1,5 @@
-import { type ReactElement, type ReactNode, useCallback, useId, useState } from "react";
-import { AppShellMenuButton, AppShellMenuPanel } from "./AppShellMenu.js";
+import { type ReactElement, type ReactNode, useId, useState } from "react";
+import { AppShellHeader } from "./AppShellHeader.js";
 import { ContainerFrame } from "./Container.js";
 import { schemeClass, type ColourScheme, type ColourSchemeClasses } from "./colourScheme.js";
 import { cx, focusRing } from "./cx.js";
@@ -7,7 +7,6 @@ import { DensityProvider } from "./density.js";
 import { renderLink } from "./link.js";
 import { useNavFold } from "./navFold.js";
 import type { Passthrough } from "./props.js";
-import { useScrollEdges } from "./scrollEdges.js";
 import type { Size } from "./size.js";
 
 /**
@@ -93,169 +92,16 @@ export function AppShellBrand({
   });
 }
 
-// One fixed-height row that never wraps; its children keep their width. From `md` it scrolls sideways
-// if it must; below `md` nothing in the header scrolls (the nav is in the menu), so it only clips.
-const ROW = "items-center gap-4 overflow-x-clip whitespace-nowrap md:overflow-x-auto *:shrink-0";
-
-// From `md`, while a row has more to scroll to on a side, that edge fades out (a mask, so it follows
-// any theme). `ScrollRow` sets `data-more-start` / `data-more-end` (and `data-more` for either); a
-// row that fits has none and is untouched. The gradient runs from the inline start, so it flips
-// right to left. While the keyboard's focus is in the row (`focus-visible`) the mask is off, so a
-// focus ring at a faded edge stays whole. Below `md` there is no mask, which would clip the menu.
-const FADE =
-  "[--fade-dir:to_right] rtl:[--fade-dir:to_left] md:data-more-start:[--fade-start:2rem] md:data-more-end:[--fade-end:2rem] md:data-more:[mask-image:linear-gradient(var(--fade-dir),transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] md:data-more:has-focus-visible:[mask-image:none]";
-
-/** A row in a Container, with the fade on whichever side still has content to scroll to. `onRow` is also handed the row. */
-function ScrollRow({
-  className,
-  wide,
-  onRow,
-  children,
-}: {
-  className: string;
-  wide: boolean;
-  onRow?: ((row: HTMLElement | null) => void) | undefined;
-  children: ReactNode;
-}) {
-  const [row, setRow] = useState<HTMLElement | null>(null);
-  useScrollEdges(row, "x");
-  const attach = useCallback(
-    (element: HTMLElement | null) => {
-      setRow(element);
-      onRow?.(element);
-    },
-    [onRow],
-  );
-  return (
-    <ContainerFrame ref={attach} wide={wide} className={cx(ROW, FADE, className)}>
-      {children}
-    </ContainerFrame>
-  );
-}
-
-/**
- * The row's end: `controls`, then the Menu button (`children`). Below `md` this wrapper may shrink
- * (the row's `*:shrink-0` is overridden), so a crowded `controls` clips inside its own box and the
- * button stays on screen; from `md` it keeps its width and the row scrolls.
- */
-function HeaderEnd({
-  controls,
-  folded,
-  afterMenuControls,
-  children,
-}: {
-  controls: ReactNode;
-  folded: boolean;
-  /** From `md` `menuControls` in the row take the push to the end, and this follows them. */
-  afterMenuControls: boolean;
-  children: ReactNode;
-}): ReactElement {
-  return (
-    <div
-      className={cx(
-        "ml-auto flex min-w-0 items-center gap-2 max-md:shrink!",
-        afterMenuControls && !folded && "md:ml-0",
-        !controls && !folded && "md:hidden",
-      )}
-    >
-      {controls && (
-        // Clips below `md` only, with 4px of room each side so a focus outline is not cut.
-        <div className="flex min-w-0 items-center gap-2 *:shrink-0 max-md:-mx-1 max-md:overflow-x-clip max-md:px-1 [&>.w-full]:w-auto">
-          {controls}
-        </div>
-      )}
-      {children}
-    </div>
-  );
-}
-
-/** The sticky header's box. */
-function headerClass(hideChromeInPrint: boolean): string {
-  return cx(
-    "group/shell sticky top-0 z-10 border-b border-slate-200 bg-neutral-50 pt-[env(safe-area-inset-top)]",
-    hideChromeInPrint && "print:hidden",
-  );
-}
-
-/**
- * The sticky header: one row of slots in order, brand, the menu panel (`nav` and `menuControls`,
- * each rendered once, and the phone's `subnav`), the free `children`, then `controls` and the Menu
- * button at the end. `controls` have a wrapper of their own that shrinks and clips, and the button
- * sits beside it, so a crowded `controls` never pushes the Menu off a phone screen. From `md` the
- * panel's parts are the row's (`AppShellMenuPanel`), the subnav is a second row under it, outside
- * the first row's fade, and a nav that does not fit folds the panel back into menu mode (`folded`).
- * The markup is in the order the eye reads, so the focus follows it. It pads by the top safe-area
- * inset.
- */
-function AppShellHeader({
-  brand,
-  nav,
-  controls,
-  menuControls,
-  subnav,
-  menuLabel,
-  folded,
-  onRow,
-  hideChromeInPrint,
-  wide,
-  children,
-}: {
-  brand: ReactNode;
-  nav: ReactNode;
-  controls: ReactNode;
-  menuControls: ReactNode;
-  subnav: ReactNode;
-  menuLabel: string;
-  folded: boolean;
-  onRow: (row: HTMLElement | null) => void;
-  hideChromeInPrint: boolean;
-  wide: boolean;
-  children: ReactNode;
-}): ReactElement {
-  const panelId = `${useId()}-menu`;
-  const menu = !!(nav || subnav || menuControls);
-  return (
-    <header className={headerClass(hideChromeInPrint)}>
-      <ScrollRow className="flex h-14" wide={wide} onRow={onRow}>
-        {brand && (
-          <div className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
-            {brand}
-          </div>
-        )}
-        {menu && (
-          <AppShellMenuPanel
-            id={panelId}
-            controls={menuControls}
-            nav={nav}
-            subnav={subnav}
-            folded={folded}
-          />
-        )}
-        {children}
-        {(controls || menu) && (
-          <HeaderEnd controls={controls} folded={folded} afterMenuControls={!!menuControls}>
-            {menu && <AppShellMenuButton label={menuLabel} panelId={panelId} folded={folded} />}
-          </HeaderEnd>
-        )}
-      </ScrollRow>
-      {subnav && (
-        <ScrollRow className="hidden h-12 md:flex" wide={wide}>
-          {subnav}
-        </ScrollRow>
-      )}
-    </header>
-  );
-}
-
 /** The shell's own box: the canvas, ink and face, the bottom inset, and the header's height. */
-function shellClass(subnavRow: boolean): string {
+function shellClass(twoRows: boolean): string {
   return cx(
     "flex min-h-dvh flex-col bg-gray-50 pb-[env(safe-area-inset-bottom)] font-sans text-slate-900 antialiased",
     // The sticky header's height (its rows, the top inset and the bottom border), for a bar
     // that sticks under it. Below `md` it is one row whatever the slots are: the subnav is in the
-    // menu. A subnav never folds, so from `md` it is two rows with one.
+    // menu. A subnav never folds, so from `md` it is two rows with one placed below, and one
+    // row with one placed in the row.
     "[--app-header:calc(3.5rem+1px+env(safe-area-inset-top))]",
-    subnavRow && "md:[--app-header:calc(6.5rem+1px+env(safe-area-inset-top))]",
+    twoRows && "md:[--app-header:calc(6.5rem+1px+env(safe-area-inset-top))]",
     // A link or focus that scrolls to any element with an id stops below the sticky header.
     "[&_[id]]:scroll-mt-[calc(var(--app-header,0px)+1rem)]",
   );
@@ -310,8 +156,8 @@ export type AppShellDensity = "compact";
 /**
  * The page frame: it paints the page canvas and sets the type face, ink and font smoothing
  * (`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps
- * the canvas and the font stacks). A sticky one-row header, an optional second `subnav` row, the main area and an
- * optional footer. Header, main and footer each sit in a `Container`, so pages never set their own
+ * the canvas and the font stacks). A sticky one-row header, an optional `subnav` (a second row, or
+ * in the first with `subnavPlacement="row"`), the main area and an optional footer. Header, main and footer each sit in a `Container`, so pages never set their own
  * width or padding. `bleed` drops main's Container (the header keeps its own), for a layout that
  * needs the whole width (`FullBleedLayout`); `bleed="full"` also drops the header's and footer's
  * width and keeps their side padding, so they line up with a `padded` one. Main is a flex column.
@@ -330,6 +176,13 @@ export type AppShellDensity = "compact";
  * row, and the `subnav` row, as they are, except that a `nav` too wide for the row folds into the
  * Menu and comes back when the screen is wide enough (measured, with script; a `subnav` never
  * folds, it scrolls sideways with a fade).
+ *
+ * `subnavPlacement="row"` keeps the header one 56px row from `md` too: the `subnav` sits in the
+ * row after `nav`, behind a divider, before `header` and `controls`. The row is measured with
+ * the subnav in it, so a row too wide folds the `nav` (and `menuControls`, which then sit after
+ * the nav, before the divider) into the Menu while the subnav stays in the row. The subnav itself
+ * never folds: with no `nav` to fold, or a row still too wide once it has, the row scrolls
+ * sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.
  *
  * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
  * safe-area insets at the sides, the header the top one and the shell the bottom one; and an
@@ -350,6 +203,7 @@ export function AppShell({
   menuControls,
   header,
   subnav,
+  subnavPlacement = "below",
   menuLabel = "Menu",
   footer,
   bleed = false,
@@ -379,8 +233,16 @@ export function AppShell({
    * Only for a node no other slot covers: prefer `brand`, `nav` and `controls`.
    */
   header?: ReactNode;
-  /** A second fixed-height row under the header from `md`, e.g. a `Tabs` of links. Below `md` it is in the menu with `nav`. */
+  /** The section's pages, e.g. a `Tabs` of links: from `md` a second fixed-height row under the header, or in the header row with `subnavPlacement="row"`. Below `md` it is in the menu with `nav`. */
   subnav?: ReactNode;
+  /**
+   * Where the `subnav` sits from `md`: `below`, a second 48px row under the header, or `row`, in
+   * the header row after `nav` behind a divider, so the header stays one 56px row. In the row a
+   * `nav` that does not fit folds into the Menu and the subnav stays; below `md` both are in the
+   * Menu.
+   * @default below
+   */
+  subnavPlacement?: "below" | "row";
   /**
    * The phone menu button's name, for an app in another language. Only drawn below `md`, and only
    * when `nav`, `subnav` or `menuControls` is given.
@@ -426,7 +288,7 @@ export function AppShell({
   const folded = useNavFold(row, !!nav);
   return (
     <DensityProvider type={density}>
-      <div {...rest} className={shellClass(!!subnav)}>
+      <div {...rest} className={shellClass(!!subnav && subnavPlacement === "below")}>
         <SkipLink target={mainId} label={skipLabel} />
         <AppShellHeader
           brand={brand}
@@ -434,6 +296,7 @@ export function AppShell({
           controls={controls}
           menuControls={menuControls}
           subnav={subnav}
+          subnavInRow={subnavPlacement === "row"}
           menuLabel={menuLabel}
           folded={folded}
           onRow={setRow}

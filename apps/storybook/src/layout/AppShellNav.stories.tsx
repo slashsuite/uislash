@@ -3,7 +3,9 @@ import {
   AppShell,
   AppShellBrand,
   Button,
+  Cluster,
   ColourSchemeToggle,
+  FullBleedLayout,
   PageHeader,
   Tabs,
 } from "@slashsuite/ui-react";
@@ -89,6 +91,97 @@ export const NavFoldsWithSubnav: S = {
         title="Overview"
         description="The nav and Sign out fold into the Menu; the subnav row stays."
       />
+    </AppShell>
+  ),
+};
+
+/** A small product mark per tool: a coloured tile with a white dot, as an app's own logos would be. */
+const mark = (fill: string) => (
+  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+    <rect width="20" height="20" rx="5" fill={fill} />
+    <circle cx="10" cy="10" r="4" fill="#ffffff" />
+  </svg>
+);
+
+const tools = [
+  { label: "Builds", fill: "#2563eb" },
+  { label: "Shots", fill: "#db2777" },
+  { label: "Flows", fill: "#16a34a" },
+  { label: "Docs", fill: "#ca8a04" },
+  { label: "Status", fill: "#0891b2" },
+  { label: "Billing", fill: "#7c3aed" },
+];
+
+/** The suite's tools as tabs with their marks, quiet but for the current one. */
+const toolTabs = (names: readonly { label: string; fill: string }[]) => (
+  <Tabs
+    label="Main"
+    quietMarks
+    items={names.map(({ label, fill }, i) => ({
+      label: (
+        <Cluster as="span" gap="xs">
+          {mark(fill)}
+          {label}
+        </Cluster>
+      ),
+      href: `#${label}`,
+      selected: i === 1,
+    }))}
+  />
+);
+
+const pages = (
+  <Tabs
+    label="Section"
+    items={["Latest", "Branches", "Baselines", "Audit"].map((label, i) => ({
+      label,
+      href: `#${label}`,
+      selected: i === 0,
+    }))}
+  />
+);
+
+/**
+ * `subnavPlacement="row"`: the subnav sits in the header's one row from `md`, after the nav and
+ * behind a divider, so the header stays 57px tall. The tools' marks are quiet (`quietMarks`) but for
+ * the current tool. On a phone the subnav is in the Menu, as with the default placement.
+ */
+export const SubnavInRow: S = {
+  render: () => (
+    <AppShell
+      bleed="full"
+      brand={<AppShellBrand href="#" label="Hack Cove" />}
+      nav={toolTabs(tools)}
+      subnav={pages}
+      subnavPlacement="row"
+      controls={<ColourSchemeToggle />}
+    >
+      <FullBleedLayout padded>
+        <PageHeader title="Shots" description="One header row: the tools, then the tool's pages." />
+      </FullBleedLayout>
+    </AppShell>
+  ),
+};
+
+/**
+ * The same header in a contained width with more tools than fit: the tools fold into the Menu and the
+ * subnav stays in the row. The subnav never folds.
+ */
+export const SubnavInRowFolds: S = {
+  render: () => (
+    <AppShell
+      brand={<AppShellBrand href="#" label="Hack Cove" />}
+      nav={toolTabs([
+        ...tools,
+        { label: "Releases", fill: "#ea580c" },
+        { label: "Incidents", fill: "#dc2626" },
+        { label: "Analytics", fill: "#4f46e5" },
+      ])}
+      subnav={pages}
+      subnavPlacement="row"
+      controls={<ColourSchemeToggle />}
+    >
+      <PageHeader title="Shots" description="The tools fold into the Menu; the pages stay." />
     </AppShell>
   ),
 };

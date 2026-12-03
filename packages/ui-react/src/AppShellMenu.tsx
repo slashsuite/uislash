@@ -113,7 +113,8 @@ function useCloseInRowMode(panel: RefObject<HTMLElement | null>, rowMode: boolea
  * over the UA's `display: none`): its parts are the header row's items, the nav after the brand and
  * `menuControls` pushed to the row's end, before `controls`, in the order they are in the markup, so
  * the focus moves as the eye does. The subnav copy is `display: none` there (the header draws the
- * subnav's own row, `display: none` below `md`), so a screen reader meets one subnav at any width.
+ * subnav's own row or its place in the row, `display: none` below `md`), so a screen reader meets
+ * one subnav at any width.
  * In menu mode (below `md`, or `folded`) it is the dropdown: the nav, the subnav below `md`, then
  * `menuControls`. Script closes it when a link in it is followed (for a router that does not reload)
  * and when the header leaves menu mode while it is open.
@@ -124,6 +125,7 @@ export function AppShellMenuPanel({
   nav,
   subnav,
   folded,
+  pushControls = true,
 }: {
   id: string;
   /** AppShell's `menuControls`: last in the panel in menu mode, at the row's end otherwise. */
@@ -133,6 +135,11 @@ export function AppShellMenuPanel({
   subnav: ReactNode;
   /** From `md` the header is in menu mode too: the nav did not fit the row. */
   folded: boolean;
+  /**
+   * In row mode `controls` take the push to the row's end. Off when the subnav sits in the row
+   * after the panel: the controls then follow the nav, and the subnav follows them.
+   */
+  pushControls?: boolean;
 }): ReactElement {
   const panel = useRef<HTMLDivElement>(null);
   const rowMode = !folded;
@@ -171,7 +178,10 @@ export function AppShellMenuPanel({
             className={cx(
               "flex flex-wrap items-center gap-2",
               rowMode &&
-                "md:ml-auto md:shrink-0 md:flex-nowrap md:*:shrink-0 md:[&>.w-full]:w-auto",
+                cx(
+                  "md:shrink-0 md:flex-nowrap md:*:shrink-0 md:[&>.w-full]:w-auto",
+                  pushControls && "md:ml-auto",
+                ),
             )}
           >
             {controls}
