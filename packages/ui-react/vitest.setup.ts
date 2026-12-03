@@ -12,8 +12,10 @@ afterEach(() => {
 });
 
 // Start each file with an empty page, as a fresh jsdom would: react-aria's live announcer, for one,
-// adds its regions to the body once per module and never removes them.
+// adds its regions to the body once per module and never removes them, and dom.harness.tsx's
+// stubPopover adds a <style> to the head.
 afterAll(() => {
   if (typeof document === "undefined") return;
+  document.head.replaceChildren();
   document.body.replaceChildren();
 });
