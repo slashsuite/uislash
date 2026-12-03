@@ -291,7 +291,7 @@ export const SuiteSidebar: S = {
       }))}
       controls={<ColourSchemeToggle size="sm" />}
     >
-      <FullBleedLayout padded>
+      <FullBleedLayout>
         <Stack gap="xl">
           <PageHeader
             title="PixelSlash"

@@ -230,7 +230,7 @@ function ShellBody({
   hideChromeInPrint: boolean;
   children: ReactNode;
 }): ReactElement {
-  if (!sidenav) {
+  if (!sidenav?.length) {
     return (
       <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint}>
         {children}
@@ -292,7 +292,9 @@ export type AppShellDensity = "compact";
  * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, 14rem wide, sticky under the
  * header and scrolling itself when taller than the screen). Each group is a native `<details>`, the
  * current one open in the server's markup, so the rail works with no script. Below `lg` the groups
- * are in the Menu, whose button then shows up to `lg`.
+ * are in the Menu, whose button then shows up to `lg`. Main shares the rail's Container, so its
+ * content needs no side padding of its own (a `FullBleedLayout` there is not `padded`); an empty
+ * `sidenav` draws no rail and no Menu.
  *
  * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
  * safe-area insets at the sides, the header the top one and the shell the bottom one; and an

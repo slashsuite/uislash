@@ -11,6 +11,8 @@ current tool open; below `lg` they are in the Menu.
   `sidenav`: each tool becomes a group with its pages, and `nav`, `subnav` and `subnavPlacement`
   go, since the types refuse them beside a `sidenav`. `quietMarks` goes too: the rail draws every
   mark but the current tool's quiet. `sidenavLabel` names the rail (`Site` by default).
+- Main shares the rail's Container, which pads its sides, so a `FullBleedLayout padded` in main
+  drops `padded`.
 
 ## 0.18.4 to 0.18.5: an AppShell row subnav is one row from 1440px
 

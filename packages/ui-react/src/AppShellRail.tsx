@@ -26,25 +26,20 @@ export type AppShellNavGroup = {
   items: SwitchLink[];
 };
 
-/** AppShell's groups as the shared renderer's. */
-function navGroups(groups: AppShellNavGroup[]): NavGroup[] {
-  return groups.map(({ label, mark, current, items }) => ({ title: label, mark, current, items }));
-}
-
 /** The groups, collapsible, the current one open: drawn in the rail from `lg` and in the Menu below it. */
-export function SidenavGroups({
-  groups,
-  label,
-}: {
-  groups: AppShellNavGroup[];
-  label: string;
-}): ReactElement {
-  return <NavGroups collapsible groups={navGroups(groups)} label={label} />;
+function sidenavGroups(groups: AppShellNavGroup[], label: string): ReactElement {
+  const navGroups: NavGroup[] = groups.map(({ label: title, mark, current, items }) => ({
+    title,
+    mark,
+    current,
+    items,
+  }));
+  return <NavGroups collapsible groups={navGroups} label={label} />;
 }
 
-/** The Menu's copy of the groups (none without a `sidenav`). */
+/** The Menu's copy of the groups (none without a `sidenav`, or with an empty one). */
 export function sidenavMenu(groups: AppShellNavGroup[] | undefined, label: string): ReactNode {
-  return groups && <SidenavGroups groups={groups} label={label} />;
+  return groups?.length ? sidenavGroups(groups, label) : undefined;
 }
 
 /**
@@ -74,9 +69,7 @@ export function AppShellRail({
       )}
     >
       <div ref={setScroller} className={cx(STICKY_SCROLL_LG, STICKY_BAR_LG, STICKY_FADE_LG)}>
-        <div className={cx("py-8", STICKY_INK_LG)}>
-          <SidenavGroups groups={groups} label={label} />
-        </div>
+        <div className={cx("py-8", STICKY_INK_LG)}>{sidenavGroups(groups, label)}</div>
       </div>
     </aside>
   );

@@ -26,8 +26,8 @@ const SUMMARY =
 
 /**
  * One group as a native `<details>`: its summary is the mark and the title, its body the group's
- * links. The current group is `open` in the markup the server sends, so it shows with no script;
- * `open` is never driven after that, so a group the user opened stays open across a re-render.
+ * links. The current group is `open` in the markup the server sends, so it shows with no script.
+ * Only a change of `current` writes `open`, so a group the user opened stays open across a re-render.
  */
 function FoldGroup({ group, label }: { group: NavGroup; label: string }): ReactElement {
   const title = group.title ?? label;

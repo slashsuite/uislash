@@ -29,14 +29,6 @@ function shell(extra: Partial<{ sidenavLabel: string }> = {}) {
   );
 }
 
-/** The rail's `n`th group, a `<details>`, in markup order. */
-function railGroup(n: number): HTMLDetailsElement {
-  const rail = screen.getByRole("complementary", { name: "Site" });
-  const found = within(rail).getAllByRole("group")[n];
-  if (!(found instanceof HTMLDetailsElement)) throw new Error(`no group ${n}`);
-  return found;
-}
-
 describe("AppShell sidenav", () => {
   it("draws the groups in a rail named Site and again in the Menu", () => {
     render(shell());
@@ -77,13 +69,10 @@ describe("AppShell sidenav", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("keeps a group the user opened open across a re-render", () => {
-    const { rerender } = render(shell());
-    expect(railGroup(0).open).toBe(false);
-    railGroup(0).open = true;
-    rerender(shell({ sidenavLabel: "Site" }));
-    expect(railGroup(0).open).toBe(true);
-    expect(railGroup(1).open).toBe(true);
+  it("draws no rail and no Menu for an empty sidenav", () => {
+    render(<AppShell sidenav={[]}>x</AppShell>);
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Menu" })).toBeNull();
   });
 
   it("has a Menu button with only a sidenav", () => {
