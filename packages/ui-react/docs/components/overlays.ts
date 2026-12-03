@@ -98,7 +98,7 @@ export const overlayPages: ComponentPage[] = [
         'List `snaps` lowest first, at least two: a number from 0 to 1 is a share of the parent\'s height, a `"120px"` string is pixels.',
         "The heading and a count go in `header`, never first in the body, so they stay put while the list scrolls.",
         "Pad the map camera by the height `onHeightChange` reports, so a pin is never hidden under the sheet. It reports on every move of a drag as well as at rest, so the camera follows the finger.",
-        'Where a wide screen has room for the list beside the view, set `inlineFrom="md"` (or `"lg"`): from that width up it renders in the page\'s flow, in the column you give it, with no handle and no snaps. Below it, it is a sheet.',
+        'Where a wide screen has room for the list beside the view, set `inlineFrom="md"` (or `"lg"`): from that width up it renders in the page\'s flow, in the column you give it, with no handle and no snaps, and adds no padding and no rule, so the column\'s own spacing holds. Below it, it is a sheet.',
         "A record or a form that stops the page is a `Drawer`; a question is a `Dialog`.",
         "Render the first snap first: the server render, and a page with no JavaScript, show a static panel at it.",
       ],

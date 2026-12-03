@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { BottomSheet, type BottomSheetProps } from "./BottomSheet.js";
+import { BottomSheet, type BottomSheetProps, bottomSheetWideTable } from "./BottomSheet.js";
 import { fireEvent, render, screen, user } from "./render.harness.js";
 
 // jsdom has no pointer capture; the handle takes it on every press.
@@ -151,5 +151,21 @@ describe("BottomSheet", () => {
     expect(region.hasAttribute("inert")).toBe(false);
     await user().click(screen.getByRole("button", { name: "Map" }));
     expect(onMap).toHaveBeenCalledOnce();
+  });
+});
+
+// The wide table is read as data: inline, the header, body and footer drop their padding and rule
+// from the inlineFrom width up; a panel keeps both.
+describe("BottomSheet wide table, read as data", () => {
+  it.each(["md", "lg"] as const)("inline from %s, the header, body and footer are flush", (at) => {
+    const row = bottomSheetWideTable[at];
+    expect(row.header.split(" ")).toEqual([`${at}:border-0`, `${at}:p-0`]);
+    expect(row.body.split(" ")).toEqual([`${at}:p-0`]);
+    expect(row.footer.split(" ")).toEqual([`${at}:border-0`, `${at}:p-0`]);
+  });
+
+  it("without inlineFrom, the header, body and footer add nothing", () => {
+    const { header, body, footer } = bottomSheetWideTable.panel;
+    expect([header, body, footer]).toEqual(["", "", ""]);
   });
 });

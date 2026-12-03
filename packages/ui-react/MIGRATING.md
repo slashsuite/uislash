@@ -1,5 +1,13 @@
 # Migrating @slashsuite/ui-react
 
+## 0.17 to 0.18: an inline BottomSheet is flush
+
+`BottomSheet` with `inlineFrom` no longer pads or rules anything from that width up: the header
+loses its padding and bottom rule, the body its padding, and the footer its padding and top rule, so
+the column you place it in keeps its own spacing. Below that width it is the same sheet as before.
+
+- If you wanted the padding, the column that holds the sheet now gives it.
+
 ## 0.16 to 0.17: the AppShell header is opaque
 
 No app code has to change. `AppShell`'s sticky header drew `bg-white/95`, so with no theme the page

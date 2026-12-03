@@ -35,22 +35,32 @@ const PANEL = "md:start-4 md:end-auto md:w-96";
 /**
  * From `md` up: a panel at the start edge, or, with `inlineFrom`, plain content in the parent's flow
  * from that width (no docking, no height of its own, no handle), so the parent's grid places it;
- * its body still scrolls within the parent's height.
+ * its body still scrolls within the parent's height. Inline it is flush: the header, body and
+ * footer add no padding and no rule, so the column's own spacing holds.
  */
-const WIDE: Record<"panel" | InlineFrom, { sheet: string; handle: string; header: string }> = {
-  panel: { sheet: PANEL, handle: "", header: "" },
+const WIDE: Record<
+  "panel" | InlineFrom,
+  { sheet: string; handle: string; header: string; body: string; footer: string }
+> = {
+  panel: { sheet: PANEL, handle: "", header: "", body: "", footer: "" },
   md: {
     sheet:
       "md:static md:z-auto md:h-auto! md:max-h-full md:rounded-none md:border-0 md:pb-0 md:shadow-none",
     handle: "md:hidden",
-    header: "md:pt-3.5",
+    header: "md:border-0 md:p-0",
+    body: "md:p-0",
+    footer: "md:border-0 md:p-0",
   },
   lg: {
     sheet: `${PANEL} lg:static lg:z-auto lg:h-auto! lg:w-auto lg:max-h-full lg:rounded-none lg:border-0 lg:pb-0 lg:shadow-none`,
     handle: "lg:hidden",
-    header: "lg:pt-3.5",
+    header: "lg:border-0 lg:p-0",
+    body: "lg:p-0",
+    footer: "lg:border-0 lg:p-0",
   },
 };
+/** The wide table, for the data test. */
+export const bottomSheetWideTable = WIDE;
 
 const HANDLE = `flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center text-slate-400 active:cursor-grabbing ${focusRing} focus-visible:-outline-offset-2`;
 
@@ -96,7 +106,8 @@ export type BottomSheetProps = {
   /**
    * From this width up the sheet is no sheet: its header, body and footer sit in the page's flow
    * with no handle, no snaps and no height of its own, so the parent's grid places it (a list
-   * column beside a map). Below it, it is the sheet. One tree, switched by CSS: nothing renders
+   * column beside a map). Inline it is flush: no padding and no rule on the header, body or footer,
+   * so the column's own spacing holds. Below it, it is the sheet. One tree, switched by CSS: nothing renders
    * twice, so `onHeightChange` still reports the snap's height: there the view has nothing under
    * the list to pad. Without it the sheet is a panel at the start edge from `md` up.
    */
@@ -322,12 +333,17 @@ export function BottomSheet({
       <ScrollBody
         id={bodyId}
         label={label}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5.5 py-4"
+        className={cx("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5.5 py-4", wide.body)}
       >
         <GapProvider gap="xs">{children}</GapProvider>
       </ScrollBody>
       {footer != null && (
-        <footer className="flex shrink-0 justify-end gap-2 border-t border-slate-200 px-5.5 py-3.5">
+        <footer
+          className={cx(
+            "flex shrink-0 justify-end gap-2 border-t border-slate-200 px-5.5 py-3.5",
+            wide.footer,
+          )}
+        >
           {footer}
         </footer>
       )}
