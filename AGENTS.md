@@ -75,6 +75,11 @@ bunx moon run --concurrency 3 :pack-check        # npm pack --dry-run for every 
 bunx moon run storybook:e2e                      # Playwright (Chromium): builds Storybook, serves it on a free loopback port, flips every theme; CI runs it as two shards
 ```
 
+`bun run format:check` checks every file git does not ignore, so on a clean tree rebased on
+origin/main, after `bun install`, its "on N files" count equals CI's. A different count means an
+unrebased branch, a stale `node_modules` or an untracked file. CI's pull request run checks the
+merge of the branch into main, so its count also holds the files main added since the fork.
+
 An unchanged project is a cache hit; `--force` on `moon run` forces a rerun. Lint rules are
 all errors; fix the code, do not disable a rule. Stop a process by the pid you started or by its port. Never `pkill -f` or `killall` a word such as storybook, moon, bun or vite: a shared machine can be running someone else's capture or upload. A change to a component or a theme's CSS file also gets
 a look: `bunx moon run storybook:storybook`, flip the theme switcher, and read the stories. Every component exported from `packages/ui-react/src/index.ts` has its own story and appears in `apps/storybook/src/Gallery.tsx`. A new component adds both in the same change. **A story's title is `<Section>/<Page name>`, taken from the docs' `componentSections` (`packages/ui-react/docs/components/`), never written from memory:** add the component to a page there first, then give its story file that page's section and name. The Storybook sidebar is built from the same list, in the site's rail order (`apps/storybook/scripts/visual-plan.ts`, `sidebarOrder`), so there is no sort list to edit; `visual-plan.test.ts` fails on a title that is not the site's, or a story file no page names. **Overview / All themes** is the one-page check of every component in every theme.
