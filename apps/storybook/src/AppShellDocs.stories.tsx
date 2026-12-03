@@ -3,8 +3,9 @@ import * as examples from "../../../packages/ui-react/docs/examples/AppShellDocs
 
 /**
  * The docs examples for `AppShell`. The shell is a whole page (`min-h-dvh`, a sticky header), so
- * the examples show its brand slot, the part that is small enough to put beside the text; the
- * full shell is the `Layout/AppShell` stories.
+ * most examples show its brand slot, the part that is small enough to put beside the text; the
+ * sidenav pair draws the whole shell, since the rail is beside the page. The rest of the full shell
+ * is the `Layout/AppShell` stories.
  */
 const meta: Meta = { title: "Layout/AppShell" };
 export default meta;
@@ -40,4 +41,14 @@ export const DoAnchor: S = {
 
 export const DontAnchor: S = {
   render: examples.DontAnchor,
+};
+
+export const DoSidenav: S = {
+  parameters: { layout: "fullscreen" },
+  render: examples.DoSidenav,
+};
+
+export const DontSidenav: S = {
+  parameters: { layout: "fullscreen" },
+  render: examples.DontSidenav,
 };

@@ -4,6 +4,11 @@
     "description": "The type step an app sets once on its `AppShell`: `compact` is one step down for the whole app.",
     "definition": "\"compact\""
   },
+  "AppShellNavGroup": {
+    "name": "AppShellNavGroup",
+    "description": "One tool in AppShell's `sidenav`: its name and mark over its pages. The group holding the current\npage is `current`, and that page is the item marked `selected`.",
+    "definition": "{ label: string; mark?: ReactNode; current?: boolean; items: SwitchLink[] }"
+  },
   "AvatarShape": {
     "name": "AvatarShape",
     "description": "`round` for a person, `square` (rounded corners that grow with the size) for an org or a team.",

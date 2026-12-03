@@ -1,6 +1,9 @@
 import {
   Avatar,
+  AppShell,
   AppShellBrand,
+  PageHeader,
+  Tabs,
   LinkProvider,
   Cluster,
   Section,
@@ -85,4 +88,53 @@ export const DontAnchor = () => (
       <Text>Pay for what you review.</Text>
     </section>
   </Stack>
+);
+
+/** A suite of tools, each with its own pages, is a `sidenav`: one group per tool in a rail from `lg`, the current tool open, and the same groups in the Menu below it. The header keeps the brand and the toggle. */
+export const DoSidenav = () => (
+  <AppShell
+    brand={<AppShellBrand href="#" label="Suite" />}
+    sidenav={[
+      { label: "Builds", items: [{ label: "Overview", href: "#builds" }] },
+      {
+        label: "Shots",
+        current: true,
+        items: [
+          { label: "Latest", href: "#shots", selected: true },
+          { label: "Baselines", href: "#baselines" },
+        ],
+      },
+      { label: "Docs", items: [{ label: "Guides", href: "#guides" }] },
+    ]}
+  >
+    <PageHeader title="Shots" description="The tools in a rail, the current one open." />
+  </AppShell>
+);
+
+/** The tools as `nav` and the current tool's pages as `subnav` fill the header with links and hide every other tool's pages. Give the groups to `sidenav`. */
+export const DontSidenav = () => (
+  <AppShell
+    brand={<AppShellBrand href="#" label="Suite" />}
+    nav={
+      <Tabs
+        label="Tools"
+        items={[
+          { label: "Builds", href: "#builds" },
+          { label: "Shots", href: "#shots", selected: true },
+          { label: "Docs", href: "#guides" },
+        ]}
+      />
+    }
+    subnav={
+      <Tabs
+        label="Shots"
+        items={[
+          { label: "Latest", href: "#shots", selected: true },
+          { label: "Baselines", href: "#baselines" },
+        ]}
+      />
+    }
+  >
+    <PageHeader title="Shots" description="The tools in the header, one tool's pages under it." />
+  </AppShell>
 );

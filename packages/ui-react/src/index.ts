@@ -41,6 +41,7 @@ export {
 } from "./fromXState.js";
 export { Markdown } from "./Markdown.js";
 export { AppShell, AppShellBrand, type AppShellDensity, appShellRootClassFor } from "./AppShell.js";
+export type { AppShellNavGroup } from "./AppShellRail.js";
 export { SiteFooter, type SiteFooterLink } from "./SiteFooter.js";
 export { Container } from "./Container.js";
 export { PageHeader } from "./PageHeader.js";

@@ -1,5 +1,10 @@
 import { type ReactElement, type ReactNode, useCallback, useId, useState } from "react";
-import { AppShellMenuButton, AppShellMenuPanel } from "./AppShellMenu.js";
+import {
+  AppShellMenuButton,
+  AppShellMenuPanel,
+  type MenuStep,
+  stepHidden,
+} from "./AppShellMenu.js";
 import { ContainerFrame } from "./Container.js";
 import { cx } from "./cx.js";
 import { useScrollEdges } from "./scrollEdges.js";
@@ -54,6 +59,7 @@ function HeaderEnd({
   folded,
   menuControls,
   subnavInRow,
+  step,
   children,
 }: {
   controls: ReactNode;
@@ -62,16 +68,18 @@ function HeaderEnd({
   menuControls: boolean;
   /** With the subnav in the row they push only up to the row step; from it this takes the push back. */
   subnavInRow: boolean;
+  /** Where the Menu button hides: `lg` with a `sidenav`. */
+  step: MenuStep;
   children: ReactNode;
 }): ReactElement {
   return (
     <div
       className={cx(
         "ml-auto flex min-w-0 items-center gap-2 max-md:shrink!",
-        menuControls && !folded && "md:ml-0",
+        menuControls && !folded && (step === "lg" ? "lg:ml-0" : "md:ml-0"),
         // The row step, 90rem = 1440px (as in `subnavParts`).
         menuControls && !folded && subnavInRow && "min-[90rem]:ml-auto",
-        !controls && !folded && "md:hidden",
+        !controls && !folded && stepHidden(step),
       )}
     >
       {controls && (
@@ -150,6 +158,7 @@ export function AppShellHeader({
   menuControls,
   subnav,
   subnavInRow,
+  sidenav,
   menuLabel,
   folded,
   onRow,
@@ -163,6 +172,8 @@ export function AppShellHeader({
   menuControls: ReactNode;
   subnav: ReactNode;
   subnavInRow: boolean;
+  /** The `sidenav` groups' Menu copy, drawn below `lg`; with it the Menu shows up to `lg`. */
+  sidenav: ReactNode;
   menuLabel: string;
   folded: boolean;
   onRow: (row: HTMLElement | null) => void;
@@ -171,7 +182,8 @@ export function AppShellHeader({
   children: ReactNode;
 }): ReactElement {
   const panelId = `${useId()}-menu`;
-  const menu = !!(nav || subnav || menuControls);
+  const menu = !!(nav || subnav || menuControls || sidenav);
+  const step: MenuStep = sidenav ? "lg" : "md";
   const placed = subnavParts(subnav, subnavInRow, !!nav, wide);
   return (
     <header className={headerClass(hideChromeInPrint)}>
@@ -189,6 +201,8 @@ export function AppShellHeader({
             subnav={subnav}
             folded={folded}
             subnavInRow={subnavInRow}
+            sidenav={sidenav}
+            step={step}
           />
         )}
         {placed.row}
@@ -199,8 +213,11 @@ export function AppShellHeader({
             folded={folded}
             menuControls={!!menuControls}
             subnavInRow={subnavInRow}
+            step={step}
           >
-            {menu && <AppShellMenuButton label={menuLabel} panelId={panelId} folded={folded} />}
+            {menu && (
+              <AppShellMenuButton label={menuLabel} panelId={panelId} folded={folded} step={step} />
+            )}
           </HeaderEnd>
         )}
       </ScrollRow>

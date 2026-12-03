@@ -1,0 +1,103 @@
+import type { ReactElement, ReactNode } from "react";
+import { cx, focusRing } from "./cx.js";
+import { QUIET_MARKS } from "./quietMarks.js";
+import { Stack } from "./Stack.js";
+import type { SwitchLink } from "./switcher.js";
+import { Tabs } from "./Tabs.js";
+import { Overline } from "./typography.js";
+
+/**
+ * One group of links: a title over its links. A group with no title is the list's top. `mark` and
+ * `current` are read only when the groups are `collapsible`.
+ */
+export type NavGroup = {
+  title?: string | undefined;
+  /** A small logo before the title, quiet (grey and faded) unless the group is current. */
+  mark?: ReactNode;
+  /** The group holding the current page: open in the server's markup, its mark in colour. */
+  current?: boolean | undefined;
+  items: SwitchLink[];
+};
+
+// The summary is a row, not a link: the mark, the title, then a chevron that turns while it is open.
+// The browser's own marker is hidden (`list-none`, and the WebKit pseudo-element).
+const SUMMARY =
+  "flex cursor-pointer list-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-900 select-none hover:bg-slate-100 [&::-webkit-details-marker]:hidden";
+
+/**
+ * One group as a native `<details>`: its summary is the mark and the title, its body the group's
+ * links. The current group is `open` in the markup the server sends, so it shows with no script.
+ * Only a change of `current` writes `open`, so a group the user opened stays open across a re-render.
+ */
+function FoldGroup({ group, label }: { group: NavGroup; label: string }): ReactElement {
+  const title = group.title ?? label;
+  return (
+    <details open={group.current === true || undefined} className="group/fold">
+      <summary className={cx(SUMMARY, focusRing, group.current !== true && QUIET_MARKS)}>
+        {group.mark !== undefined && (
+          <span
+            aria-hidden="true"
+            className="flex size-5 shrink-0 items-center justify-center [&>img]:size-full [&>svg]:size-full"
+          >
+            {group.mark}
+          </span>
+        )}
+        <span className="min-w-0 flex-1 truncate">{title}</span>
+        <svg
+          viewBox="0 0 20 20"
+          width={16}
+          height={16}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="shrink-0 text-slate-500 transition-transform group-open/fold:rotate-180"
+        >
+          <path d="M5 7.5l5 5 5-5" />
+        </svg>
+      </summary>
+      <div className={cx("pt-1", group.mark !== undefined && "pl-7")}>
+        <Tabs orientation="vertical" size="sm" label={title} items={group.items} />
+      </div>
+    </details>
+  );
+}
+
+/**
+ * Grouped links, the one renderer for a rail of them: each group's title over a vertical pill list
+ * of its pages (`Tabs orientation="vertical" size="sm"`), the groups `md` apart. `label` names a
+ * group's list when it has no title. `collapsible` draws each group as a native `<details>` whose
+ * summary is its mark and title, the current group open (`FoldGroup`). Internal: `DocsLayout`'s rail
+ * and AppShell's `sidenav`.
+ */
+export function NavGroups({
+  groups,
+  label,
+  collapsible = false,
+}: {
+  groups: NavGroup[];
+  label: string;
+  collapsible?: boolean;
+}): ReactElement {
+  if (collapsible) {
+    return (
+      <Stack gap="xs">
+        {groups.map((group, index) => (
+          <FoldGroup key={group.title ?? `group-${index}`} group={group} label={label} />
+        ))}
+      </Stack>
+    );
+  }
+  return (
+    <Stack gap="md">
+      {groups.map((group, index) => (
+        <Stack key={group.title ?? `group-${index}`} gap="xs">
+          {group.title !== undefined && <Overline>{group.title}</Overline>}
+          <Tabs orientation="vertical" size="sm" label={group.title ?? label} items={group.items} />
+        </Stack>
+      ))}
+    </Stack>
+  );
+}

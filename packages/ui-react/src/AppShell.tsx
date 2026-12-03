@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 import { AppShellHeader } from "./AppShellHeader.js";
+import { type AppShellNavGroup, AppShellRail, sidenavMenu } from "./AppShellRail.js";
 import { ContainerFrame } from "./Container.js";
 import { schemeClass, type ColourScheme, type ColourSchemeClasses } from "./colourScheme.js";
 import { cx, focusRing } from "./cx.js";
@@ -125,19 +126,36 @@ function SkipLink({ target, label }: { target: string; label: string }): ReactEl
 
 /**
  * The main area, the skip link's target: focusable from script only, so it takes the focus with no
- * ring of its own. In a Container unless `bleed`.
+ * ring of its own. In a Container unless `bleed`; beside a rail (`inRow`) the row is the Container,
+ * so main only grows and keeps the vertical padding, `bleed` or not.
  */
 function ShellMain({
   id,
   bleed,
   hideChromeInPrint,
+  inRow = false,
   children,
 }: {
   id: string;
   bleed: boolean;
   hideChromeInPrint: boolean;
+  inRow?: boolean;
   children: ReactNode;
 }): ReactElement {
+  if (inRow) {
+    return (
+      <main
+        id={id}
+        tabIndex={-1}
+        className={cx(
+          "flex min-w-0 flex-1 flex-col py-8 outline-none",
+          hideChromeInPrint && "print:p-0",
+        )}
+      >
+        {children}
+      </main>
+    );
+  }
   return (
     <main id={id} tabIndex={-1} className="flex flex-1 flex-col outline-none">
       {bleed ? (
@@ -148,6 +166,86 @@ function ShellMain({
         </ContainerFrame>
       )}
     </main>
+  );
+}
+
+/**
+ * How the shell navigates: the header's `nav` and `subnav`, or a `sidenav` rail. A `sidenav` is the
+ * whole navigation, so it takes none of the others.
+ */
+type ShellNavigation =
+  | {
+      /** The main navigation, e.g. a `Tabs` of links (it is already a `<nav>`). Below `md` it is in the menu. */
+      nav?: ReactNode;
+      /** The section's pages, e.g. a `Tabs` of links: from `md` a second fixed-height row under the header, or in the header row from 1440px with `subnavPlacement="row"`. Below `md` it is in the menu with `nav`. */
+      subnav?: ReactNode;
+      /**
+       * Where the `subnav` sits from `md`: `below`, a second 48px row under the header, or `row`, in
+       * the header row after `nav` behind a divider from 1440px (the row step), so the header stays one
+       * 56px row, and the second row, as `below`, from `md` to 1440px. The step is CSS, so a page that
+       * never hydrates shows every control from `md`. Once hydrated a `nav` that does not fit its row
+       * folds into the Menu and the subnav stays; below `md` both are in the Menu.
+       * @default below
+       */
+      subnavPlacement?: "below" | "row";
+      sidenav?: undefined;
+      sidenavLabel?: undefined;
+    }
+  | {
+      /**
+       * A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an
+       * `<aside>` 14rem wide that sticks under the header and scrolls itself, below `lg` in the
+       * Menu (whose button then shows up to `lg`). Each group is a native `<details>`, its summary the
+       * tool's `mark` and `label`; the `current` group is open in the server's markup and its
+       * `selected` page is marked `aria-current`. The header keeps the brand and `controls`.
+       */
+      sidenav: AppShellNavGroup[];
+      /**
+       * The rail's landmark name.
+       * @default Site
+       */
+      sidenavLabel?: string;
+      nav?: undefined;
+      subnav?: undefined;
+      subnavPlacement?: undefined;
+    };
+
+/**
+ * Main, alone or beside the `sidenav` rail. With a rail one Container holds both side by side, so
+ * the rail starts at the brand's x and main gets no Container of its own.
+ */
+function ShellBody({
+  mainId,
+  sidenav,
+  sidenavLabel,
+  bleed,
+  hideChromeInPrint,
+  children,
+}: {
+  mainId: string;
+  sidenav: AppShellNavGroup[] | undefined;
+  sidenavLabel: string;
+  bleed: boolean | "full";
+  hideChromeInPrint: boolean;
+  children: ReactNode;
+}): ReactElement {
+  if (!sidenav?.length) {
+    return (
+      <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint}>
+        {children}
+      </ShellMain>
+    );
+  }
+  return (
+    <ContainerFrame
+      wide={bleed === "full"}
+      className={cx("flex flex-1 lg:gap-10", hideChromeInPrint && "print:p-0")}
+    >
+      <AppShellRail groups={sidenav} label={sidenavLabel} hideChromeInPrint={hideChromeInPrint} />
+      <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint} inRow>
+        {children}
+      </ShellMain>
+    </ContainerFrame>
   );
 }
 
@@ -188,6 +286,15 @@ export type AppShellDensity = "compact";
  * subnav itself never folds: with no `nav` to fold, or a row still too wide once it has, the row
  * scrolls sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.
  *
+ * `sidenav` is the other way to navigate, for a suite of tools each with its own pages, in place
+ * of `nav` and `subnav`: the header keeps `brand`, `header` and `controls`, and the groups are a
+ * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, 14rem wide, sticky under the
+ * header and scrolling itself when taller than the screen). Each group is a native `<details>`, the
+ * current one open in the server's markup, so the rail works with no script. Below `lg` the groups
+ * are in the Menu, whose button then shows up to `lg`. Main shares the rail's Container and keeps its
+ * vertical padding, `bleed` or not, so its content needs no padding of its own (a `FullBleedLayout`
+ * there is not `padded`); an empty `sidenav` draws no rail and no Menu.
+ *
  * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
  * safe-area insets at the sides, the header the top one and the shell the bottom one; and an
  * element with an `id` anywhere inside lands below the sticky header when a link or focus scrolls
@@ -208,6 +315,8 @@ export function AppShell({
   header,
   subnav,
   subnavPlacement = "below",
+  sidenav,
+  sidenavLabel = "Site",
   menuLabel = "Menu",
   footer,
   bleed = false,
@@ -219,8 +328,6 @@ export function AppShell({
 }: {
   /** The brand: a logo and a name, in the header's brand type, with the gap between them. `AppShellBrand` makes both one link. */
   brand?: ReactNode;
-  /** The main navigation, e.g. a `Tabs` of links (it is already a `<nav>`). Below `md` it is in the menu. */
-  nav?: ReactNode;
   /** The end of the row: a picker, a theme toggle. Gap-2, vertically centred; no child shrinks, and a full-width control (a `Select` at its default) sizes to its content. */
   controls?: ReactNode;
   /**
@@ -237,20 +344,9 @@ export function AppShell({
    * Only for a node no other slot covers: prefer `brand`, `nav` and `controls`.
    */
   header?: ReactNode;
-  /** The section's pages, e.g. a `Tabs` of links: from `md` a second fixed-height row under the header, or in the header row from 1440px with `subnavPlacement="row"`. Below `md` it is in the menu with `nav`. */
-  subnav?: ReactNode;
   /**
-   * Where the `subnav` sits from `md`: `below`, a second 48px row under the header, or `row`, in
-   * the header row after `nav` behind a divider from 1440px (the row step), so the header stays one
-   * 56px row, and the second row, as `below`, from `md` to 1440px. The step is CSS, so a page that
-   * never hydrates shows every control from `md`. Once hydrated a `nav` that does not fit its row
-   * folds into the Menu and the subnav stays; below `md` both are in the Menu.
-   * @default below
-   */
-  subnavPlacement?: "below" | "row";
-  /**
-   * The phone menu button's name, for an app in another language. Only drawn below `md`, and only
-   * when `nav`, `subnav` or `menuControls` is given.
+   * The phone menu button's name, for an app in another language. Only drawn below `md` (below `lg`
+   * with a `sidenav`), and only when `nav`, `subnav`, `menuControls` or `sidenav` is given.
    * @default Menu
    */
   menuLabel?: string;
@@ -286,7 +382,8 @@ export function AppShell({
    */
   skipLabel?: string;
   children: ReactNode;
-} & Passthrough): ReactElement {
+} & ShellNavigation &
+  Passthrough): ReactElement {
   const hideChromeInPrint = !printChrome;
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
@@ -302,6 +399,7 @@ export function AppShell({
           menuControls={menuControls}
           subnav={subnav}
           subnavInRow={subnavPlacement === "row"}
+          sidenav={sidenavMenu(sidenav, sidenavLabel)}
           menuLabel={menuLabel}
           folded={folded}
           onRow={setRow}
@@ -310,9 +408,15 @@ export function AppShell({
         >
           {header}
         </AppShellHeader>
-        <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint}>
+        <ShellBody
+          mainId={mainId}
+          sidenav={sidenav}
+          sidenavLabel={sidenavLabel}
+          bleed={bleed}
+          hideChromeInPrint={hideChromeInPrint}
+        >
           {children}
-        </ShellMain>
+        </ShellBody>
         {footer && (
           <footer className={cx("border-t border-slate-200", hideChromeInPrint && "print:hidden")}>
             <ContainerFrame wide={bleed === "full"} className="py-6 text-sm text-slate-500">

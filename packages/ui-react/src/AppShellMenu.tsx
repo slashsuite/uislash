@@ -2,8 +2,32 @@ import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef } 
 import { ContainerFrame } from "./Container.js";
 import { cx, focusRing } from "./cx.js";
 
-// AppShell's `md` step: below it the header is always in menu mode.
-const WIDE = "(width >= 48rem)";
+/**
+ * Where the header leaves menu mode: `md`, or `lg` for a shell with a `sidenav`, whose groups are
+ * in the Menu until the rail shows. Each step's classes are written out whole, so Tailwind sees them.
+ */
+export type MenuStep = "md" | "lg";
+
+const STEP: Record<
+  MenuStep,
+  { wide: string; hidden: string; contents: string; controlsRow: string }
+> = {
+  md: {
+    wide: "(width >= 48rem)",
+    hidden: "md:hidden",
+    contents: "md:contents",
+    controlsRow: "md:shrink-0 md:flex-nowrap md:*:shrink-0 md:[&>.w-full]:w-auto md:ml-auto",
+  },
+  lg: {
+    wide: "(width >= 64rem)",
+    hidden: "lg:hidden",
+    contents: "lg:contents",
+    controlsRow: "lg:shrink-0 lg:flex-nowrap lg:*:shrink-0 lg:[&>.w-full]:w-auto lg:ml-auto",
+  },
+};
+
+/** The class that hides a part of the menu from `step`, for the header's own row end. */
+export const stepHidden = (step: MenuStep): string => STEP[step].hidden;
 
 const ICON = {
   viewBox: "0 0 20 20",
@@ -21,7 +45,8 @@ const ICON = {
 /**
  * The header's Menu button: a native `popovertarget` for the panel, so it opens and closes by
  * pointer, Enter and Space and is announced with its expanded state, with no script (a page that
- * never hydrates still has its menu). Shown below `md`, and from `md` while the nav is `folded`.
+ * never hydrates still has its menu). Shown below `md` (`lg` with a `sidenav`), and from it while
+ * the nav is `folded`.
  * Its icon follows the panel (`:popover-open`, its own and no other popover's) through the header's
  * `group/shell`.
  */
@@ -29,10 +54,12 @@ export function AppShellMenuButton({
   label,
   panelId,
   folded,
+  step = "md",
 }: {
   label: string;
   panelId: string;
   folded: boolean;
+  step?: MenuStep;
 }): ReactElement {
   return (
     <button
@@ -41,7 +68,7 @@ export function AppShellMenuButton({
       className={cx(
         "flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 select-none hover:bg-slate-50",
         focusRing,
-        !folded && "md:hidden",
+        !folded && STEP[step].hidden,
       )}
     >
       <svg
@@ -85,21 +112,56 @@ function hide(panel: HTMLElement | null): void {
  * the header is in row mode and the screen is from `md`. Hiding a popover that is not shown does
  * nothing.
  */
-function useCloseInRowMode(panel: RefObject<HTMLElement | null>, rowMode: boolean): void {
+function useCloseInRowMode(
+  panel: RefObject<HTMLElement | null>,
+  rowMode: boolean,
+  step: MenuStep,
+): void {
   useEffect(() => {
     const el = panel.current;
     // jsdom (a consumer's own tests) has neither the popover API nor matchMedia.
     if (!rowMode || !el || !("hidePopover" in el) || typeof window.matchMedia !== "function") {
       return undefined;
     }
-    const wide = window.matchMedia(WIDE);
+    const wide = window.matchMedia(STEP[step].wide);
     const close = () => {
       if (wide.matches) hide(el);
     };
     close();
     wide.addEventListener("change", close);
     return () => wide.removeEventListener("change", close);
-  }, [panel, rowMode]);
+  }, [panel, rowMode, step]);
+}
+
+/**
+ * The panel's `menuControls`: a wrapping row in the Menu; in row mode at the row's end, kept whole.
+ */
+function PanelControls({
+  rowMode,
+  step,
+  subnavInRow,
+  children,
+}: {
+  rowMode: boolean;
+  step: MenuStep;
+  subnavInRow: boolean;
+  children: ReactNode;
+}): ReactElement {
+  return (
+    <div
+      className={cx(
+        "flex flex-wrap items-center gap-2",
+        rowMode &&
+          cx(
+            STEP[step].controlsRow,
+            // The row step, 90rem = 1440px, written out whole so Tailwind sees it.
+            subnavInRow && "min-[90rem]:ml-0",
+          ),
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -126,6 +188,8 @@ export function AppShellMenuPanel({
   subnav,
   folded,
   subnavInRow = false,
+  sidenav,
+  step = "md",
 }: {
   id: string;
   /** AppShell's `menuControls`: last in the panel in menu mode, at the row's end otherwise. */
@@ -140,10 +204,15 @@ export function AppShellMenuPanel({
    * only up to the row step (90rem = 1440px): from it they follow the nav, and the subnav them.
    */
   subnavInRow?: boolean;
+  /** AppShell's `sidenav` groups, the Menu's copy: shown below `lg`, where the rail is not. */
+  sidenav?: ReactNode;
+  /** Where the panel leaves menu mode (`lg` with a `sidenav`). */
+  step?: MenuStep;
 }): ReactElement {
   const panel = useRef<HTMLDivElement>(null);
   const rowMode = !folded;
-  useCloseInRowMode(panel, rowMode);
+  const { contents } = STEP[step];
+  useCloseInRowMode(panel, rowMode, step);
 
   return (
     <div
@@ -151,12 +220,12 @@ export function AppShellMenuPanel({
       id={id}
       popover="auto"
       data-shell-menu=""
-      className={cx(PANEL_MENU, rowMode && "md:contents")}
+      className={cx(PANEL_MENU, rowMode && contents)}
       onClick={(event) => {
         if (event.target instanceof Element && event.target.closest("a[href]")) hide(panel.current);
       }}
     >
-      <ContainerFrame className={cx("flex flex-col gap-3 py-3", rowMode && "md:contents")}>
+      <ContainerFrame className={cx("flex flex-col gap-3 py-3", rowMode && contents)}>
         {nav && (
           <div
             // From `md` the nav is a row item of its own (the row's `*:shrink-0` does not reach through
@@ -173,21 +242,11 @@ export function AppShellMenuPanel({
           </div>
         )}
         {subnav && <div className={cx("flex flex-col gap-3 md:hidden", WRAP)}>{subnav}</div>}
+        {sidenav && <div className="lg:hidden">{sidenav}</div>}
         {controls && (
-          <div
-            className={cx(
-              "flex flex-wrap items-center gap-2",
-              rowMode &&
-                cx(
-                  "md:shrink-0 md:flex-nowrap md:*:shrink-0 md:[&>.w-full]:w-auto",
-                  "md:ml-auto",
-                  // The row step, 90rem = 1440px, written out whole so Tailwind sees it.
-                  subnavInRow && "min-[90rem]:ml-0",
-                ),
-            )}
-          >
+          <PanelControls rowMode={rowMode} step={step} subnavInRow={subnavInRow}>
             {controls}
-          </div>
+          </PanelControls>
         )}
       </ContainerFrame>
     </div>

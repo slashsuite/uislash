@@ -2,6 +2,7 @@ import { type ReactElement, type ReactNode, useState } from "react";
 import { cx, focusRing } from "./cx.js";
 import { FoldedColumn } from "./foldedColumn.js";
 import { renderLink } from "./link.js";
+import { NavGroups } from "./navGroups.js";
 import { PageHeaderContent } from "./PageHeader.js";
 import type { Passthrough } from "./props.js";
 import type { LoadingProps } from "./skeleton.js";
@@ -11,7 +12,6 @@ import { Stack } from "./Stack.js";
 import { ContentsList } from "./TableOfContents.js";
 import { STICKY_ASIDE_XL, STICKY_FADE_XL, STICKY_SCROLL_XL } from "./stickyColumn.js";
 import type { SwitchLink } from "./switcher.js";
-import { Tabs } from "./Tabs.js";
 import { Overline } from "./typography.js";
 
 /** One group of the docs nav: a title over its links (`Tab`s with an `href`). A group with no title is the nav's top. */
@@ -25,20 +25,6 @@ const NO_CONTENTS: DocsHeading[] = [];
 
 /** The page before or after this one in reading order. */
 export type DocsNeighbour = { label: string; href: string };
-
-/** The rail: each group's title over a vertical list of its pages, the groups `md` apart. */
-function DocsNav({ nav, label }: { nav: DocsNavGroup[]; label: string }): ReactElement {
-  return (
-    <Stack gap="md">
-      {nav.map((group, index) => (
-        <Stack key={group.title ?? `group-${index}`} gap="xs">
-          {group.title !== undefined && <Overline>{group.title}</Overline>}
-          <Tabs orientation="vertical" size="sm" label={group.title ?? label} items={group.items} />
-        </Stack>
-      ))}
-    </Stack>
-  );
-}
 
 /**
  * "On this page": one `<nav>` at every width. From `xl` a 12rem column right of the article that
@@ -194,7 +180,7 @@ export function DocsLayout({
     <SidebarLayout
       {...rest}
       asideLabel={asideLabel}
-      aside={<DocsNav nav={nav} label={asideLabel} />}
+      aside={<NavGroups groups={nav} label={asideLabel} />}
     >
       <div
         className={cx(

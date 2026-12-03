@@ -5,7 +5,7 @@ export const framePages: ComponentPage[] = [
   {
     slug: "app-shell",
     name: "AppShell",
-    summary: "The page frame: header, optional subnav, main and footer.",
+    summary: "The page frame: header, optional subnav or sidenav, main and footer.",
     whenToUse:
       "Every page of an app sits in one `AppShell`; it is the only place the page canvas, the font and the header live.",
     pairs: [
@@ -13,11 +13,12 @@ export const framePages: ComponentPage[] = [
       "AppShellDocs/RouterBrand",
       "AppShellDocs/HideBelow",
       "AppShellDocs/Anchor",
+      "AppShellDocs/Sidenav",
     ],
     stories: ["AppShell", "AppShellNav"],
     usage: {
       do: [
-        "Fill the slots and write no wrapper: `brand`, `nav` (`Tabs` of links), `controls` (a picker, a `ColourSchemeToggle`), then an optional `subnav` row and `footer`.",
+        "Fill the slots and write no wrapper: `brand`, `nav` (`Tabs` of links), `controls` (a picker, a `ColourSchemeToggle`), then an optional `subnav` row and `footer`. A suite of tools, each with its own pages, is one `sidenav` in place of `nav` and `subnav`: `AppShellNavGroup`s (a tool's `label`, `mark` and `items`, the tool the page belongs to `current`), a rail left of the page from `lg` with the current tool open, and in the Menu below `lg`; `sidenavLabel` names the rail (`Site` by default).",
         '`brand` is an `AppShellBrand`: logo and label in one link. `collapse` leaves only the logo below `sm`. `logoSize` is `sm` (20px), `md` (24px, the default, an `Avatar size="sm"`) or `lg` (32px); an `<img>` or `<svg>` logo fills it.',
         'A header control that only matters on a wide screen, such as the viewer\'s name, goes in a `Show from="sm"` (or `md`, `lg`) in `controls`; put a `Cluster` inside it to keep an avatar and a name together.',
         "Header, main and footer each sit in a `Container`, so a page never sets its own width or padding.",
@@ -26,7 +27,10 @@ export const framePages: ComponentPage[] = [
         "Put `appShellRootClassFor(scheme)` on the app's own `<html>`. `AppShell` never touches `<html>`.",
         "A theme sets the canvas colour and the font, and the shell turns on font smoothing (`antialiased`); the app writes no page background, font or smoothing rule.",
       ],
-      dont: ["Do not add a `Container` inside the shell."],
+      dont: [
+        "Do not add a `Container` inside the shell.",
+        "Do not give a `sidenav` a `nav` or a `subnav` as well: the sidenav is the whole navigation, and the types refuse both.",
+      ],
     },
     accessibility: [
       "The header is a `<header>` (the banner landmark), main is `<main>` and the footer is `<footer>`.",
@@ -35,9 +39,10 @@ export const framePages: ComponentPage[] = [
       "`menuControls` render once, in the Menu below `md` and in the row from `md`, so a field keeps its value and its label names one control. The header's markup is in the order it shows, so Tab moves through it as the eye does. A crowded `controls` clips beside the Menu button, never over it, so the nav stays reachable.",
       "From `md` a `nav` too wide for the header row folds into the Menu instead of scrolling, and comes back when the screen is wide enough. A `subnav` row that is wider than the screen scrolls sideways and never wraps; a link that takes focus scrolls into view, and the side with more to reach fades out.",
       "Give `nav` and `subnav` `Tabs` of links, so each is a labelled `<nav>`.",
+      "A `sidenav` rail is an `<aside>` (a complementary landmark) named by `sidenavLabel`, between the header and main in the markup and the Tab order. Each tool is a native `<details>`: its summary (the mark, hidden from assistive tech, and the name) opens and closes it with Enter or Space and no script, and its pages are a `<nav>` named by the tool, the selected page `aria-current`. The current tool is open in the server's markup, and a tool the user opens stays open.",
     ],
     api: ["AppShell", "AppShellBrand"],
-    types: ["AppShellDensity"],
+    types: ["AppShellDensity", "AppShellNavGroup"],
     functions: [
       {
         name: "appShellRootClassFor",

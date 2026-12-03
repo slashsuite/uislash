@@ -3,6 +3,7 @@ import { hasReason } from "./blocked.js";
 import { Icon } from "./Icon.js";
 import { cx, focusRing, forcedFill } from "./cx.js";
 import { controlText, type TypeStep, useTypeStep } from "./density.js";
+import { QUIET_MARKS } from "./quietMarks.js";
 import { useScrollEdges } from "./scrollEdges.js";
 import type { Size } from "./size.js";
 import { type SwitchButton, Switcher, type SwitchLink, type SwitchProps } from "./switcher.js";
@@ -30,12 +31,6 @@ const BASE =
 const ON = "border-violet-600 text-violet-700 forced-colors:border-[color:Highlight]!";
 const OFF = "border-transparent text-slate-600 forced-colors:border-[color:Canvas]!";
 const OFF_LIVE = "hover:text-violet-700";
-
-// `quietMarks`: an image or icon in a tab that is not current is grey and faded, and comes back to
-// full colour while the tab is hovered or has the keyboard's focus. Not a colour, so every theme
-// draws it as it is.
-const QUIET =
-  "[&_img]:opacity-60 [&_img]:grayscale [&_svg]:opacity-60 [&_svg]:grayscale [&_img]:transition [&_svg]:transition hover:[&_img]:opacity-100 hover:[&_img]:grayscale-0 hover:[&_svg]:opacity-100 hover:[&_svg]:grayscale-0 focus-visible:[&_img]:opacity-100 focus-visible:[&_img]:grayscale-0 focus-visible:[&_svg]:opacity-100 focus-visible:[&_svg]:grayscale-0";
 
 // The rule under the row; the tab list inside it sits over the rule by a pixel, so the current
 // tab's underline covers it.
@@ -223,7 +218,7 @@ function TabList({
               ? pillTabClass(active, disabled, size, step)
               : cx(BASE, active ? ON : OFF, !active && !disabled && OFF_LIVE),
             disabled && "opacity-50",
-            quietMarks && !active && QUIET,
+            quietMarks && !active && QUIET_MARKS,
           ),
       }}
     />
