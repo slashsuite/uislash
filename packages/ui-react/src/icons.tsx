@@ -20,6 +20,7 @@ const NAMES = [
   "speed",
   "search",
   "chevron-right",
+  "chevron-left",
   "chevron-down",
   "close",
   "external-link",
@@ -43,6 +44,8 @@ const NAMES = [
   "cart",
   "pause",
   "play",
+  "keyboard",
+  "refresh",
 ] as const;
 
 /** The names of the icon set: feature ideas, then UI glyphs, then the ideas the docs sections stand for. */
@@ -124,6 +127,8 @@ const GLYPHS: Record<IconName, ReactNode> = {
   ),
   /** A link or next step: an open chevron pointing right. */
   "chevron-right": <path d="m9 5.5 6.5 6.5L9 18.5" />,
+  /** Back or the previous step: an open chevron pointing left. */
+  "chevron-left": <path d="m15 5.5-6.5 6.5 6.5 6.5" />,
   /** A disclosure or menu: an open chevron pointing down. */
   "chevron-down": <path d="m5.5 9 6.5 6.5L18.5 9" />,
   /** Dismiss: two strokes crossing in an X. */
@@ -243,6 +248,20 @@ const GLYPHS: Record<IconName, ReactNode> = {
   pause: <path d="M9 6v12M15 6v12" />,
   /** Start a moving thing: a triangle pointing forward. */
   play: <path d="M8 5.5v13l10-6.5Z" />,
+  /** Keys to press: a keyboard with two rows of keys over a space bar. */
+  keyboard: (
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2.5" />
+      <path d="M7 9.5h.01M10.5 9.5h.01M14 9.5h.01M17 9.5h.01M7 12h.01M10.5 12h.01M14 12h.01M17 12h.01M8.5 15h7" />
+    </>
+  ),
+  /** Load again: a circle that comes nearly round, with one arrowhead. */
+  refresh: (
+    <>
+      <path d="M20 12a8 8 0 1 1-8-8c2.2 0 4.2.9 5.7 2.3L20 8.5" />
+      <path d="M20 4v4.5h-4.5" />
+    </>
+  ),
 };
 
 /** The icon `name` as an `<svg>`: the set's one grid, stroke, caps and joins, drawn in `currentColor`. */
