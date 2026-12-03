@@ -72,7 +72,7 @@ bun install                                        # a fresh checkout has no nod
 bunx moon run --concurrency 3 :typecheck :lint :test :build   # tsc strict · oxlint --type-aware --deny-warnings + check-slop · Vitest · dist + Storybook build
 bun run format:check                               # oxfmt --check  (`bun run format` fixes)
 bunx moon run --concurrency 3 :pack-check        # npm pack --dry-run for every package; ui-react also typechecks its tarball in a consumer app
-bunx moon run storybook:e2e                      # Playwright (Chromium): builds Storybook, serves it on a free loopback port, flips every theme
+bunx moon run storybook:e2e                      # Playwright (Chromium): builds Storybook, serves it on a free loopback port, flips every theme; CI runs it as two shards
 ```
 
 An unchanged project is a cache hit; `--force` on `moon run` forces a rerun. Lint rules are
@@ -202,7 +202,8 @@ global rule; what is particular to uislash:
 - **The squash subject stays conventional** (`gh pr merge <pr> --squash --subject "…"`),
   because `nx release` reads it.
 - **main requires `gate` and `e2e`.** The "protect main" ruleset blocks a merge until both checks
-  pass. The release commit that `publish.yml` pushes bypasses it with the release deploy key
+  pass. `e2e` is the CI job that waits on the two e2e shards (`e2e shard 1/2` and `2/2`) and
+  fails unless both passed; renaming `gate` or `e2e` in `ci.yml` breaks the ruleset. The release commit that `publish.yml` pushes bypasses it with the release deploy key
   (`docs/releasing.md`), the repository's only write deploy key. The ruleset does not see the
   visual check, so the architect enforces the rest: no merge while CI or a
   `uislash` subproject build for the head is failing, pending or holds unreviewed changes, unless the PR changes nothing a shot can see and
