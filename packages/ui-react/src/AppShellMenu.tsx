@@ -125,7 +125,7 @@ export function AppShellMenuPanel({
   nav,
   subnav,
   folded,
-  pushControls = true,
+  subnavInRow = false,
 }: {
   id: string;
   /** AppShell's `menuControls`: last in the panel in menu mode, at the row's end otherwise. */
@@ -136,10 +136,10 @@ export function AppShellMenuPanel({
   /** From `md` the header is in menu mode too: the nav did not fit the row. */
   folded: boolean;
   /**
-   * In row mode `controls` take the push to the row's end. Off when the subnav sits in the row
-   * after the panel: the controls then follow the nav, and the subnav follows them.
+   * In row mode `controls` take the push to the row's end. With the subnav in the row they push
+   * only up to the row step (90rem = 1440px): from it they follow the nav, and the subnav them.
    */
-  pushControls?: boolean;
+  subnavInRow?: boolean;
 }): ReactElement {
   const panel = useRef<HTMLDivElement>(null);
   const rowMode = !folded;
@@ -180,7 +180,9 @@ export function AppShellMenuPanel({
               rowMode &&
                 cx(
                   "md:shrink-0 md:flex-nowrap md:*:shrink-0 md:[&>.w-full]:w-auto",
-                  pushControls && "md:ml-auto",
+                  "md:ml-auto",
+                  // The row step, 90rem = 1440px, written out whole so Tailwind sees it.
+                  subnavInRow && "min-[90rem]:ml-0",
                 ),
             )}
           >

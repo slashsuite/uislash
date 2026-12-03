@@ -133,23 +133,26 @@ describe("AppShell", () => {
         page
       </AppShell>,
     );
-    // Two copies of the subnav, each `display: none` at the other width: the phone's in the Menu
-    // panel and the one in the row, which follows the panel's parts and comes before `header` and
-    // `controls`, so it is in the one row and there is no second. The height is the e2e's.
+    // Three copies of the subnav, each `display: none` where it does not show: the phone's in the
+    // Menu panel; the one in the row from the row step (1440px), which follows the panel's parts and
+    // comes before `header` and `controls`; and the second row from `md` to the step, after
+    // `controls`, as placed below. Which shows at a width is the e2e's.
     const brand = screen.getByRole("link", { name: "Logo" });
     const nav = screen.getByRole("navigation", { name: "Main", hidden: true });
     const signOut = screen.getByRole("button", { name: "Sign out", hidden: true });
     const phone = sectionNav(0);
     const inRow = sectionNav(1);
+    const below = sectionNav(2);
     const extra = screen.getByText("extra");
     const theme = screen.getByRole("button", { name: "Theme" });
-    expect(screen.getAllByRole("navigation", { name: "Section", hidden: true })).toHaveLength(2);
+    expect(screen.getAllByRole("navigation", { name: "Section", hidden: true })).toHaveLength(3);
     expect(follows(brand, nav)).toBeTruthy();
     expect(follows(nav, phone)).toBeTruthy();
     expect(follows(phone, signOut)).toBeTruthy();
     expect(follows(signOut, inRow)).toBeTruthy();
     expect(follows(inRow, extra)).toBeTruthy();
     expect(follows(extra, theme)).toBeTruthy();
+    expect(follows(theme, below)).toBeTruthy();
   });
 
   it("draws a subnav placed below in its own row, after the first row's controls", () => {

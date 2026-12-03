@@ -52,20 +52,25 @@ function ScrollRow({
 function HeaderEnd({
   controls,
   folded,
-  afterMenuControls,
+  menuControls,
+  subnavInRow,
   children,
 }: {
   controls: ReactNode;
   folded: boolean;
-  /** From `md` `menuControls` in the row take the push to the end, and this follows them. */
-  afterMenuControls: boolean;
+  /** Whether `menuControls` are given: from `md` they take the push to the end, and this follows them. */
+  menuControls: boolean;
+  /** With the subnav in the row they push only up to the row step; from it this takes the push back. */
+  subnavInRow: boolean;
   children: ReactNode;
 }): ReactElement {
   return (
     <div
       className={cx(
         "ml-auto flex min-w-0 items-center gap-2 max-md:shrink!",
-        afterMenuControls && !folded && "md:ml-0",
+        menuControls && !folded && "md:ml-0",
+        // The row step, 90rem = 1440px (as in `subnavParts`).
+        menuControls && !folded && subnavInRow && "min-[90rem]:ml-auto",
         !controls && !folded && "md:hidden",
       )}
     >
@@ -81,11 +86,14 @@ function HeaderEnd({
 }
 
 /**
- * Where the subnav goes from `md` (below it the subnav is in the Menu). In the row (`inRow`) it
- * follows the menu panel, behind a divider as tall as the row when there is a nav, and the panel's
- * `menuControls` give up the push to the row's end so the subnav sits beside the nav. It never
- * folds: a row still too wide scrolls sideways with the fade. Otherwise it is a second row, outside
- * the first row's fade.
+ * Where the subnav goes from `md` (below it the subnav is in the Menu). Placed below, it is a second
+ * row, outside the first row's fade. Placed in the row (`inRow`), it is in the row only from the row
+ * step, 90rem = 1440px: there it follows the menu panel, behind a divider as tall as the row when there
+ * is a nav, and the panel's `menuControls` give up the push to the row's end so the subnav sits
+ * beside the nav. From `md` to the row step it is the second row, as placed below. The step is CSS
+ * alone, so a page that never hydrates shows every control from `md` (no CSS can measure the row).
+ * Each copy is `display: none` where it does not show, so a screen reader meets one. The subnav never
+ * folds: a row still too wide scrolls sideways with the fade.
  */
 function subnavParts(
   subnav: ReactNode,
@@ -94,23 +102,19 @@ function subnavParts(
   wide: boolean,
 ): { row: ReactNode; below: ReactNode } {
   if (!subnav) return { row: null, below: null };
-  if (inRow) {
-    return {
-      row: (
-        <div className="hidden items-center gap-4 self-stretch md:flex">
-          {divider && (
-            <span aria-hidden="true" className="self-stretch border-l border-slate-200" />
-          )}
-          {subnav}
-        </div>
-      ),
-      below: null,
-    };
-  }
+  // Written out whole, never built from a constant, so Tailwind sees each class.
   return {
-    row: null,
+    row: inRow && (
+      <div className="hidden items-center gap-4 self-stretch min-[90rem]:flex">
+        {divider && <span aria-hidden="true" className="self-stretch border-l border-slate-200" />}
+        {subnav}
+      </div>
+    ),
     below: (
-      <ScrollRow className="hidden h-12 md:flex" wide={wide}>
+      <ScrollRow
+        className={inRow ? "hidden h-12 md:flex min-[90rem]:hidden" : "hidden h-12 md:flex"}
+        wide={wide}
+      >
         {subnav}
       </ScrollRow>
     ),
@@ -132,8 +136,9 @@ function headerClass(hideChromeInPrint: boolean): string {
  * their own that shrinks and clips, and the button sits beside it, so a crowded `controls` never
  * pushes the Menu off a phone screen. From `md` the panel's parts are the row's
  * (`AppShellMenuPanel`), the subnav is a second row under it (outside the first row's fade) or, with
- * `subnavPlacement="row"`, in the row after the panel behind a divider, and a nav that does not fit
- * folds the panel back into menu mode (`folded`). The in-row subnav is outside the panel, so it
+ * `subnavPlacement="row"`, from the row step (1440px) in the row after the panel behind a divider and
+ * from `md` to the step the second row, and a nav that does not fit folds the panel back into menu
+ * mode (`folded`), whichever row the subnav is in. The in-row subnav is outside the panel, so it
  * stays in the row when the nav folds.
  * The markup is in the order the eye reads, so the focus follows it. It pads by the top safe-area
  * inset.
@@ -168,8 +173,6 @@ export function AppShellHeader({
   const panelId = `${useId()}-menu`;
   const menu = !!(nav || subnav || menuControls);
   const placed = subnavParts(subnav, subnavInRow, !!nav, wide);
-  // In the row the subnav follows the panel, so `menuControls` sit after the nav and do not push.
-  const pushMenuControls = !!menuControls && !subnavInRow;
   return (
     <header className={headerClass(hideChromeInPrint)}>
       <ScrollRow className="flex h-14" wide={wide} onRow={onRow}>
@@ -185,13 +188,18 @@ export function AppShellHeader({
             nav={nav}
             subnav={subnav}
             folded={folded}
-            pushControls={!subnavInRow}
+            subnavInRow={subnavInRow}
           />
         )}
         {placed.row}
         {children}
         {(controls || menu) && (
-          <HeaderEnd controls={controls} folded={folded} afterMenuControls={pushMenuControls}>
+          <HeaderEnd
+            controls={controls}
+            folded={folded}
+            menuControls={!!menuControls}
+            subnavInRow={subnavInRow}
+          >
             {menu && <AppShellMenuButton label={menuLabel} panelId={panelId} folded={folded} />}
           </HeaderEnd>
         )}

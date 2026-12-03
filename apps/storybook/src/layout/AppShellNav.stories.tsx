@@ -7,6 +7,7 @@ import {
   ColourSchemeToggle,
   FullBleedLayout,
   PageHeader,
+  Show,
   Tabs,
 } from "@slashsuite/ui-react";
 import { layoutPage } from "../../../../packages/ui-react/docs/examples/DemoShell.js";
@@ -142,9 +143,10 @@ const pages = (
 );
 
 /**
- * `subnavPlacement="row"`: the subnav sits in the header's one row from `md`, after the nav and
- * behind a divider, so the header stays 57px tall. The tools' marks are quiet (`quietMarks`) but for
- * the current tool. On a phone the subnav is in the Menu, as with the default placement.
+ * `subnavPlacement="row"`: from 1440px (the row step) the subnav sits in the header's one row, after
+ * the nav and behind a divider, so the header stays 57px tall; from `md` to the step it is a second
+ * row, as placed below. The tools' marks are quiet (`quietMarks`) but for the current tool. On a
+ * phone the subnav is in the Menu, as with the default placement.
  */
 export const SubnavInRow: S = {
   render: () => (
@@ -165,7 +167,7 @@ export const SubnavInRow: S = {
 
 /**
  * The same header in a contained width with more tools than fit: the tools fold into the Menu and the
- * subnav stays in the row. The subnav never folds.
+ * subnav stays, in the row from 1440px and the second row below it. The subnav never folds.
  */
 export const SubnavInRowFolds: S = {
   render: () => (
@@ -182,6 +184,73 @@ export const SubnavInRowFolds: S = {
       controls={<ColourSchemeToggle />}
     >
       <PageHeader title="Shots" description="The tools fold into the Menu; the pages stay." />
+    </AppShell>
+  ),
+};
+
+const suiteTools = [
+  { label: "OmniSlash", fill: "#2563eb" },
+  { label: "UISlash", fill: "#db2777" },
+  { label: "TaskSlash", fill: "#16a34a" },
+  { label: "FlakeSlash", fill: "#ca8a04" },
+  { label: "PixelSlash", fill: "#7c3aed" },
+  { label: "ToggleSlash", fill: "#0891b2" },
+];
+
+/**
+ * A suite site's header, with the labels and widths of a real one: the brand's name hides from `md`
+ * to `lg`, the tools' marks show from `lg`, and the tool's five pages are the subnav, placed in the
+ * row. From 1440px (the row step) it is one row; below it the pages are a second row, so a page that
+ * never hydrates shows every link from `md` with no scrolling.
+ */
+export const SuiteHeader: S = {
+  render: () => (
+    <AppShell
+      bleed="full"
+      brand={
+        <AppShellBrand
+          href="#"
+          logo={mark("#0f172a")}
+          label={<span className="md:sr-only lg:not-sr-only">slashslash.build</span>}
+        />
+      }
+      nav={
+        <Tabs
+          label="Tools"
+          quietMarks
+          items={suiteTools.map(({ label, fill }) => ({
+            label: (
+              <Cluster as="span" gap="xs" wrap={false}>
+                <Show from="lg" as="span">
+                  {mark(fill)}
+                </Show>
+                {label}
+              </Cluster>
+            ),
+            href: `#${label}`,
+            selected: label === "PixelSlash",
+          }))}
+        />
+      }
+      subnav={
+        <Tabs
+          label="PixelSlash"
+          items={["Overview", "How it works", "Compare", "Pricing", "Docs"].map((label, i) => ({
+            label,
+            href: `#${label}`,
+            selected: i === 0,
+          }))}
+        />
+      }
+      subnavPlacement="row"
+      controls={<ColourSchemeToggle size="sm" />}
+    >
+      <FullBleedLayout padded>
+        <PageHeader
+          title="PixelSlash"
+          description="The suite's header: tools, then the tool's pages."
+        />
+      </FullBleedLayout>
     </AppShell>
   ),
 };
