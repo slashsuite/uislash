@@ -8,6 +8,9 @@ test-results
 playwright-report
 .pixelslash
 .opencode
+# Generated output of an Astro or Wrangler project (.moon/tasks/all.yml leaves them out too).
+.astro
+.wrangler
 # Local Nx overrides (may hold secrets); the tracked root .env holds none.
 .env.local
 .local.env

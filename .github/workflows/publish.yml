@@ -1,4 +1,6 @@
 name: Publish
+# A dry run says so in its title in the Actions list; a real release keeps the plain title.
+run-name: ${{ inputs.dry_run && 'Publish (DRY RUN, nothing published)' || 'Publish' }}
 
 # Manual only: a maintainer decides when a release goes out. The default is a dry run.
 # `nx release` versions only the projects that changed since their last tag (conventional commits),
@@ -48,6 +50,15 @@ jobs:
       contents: write # the GitHub release (the release commit and tags go over SSH, "Push as the release deploy key")
       id-token: write # the OIDC token npm exchanges for a short-lived publish credential
     steps:
+      # First, so a dry run's summary says what it is even when a later step fails.
+      - name: Say this is a dry run
+        if: inputs.dry_run
+        run: |
+          {
+            echo "## DRY RUN, nothing published"
+            echo "This run versions and previews changelogs only: no commit, tag, push, GitHub release or npm publish."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # nx release reads the history since each project's last tag
