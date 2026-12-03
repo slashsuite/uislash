@@ -1,5 +1,17 @@
 # Migrating @slashsuite/ui-react
 
+## 0.18.5 to 0.18.6: AppShell has a sidenav
+
+No app code has to change. `AppShell` takes a new `sidenav`: a list of `AppShellNavGroup`s, one per
+tool, each a `label`, an optional `mark` and its pages as `items`, with `current` on the tool the
+page belongs to and `selected` on the page. From `lg` the groups are a rail left of the page, the
+current tool open; below `lg` they are in the Menu.
+
+- A suite header built as `nav` (the tools) and `subnav` (the current tool's pages) moves to one
+  `sidenav`: each tool becomes a group with its pages, and `nav`, `subnav` and `subnavPlacement`
+  go, since the types refuse them beside a `sidenav`. `quietMarks` goes too: the rail draws every
+  mark but the current tool's quiet. `sidenavLabel` names the rail (`Site` by default).
+
 ## 0.18.4 to 0.18.5: an AppShell row subnav is one row from 1440px
 
 No app code has to change. `subnavPlacement="row"` now puts the `subnav` in the header's one row

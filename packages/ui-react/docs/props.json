@@ -7,7 +7,7 @@
   },
   "AppShell": {
     "name": "AppShell",
-    "description": "The page frame: it paints the page canvas and sets the type face, ink and font smoothing\n(`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps\nthe canvas and the font stacks). A sticky one-row header, an optional `subnav` (a second row, or\nin the first from 1440px with `subnavPlacement=\"row\"`), the main area and an optional footer. Header, main and footer each sit in a `Container`, so pages never set their own\nwidth or padding. `bleed` drops main's Container (the header keeps its own), for a layout that\nneeds the whole width (`FullBleedLayout`); `bleed=\"full\"` also drops the header's and footer's\nwidth and keeps their side padding, so they line up with a `padded` one. Main is a flex column.\n`SidebarLayout` needs no `bleed`: its rail and canvas share the header's Container.\n\nThe header row is laid out by its slots, left to right: `brand`, `nav`, then `header` (anything\nthe slots do not cover), then `controls`, pushed to the end. An app writes no wrapper or\nstyling for any of them: an item that only fits a wide screen goes in a `Show from`. A bar\nthat sticks under the header as the page scrolls is a `StickyBar`.\n\nOn a phone (below `md`) the header is one 56px row at every page: `brand`, `header`, `controls`\nand a \"Menu\" button (`menuLabel`), and `nav` and `subnav` move into that menu, so every link is\nreachable and nothing scrolls sideways. The menu is the browser's popover (`popovertarget`), so\nit works with the keyboard, closes on Escape and a click outside, hands focus back to the button,\nand opens on a page that never hydrates. From `md` the header is the\nrow, and the `subnav` row, as they are, except that a `nav` too wide for the row folds into the\nMenu and comes back when the screen is wide enough (measured, with script; a `subnav` never\nfolds, it scrolls sideways with a fade).\n\n`subnavPlacement=\"row\"` keeps the header one 56px row from 1440px (the row step): the `subnav`\nsits in the row after `nav`, behind a divider, before `header` and `controls`. From `md` to\n1440px the header is laid out as with `below`: the subnav is the second row. The step is CSS\nalone, so a page that never hydrates shows every control from `md` with no scrolling (no CSS\ncan measure the row). Once hydrated the measured fold still applies at every width from `md`,\nwhichever row the subnav is in: a first row too wide folds the `nav` (and `menuControls`, which\nin the one row sit after the nav, before the divider) into the Menu while the subnav stays. The\nsubnav itself never folds: with no `nav` to fold, or a row still too wide once it has, the row\nscrolls sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.\n\nThe edges need nothing from the app: with `viewport-fit=cover` every Container clears the\nsafe-area insets at the sides, the header the top one and the shell the bottom one; and an\nelement with an `id` anywhere inside lands below the sticky header when a link or focus scrolls\nto it.\n\n`controls` stay in the row at every width, so keep them few (a theme toggle, the viewer's avatar);\non a phone a crowded `controls` clips, and the Menu button is never the part cut off. Pickers and\nactions that do not fit a phone row go in `menuControls`: rendered once, from `md` they sit at the\nrow's end, before `header` and `controls`, and fold into the Menu with a `nav` that does not fit;\nbelow `md` they are at the foot of the Menu, after `nav` and `subnav`. The markup is in the order\nthe row shows, so the focus moves as the eye does.",
+    "description": "The page frame: it paints the page canvas and sets the type face, ink and font smoothing\n(`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps\nthe canvas and the font stacks). A sticky one-row header, an optional `subnav` (a second row, or\nin the first from 1440px with `subnavPlacement=\"row\"`), the main area and an optional footer. Header, main and footer each sit in a `Container`, so pages never set their own\nwidth or padding. `bleed` drops main's Container (the header keeps its own), for a layout that\nneeds the whole width (`FullBleedLayout`); `bleed=\"full\"` also drops the header's and footer's\nwidth and keeps their side padding, so they line up with a `padded` one. Main is a flex column.\n`SidebarLayout` needs no `bleed`: its rail and canvas share the header's Container.\n\nThe header row is laid out by its slots, left to right: `brand`, `nav`, then `header` (anything\nthe slots do not cover), then `controls`, pushed to the end. An app writes no wrapper or\nstyling for any of them: an item that only fits a wide screen goes in a `Show from`. A bar\nthat sticks under the header as the page scrolls is a `StickyBar`.\n\nOn a phone (below `md`) the header is one 56px row at every page: `brand`, `header`, `controls`\nand a \"Menu\" button (`menuLabel`), and `nav` and `subnav` move into that menu, so every link is\nreachable and nothing scrolls sideways. The menu is the browser's popover (`popovertarget`), so\nit works with the keyboard, closes on Escape and a click outside, hands focus back to the button,\nand opens on a page that never hydrates. From `md` the header is the\nrow, and the `subnav` row, as they are, except that a `nav` too wide for the row folds into the\nMenu and comes back when the screen is wide enough (measured, with script; a `subnav` never\nfolds, it scrolls sideways with a fade).\n\n`subnavPlacement=\"row\"` keeps the header one 56px row from 1440px (the row step): the `subnav`\nsits in the row after `nav`, behind a divider, before `header` and `controls`. From `md` to\n1440px the header is laid out as with `below`: the subnav is the second row. The step is CSS\nalone, so a page that never hydrates shows every control from `md` with no scrolling (no CSS\ncan measure the row). Once hydrated the measured fold still applies at every width from `md`,\nwhichever row the subnav is in: a first row too wide folds the `nav` (and `menuControls`, which\nin the one row sit after the nav, before the divider) into the Menu while the subnav stays. The\nsubnav itself never folds: with no `nav` to fold, or a row still too wide once it has, the row\nscrolls sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.\n\n`sidenav` is the other way to navigate, for a suite of tools each with its own pages, in place\nof `nav` and `subnav`: the header keeps `brand`, `header` and `controls`, and the groups are a\nrail left of the page from `lg` (an `<aside>` named `sidenavLabel`, 14rem wide, sticky under the\nheader and scrolling itself when taller than the screen). Each group is a native `<details>`, the\ncurrent one open in the server's markup, so the rail works with no script. Below `lg` the groups\nare in the Menu, whose button then shows up to `lg`.\n\nThe edges need nothing from the app: with `viewport-fit=cover` every Container clears the\nsafe-area insets at the sides, the header the top one and the shell the bottom one; and an\nelement with an `id` anywhere inside lands below the sticky header when a link or focus scrolls\nto it.\n\n`controls` stay in the row at every width, so keep them few (a theme toggle, the viewer's avatar);\non a phone a crowded `controls` clips, and the Menu button is never the part cut off. Pickers and\nactions that do not fit a phone row go in `menuControls`: rendered once, from `md` they sit at the\nrow's end, before `header` and `controls`, and fold into the Menu with a `nav` that does not fit;\nbelow `md` they are at the foot of the Menu, after `nav` and `subnav`. The markup is in the order\nthe row shows, so the focus moves as the eye does.",
     "props": [
       {
         "name": "bleed",
@@ -71,7 +71,7 @@
         "type": "string",
         "required": false,
         "default": "Menu",
-        "description": "The phone menu button's name, for an app in another language. Only drawn below `md`, and only\nwhen `nav`, `subnav` or `menuControls` is given.",
+        "description": "The phone menu button's name, for an app in another language. Only drawn below `md` (below `lg`\nwith a `sidenav`), and only when `nav`, `subnav`, `menuControls` or `sidenav` is given.",
         "native": false
       },
       {
@@ -87,6 +87,21 @@
         "required": false,
         "default": "true",
         "description": "Whether a print shows the header and footer. `false` prints only the page: the header and\nfooter are hidden, and main's Container drops its padding (the page margin is then `@page`'s).\n\nThe screen is unchanged.",
+        "native": false
+      },
+      {
+        "name": "sidenav",
+        "type": "AppShellNavGroup[]",
+        "required": false,
+        "description": "A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an\n`<aside>` 14rem wide that sticks under the header and scrolls itself, below `lg` in the\nMenu (whose button then shows up to `lg`). Each group is a native `<details>`, its summary the\ntool's `mark` and `label`; the `current` group is open in the server's markup and its\n`selected` page is marked `aria-current`. The header keeps the brand and `controls`.",
+        "native": false
+      },
+      {
+        "name": "sidenavLabel",
+        "type": "string",
+        "required": false,
+        "default": "Site",
+        "description": "The rail's landmark name.",
         "native": false
       },
       {
@@ -1613,7 +1628,7 @@
       },
       {
         "name": "as",
-        "type": "\"nav\" | \"div\" | \"ol\" | \"span\" | \"ul\"",
+        "type": "\"div\" | \"nav\" | \"ol\" | \"span\" | \"ul\"",
         "required": false,
         "default": "div",
         "description": "The element: `div`, `span` for a row inside a `<p>` or other phrasing content, `ul` or `ol`\nfor a list (no markers; the Cluster wraps each child in an `<li>`), or `nav` for a row of\nlinks (a `<nav>` named by `aria-label`, around such a list).\n\nIn a `span` the items must be phrasing content, so no `ClusterGrow`.",
@@ -2086,7 +2101,7 @@
     "props": [
       {
         "name": "as",
-        "type": "\"nav\" | \"header\" | \"footer\" | \"main\" | \"div\" | \"section\"",
+        "type": "\"main\" | \"header\" | \"footer\" | \"div\" | \"nav\" | \"section\"",
         "required": false,
         "default": "div",
         "description": "The element: `div`, `main`, `header`, `footer`, `section` or `nav`.",

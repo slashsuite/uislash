@@ -287,6 +287,13 @@ export type AppShellDensity = "compact";
  * subnav itself never folds: with no `nav` to fold, or a row still too wide once it has, the row
  * scrolls sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.
  *
+ * `sidenav` is the other way to navigate, for a suite of tools each with its own pages, in place
+ * of `nav` and `subnav`: the header keeps `brand`, `header` and `controls`, and the groups are a
+ * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, 14rem wide, sticky under the
+ * header and scrolling itself when taller than the screen). Each group is a native `<details>`, the
+ * current one open in the server's markup, so the rail works with no script. Below `lg` the groups
+ * are in the Menu, whose button then shows up to `lg`.
+ *
  * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
  * safe-area insets at the sides, the header the top one and the shell the bottom one; and an
  * element with an `id` anywhere inside lands below the sticky header when a link or focus scrolls
@@ -337,8 +344,8 @@ export function AppShell({
    */
   header?: ReactNode;
   /**
-   * The phone menu button's name, for an app in another language. Only drawn below `md`, and only
-   * when `nav`, `subnav` or `menuControls` is given.
+   * The phone menu button's name, for an app in another language. Only drawn below `md` (below `lg`
+   * with a `sidenav`), and only when `nav`, `subnav`, `menuControls` or `sidenav` is given.
    * @default Menu
    */
   menuLabel?: string;
