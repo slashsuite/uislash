@@ -16,7 +16,7 @@ import { cx } from "./cx.js";
 import { DensityProvider } from "./density.js";
 import { HeadingLevelProvider } from "./headingLevel.js";
 import { IconButton } from "./IconButton.js";
-import { useBackdropClose, useModal } from "./modal.js";
+import { focusPastClose, useBackdropClose, useModal } from "./modal.js";
 import type { Passthrough } from "./props.js";
 import { scrollStopProps, TABBABLE, useScrollStop } from "./scrollStop.js";
 import { GapProvider } from "./stackGap.js";
@@ -77,10 +77,7 @@ function useScrollingBody(
     }
     // With nothing to reach before it, the open lands on the close button, which would show its
     // ring and tooltip at once: the dialog itself takes the focus instead, and Tab reaches Close.
-    const focused = document.activeElement;
-    if (focused instanceof HTMLElement && close.current?.contains(focused)) {
-      dialog.current?.focus();
-    }
+    focusPastClose(dialog.current, close.current);
   }, [body, close, dialog, full]);
 
   const { props, ring } = scrollStopProps(tabStop, { labelledBy: titleId });

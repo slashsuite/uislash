@@ -27,11 +27,12 @@ function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
  * Whether a `<fieldset disabled>` disables `el`: it sits inside one, and not inside that fieldset's
  * first `<legend>`, which the browser leaves enabled.
  */
-function inDisabledFieldset(el: HTMLElement): boolean {
+function inDisabledFieldset(el: Element): boolean {
   const fieldset = el.closest("fieldset[disabled]");
   if (!fieldset) return false;
   const legend = fieldset.querySelector(":scope > legend");
-  return !legend?.contains(el) || inDisabledFieldset(fieldset as HTMLElement);
+  if (!legend?.contains(el)) return true;
+  return fieldset.parentElement !== null && inDisabledFieldset(fieldset.parentElement);
 }
 
 /** Whether `a` and `b` are radios of one named group (same `name`, same form owner). */
@@ -56,6 +57,34 @@ const landing = (group: HTMLElement[], backward: boolean) =>
   group.find((el) => el instanceof HTMLInputElement && el.checked) ??
   (backward ? group.at(-1) : group[0]);
 
+/**
+ * Moves the focus off a modal's close button when the open landed on it: to the first tab stop
+ * that is not the close button, or the dialog itself when there is none, so the open does not show
+ * the button's ring and tooltip. Tab still reaches it.
+ */
+export function focusPastClose(dialog: HTMLDialogElement | null, close: HTMLElement | null): void {
+  const focused = dialog?.ownerDocument.activeElement;
+  if (!dialog || !close || !(focused instanceof HTMLElement) || !close.contains(focused)) return;
+  const stops = tabStops(dialog);
+  const first = stops.find((el) => !close.contains(el));
+  (first ? landing(groupOf(stops, first), false) : dialog)?.focus();
+}
+
+/**
+ * Whether Tab (Shift+Tab when `backward`) from `active` leaves `stops`: every stop past it, in DOM
+ * order, is one Tab skips, a radio of its own group or a radio that is not where Tab lands in its
+ * group. A group that another control splits is still left from its last radio in the DOM.
+ */
+function leavesStops(stops: HTMLElement[], active: Element | null, backward: boolean): boolean {
+  if (!(active instanceof HTMLElement)) return false;
+  const at = stops.indexOf(active);
+  if (at < 0) return false;
+  const past = backward ? stops.slice(0, at) : stops.slice(at + 1);
+  return past.every(
+    (el) => sameRadioGroup(el, active) || landing(groupOf(stops, el), backward) !== el,
+  );
+}
+
 const plainTab = (event: KeyboardEvent) =>
   event.key === "Tab" &&
   !event.defaultPrevented &&
@@ -79,14 +108,9 @@ function wrapTab(dialog: HTMLDialogElement) {
       event.preventDefault();
       return;
     }
-    // Tab leaves when every stop past the focus, in DOM order, is in its own radio group (which Tab
-    // skips): a group that another control splits is still left from its last radio in the DOM.
-    const at = active instanceof HTMLElement ? stops.indexOf(active) : -1;
-    const own = (el: HTMLElement) =>
-      el === active || (active instanceof HTMLElement && sameRadioGroup(el, active));
-    const past = event.shiftKey ? stops.slice(0, at) : stops.slice(at + 1);
-    const leaving = (event.shiftKey && active === dialog) || (at >= 0 && past.every(own));
-    if (!leaving) return;
+    if (!leavesStops(stops, active, event.shiftKey) && !(event.shiftKey && active === dialog)) {
+      return;
+    }
     event.preventDefault();
     landing(groupOf(stops, event.shiftKey ? last : first), event.shiftKey)?.focus();
   };

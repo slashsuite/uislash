@@ -136,6 +136,34 @@ describe("Drawer", () => {
     expect(document.activeElement).toBe(large);
   });
 
+  it("wraps Tab past the unchecked radios of a split group whose checked radio comes first", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <input type="radio" name="size" value="s" aria-label="Small" defaultChecked />
+        <button type="button">Middle</button>
+        <input type="radio" name="size" value="l" aria-label="Large" />
+      </Drawer>,
+    );
+    act(() => screen.getByRole("button", { name: "Middle" }).focus());
+    await user().tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
+  });
+
+  it("opens on a radio group's checked radio when the group is its first stop", () => {
+    // The browser's showModal opens the dialog and focuses its first tab stop, the Close button.
+    showModal.mockImplementationOnce((dialog) => {
+      dialog.setAttribute("open", "");
+      within(dialog).getByRole("button", { name: "Close" }).focus();
+    });
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <input type="radio" name="size" value="s" aria-label="Small" />
+        <input type="radio" name="size" value="l" aria-label="Large" defaultChecked />
+      </Drawer>,
+    );
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Large" }));
+  });
+
   it("counts no control in a disabled fieldset as a stop, so Tab from the last enabled one wraps", async () => {
     render(
       <Drawer title="t" onClose={() => {}}>
@@ -149,6 +177,22 @@ describe("Drawer", () => {
     const person = user();
     act(() => screen.getByRole("textbox", { name: "Name" }).focus());
     await person.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
+  });
+
+  it("keeps a control in a disabled fieldset's legend as a stop, so Tab from it wraps", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <fieldset disabled>
+          <legend>
+            <input type="checkbox" aria-label="Opt in" />
+          </legend>
+          <input aria-label="Name" />
+        </fieldset>
+      </Drawer>,
+    );
+    act(() => screen.getByRole("checkbox", { name: "Opt in" }).focus());
+    await user().tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
   });
 
