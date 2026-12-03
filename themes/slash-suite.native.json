@@ -10,7 +10,7 @@
     "headingFontFamily": null
   },
   "selection": {
-    "backgroundColor": "#fab387",
+    "backgroundColor": "#e0660c",
     "color": "#080d1c"
   },
   "utilities": {
@@ -114,19 +114,19 @@
       "backgroundColor": "#c6c9d5"
     },
     "bg-violet-600": {
-      "backgroundColor": "#fab387"
+      "backgroundColor": "#e0660c"
     },
     "text-violet-50": {
       "color": "#080d1c"
     },
     "border-violet-600": {
-      "borderColor": "#a03604"
+      "borderColor": "#d2600a"
     },
     "outline-violet-600": {
-      "outlineColor": "#a03604"
+      "outlineColor": "#d2600a"
     },
     "accent-violet-600": {
-      "accentColor": "#a03604"
+      "accentColor": "#d2600a"
     },
     "bg-red-600": {
       "backgroundColor": "#d20f39"
@@ -180,7 +180,7 @@
       "backgroundColor": "rgba(30, 102, 245, 0.06)"
     },
     "bg-violet-50": {
-      "backgroundColor": "rgba(250, 179, 135, 0.2)"
+      "backgroundColor": "rgba(224, 102, 12, 0.12)"
     },
     "bg-sky-50": {
       "backgroundColor": "rgba(4, 165, 229, 0.06)"
@@ -222,10 +222,10 @@
       "color": "#1e5bd4"
     },
     "text-violet-600": {
-      "color": "#a03604"
+      "color": "#9e3b00"
     },
     "text-violet-700": {
-      "color": "#a03604"
+      "color": "#9e3b00"
     },
     "text-sky-700": {
       "color": "#046b96"
@@ -234,7 +234,7 @@
       "color": "#808397"
     },
     "text-purple-700": {
-      "color": "#a03604"
+      "color": "#d2600a"
     },
     "text-indigo-600": {
       "color": "#1a60f8"
@@ -282,11 +282,11 @@
       "borderColor": "rgba(30, 102, 245, 0.4)"
     },
     "link": {
-      "color": "#a03604",
+      "color": "#9e3b00",
       "fontWeight": "500"
     },
     "bg-indigo-400/25": {
-      "backgroundColor": "rgba(250, 179, 135, 0.1)"
+      "backgroundColor": "rgba(224, 102, 12, 0.1)"
     },
     "bg-teal-400/25": {
       "backgroundColor": "rgba(23, 146, 153, 0.045)"
@@ -340,16 +340,16 @@
         "backgroundColor": "rgba(238, 242, 249, 0.12)"
       },
       "bg-violet-700": {
-        "backgroundColor": "#ef9f6e"
+        "backgroundColor": "#d2600a"
       },
       "text-violet-700": {
         "color": "#8a2e03"
       },
       "bg-violet-50": {
-        "backgroundColor": "rgba(250, 179, 135, 0.2)"
+        "backgroundColor": "rgba(224, 102, 12, 0.12)"
       },
       "border-violet-400": {
-        "borderColor": "rgba(160, 54, 4, 0.75)"
+        "borderColor": "#d2600a"
       },
       "bg-red-700": {
         "backgroundColor": "#d43f4d"
@@ -378,7 +378,7 @@
         "outlineColor": "#eef2f9"
       },
       "outline-violet-600": {
-        "outlineColor": "#a03604"
+        "outlineColor": "#d2600a"
       }
     },
     "placeholderTextColor": {
@@ -399,7 +399,7 @@
     },
     "target": {
       "outline-violet-600": {
-        "outlineColor": "#a03604"
+        "outlineColor": "#d2600a"
       }
     }
   },

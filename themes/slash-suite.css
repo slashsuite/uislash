@@ -13,10 +13,10 @@
 
    Built from Catppuccin Latte. The neutrals are the Slash Day ground: a cool
    blue-grey canvas, white cards and a navy ink (#24273a, Catppuccin Macchiato's
-   base). The accent is the suite's peach: the Mocha pastel #fab387 for fills,
-   with dark ink labels, and a deep peach #a03604 for text, edges and focus
-   rings, since a pastel line is under 3:1 on white. The status tones stay
-   Latte's deep ones. The avatar initials are the accent's label, now dark, so
+   base). The accent is the suite's orange: a vivid #e0660c fill with dark ink
+   labels and an edge of its hovered tone #d2600a, so a button reads as one
+   shape, and a deep orange #9e3b00 for text and links, which hold 4.5:1. The
+   status tones stay Latte's deep ones. The avatar initials are the accent's label, now dark, so
    the avatar fills (the green and yellow ones are also the positive button and
    the progress bars) are Latte's own colours, which the dark label clears, not
    the white-label darkened ones.
@@ -25,7 +25,7 @@
      base (canvas) #eef2f9 · mantle (subtle) #e6e9f1 · crust (deep) #dee1ea
      surface0 (line) #d8dbe5 · surface1 #c6c9d5 · surface2 #b4b7c5
      text (ink) #24273a · subtext1 #3a3d52 · subtext0 (mute) #5b5e74 · overlay1 (faint) #85879c
-     peach #fab387 · deep peach #a03604 · flamingo #dd7878 · red #d20f39 · maroon #e64553
+     orange #e0660c · deep orange #9e3b00 · flamingo #dd7878 · red #d20f39 · maroon #e64553
      yellow #df8e1d · green #40a02b · teal #179299 · sky #04a5e5
      sapphire #209fb5 · blue #1e66f5 · lavender #7287fd · pink #ea76cb
 
@@ -57,7 +57,7 @@
   --hc-line: #d8dbe5; /* border-slate-200 */
   --hc-ink: #24273a; /* text-slate-900 */
   --hc-mute: #5b5e74; /* text-slate-500 */
-  --hc-accent: #a03604; /* text-violet-600 */
+  --hc-accent: #9e3b00; /* text-violet-600 */
   --hc-cat-1: #1a60f8; /* text-indigo-600 */
   --hc-cat-2: #e94e05; /* text-orange-600 */
   --hc-cat-3: #2a8c98; /* text-teal-600 */
@@ -72,7 +72,7 @@
    to AA, so a highlight reads in the theme's accent rather than the browser's blue. */
 .slash-suite ::selection,
 .slash-suite::selection {
-  background-color: #fab387;
+  background-color: #e0660c;
   color: #080d1c;
 }
 
@@ -200,40 +200,40 @@
 
 /* Accent: buttons, focus, controls */
 .slash-suite .bg-violet-600 {
-  background-color: #fab387; /* peach pastel */
+  background-color: #e0660c; /* orange */
 }
 .slash-suite .hover\:bg-violet-700:hover {
-  background-color: #ef9f6e; /* peach pastel, one step darker; the dark label keeps 4.5:1 */
+  background-color: #d2600a; /* orange, one step darker; the dark label keeps 4.5:1 */
 }
 .slash-suite .text-violet-50 {
-  color: #080d1c; /* Slash Night crust: dark ink on the peach button */
+  color: #080d1c; /* Slash Night crust: dark ink on the orange button */
 }
 .slash-suite .hover\:text-violet-700:hover {
-  color: #8a2e03; /* deep peach, darkened: the hovered link */
+  color: #8a2e03; /* deep orange, darkened: the hovered link */
 }
 .slash-suite .hover\:bg-violet-50:hover {
-  background-color: rgba(250, 179, 135, 0.2); /* peach tint: deep peach text keeps 4.5:1 on it */
+  background-color: rgba(224, 102, 12, 0.12); /* orange tint: deep orange text keeps 4.5:1 on it */
 }
 .slash-suite .border-violet-600 {
-  border-color: #a03604; /* deep peach */
+  border-color: #d2600a; /* the hovered fill's tone: the button's edge matches its fill */
 }
 .slash-suite .hover\:border-violet-400:hover {
-  border-color: rgba(160, 54, 4, 0.75); /* deep peach: a hovered field edge needs 3:1 */
+  border-color: #d2600a; /* opaque: a hovered field edge needs 3:1 */
 }
 .slash-suite .outline-violet-600 {
-  outline-color: #a03604; /* deep peach */
+  outline-color: #d2600a; /* the edge */
 }
 .slash-suite .target\:outline-violet-600:target {
-  outline-color: #a03604; /* deep peach */
+  outline-color: #d2600a; /* the edge */
 }
 .slash-suite .focus-visible\:outline-violet-600:focus-visible {
-  outline-color: #a03604; /* deep peach */
+  outline-color: #d2600a; /* the edge */
 }
 .slash-suite .has-focus-visible\:outline-violet-600:has(:focus-visible) {
-  outline-color: #a03604; /* deep peach */
+  outline-color: #d2600a; /* the edge */
 }
 .slash-suite .accent-violet-600 {
-  accent-color: #a03604; /* deep peach */
+  accent-color: #d2600a; /* the edge */
 }
 
 /* Danger button (Button tone="danger"): solid, outline and ghost */
@@ -337,7 +337,7 @@
   background-color: rgba(30, 102, 245, 0.06); /* blue tint */
 }
 .slash-suite .bg-violet-50 {
-  background-color: rgba(250, 179, 135, 0.2); /* peach tint */
+  background-color: rgba(224, 102, 12, 0.12); /* orange tint */
 }
 .slash-suite .bg-sky-50 {
   background-color: rgba(4, 165, 229, 0.06); /* sky tint */
@@ -364,18 +364,18 @@
 }
 .slash-suite .text-violet-600,
 .slash-suite .text-violet-700 {
-  color: #a03604; /* deep peach */
+  color: #9e3b00; /* deep orange */
 }
 .slash-suite .text-sky-700 {
   color: #046b96; /* sky #04a5e5 */
 }
-/* Chart-only tones (StackedBar, Legend): neutral is a grey apart from muted, violet is the deep
-   tone of the accent. */
+/* Chart-only tones (StackedBar, Legend): neutral is a grey apart from muted, violet is the
+   accent's edge. */
 .slash-suite .text-neutral-500 {
   color: #808397; /* overlay1 #85879c, darkened: a chart tone needs 3:1 */
 }
 .slash-suite .text-purple-700 {
-  color: #a03604; /* deep peach */
+  color: #d2600a; /* the accent's edge */
 }
 /* The categorical scale (cat1 to cat8): one colour per category where the colour carries no
    meaning, for a chart and its key. Each starts from this theme's own hue and moved only as far as
@@ -437,7 +437,7 @@
    TextLink (text-violet-600, hover:text-violet-700, remapped above), kept for consumers that still
    write class="link" on a bare <a>. */
 .slash-suite .link {
-  color: #a03604; /* deep peach */
+  color: #9e3b00; /* deep orange */
   font-weight: 500;
   text-underline-offset: 2px;
   transition: color 0.12s ease;
@@ -449,7 +449,7 @@
 /* The hero glow (Hero): three ribbons behind a landing page's title, the accent, teal and pink kept faint
    on the light base. Decoration: the contrast contract holds the hero's text over all three at once. */
 .slash-suite .bg-indigo-400\/25 {
-  background-color: rgba(250, 179, 135, 0.1); /* peach */
+  background-color: rgba(224, 102, 12, 0.1); /* orange */
 }
 .slash-suite .bg-teal-400\/25 {
   background-color: rgba(23, 146, 153, 0.045); /* teal */
