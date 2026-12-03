@@ -511,7 +511,7 @@
         "name": "inlineFrom",
         "type": "\"md\" | \"lg\"",
         "required": false,
-        "description": "From this width up the sheet is no sheet: its header, body and footer sit in the page's flow\nwith no handle, no snaps and no height of its own, so the parent's grid places it (a list\ncolumn beside a map). Below it, it is the sheet. One tree, switched by CSS: nothing renders\ntwice, so `onHeightChange` still reports the snap's height: there the view has nothing under\nthe list to pad. Without it the sheet is a panel at the start edge from `md` up.",
+        "description": "From this width up the sheet is no sheet: its header, body and footer sit in the page's flow\nwith no handle, no snaps and no height of its own, so the parent's grid places it (a list\ncolumn beside a map). Inline it is flush: no padding and no rule on the header, body or footer,\nso the column's own spacing holds. Below it, it is the sheet. One tree, switched by CSS: nothing renders\ntwice, so `onHeightChange` still reports the snap's height: there the view has nothing under\nthe list to pad. Without it the sheet is a panel at the start edge from `md` up.",
         "native": false
       },
       {
@@ -661,7 +661,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "An icon from the `Icon` set before the label, decorative, at the button's size.",
         "native": false
@@ -769,7 +769,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "One of the library's icons, at the start of the box beside the text.",
         "native": false
@@ -1028,7 +1028,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "One of the library's icons, drawn at feature size in the accent colour above the title: the\nmark of a feature card. Ignored with `bar` and `flush`.\n\nPick it by the idea it stands for.",
         "native": false
@@ -2511,8 +2511,30 @@
   },
   "DateTimeField": {
     "name": "DateTimeField",
-    "description": "A segmented date and time input, to the minute: the date in the order of its `locale` (by default\nthe browser's), then hours and minutes on the clock the locale uses, 24-hour in en-GB and with\nAM/PM in en-US. Values are `CalendarDateTime`s; `name` posts it as `YYYY-MM-DDTHH:mm`. It has no\ncalendar. While `loading` the label is drawn and the field is a bone of its height.",
+    "description": "A segmented date and time input, to the minute: the date in the order of its `locale` (by default\nthe browser's), then hours and minutes on the clock the locale uses, 24-hour in en-GB and with\nAM/PM in en-US. Values are `CalendarDateTime`s; `name` posts it as `YYYY-MM-DDTHH:mm`. `calendar`\nadds a calendar button that opens a month view in a popover; a day picked there keeps the time\nalready typed, and is 00:00 on an empty field. While `loading` the label is drawn and the field is a bone of its height.",
     "props": [
+      {
+        "name": "calendar",
+        "type": "boolean",
+        "required": false,
+        "description": "Adds a calendar button that opens a month view in a popover; the field is a date picker.",
+        "native": false
+      },
+      {
+        "name": "clearLabel",
+        "type": "string",
+        "required": false,
+        "default": "Clear",
+        "description": "The calendar's footer button that empties the field, for an app in another language. Only a `calendar` field takes `clearLabel`.",
+        "native": false
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Open the calendar on mount. Only a `calendar` field takes `defaultOpen`.",
+        "native": false
+      },
       {
         "name": "defaultValue",
         "type": "CalendarDateTime | null",
@@ -2592,6 +2614,14 @@
         "native": false
       },
       {
+        "name": "monthLabel",
+        "type": "string",
+        "required": false,
+        "default": "Month",
+        "description": "The month dropdown's name, for an app in another language. Only a `calendar` field takes `monthLabel`.",
+        "native": false
+      },
+      {
         "name": "name",
         "type": "string",
         "required": false,
@@ -2625,6 +2655,14 @@
         "type": "CalendarDateTime | null",
         "required": false,
         "description": "The date and time shown, controlled, with `onChange`; `null` is an empty field.",
+        "native": false
+      },
+      {
+        "name": "yearLabel",
+        "type": "string",
+        "required": false,
+        "default": "Year",
+        "description": "The year dropdown's name, for an app in another language. Only a `calendar` field takes `yearLabel`.",
         "native": false
       }
     ]
@@ -3156,7 +3194,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "One of the library's icons, at feature size in the muted ink above the title.",
         "native": false
@@ -3970,7 +4008,7 @@
   },
   "Icon": {
     "name": "Icon",
-    "description": "One inline icon, sized to a fixed box (sm 14px, md 16px, lg 20px, `feature` 32px) and drawn in\n`currentColor`, so it takes the text colour around it unless a `tone` says otherwise. `name`\npicks one of the library's own icons, all drawn on one grid with one stroke: feature ideas\n(`diff`, `baseline`, `review`, `ci`, `self-host`, `privacy`, `capture`, `branch`, `theme`,\n`speed`, `search`) and UI glyphs (`chevron-right`, `chevron-down`, `close`, `external-link`,\n`settings`, `bell`, `check`, `alert`, `plus`, `more`) and the ideas the docs sections stand for (`grid`, `window`,\n`type`, `card`, `pointer`, `field`, `table`, `compass`, `page`, `briefcase`);\nwithout a name, a bare `<svg>` child fills the box. It is decorative (`aria-hidden`) by\ndefault; a `label` makes it an image with that name, for an icon that carries meaning no text\nbeside it says.",
+    "description": "One inline icon, sized to a fixed box (sm 14px, md 16px, lg 20px, `feature` 32px) and drawn in\n`currentColor`, so it takes the text colour around it unless a `tone` says otherwise. `name`\npicks one of the library's own icons, all drawn on one grid with one stroke: feature ideas\n(`diff`, `baseline`, `review`, `ci`, `self-host`, `privacy`, `capture`, `branch`, `theme`,\n`speed`, `search`), UI glyphs (`chevron-right`, `chevron-left`, `chevron-down`, `close`,\n`external-link`, `settings`, `bell`, `check`, `alert`, `plus`, `minus`, `more`, `cart`,\n`pause`, `play`, `keyboard`, `refresh`) and the ideas the docs sections stand for (`grid`,\n`window`, `type`, `card`, `pointer`, `field`, `table`, `compass`, `page`, `briefcase`);\nwithout a name, a bare `<svg>` child fills the box. It is decorative (`aria-hidden`) by\ndefault; a `label` makes it an image with that name, for an icon that carries meaning no text\nbeside it says.",
     "props": [
       {
         "name": "children",
@@ -3995,7 +4033,7 @@
       },
       {
         "name": "name",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "One of the library's icons, named for the idea it stands for.",
         "native": false
@@ -4051,7 +4089,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": true,
         "description": "The one icon it holds, from the `Icon` set, at the button's size.",
         "native": false
@@ -4240,7 +4278,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "A leading icon inside the field, by name (`search`). Not with `prefix`.",
         "native": false
@@ -5921,7 +5959,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "Makes the trigger a ghost square button holding this glyph, named by `label` (shown as its\ntooltip). Without it the trigger is an outline `Button` reading `label`, with a chevron.",
         "native": false
@@ -8582,7 +8620,7 @@
       },
       {
         "name": "icon",
-        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\"",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
         "required": false,
         "description": "An icon after the words (`chevron-right`, say), at one size on the baseline; it is decorative and hidden from assistive tech.",
         "native": false

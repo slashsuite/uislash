@@ -14,6 +14,7 @@ export const iconIdeas: Record<IconName, string> = {
   speed: "Fast",
   search: "Finding something in a list",
   "chevron-right": "A link or the next step",
+  "chevron-left": "Back, or the previous step",
   "chevron-down": "A disclosure or a menu that opens",
   close: "Dismissing something",
   "external-link": "A link that leaves the site",
@@ -37,6 +38,8 @@ export const iconIdeas: Record<IconName, string> = {
   cart: "What a visitor has picked to buy",
   pause: "Stopping a moving thing for now",
   play: "Starting a moving thing",
+  keyboard: "Keys to press, or typing",
+  refresh: "Loading again",
 };
 
 const NAMES = [
@@ -52,6 +55,7 @@ const NAMES = [
   "speed",
   "search",
   "chevron-right",
+  "chevron-left",
   "chevron-down",
   "close",
   "external-link",
@@ -75,6 +79,8 @@ const NAMES = [
   "cart",
   "pause",
   "play",
+  "keyboard",
+  "refresh",
 ] as const;
 
 /** Every icon name, in the set's order. A name `NAMES` leaves out makes this line a type error. */

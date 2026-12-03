@@ -43,6 +43,10 @@ describe("Icon name data", () => {
     for (const name of ICON_NAMES) expect(name).toMatch(/^[a-z]+(-[a-z]+)*$/);
   });
 
+  it("has the back, keyboard and refresh glyphs", () => {
+    for (const name of ["chevron-left", "keyboard", "refresh"]) expect(ICON_NAMES).toContain(name);
+  });
+
   it.each(ICON_NAMES)(
     "%s is drawn on the shared grammar: one 24 grid, an outline of 1.5, round caps and joins, nothing filled",
     (name) => {

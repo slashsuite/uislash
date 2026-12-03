@@ -7,23 +7,10 @@ import {
   Dialog,
   fromISODate,
 } from "@slashsuite/ui-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { HtmlScope } from "./HtmlScope";
 import { inOrder } from "../scripts/inOrder.js";
 import * as examples from "../../../packages/ui-react/docs/examples/DateRangePicker.examples.js";
-
-/**
- * The calendar popover portals to <body>, outside the toolbar's theme frame. An app puts its theme's
- * scope class on <html>, so do the same here while a calendar story is mounted.
- */
-function HtmlScope({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const classes = [...(ref.current?.closest("[data-theme]")?.classList ?? [])];
-    document.documentElement.classList.add(...classes);
-    return () => document.documentElement.classList.remove(...classes);
-  });
-  return <div ref={ref}>{children}</div>;
-}
 
 const meta: Meta = {
   title: "Forms/DateRangePicker",
