@@ -2511,8 +2511,30 @@
   },
   "DateTimeField": {
     "name": "DateTimeField",
-    "description": "A segmented date and time input, to the minute: the date in the order of its `locale` (by default\nthe browser's), then hours and minutes on the clock the locale uses, 24-hour in en-GB and with\nAM/PM in en-US. Values are `CalendarDateTime`s; `name` posts it as `YYYY-MM-DDTHH:mm`. It has no\ncalendar. While `loading` the label is drawn and the field is a bone of its height.",
+    "description": "A segmented date and time input, to the minute: the date in the order of its `locale` (by default\nthe browser's), then hours and minutes on the clock the locale uses, 24-hour in en-GB and with\nAM/PM in en-US. Values are `CalendarDateTime`s; `name` posts it as `YYYY-MM-DDTHH:mm`. `calendar`\nadds a calendar button that opens a month view in a popover; a day picked there keeps the time\nalready typed, and is 00:00 on an empty field. While `loading` the label is drawn and the field is a bone of its height.",
     "props": [
+      {
+        "name": "calendar",
+        "type": "boolean",
+        "required": false,
+        "description": "Adds a calendar button that opens a month view in a popover; the field is a date picker.",
+        "native": false
+      },
+      {
+        "name": "clearLabel",
+        "type": "string",
+        "required": false,
+        "default": "Clear",
+        "description": "The calendar's footer button that empties the field, for an app in another language. Only a `calendar` field takes `clearLabel`.",
+        "native": false
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Open the calendar on mount. Only a `calendar` field takes `defaultOpen`.",
+        "native": false
+      },
       {
         "name": "defaultValue",
         "type": "CalendarDateTime | null",
@@ -2592,6 +2614,14 @@
         "native": false
       },
       {
+        "name": "monthLabel",
+        "type": "string",
+        "required": false,
+        "default": "Month",
+        "description": "The month dropdown's name, for an app in another language. Only a `calendar` field takes `monthLabel`.",
+        "native": false
+      },
+      {
         "name": "name",
         "type": "string",
         "required": false,
@@ -2625,6 +2655,14 @@
         "type": "CalendarDateTime | null",
         "required": false,
         "description": "The date and time shown, controlled, with `onChange`; `null` is an empty field.",
+        "native": false
+      },
+      {
+        "name": "yearLabel",
+        "type": "string",
+        "required": false,
+        "default": "Year",
+        "description": "The year dropdown's name, for an app in another language. Only a `calendar` field takes `yearLabel`.",
         "native": false
       }
     ]

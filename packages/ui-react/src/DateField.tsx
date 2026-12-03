@@ -91,27 +91,27 @@ type CalendarNames = {
   clearLabel?: string | undefined;
 };
 
-export type DateFieldProps = FieldProps &
-  LoadingProps &
-  (
-    | {
-        /** Adds a calendar button that opens a month view in a popover; the field is a date picker. */
-        calendar?: false | undefined;
-        /** Only a `calendar` field takes `defaultOpen`. */
-        defaultOpen?: undefined;
-        /** Only a `calendar` field takes `monthLabel`. */
-        monthLabel?: undefined;
-        /** Only a `calendar` field takes `yearLabel`. */
-        yearLabel?: undefined;
-        /** Only a `calendar` field takes `clearLabel`. */
-        clearLabel?: undefined;
-      }
-    | ({
-        calendar: true;
-        /** Open the calendar on mount. */
-        defaultOpen?: boolean | undefined;
-      } & CalendarNames)
-  );
+/** The `calendar` option and the props only a calendar field takes, shared by `DateField` and `DateTimeField`. */
+export type CalendarOption =
+  | {
+      /** Adds a calendar button that opens a month view in a popover; the field is a date picker. */
+      calendar?: false | undefined;
+      /** Only a `calendar` field takes `defaultOpen`. */
+      defaultOpen?: undefined;
+      /** Only a `calendar` field takes `monthLabel`. */
+      monthLabel?: undefined;
+      /** Only a `calendar` field takes `yearLabel`. */
+      yearLabel?: undefined;
+      /** Only a `calendar` field takes `clearLabel`. */
+      clearLabel?: undefined;
+    }
+  | ({
+      calendar: true;
+      /** Open the calendar on mount. */
+      defaultOpen?: boolean | undefined;
+    } & CalendarNames);
+
+export type DateFieldProps = FieldProps & LoadingProps & CalendarOption;
 
 /** The react-aria flags for `disabled` and `required`, set only when true. */
 export function fieldFlags(
@@ -362,6 +362,7 @@ export function DateField({
     return (
       <CalendarDateField
         {...field}
+        kind={DATE}
         labels={{ monthLabel, yearLabel, clearLabel }}
         {...(defaultOpen === undefined ? {} : { defaultOpen })}
       />

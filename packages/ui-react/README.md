@@ -177,7 +177,8 @@ import { DateField, fromISODate, toISODate, type CalendarDate } from "@slashsuit
 - `DateTimeField` is a date and a time, to the minute, in the same segments: a 24-hour clock where
   the locale uses one (en-GB), AM/PM where it does not (en-US). Its value is a `CalendarDateTime`;
   `name` posts `YYYY-MM-DDTHH:mm` on the 24-hour clock, and `toISODateTime` / `fromISODateTime`
-  convert. It has no calendar.
+  convert. `calendar` adds the calendar button; a day picked there keeps the time already typed,
+  and is 00:00 on an empty field.
 - `DateRangePicker` is a from and to date in one field, each side in the locale's order, with a
   calendar button that opens one month, where two presses pick the range.
 - Its value is a `DateRange`, `{ start, end }`, or `null`; `onChange` reports a range only when both

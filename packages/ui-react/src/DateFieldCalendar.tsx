@@ -1,4 +1,4 @@
-import type { CalendarDate } from "@internationalized/date";
+import type { CalendarDate, CalendarDateTime, DateValue } from "@internationalized/date";
 import {
   type ReactElement,
   type ReactNode,
@@ -19,7 +19,6 @@ import { CalendarPopover, type CalendarLabels, calendarIcon } from "./DateCalend
 import {
   FieldSegment,
   FieldLabel,
-  type FieldProps,
   fieldFlags,
   forcedInvalid,
   Notes,
@@ -28,7 +27,8 @@ import {
 } from "./DateField.js";
 import { DateLocale } from "./dateLocale.js";
 import { definedProps } from "./props.js";
-import { DATE, ShownInput, useShownDate } from "./shownDate.js";
+import { ShownInput, useShownDate } from "./shownDate.js";
+import type { SegmentedProps } from "./SegmentedField.js";
 import { type ResponsiveSize, type Size, sizeClass } from "./size.js";
 import { controlText, useTypeStep } from "./density.js";
 
@@ -106,8 +106,13 @@ export function useDialogContainer(): {
   return { container, findDialog };
 }
 
-/** The body of `<DateField calendar>`: the field with a calendar button that opens a month view in a popover. */
-export function CalendarDateField({
+/**
+ * The body of `<DateField calendar>` and `<DateTimeField calendar>`: the field with a calendar button
+ * that opens a month view in a popover. The calendar picks a day only: a picked day keeps the time
+ * already typed, and is 00:00 on an empty field.
+ */
+export function CalendarDateField<T extends CalendarDate | CalendarDateTime>({
+  kind,
   label,
   hint,
   error,
@@ -121,23 +126,23 @@ export function CalendarDateField({
   locale,
   size = "md",
   ...rest
-}: FieldProps & { defaultOpen?: boolean; labels: CalendarLabels }): ReactElement {
+}: SegmentedProps<T> & { defaultOpen?: boolean; labels: CalendarLabels }): ReactElement {
   const frame = usePickerFrame(size);
   const bounds = { minValue: rest.minValue, maxValue: rest.maxValue };
   const { inner, setInner, shown, impossible, onRead, validate, leaving, onBlurCapture, onLeft } =
-    useShownDate({ value, defaultValue, onChange, ...bounds, isRequired: required }, DATE);
+    useShownDate({ value, defaultValue, onChange, ...bounds, isRequired: required }, kind);
   const { container, findDialog } = useDialogContainer();
   return (
     <DateLocale locale={locale}>
-      <AriaDatePicker<CalendarDate>
+      <AriaDatePicker<DateValue>
         {...definedProps(rest)}
         {...fieldFlags(disabled, required)}
         ref={findDialog}
         value={inner}
-        onChange={setInner}
+        onChange={(next) => setInner(kind.narrow(next))}
         validate={validate}
         {...forcedInvalid({ impossible, error })}
-        granularity="day"
+        granularity={kind.granularity}
         shouldForceLeadingZeros
         className="flex flex-col gap-1.5"
       >
@@ -160,7 +165,13 @@ export function CalendarDateField({
               <Button className={cx(iconButtonLook, pickerButton(size))}>{calendarIcon}</Button>
             </Group>
             <ShownInput name={name} shown={shown} isDisabled={disabled} />
-            <Notes hint={hint} error={error} impossible={impossible} bounds={bounds} />
+            <Notes
+              hint={hint}
+              error={error}
+              impossible={impossible}
+              bounds={bounds}
+              time={kind.granularity === "minute"}
+            />
             <CalendarPopover container={container} labels={labels} />
           </>
         )}
