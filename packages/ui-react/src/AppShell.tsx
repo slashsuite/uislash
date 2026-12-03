@@ -93,15 +93,16 @@ export function AppShellBrand({
 }
 
 /** The shell's own box: the canvas, ink and face, the bottom inset, and the header's height. */
-function shellClass(twoRows: boolean): string {
+function shellClass(subnav: "below" | "row" | undefined): string {
   return cx(
     "flex min-h-dvh flex-col bg-gray-50 pb-[env(safe-area-inset-bottom)] font-sans text-slate-900 antialiased",
     // The sticky header's height (its rows, the top inset and the bottom border), for a bar
     // that sticks under it. Below `md` it is one row whatever the slots are: the subnav is in the
-    // menu. A subnav never folds, so from `md` it is two rows with one placed below, and one
-    // row with one placed in the row.
+    // menu. A subnav never folds, so from `md` it is two rows with one placed below; one placed in
+    // the row makes two rows from `md` and one from the row step, 90rem = 1440px.
     "[--app-header:calc(3.5rem+1px+env(safe-area-inset-top))]",
-    twoRows && "md:[--app-header:calc(6.5rem+1px+env(safe-area-inset-top))]",
+    subnav && "md:[--app-header:calc(6.5rem+1px+env(safe-area-inset-top))]",
+    subnav === "row" && "min-[90rem]:[--app-header:calc(3.5rem+1px+env(safe-area-inset-top))]",
     // A link or focus that scrolls to any element with an id stops below the sticky header.
     "[&_[id]]:scroll-mt-[calc(var(--app-header,0px)+1rem)]",
   );
@@ -157,7 +158,7 @@ export type AppShellDensity = "compact";
  * The page frame: it paints the page canvas and sets the type face, ink and font smoothing
  * (`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps
  * the canvas and the font stacks). A sticky one-row header, an optional `subnav` (a second row, or
- * in the first with `subnavPlacement="row"`), the main area and an optional footer. Header, main and footer each sit in a `Container`, so pages never set their own
+ * in the first from 1440px with `subnavPlacement="row"`), the main area and an optional footer. Header, main and footer each sit in a `Container`, so pages never set their own
  * width or padding. `bleed` drops main's Container (the header keeps its own), for a layout that
  * needs the whole width (`FullBleedLayout`); `bleed="full"` also drops the header's and footer's
  * width and keeps their side padding, so they line up with a `padded` one. Main is a flex column.
@@ -177,12 +178,15 @@ export type AppShellDensity = "compact";
  * Menu and comes back when the screen is wide enough (measured, with script; a `subnav` never
  * folds, it scrolls sideways with a fade).
  *
- * `subnavPlacement="row"` keeps the header one 56px row from `md` too: the `subnav` sits in the
- * row after `nav`, behind a divider, before `header` and `controls`. The row is measured with
- * the subnav in it, so a row too wide folds the `nav` (and `menuControls`, which then sit after
- * the nav, before the divider) into the Menu while the subnav stays in the row. The subnav itself
- * never folds: with no `nav` to fold, or a row still too wide once it has, the row scrolls
- * sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.
+ * `subnavPlacement="row"` keeps the header one 56px row from 1440px (the row step): the `subnav`
+ * sits in the row after `nav`, behind a divider, before `header` and `controls`. From `md` to
+ * 1440px the header is laid out as with `below`: the subnav is the second row. The step is CSS
+ * alone, so a page that never hydrates shows every control from `md` with no scrolling (no CSS
+ * can measure the row). Once hydrated the measured fold still applies at every width from `md`,
+ * whichever row the subnav is in: a first row too wide folds the `nav` (and `menuControls`, which
+ * in the one row sit after the nav, before the divider) into the Menu while the subnav stays. The
+ * subnav itself never folds: with no `nav` to fold, or a row still too wide once it has, the row
+ * scrolls sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.
  *
  * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
  * safe-area insets at the sides, the header the top one and the shell the bottom one; and an
@@ -233,13 +237,14 @@ export function AppShell({
    * Only for a node no other slot covers: prefer `brand`, `nav` and `controls`.
    */
   header?: ReactNode;
-  /** The section's pages, e.g. a `Tabs` of links: from `md` a second fixed-height row under the header, or in the header row with `subnavPlacement="row"`. Below `md` it is in the menu with `nav`. */
+  /** The section's pages, e.g. a `Tabs` of links: from `md` a second fixed-height row under the header, or in the header row from 1440px with `subnavPlacement="row"`. Below `md` it is in the menu with `nav`. */
   subnav?: ReactNode;
   /**
    * Where the `subnav` sits from `md`: `below`, a second 48px row under the header, or `row`, in
-   * the header row after `nav` behind a divider, so the header stays one 56px row. In the row a
-   * `nav` that does not fit folds into the Menu and the subnav stays; below `md` both are in the
-   * Menu.
+   * the header row after `nav` behind a divider from 1440px (the row step), so the header stays one
+   * 56px row, and the second row, as `below`, from `md` to 1440px. The step is CSS, so a page that
+   * never hydrates shows every control from `md`. Once hydrated a `nav` that does not fit its row
+   * folds into the Menu and the subnav stays; below `md` both are in the Menu.
    * @default below
    */
   subnavPlacement?: "below" | "row";
@@ -288,7 +293,7 @@ export function AppShell({
   const folded = useNavFold(row, !!nav);
   return (
     <DensityProvider type={density}>
-      <div {...rest} className={shellClass(!!subnav && subnavPlacement === "below")}>
+      <div {...rest} className={shellClass(subnav ? subnavPlacement : undefined)}>
         <SkipLink target={mainId} label={skipLabel} />
         <AppShellHeader
           brand={brand}
