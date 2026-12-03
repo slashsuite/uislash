@@ -1,3 +1,19 @@
+## 0.6.6 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.18.6
+
+## 0.18.6 (2026-12-03)
+
+### 🚀 Features
+
+- **ui-react:** add an AppShell sidenav, a grouped rail of tools and their pages ([230dbae](https://github.com/slashsuite/uislash/commit/230dbae))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.6.5 (2026-12-03)
 
 ### 🧱 Updated Dependencies
