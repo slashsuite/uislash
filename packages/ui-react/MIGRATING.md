@@ -1,5 +1,16 @@
 # Migrating @slashsuite/ui-react
 
+## 0.18.4 to 0.18.5: an AppShell row subnav is one row from 1440px
+
+No app code has to change. `subnavPlacement="row"` now puts the `subnav` in the header's one row
+from 1440px (the row step) only. From `md` to 1440px the header lays out as with `below`: the subnav
+is a second 48px row, and `--app-header` is two rows there, so anything you place under the header
+with it follows. Below `md` nothing changes. The step is CSS, so a page that never hydrates now shows
+every header control from `md` with no sideways scrolling.
+
+- An app whose one row needs more than 1440px still scrolls sideways above the step where it does not
+  fit, and folds its `nav` into the Menu there only once hydrated, as before.
+
 ## 0.17 to 0.18: an inline BottomSheet is flush
 
 `BottomSheet` with `inlineFrom` no longer pads or rules anything from that width up: the header
