@@ -197,7 +197,7 @@ on: pull_request
 jobs:
   ui-review:
     permissions: { contents: read }
-    uses: slashsuite//uislash/.github/workflows/ui-review.yml@main
+    uses: slashsuite/uislash/.github/workflows/ui-review.yml@main
     secrets: inherit
 ```
 
@@ -205,9 +205,9 @@ A private repo can run it on its own self-hosted runner with `with: { runs-on: <
 (default `ubuntu-latest`) and exactly `if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository`
 on the calling job. The input is for private repos only: a public repo never uses the proxmox runner.
 
-It checks the lines the pull request adds, with no model. It fails the check with a `file:line` annotation on a new CSS file or
-  `<style>` block, a raw palette utility (`bg-slate-800`), a `dark:` variant, a `className` or
-  `style` on an `@slashsuite/ui-react` component, and a local component that duplicates a UISlash export.
+It checks the lines the pull request adds, with no model. It fails the check with a `file:line`
+annotation on a new CSS file or `<style>` block, a raw palette utility (`bg-slate-800`), a `dark:`
+variant, a `className` or `style` on an `@slashsuite/ui-react` component, and a local component that duplicates a UISlash export.
 The palette and the export list are read from `@slashsuite/ui-react` itself, never copied.
 
 What it needs:

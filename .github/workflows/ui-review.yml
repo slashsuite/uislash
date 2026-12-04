@@ -65,7 +65,7 @@ on:
       llms-url:
         description: Deprecated; ignored.
         type: string
-        default: ""
+        default: https://hack-cove.com/ui/llms.txt
     secrets:
       # Deprecated and ignored, like MOON_REMOTE_TOKEN below: kept so a caller that still passes
       # them does not fail validation.
