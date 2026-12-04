@@ -47,7 +47,7 @@ themes** shows every component in every theme on one page.
 | `apps/storybook` | (private) | Storybook and the Playwright e2e. |
 | `packages/themes-shared` | (private) | How Storybook and the docs find the themes: the `themes/*.css` glob, the theme ids and each theme's scope class. |
 | `tools/docs` | (private) | The component docs' tooling: `bunx moon run docs:props` regenerates `packages/ui-react/docs/props.json` and `types.json`, `docs:llms` writes `tools/docs/dist/llms.txt`, and its tests check the docs data. The docs site is built outside this repo. |
-| `tools/ui-review` | (private) | Dev tooling for the `ui-review.yml` reusable workflow: a deterministic check of a pull request's added lines and an advisory model review. Not published; no package depends on it. |
+| `tools/ui-review` | (private) | Dev tooling for the `ui-review.yml` reusable workflow: a deterministic check of a pull request's added lines. Not published; no package depends on it. |
 
 ## The gate
 

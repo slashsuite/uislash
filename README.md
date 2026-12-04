@@ -196,7 +196,7 @@ Add this workflow to the repo:
 on: pull_request
 jobs:
   ui-review:
-    permissions: { contents: read, pull-requests: write }
+    permissions: { contents: read }
     uses: slashsuite/uislash/.github/workflows/ui-review.yml@main
     secrets: inherit
 ```
@@ -205,45 +205,25 @@ A private repo can run it on its own self-hosted runner with `with: { runs-on: <
 (default `ubuntu-latest`) and exactly `if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository`
 on the calling job. The input is for private repos only: a public repo never uses the proxmox runner.
 
-It runs two layers on the lines the pull request adds:
-
-- **Rules (no model).** Fails the check with a `file:line` annotation on a new CSS file or
-  `<style>` block, a raw palette utility (`bg-slate-800`), a `dark:` variant, a `className` or
-  `style` on an `@slashsuite/ui-react` component, and a local component that duplicates a UISlash export.
-  The palette and the export list are read from `@slashsuite/ui-react` itself, never copied.
-- **Model review (advisory).** An OpenCode Zen model (`opencode/deepseek-v4.1-flash`) reads the diff
-  against the UISlash purpose and the generated `/ui/llms.txt`, and posts inline comments plus one
-  summary. A part UISlash lacks is reported as "ask uislash for X", never "build it locally". Its
-  findings are advisory and never fail the pull request. A review that did not happen does: if the
-  model run crashes or times out, the reply cannot be parsed, or the component reference or the
-  comments cannot be had, the step prints an error, writes a step summary and goes red. It is
-  skipped, and green, only when there is no `OPENCODE_API_KEY`, the model account is out of credits
-  (a warning says so), or no app file changed. The diff is
-  sent to OpenCode Zen. A large pull request is sent within a size limit (60,000 characters of
-  diff): generated files (`props.json`, lockfiles, snapshots, `dist`, minified files) are left
-  out, then source files and the largest additions are taken whole until it is full. What was
-  left out is named in the step summary and in the pull request comment, and the check stays
-  green; a model run that crashes or times out is still red.
+It checks the lines the pull request adds, with no model. It fails the check with a `file:line`
+annotation on a new CSS file or `<style>` block, a raw palette utility (`bg-slate-800`), a `dark:`
+variant, a `className` or `style` on an `@slashsuite/ui-react` component, and a local component that duplicates a UISlash export.
+The palette and the export list are read from `@slashsuite/ui-react` itself, never copied.
 
 What it needs:
 
 | Needs | For |
 | --- | --- |
-| `OPENCODE_API_KEY` secret | The model review. Without it that layer is skipped with a notice; the rules still run. |
 | `HACKCOVE_READ_TOKEN` secret | Reading this repository's tools while it is private (a fine-grained token with read access to contents). |
-| `pull-requests: write` permission | Posting the comments. |
 
 Inputs: `paths` (globs of the app code, one per line, `!` excludes; the default is every source,
-markup and style file outside `node_modules` and `dist`), `hackcove-ref`, `build-rubric`
-(build `llms.txt` from the checkout instead of fetching `llms-url`). A fork's pull request has no
-secrets, so only the rules run on it.
+markup and style file outside `node_modules` and `dist`), `hackcove-ref`. `build-rubric`, `llms-url`,
+`OPENCODE_API_KEY` and `MOON_REMOTE_TOKEN` are deprecated and ignored.
 
 Locally, `tools/ui-review` is dev tooling only (no published package depends on it):
 
 ```bash
-bun tools/ui-review/src/check.ts --base origin/main --hackcove .            # the rules
-bun tools/ui-review/src/review.ts --base origin/main --hackcove . \
-  --llms tools/docs/dist/llms.txt --dry-run                                 # prints the prompt, sends nothing (bunx moon run docs:llms writes it)
+bun tools/ui-review/src/check.ts --base origin/main --hackcove .
 ```
 
 ## Publish

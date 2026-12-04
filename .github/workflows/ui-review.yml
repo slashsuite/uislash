@@ -5,7 +5,7 @@ name: UI review
 #   on: pull_request
 #   jobs:
 #     ui-review:
-#       permissions: { contents: read, pull-requests: write }
+#       permissions: { contents: read }
 #       uses: slashsuite/uislash/.github/workflows/ui-review.yml@main
 #       secrets: inherit
 #
@@ -16,7 +16,7 @@ name: UI review
 #   jobs:
 #     ui-review:
 #       if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-#       permissions: { contents: read, pull-requests: write }
+#       permissions: { contents: read }
 #       uses: slashsuite/uislash/.github/workflows/ui-review.yml@main
 #       with: { runs-on: proxmox }
 #       secrets: inherit
@@ -24,16 +24,9 @@ name: UI review
 # `runs-on` is for private repos only: a public repo must never use the proxmox runner. Whatever
 # runner a caller picks, the jobs below skip a fork's pull request on any runner but `ubuntu-latest`.
 #
-# Layer 1 (`rules`) is deterministic and has no model: it reads the lines the pull request adds
-# and fails with file:line annotations. Layer 2 (`review`) is a model review through OpenCode Zen.
-# Its findings are advisory and never fail the pull request. A review that did not happen does:
-# if the model run crashes, times out or returns a reply that cannot be parsed, or the component
-# reference or the GitHub comments cannot be had, the step writes an `::error` and a step summary
-# and exits 1, so the check is red. It is skipped, and green, only when `OPENCODE_API_KEY` is unset,
-# the model account is out of credits (a warning annotation says so), or no app file changed. A large diff is sent within a size limit; the files left out (generated
-# files first) are named in the step summary and the check stays green. It uses the plain `pull_request` event, so a fork's pull request has no
-# secrets and layer 2 is skipped. Never run it on `pull_request_target`: it checks out and reads
-# untrusted code.
+# It runs one job, `rules`: a deterministic check with no model. It reads the lines the pull
+# request adds and fails with file:line annotations. It uses the plain `pull_request` event; never
+# run it on `pull_request_target`: it checks out and reads untrusted code.
 on:
   workflow_call:
     inputs:
@@ -55,7 +48,7 @@ on:
         default: slashsuite/uislash
       hackcove-ref:
         description: >-
-          The branch, tag or sha of hackcove to read the rules and the rubric from. Pin no ref older
+          The branch, tag or sha of hackcove to read the rules from. Pin no ref older
           than the commit that adds `.bun-version`.
         type: string
         default: main
@@ -63,27 +56,27 @@ on:
         description: The caller is the hackcove repository itself, so read it from the checkout.
         type: boolean
         default: false
+      # Deprecated and ignored: they fed the model review, which is removed. Kept so a caller that
+      # still passes them does not fail validation.
       build-rubric:
-        description: >-
-          Build /ui/llms.txt from the hackcove checkout instead of fetching `llms-url`. Slower, and
-          exact for the ref.
+        description: Deprecated; ignored.
         type: boolean
         default: false
       llms-url:
-        description: The published component reference the model reviews against.
+        description: Deprecated; ignored.
         type: string
         default: https://hack-cove.com/ui/llms.txt
     secrets:
+      # Deprecated and ignored, like MOON_REMOTE_TOKEN below: kept so a caller that still passes
+      # them does not fail validation.
       OPENCODE_API_KEY:
-        description: OpenCode Zen key for layer 2. Without it the model review is skipped.
+        description: Deprecated; ignored.
         required: false
       HACKCOVE_READ_TOKEN:
         description: A token that can read `hackcove-repo`, while that repository is private.
         required: false
       MOON_REMOTE_TOKEN:
-        description: >-
-          A read token for hackcove's shared moon remote cache, used only by `build-rubric`. Without
-          it moon logs one 401 warning and builds everything itself.
+        description: Deprecated; ignored.
         required: false
 
 permissions:
@@ -123,90 +116,3 @@ jobs:
 
       - name: Check the added lines
         run: bun "$HACKCOVE_DIR/tools/ui-review/src/check.ts" --base "$BASE_SHA" --head "$HEAD_SHA" --hackcove "$HACKCOVE_DIR"
-
-  # Whether the model review can run. A secret cannot be read in a job's `if`, so this job reads it
-  # and says; `review` then shows as skipped, not as a green check that did nothing.
-  key:
-    name: Hack Cove model review key
-    runs-on: ${{ inputs.runs-on }}
-    if: inputs.runs-on == 'ubuntu-latest' || github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    outputs:
-      set: ${{ steps.key.outputs.set }}
-    steps:
-      - id: key
-        env:
-          KEY_SET: ${{ secrets.OPENCODE_API_KEY != '' }}
-        run: |
-          echo "set=$KEY_SET" >> "$GITHUB_OUTPUT"
-          if [ "$KEY_SET" != "true" ]; then echo "::notice title=UISlash review::OPENCODE_API_KEY is not set; the model review is skipped."; fi
-
-  review:
-    name: Hack Cove model review (advisory)
-    needs: key
-    runs-on: ${{ inputs.runs-on }}
-    if: needs.key.outputs.set == 'true'
-    # No `continue-on-error`: it would report a crash as green. The findings are advisory (the step
-    # exits 0 with them); only "the review did not run" turns this red.
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ !inputs.self }}
-        with:
-          repository: ${{ inputs.hackcove-repo }}
-          ref: ${{ inputs.hackcove-ref }}
-          token: ${{ secrets.HACKCOVE_READ_TOKEN || github.token }}
-          path: .hackcove
-          persist-credentials: false
-
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version-file: ${{ inputs.self && '.bun-version' || '.hackcove/.bun-version' }}
-
-      # The rubric: the same generated component reference the docs publish, never a copy.
-      - name: Get the component reference
-        id: rubric
-        env:
-          NX_NO_CLOUD: "true" # a hackcove-ref from before the move to moon builds with nx; keep it off Nx Cloud
-          MOON_BASE: HEAD # the hackcove checkout is shallow; see ci.yml's gate job
-          MOON_REMOTE_TOKEN: ${{ secrets.MOON_REMOTE_TOKEN }}
-          BUILD_RUBRIC: ${{ inputs.build-rubric }}
-          LLMS_URL: ${{ inputs.llms-url }}
-        run: |
-          if [ "$BUILD_RUBRIC" = "true" ]; then
-            # tools/docs writes it where the pinned hackcove-ref has it; an older ref builds the site
-            # that used to publish it, with moon where that ref has moved to moon and Nx where not.
-            if [ -d "$HACKCOVE_DIR/tools/docs" ]; then build="bunx moon run docs:llms"; out="tools/docs/dist/llms.txt"
-            elif [ -f "$HACKCOVE_DIR/.moon/workspace.yml" ]; then build="bunx moon run hack-cove-site:build"; out="apps/hack-cove-site/dist/ui/llms.txt"
-            else build="bunx nx run hack-cove-site:build"; out="apps/hack-cove-site/dist/ui/llms.txt"; fi
-            (cd "$HACKCOVE_DIR" && bun install --frozen-lockfile && $build) \
-              && echo "path=$HACKCOVE_DIR/$out" >> "$GITHUB_OUTPUT" \
-              || {
-                echo "::error title=UISlash review::could not build the component reference; the model review did not run."
-                printf '## UISlash review\n\n**The model review did not run**: could not build the component reference.\n' >> "$GITHUB_STEP_SUMMARY"
-                exit 1
-              }
-          elif curl --fail --silent --show-error --location "$LLMS_URL" --output "$RUNNER_TEMP/llms.txt"; then
-            echo "path=$RUNNER_TEMP/llms.txt" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error title=UISlash review::could not fetch $LLMS_URL; the model review did not run."
-            printf '## UISlash review\n\n**The model review did not run**: could not fetch %s.\n' "$LLMS_URL" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-
-      - name: Review the pull request
-        if: ${{ steps.rubric.outputs.path != '' }}
-        env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-          LLMS_PATH: ${{ steps.rubric.outputs.path }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          REPO: ${{ github.repository }}
-        run: bun "$HACKCOVE_DIR/tools/ui-review/src/review.ts" --base "$BASE_SHA" --head "$HEAD_SHA" --hackcove "$HACKCOVE_DIR" --llms "$LLMS_PATH" --pr "$PR_NUMBER" --repo "$REPO"
