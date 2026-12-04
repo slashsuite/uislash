@@ -32,7 +32,7 @@ tasks:
     outputs: ["/packages/ui-react/docs/props.json", "/packages/ui-react/docs/types.json"]
     options:
       cache: false
-  # dist/llms.txt: the whole reference as one file (the ui-review workflow's build-rubric).
+  # dist/llms.txt: the whole reference as one file.
   llms:
     command: "bun run llms"
     inputs: ["**/*", "@group(deps)"]

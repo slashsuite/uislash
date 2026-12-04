@@ -7,7 +7,7 @@ import { selectPaths } from "./glob.js";
 import { reviewFile, type Finding, type ReviewFile } from "./rules.js";
 
 /** App code worth reviewing when the caller names no paths. */
-export const DEFAULT_PATHS = [
+const DEFAULT_PATHS = [
   "**/*.{tsx,jsx,ts,js,mjs,astro,vue,svelte,html,mdx,css,scss,sass,less,pcss}",
   "!**/node_modules/**",
   "!**/dist/**",
@@ -15,7 +15,7 @@ export const DEFAULT_PATHS = [
 ];
 
 /** `git diff` of what `head` adds on top of the merge base with `base`. */
-export function gitDiff(cwd: string, base: string, head: string, context: number): string {
+function gitDiff(cwd: string, base: string, head: string, context: number): string {
   return execFileSync(
     "git",
     [
