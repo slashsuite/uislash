@@ -41,14 +41,13 @@ export type { TextAlign, TextLines } from "./textBox.js";
    --------------------------------------------------------------------------- */
 
 /** A role's own ink, fixed per role. Internal: a consumer colours text by `tone`. */
-type Ink = "default" | "secondary" | "tertiary" | "faint";
+type Ink = "default" | "secondary" | "tertiary";
 
-/** Ink → slate utility, which a theme remaps. `faint` is the quietest, for a card's bare overline. */
+/** Ink → slate utility, which a theme remaps. */
 const INK: Record<Ink, string> = {
   default: "text-slate-900",
   secondary: "text-slate-600",
   tertiary: "text-slate-500",
-  faint: "text-slate-400",
 };
 
 /**
@@ -424,21 +423,19 @@ const OVERLINE = "text-sm font-semibold uppercase tracking-wide";
 export const Overline = inlineRole("Overline", "span", OVERLINE, "tertiary");
 
 /**
- * A card title drawn as an `Overline`, in the tertiary ink or, bare, the faint one. Internal: the
- * inks are the card's, never a consumer's.
+ * A card title drawn as an `Overline`, in the tertiary ink. Internal: the ink is the card's, never a
+ * consumer's.
  */
 export function CardOverline({
-  faint,
   level,
   ...props
 }: {
-  faint: boolean;
   level: 2 | 3 | 4 | 5 | 6;
   id?: string | undefined;
   children?: ReactNode;
 }): ReactElement {
   // break-words: a word too long for the card wraps inside it; a CardGrid lets the title shrink to its cell.
-  return pinned(`h${level}`, `${OVERLINE} break-words`, faint ? "faint" : "tertiary", props);
+  return pinned(`h${level}`, `${OVERLINE} break-words`, "tertiary", props);
 }
 
 /** A fixed width for a run of text: `amount` is a money figure, right-aligned, at a width that lines a column up. */

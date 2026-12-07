@@ -177,7 +177,7 @@ function TitleRow({
 }): ReactElement | null {
   if (!title && !actions) return null;
   const heading = small ? (
-    <CardOverline id={id} level={level} faint={false}>
+    <CardOverline id={id} level={level}>
       {title}
     </CardOverline>
   ) : (
