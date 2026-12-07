@@ -32,10 +32,18 @@ export function observeItems(observer: ResizeObserver, box: Element): void {
  * fade follows any theme. `element` is the box once it is mounted (null before, and then nothing
  * happens).
  *
+ * `line` is for a row whose edges take room (the chevrons beside a Tabs row): the element the row has
+ * to itself while none shows. Content that fits it has no edge, whatever shows now. Measured
+ * against the row alone, a chevron would take the very room that lets it go and keep itself on.
+ *
  * The effect runs after every render on purpose: the box's children may have changed, and each one
  * needs observing so a change in its size is noticed.
  */
-export function useScrollEdges(element: HTMLElement | null, axis: "x" | "y"): void {
+export function useScrollEdges(
+  element: HTMLElement | null,
+  axis: "x" | "y",
+  line?: HTMLElement | null,
+): void {
   useEffect(() => {
     if (!element) return undefined;
     const el = element;
@@ -45,8 +53,9 @@ export function useScrollEdges(element: HTMLElement | null, axis: "x" | "y"): vo
           ? // Right to left, scrollLeft runs from 0 at the start to negative at the end.
             [Math.abs(el.scrollLeft), el.scrollWidth, el.clientWidth]
           : [el.scrollTop, el.scrollHeight, el.clientHeight];
-      const start = position > 1;
-      const end = scrollSize - clientSize - position > 1;
+      const fits = line ? scrollSize - line.clientWidth <= 1 : false;
+      const start = !fits && position > 1;
+      const end = !fits && scrollSize - clientSize - position > 1;
       el.toggleAttribute("data-more-start", start);
       el.toggleAttribute("data-more-end", end);
       el.toggleAttribute("data-more", start || end);
