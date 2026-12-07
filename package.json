@@ -34,7 +34,7 @@
   },
   "overrides": {
     "glob": "14.0.7",
-    "minimatch": "11.0.8"
+    "minimatch": "11.0.10"
   },
   "browserslist": [
     "chrome >= 131",
