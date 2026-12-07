@@ -2,14 +2,13 @@
   "name": "@slashsuite/ui-review",
   "version": "0.0.0",
   "private": true,
-  "description": "The PR UI reviewer behind .github/workflows/ui-review.yml: a deterministic diff check (layer 1) and an advisory model review (layer 2). Dev tooling, not published.",
+  "description": "The PR UI reviewer behind .github/workflows/ui-review.yml: a deterministic diff check (layer 1). Dev tooling, not published.",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "oxlint -c ../../.oxlintrc.json --type-aware --deny-warnings && bun ../../scripts/check-slop.ts",
     "test": "vitest run",
-    "check": "bun src/check.ts",
-    "review": "bun src/review.ts"
+    "check": "bun src/check.ts"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

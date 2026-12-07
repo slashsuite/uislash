@@ -13,7 +13,7 @@ UI components your agents can't get wrong: React components and the themes made 
 - `contrast-checked`: every theme is tested against the WCAG AA contrast contract (`themes/themes.test.ts`).
 - `no-styling-escape`: no exported component accepts `className` or `style` (`packages/ui-react/src/noStyling.test.tsx`).
 - `status-pages`: the components include whole pages for an error, not found, forbidden, maintenance and offline.
-- `ui-review-workflow`: a reusable GitHub workflow checks a pull request that uses the components: a rule check that fails the pull request, and an advisory model review.
+- `ui-review-workflow`: a reusable GitHub workflow checks a pull request that uses the components: a rule check that fails the pull request.
 - `test-lint-config`: `@hackcove/oxlint-testing` is installable from npm (version 0.1.0), a shared oxlint config and plugin for UI tests.
 - `component-docs`: the component docs and an `llms.txt` for agents are published at hack-cove.com/ui/.
 

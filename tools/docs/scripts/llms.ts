@@ -1,6 +1,6 @@
 /**
  * Writes `dist/llms.txt`: the whole component reference as one file, the text the docs site
- * publishes as `/ui/llms.txt`. The `ui-review` workflow's `build-rubric` reads it.
+ * publishes as `/ui/llms.txt`.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
