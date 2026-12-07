@@ -36,6 +36,43 @@ export const DontLink: S = {
   render: examples.DontLink,
 };
 
+export const DoIcon: S = {
+  render: examples.DoIcon,
+};
+
+export const DontIcon: S = {
+  render: examples.DontIcon,
+};
+
+/** `icon` leads the text where `dot` would, at every size and on a two-tone, link, button or removable pill. With both set, the icon is drawn. */
+export const WithIcon: S = {
+  render: () => (
+    <Cluster>
+      <Pill size="sm" icon="branch">
+        main
+      </Pill>
+      <Pill icon="check" tone="positive" dot>
+        Passed
+      </Pill>
+      <Pill size="lg" icon="alert" tone="danger" round>
+        Failed
+      </Pill>
+      <Pill icon="speed" name="Build" tone="info">
+        42 s
+      </Pill>
+      <Pill icon="review" href="#review" tone="warn">
+        In review
+      </Pill>
+      <Pill icon="refresh" onClick={() => undefined} tone="accent">
+        Rerun
+      </Pill>
+      <Pill icon="page" onRemove={() => undefined}>
+        invoice.pdf
+      </Pill>
+    </Cluster>
+  ),
+};
+
 /** `name` makes a two-tone `name: value` pill: the name keeps the tone's tint and the children, the value, sit on the surface beside it. Keep the name to a word or two. */
 export const TwoTone: S = {
   render: () => (

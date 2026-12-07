@@ -130,12 +130,12 @@ export const content: ComponentSection = {
       summary: "A small tinted label for a status or a category.",
       whenToUse: "A short word that says what state or kind something is: paid, draft, flaky.",
       siblings: [{ slug: "badge", when: "A count sits on an icon." }],
-      pairs: ["Pill/Status", "Pill/Link"],
+      pairs: ["Pill/Status", "Pill/Link", "Pill/Icon"],
       usage: {
         do: [
           "Choose `tone` by meaning: `positive` for done or good, `warn` for waiting or at risk, `danger` for failed, `neutral` (the default) for a draft or no state, `info` for a note; `accent` for a kind or category that is none of those.",
           "`size` is `sm`, `md` (default) or `lg`; with none, a Pill takes the size of the `Card`, `ListRow` or `Table` it sits in.",
-          "`dot` adds a leading dot in the Pill's colour; `round` swaps the rounded-square corners for a full pill shape. Use one look across a view.",
+          '`dot` adds a leading dot in the Pill\'s colour, and `icon` a leading icon by name in its place (`<Pill icon="branch">main</Pill>`); `round` swaps the rounded-square corners for a full pill shape. Use one look across a view.',
           "A Pill's text never wraps onto a second line: keep it to a word or two, and let the row the Pills sit in wrap them.",
           '`name` makes a two-tone `name: value` pill (`<Pill name="Weight">72 kg</Pill>`): the name keeps the tone\'s tint and the children sit on the surface beside it. Keep the name to a word or two.',
           "`onRemove` adds an x button after the text, for a chip the reader can drop (an attachment, a filter); it is named `Remove` and the pill's text (`Remove invoice.pdf`) when that text is a string, and `removeLabel` replaces the whole name, for another wording or language. On a link or button Pill the x is a separate button beside it, never nested inside.",
@@ -148,7 +148,7 @@ export const content: ComponentSection = {
       },
       accessibility: [
         'A two-tone Pill reads "Weight: 72 kg" to a screen reader (a visually hidden colon follows the label). The x of `onRemove` is a `<button type="button">` with its name (`removeLabel`, or "Remove" and the pill\'s text) as its `aria-label` and its tooltip, with the icon `aria-hidden`.',
-        "A plain Pill is a `<span>`; the dot is `aria-hidden`. The tone is colour only, so the text must say the status itself.",
+        "A plain Pill is a `<span>`; the dot and the `icon` are `aria-hidden`. The tone is colour only, so the text must say the status itself.",
         'With `href` it is a link and with `onClick` a `<button type="button">`; both dim on hover and show the focus ring.',
         '`external` adds `target="_blank"` and `rel="noreferrer"`.',
       ],

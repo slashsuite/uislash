@@ -10,6 +10,16 @@ import {
   useLoading,
   WaitingBone,
 } from "./skeleton.js";
+import type { IconName } from "./icons.js";
+import {
+  leadingMark,
+  type Look,
+  mainClass,
+  PillBody,
+  pillClass,
+  removeClass,
+  shellClass,
+} from "./pillParts.js";
 import { splitTip } from "./pillTip.js";
 import { Tipped } from "./Tooltip.js";
 import type { Size } from "./size.js";
@@ -35,6 +45,12 @@ type PillBase = LoadingProps & {
   size?: Size | undefined;
   /** A leading dot in the pill's own text colour. */
   dot?: boolean;
+  /**
+   * A leading icon in the pill's own text colour, by name, where the `dot` goes: for a kind the
+   * icon makes quicker to spot. It is hidden from a screen reader, so the text still says it all.
+   * With both set, the icon is drawn and the dot is not.
+   */
+  icon?: IconName | undefined;
   /** A full pill shape in place of the rounded-md corners. */
   round?: boolean;
   /**
@@ -85,22 +101,8 @@ type PillProps = PillBase &
       }
   );
 
-const PILL_TONES: Record<PillTone, string> = {
-  neutral: "bg-slate-100 text-slate-600",
-  warn: "bg-amber-50 text-amber-700",
-  positive: "bg-emerald-50 text-emerald-700",
-  info: "bg-blue-50 text-blue-700",
-  danger: "bg-red-50 text-red-900",
-  accent: "bg-violet-50 text-violet-700",
-};
-
-/** The text size of each step: 14px at every step, since no text is smaller. */
-const TEXT: Record<Size, string> = { sm: "text-sm", md: "text-sm", lg: "text-sm" };
-
 /** A loading pill's height at each step: the pill's own line box. */
 const BONE_HEIGHT: Record<Size, string> = { sm: "h-6", md: "h-6", lg: "h-6" };
-
-const INTERACTIVE = cx("transition hover:opacity-80", focusRing);
 
 /** The x on a removable pill: two strokes in the pill's text colour. */
 const REMOVE_MARK = (
@@ -116,93 +118,6 @@ const REMOVE_MARK = (
     <path d="M3 3l6 6M9 3l-6 6" />
   </svg>
 );
-
-type Look = {
-  tone: PillTone;
-  size: Size;
-  round: boolean;
-  dot: boolean;
-  labelled: boolean;
-  removable: boolean;
-};
-
-/** The two-tone pill is a hairline-bordered box: the label half carries the tint, the value half sits on the surface. */
-const SPLIT = "inline-flex overflow-hidden border border-slate-200 font-medium";
-
-/** The box a one-piece pill draws, or the whole pill when it is a single element. */
-function pillClass({ tone, size, round, dot, labelled }: Look, interactive: boolean): string {
-  return cx(
-    round ? "rounded-full" : "rounded-md",
-    // A pill is one unit: its words never break onto a second line.
-    "whitespace-nowrap",
-    TEXT[size],
-    labelled ? SPLIT : cx("px-1.5 py-0.5 font-medium", PILL_TONES[tone]),
-    dot && !labelled && "inline-flex items-center gap-1",
-    interactive && INTERACTIVE,
-  );
-}
-
-/** The shell round a pill with an x: it carries the tint and the corners, and the text and the x are its two children. */
-function shellClass({ tone, size, round, labelled }: Look): string {
-  return cx(
-    round ? "rounded-full" : "rounded-md",
-    "inline-flex items-center font-medium whitespace-nowrap",
-    TEXT[size],
-    labelled ? "overflow-hidden border border-slate-200" : PILL_TONES[tone],
-  );
-}
-
-/** The text half of a removable pill, which is a link, a button or a span beside the x. */
-function mainClass({ dot, labelled }: Look, interactive: boolean): string {
-  return cx(
-    labelled ? "inline-flex self-stretch" : "py-0.5 pl-1.5 pr-1",
-    dot && !labelled && "inline-flex items-center gap-1",
-    interactive && INTERACTIVE,
-  );
-}
-
-function removeClass({ labelled }: Look): string {
-  return cx(
-    "inline-flex cursor-pointer items-center",
-    labelled ? "self-stretch bg-white pl-0.5 pr-1.5 text-slate-900" : "py-0.5 pl-0.5 pr-1.5",
-    INTERACTIVE,
-  );
-}
-
-/** The inside of a pill: the dot and the text, or for a two-tone one the tinted name beside the value. */
-function PillBody({
-  look: { tone, dot, removable },
-  name,
-  children,
-}: {
-  look: Look;
-  name: string | undefined;
-  children: ReactNode;
-}): ReactElement {
-  const mark = dot && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />;
-  if (name === undefined) {
-    return (
-      <>
-        {mark}
-        {children}
-      </>
-    );
-  }
-  return (
-    <>
-      <span
-        className={cx("px-1.5 py-px", PILL_TONES[tone], dot && "inline-flex items-center gap-1")}
-      >
-        {mark}
-        {name}
-        <span className="sr-only">:</span>
-      </span>
-      <span className={cx("bg-white py-px text-slate-900", removable ? "pl-1.5 pr-0.5" : "px-1.5")}>
-        {children}
-      </span>
-    </>
-  );
-}
 
 type MainParts = {
   interactive: boolean;
@@ -288,7 +203,7 @@ function RemoveShell({
 
 /**
  * A small tinted label whose `tone` says what it means; `dot` adds a leading dot in the pill's own
- * text colour, `round` swaps the rounded-md corners for a full pill shape, and `size` is the
+ * text colour and `icon` a leading icon in its place, `round` swaps the rounded-md corners for a full pill shape, and `size` is the
  * step (with none, it takes its container's); its text is 14px at every step. `name` makes it two-tone, `name: value`: the name
  * keeps the tone's tint and the children, the value, sit on the surface beside it. `href` makes it
  * a link (the app's router link through `LinkProvider` for an in-app path, else a plain `<a>`;
@@ -322,6 +237,7 @@ function ShownPill({
   tone = "neutral",
   size,
   dot = false,
+  icon,
   round = false,
   name,
   href,
@@ -338,7 +254,7 @@ function ShownPill({
     tone,
     size,
     round,
-    dot,
+    mark: leadingMark(icon, dot),
     labelled: name !== undefined,
     removable: onRemove !== undefined,
   };

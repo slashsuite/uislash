@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server"; // markup read as data, below
 import { describe, expect, it, vi } from "vitest";
+import { Icon } from "./Icon.js";
 import { Pill } from "./Pill.js";
 import { follows, render, screen, user, within } from "./render.harness.js";
 
@@ -27,6 +29,59 @@ describe("Pill label", () => {
     expect(link.getAttribute("href")).toBe("/sleep");
     expect(within(link).getByText("Sleep")).not.toBeNull();
     expect(within(link).getByText("7 h")).not.toBeNull();
+  });
+});
+
+const markup = (node: ReactElement) => renderToStaticMarkup(node); // markup read as data
+
+describe("Pill icon", () => {
+  it("leaves the name of a link, a button and a removable pill as its text", () => {
+    render(
+      <>
+        <Pill icon="branch" href="/main">
+          main
+        </Pill>
+        <Pill icon="check" name="Build" onClick={() => undefined}>
+          Passed
+        </Pill>
+        <Pill icon="page" onClick={() => undefined} onRemove={() => undefined}>
+          invoice.pdf
+        </Pill>
+      </>,
+    );
+    expect(screen.getByRole("link", { name: "main" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: /^Build\s*:\s*Passed$/ })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "invoice.pdf" })).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Remove invoice.pdf" })).not.toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("draws the small icon, hidden from a screen reader, before the text", () => {
+    const icon = markup(<Icon name="branch" size="sm" />);
+    expect(icon).toContain('aria-hidden="true"');
+    expect(markup(<Pill icon="branch">main</Pill>)).toContain(`${icon}main`);
+    const named = markup(
+      <Pill icon="branch" name="Branch">
+        main
+      </Pill>,
+    );
+    expect(named).toContain(`${icon}Branch`);
+  });
+
+  it("is drawn in place of the dot, and leaves the dot when undefined", () => {
+    const both = markup(
+      <Pill icon="branch" dot>
+        main
+      </Pill>,
+    );
+    expect(both).toBe(markup(<Pill icon="branch">main</Pill>));
+    const unset = markup(
+      <Pill icon={undefined} dot>
+        main
+      </Pill>,
+    );
+    expect(unset).toBe(markup(<Pill dot>main</Pill>));
+    expect(unset).not.toBe(markup(<Pill>main</Pill>));
   });
 });
 
