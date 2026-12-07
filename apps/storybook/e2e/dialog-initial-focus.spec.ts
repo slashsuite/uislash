@@ -89,3 +89,18 @@ test("a dialog with a form opens on its first field", async ({ page }) => {
     await expect(modal.getByRole("textbox", { name: "Key" })).toBeFocused();
   });
 });
+
+test("initialFocus opens the dialog on Email, its second field; Esc gives the focus back to its opener", async ({
+  page,
+}) => {
+  const modal = page.getByRole("dialog");
+  await test.step("open the story: Email has the focus", async () => {
+    await page.goto(storyUrl("feedback-dialog--initial-focus"));
+    await expect(modal.getByRole("textbox", { name: "Email" })).toBeFocused();
+  });
+  await test.step("press Esc: the dialog closes and Open has the focus", async () => {
+    await page.keyboard.press("Escape");
+    await expect(modal).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open" })).toBeFocused();
+  });
+});

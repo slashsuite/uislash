@@ -1,6 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type MouseEvent, type ReactNode } from "react";
-import { Button, Dialog, Kbd, KeyValue, KeyValueList, Stack, Text } from "@slashsuite/ui-react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  Button,
+  Dialog,
+  Field,
+  Input,
+  Kbd,
+  KeyValue,
+  KeyValueList,
+  Stack,
+  Text,
+} from "@slashsuite/ui-react";
 import { sampleScenes } from "../../../packages/ui-react/docs/examples/sampleScene.js";
 import * as examples from "../../../packages/ui-react/docs/examples/Dialog.examples.js";
 import { openDialog } from "./openByTrigger";
@@ -150,4 +160,26 @@ export const Full: S = {
       )}
     </Opened>
   ),
+};
+
+function OpensOnEmail({ onClose }: { onClose: () => void }) {
+  const email = useRef<HTMLInputElement>(null);
+  return (
+    <Dialog title="Invite" initialFocus={email} onClose={onClose}>
+      <Stack>
+        <Field label="Name" htmlFor="dialog-invite-name">
+          <Input id="dialog-invite-name" defaultValue="Ada Lovelace" />
+        </Field>
+        <Field label="Email" htmlFor="dialog-invite-email">
+          <Input id="dialog-invite-email" ref={email} />
+        </Field>
+      </Stack>
+    </Dialog>
+  );
+}
+
+/** `initialFocus` opens it on the field the ref is on, here Email, not the first one. */
+export const InitialFocus: S = {
+  play: openDialog,
+  render: () => <Opened>{(close) => <OpensOnEmail onClose={close} />}</Opened>,
 };

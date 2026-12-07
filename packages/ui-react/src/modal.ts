@@ -161,7 +161,7 @@ export function useModalOpen(): boolean {
 
 /**
  * Opens the `<dialog>` with `showModal()` on mount and closes it on unmount, and keeps Tab inside it
- * while it is open (`wrapTab`). Closing on unmount
+ * while it is open (`wrapTab`). `initialFocus` takes the focus as it opens. Closing on unmount
  * (not just on Esc or the backdrop) hands focus back to the opener and drops the inert page behind
  * when the parent unmounts the dialog, and keeps StrictMode's second mount from reopening an open one.
  *
@@ -172,8 +172,11 @@ export function useModalOpen(): boolean {
 export function useModal(
   dialog: RefObject<HTMLDialogElement | null>,
   onClose: () => void,
+  initialFocus?: RefObject<HTMLElement | null>,
 ): () => void {
   const mounted = useRef(false);
+  // Read once, on open: a different ref on a later render must not close and reopen the dialog.
+  const first = useRef(initialFocus);
 
   useLayoutEffect(() => {
     const el = dialog.current;
@@ -185,6 +188,9 @@ export function useModal(
     el?.addEventListener("focusin", note);
     el?.addEventListener("change", note);
     el?.showModal();
+    // After the open, so the browser has already noted the opener to give the focus back to. An
+    // empty ref or a disabled target takes no focus, which leaves it where `showModal()` put it.
+    first.current?.current?.focus();
     if (el && trap) el.addEventListener("keydown", trap);
     opened(1);
     return () => {

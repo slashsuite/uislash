@@ -141,7 +141,7 @@ breakpoint where the guide asks for a container query.
 | `ui-components/copy-button` | CopyButton: a 24x24px minimum target | missed | CopyButton.tsx:11 is px-1.5 py-0.5 text-xs (about 20px tall) with no minimum size. | HC-589 |
 | `ui-components/dialog` | Native `<dialog>` opened with `showModal()`, no `role`/`aria-modal` | met | `Dialog.tsx:174`, `modal.ts:29`; Dialog.test "opens as a modal on mount" |  |
 | `ui-components/dialog` | Name the dialog by its visible title | met | `Dialog.tsx:177` `aria-labelledby={titleId}`; Drawer `Drawer.tsx:62` |  |
-| `ui-components/dialog` | Focus the first useful control on open | met | `FieldDialog.tsx:97` `autoFocus` |  |
+| `ui-components/dialog` | Focus the first useful control on open | met | `FieldDialog.tsx` `initialFocus` |  |
 | `ui-components/dialog` | Style `::backdrop` | met | `Dialog.tsx:25` `backdrop:bg-slate-900/35`, also on Drawer `Drawer.tsx:11` |  |
 | `ui-components/dialog` | Dialog: a built-in visible close button, and SiteSearch gets one | missed | Dialog has no close control of its own; closing depends on the optional footer (Dialog.tsx:90). SiteSearch.tsx:254 opens a Dialog with no footer, so Esc or the backdrop is the only way out. Also ui-behaviors/light-dismiss-a-dialog. | HC-578 |
 | `ui-components/hovercard` | Hover card with `interestfor` / `popover="hint"` | n/a | The library has no hover card, and `interestfor` is newer than the floor |  |

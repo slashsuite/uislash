@@ -133,6 +133,12 @@ export type DrawerProps = {
    * @default md
    */
   width?: Size | undefined;
+  /**
+   * The element that takes the focus when the drawer opens: a `ref` you also put on that field or
+   * button. Use it in place of `autoFocus`, which runs before the drawer is open. Left out, or when
+   * the element is missing or disabled, the first field or footer button takes it.
+   */
+  initialFocus?: RefObject<HTMLElement | null> | undefined;
   /** Called when the drawer closes: Esc, a click on the scrim, the close button or a swipe to the right on touch. */
   onClose: () => void;
   /** The accessible name of the close button. */
@@ -157,6 +163,7 @@ export function Drawer({
   onSubmit,
   error,
   width = "md",
+  initialFocus,
   onClose,
   closeLabel = "Close",
   ...rest
@@ -165,7 +172,7 @@ export function Drawer({
   const close = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  const closed = useModal(dialog, onClose);
+  const closed = useModal(dialog, onClose, initialFocus);
   // The close button is first in the DOM, so `showModal()` focuses it, which shows its ring and
   // tooltip at once. After `useModal`'s own layout effect, the open moves on to the first field or
   // footer button, or to the drawer itself when it has none; Tab still reaches Close.

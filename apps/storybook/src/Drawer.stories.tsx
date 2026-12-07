@@ -1,6 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState, type MouseEvent, type ReactNode } from "react";
-import { Button, Drawer, Field, Input, KeyValue, KeyValueList, Text } from "@slashsuite/ui-react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  Button,
+  Drawer,
+  Field,
+  Input,
+  KeyValue,
+  KeyValueList,
+  Text,
+  Stack,
+} from "@slashsuite/ui-react";
 import * as examples from "../../../packages/ui-react/docs/examples/Drawer.examples.js";
 
 const meta: Meta = { title: "Feedback/Drawer" };
@@ -147,4 +156,25 @@ export const DoFooter: S = {
 
 export const DontFooter: S = {
   render: examples.DontFooter,
+};
+
+function OpensOnEmail({ onClose }: { onClose: () => void }) {
+  const email = useRef<HTMLInputElement>(null);
+  return (
+    <Drawer title="Invite" initialFocus={email} onClose={onClose}>
+      <Stack>
+        <Field label="Name" htmlFor="drawer-invite-name">
+          <Input id="drawer-invite-name" defaultValue="Ada Lovelace" />
+        </Field>
+        <Field label="Email" htmlFor="drawer-invite-email">
+          <Input id="drawer-invite-email" ref={email} />
+        </Field>
+      </Stack>
+    </Drawer>
+  );
+}
+
+/** `initialFocus` opens it on the field the ref is on, here Email, not the first one. */
+export const InitialFocus: S = {
+  render: () => <Opened>{(close) => <OpensOnEmail onClose={close} />}</Opened>,
 };

@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactElement, useState } from "react";
+import { type FormEvent, type ReactElement, useRef, useState } from "react";
 import { Button } from "./Button.js";
 import { Dialog } from "./Dialog.js";
 import { Field } from "./Field.js";
@@ -81,6 +81,7 @@ export function FieldDialog({
   onClose,
   ...rest
 }: FieldDialogProps): ReactElement {
+  const input = useRef<HTMLInputElement>(null);
   const { value, setValue, busy, error, send } = useFieldSubmit(onSubmit, emptyReason);
 
   return (
@@ -90,6 +91,7 @@ export function FieldDialog({
       description={description}
       onClose={onClose}
       onSubmit={send}
+      initialFocus={input}
       footer={
         <>
           <Button
@@ -106,7 +108,7 @@ export function FieldDialog({
     >
       <Field label={label} hint={hint} error={error ?? undefined} required>
         <Input
-          autoFocus
+          ref={input}
           placeholder={placeholder}
           value={value}
           onChange={(e) => setValue(e.target.value)}

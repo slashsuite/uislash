@@ -75,3 +75,20 @@ test("a drawer opened on itself closes on Esc and gives the focus back to its op
     await expect(page.getByRole("button", { name: "Open" })).toBeFocused();
   });
 });
+
+test("initialFocus opens the drawer on Email, its second field; Esc gives the focus back to its opener", async ({
+  page,
+}) => {
+  const drawer = await openStory(page, "initial-focus");
+  await test.step("close it, then open it again from Open: Email has the focus", async () => {
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await page.getByRole("button", { name: "Open" }).click();
+    await expect(drawer.getByRole("textbox", { name: "Email" })).toBeFocused();
+  });
+  await test.step("press Esc: the drawer closes and Open has the focus", async () => {
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open" })).toBeFocused();
+  });
+});
