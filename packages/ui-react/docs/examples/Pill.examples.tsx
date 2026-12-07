@@ -1,4 +1,4 @@
-import { Cluster, Pill, TextLink } from "@slashsuite/ui-react";
+import { Cluster, Icon, Pill, TextLink } from "@slashsuite/ui-react";
 
 /** The tone carries the meaning: `positive` for done, `warn` for waiting, `danger` for failed, and no tone for a draft. */
 export const DoStatus = () => (
@@ -45,4 +45,26 @@ export const DontLink = () => (
       3 flaky
     </Pill>
   </TextLink>
+);
+
+/** `icon` leads the text with one of the library's icons, in the Pill's own colour and spaced for it. */
+export const DoIcon = () => (
+  <Cluster>
+    <Pill icon="branch">main</Pill>
+    <Pill icon="check" tone="positive">
+      Passed
+    </Pill>
+  </Cluster>
+);
+
+/** An `Icon` in the children sits on the text's baseline, with no set gap. Name it in `icon`. */
+export const DontIcon = () => (
+  <Cluster>
+    <Pill>
+      <Icon name="branch" size="sm" /> main
+    </Pill>
+    <Pill tone="positive">
+      <Icon name="check" size="sm" /> Passed
+    </Pill>
+  </Cluster>
 );

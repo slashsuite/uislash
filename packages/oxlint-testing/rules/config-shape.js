@@ -28,7 +28,7 @@ const isHouseKey = (key) => key !== undefined && Object.hasOwn(HOUSE, key);
  * The property `key` an object expression writes.
  * @param {ESTree.Node | null | undefined} object
  * @param {string} key
- * @returns {ESTree.ObjectProperty | undefined}
+ * @returns {ESTree.ObjectProperty | ESTree.ObjectMethodProperty | undefined}
  */
 function propertyOf(object, key) {
   if (object?.type !== "ObjectExpression") return undefined;

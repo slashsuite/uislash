@@ -27,7 +27,7 @@ Status: `0.x`. License: MIT.
 ## Install
 
 ```sh
-bun add -d -E @slashsuite/oxlint-testing oxlint@1.95.0 eslint-plugin-playwright@2.12.2 eslint-plugin-testing-library@7.16.3
+bun add -d -E @slashsuite/oxlint-testing oxlint@1.96.0 eslint-plugin-playwright@2.12.2 eslint-plugin-testing-library@7.16.3
 ```
 
 The three peers are exact versions. oxlint's `jsPlugins`, which loads the ESLint plugins and this

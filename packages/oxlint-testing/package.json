@@ -46,14 +46,14 @@
     "pack-check": "npm pack --dry-run --json --ignore-scripts | bun scripts/pack-files.ts && bun scripts/consumer.ts"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.95.0",
+    "@oxlint/plugins": "1.96.0",
     "@types/bun": "1.4.5",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-testing-library": "7.16.3",
-    "oxlint": "1.95.0"
+    "oxlint": "1.96.0"
   },
   "nx": {
     "name": "oxlint-testing"

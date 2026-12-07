@@ -15,7 +15,7 @@ Status: `0.x`. License: MIT.
 ## Install
 
 ```sh
-bun add -d -E @slashsuite/oxlint-ui oxlint@1.95.0
+bun add -d -E @slashsuite/oxlint-ui oxlint@1.96.0
 ```
 
 The oxlint peer is an exact version: oxlint's `jsPlugins`, which loads this package's plugin, is

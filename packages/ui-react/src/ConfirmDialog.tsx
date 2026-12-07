@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useId, useRef, useState } from "react";
 import { Button } from "./Button.js";
 import { DialogFrame } from "./Dialog.js";
 import type { Passthrough } from "./props.js";
@@ -81,6 +81,7 @@ export function ConfirmDialog({
   ...rest
 }: ConfirmDialogProps): ReactElement {
   const descriptionId = useId();
+  const cancelButton = useRef<HTMLButtonElement>(null);
   const { busy, error, run } = useConfirm(onConfirm);
   return (
     <DialogFrame
@@ -91,12 +92,13 @@ export function ConfirmDialog({
       title={title}
       description={<span id={descriptionId}>{description}</span>}
       width="sm"
+      initialFocus={cancelButton}
       error={error}
       onClose={onClose}
       closeLabel={closeLabel}
       footer={
         <>
-          <Button variant="ghost" autoFocus onClick={closeFrom}>
+          <Button ref={cancelButton} variant="ghost" onClick={closeFrom}>
             {cancel}
           </Button>
           <Button tone={tone} busy={busy && (busyLabel || true)} onClick={run}>

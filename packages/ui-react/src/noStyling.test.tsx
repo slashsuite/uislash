@@ -52,9 +52,9 @@ describe("components take no className or style", () => {
   it("Prose accepts neither, and only the Passthrough props", () => {
     expectTypeOf<Styling<Parameters<typeof Prose>[0]>>().toEqualTypeOf<never>();
     // @ts-expect-error no className on Prose
-    void (() => <ui.Prose className="x" />);
+    expectTypeOf(() => <ui.Prose className="x" />).toBeFunction();
     // @ts-expect-error no style on Prose
-    void (() => <ui.Prose style={{ color: "red" }} />);
+    expectTypeOf(() => <ui.Prose style={{ color: "red" }} />).toBeFunction();
   });
 
   it("every component is callable (a function, or a forwardRef component), so the check above covers it", () => {

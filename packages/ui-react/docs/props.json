@@ -2851,6 +2851,13 @@
         "native": false
       },
       {
+        "name": "initialFocus",
+        "type": "RefObject<HTMLElement | null>",
+        "required": false,
+        "description": "The element that takes the focus when the dialog opens: a `ref` you also put on that field or\nbutton. Use it in place of `autoFocus`, which runs before the dialog is open. Left out, or when\nthe element is missing or disabled, the first field or footer button takes it.",
+        "native": false
+      },
+      {
         "name": "onClose",
         "type": "() => void",
         "required": true,
@@ -3147,6 +3154,13 @@
         "type": "string",
         "required": false,
         "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "initialFocus",
+        "type": "RefObject<HTMLElement | null>",
+        "required": false,
+        "description": "The element that takes the focus when the drawer opens: a `ref` you also put on that field or\nbutton. Use it in place of `autoFocus`, which runs before the drawer is open. Left out, or when\nthe element is missing or disabled, the first field or footer button takes it.",
         "native": false
       },
       {
@@ -5883,7 +5897,7 @@
   },
   "Pill": {
     "name": "Pill",
-    "description": "A small tinted label whose `tone` says what it means; `dot` adds a leading dot in the pill's own\ntext colour, `round` swaps the rounded-md corners for a full pill shape, and `size` is the\nstep (with none, it takes its container's); its text is 14px at every step. `name` makes it two-tone, `name: value`: the name\nkeeps the tone's tint and the children, the value, sit on the surface beside it. `href` makes it\na link (the app's router link through `LinkProvider` for an in-app path, else a plain `<a>`;\n`external` opens a new tab) and `onClick` makes it\na button, each with a hover dim and the focus ring. `onRemove` adds an x button after the text\n(named by `removeLabel`, by default `Remove` and the pill's text), a separate button beside a link or button pill rather than nested in\nit. `title` is its tooltip and description; a plain pill with one takes a tab stop. While\n`loading` with no text yet it is a bone of its size. Its text never wraps: a pill is one unit,\nso keep it to a word or two.",
+    "description": "A small tinted label whose `tone` says what it means; `dot` adds a leading dot in the pill's own\ntext colour and `icon` a leading icon in its place, `round` swaps the rounded-md corners for a full pill shape, and `size` is the\nstep (with none, it takes its container's); its text is 14px at every step. `name` makes it two-tone, `name: value`: the name\nkeeps the tone's tint and the children, the value, sit on the surface beside it. `href` makes it\na link (the app's router link through `LinkProvider` for an in-app path, else a plain `<a>`;\n`external` opens a new tab) and `onClick` makes it\na button, each with a hover dim and the focus ring. `onRemove` adds an x button after the text\n(named by `removeLabel`, by default `Remove` and the pill's text), a separate button beside a link or button pill rather than nested in\nit. `title` is its tooltip and description; a plain pill with one takes a tab stop. While\n`loading` with no text yet it is a bone of its size. Its text never wraps: a pill is one unit,\nso keep it to a word or two.",
     "props": [
       {
         "name": "children",
@@ -5911,6 +5925,13 @@
         "type": "string",
         "required": false,
         "description": "Makes the pill a link to this URL; an in-app path goes through the app's `LinkProvider`.",
+        "native": false
+      },
+      {
+        "name": "icon",
+        "type": "\"page\" | \"grid\" | \"search\" | \"alert\" | \"table\" | \"type\" | \"diff\" | \"baseline\" | \"review\" | \"ci\" | \"self-host\" | \"privacy\" | \"capture\" | \"branch\" | \"theme\" | \"speed\" | \"chevron-right\" | \"chevron-left\" | \"chevron-down\" | \"close\" | \"external-link\" | \"settings\" | \"bell\" | \"check\" | \"plus\" | \"minus\" | \"more\" | \"window\" | \"card\" | \"pointer\" | \"field\" | \"compass\" | \"briefcase\" | \"cart\" | \"pause\" | \"play\" | \"keyboard\" | \"refresh\"",
+        "required": false,
+        "description": "A leading icon in the pill's own text colour, by name, where the `dot` goes: for a kind the\nicon makes quicker to spot. It is hidden from a screen reader, so the text still says it all.\nWith both set, the icon is drawn and the dot is not.",
         "native": false
       },
       {

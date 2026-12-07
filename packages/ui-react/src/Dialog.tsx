@@ -125,6 +125,12 @@ export type DialogProps = {
    */
   width?: Size | "full";
   /**
+   * The element that takes the focus when the dialog opens: a `ref` you also put on that field or
+   * button. Use it in place of `autoFocus`, which runs before the dialog is open. Left out, or when
+   * the element is missing or disabled, the first field or footer button takes it.
+   */
+  initialFocus?: RefObject<HTMLElement | null> | undefined;
+  /**
    * Called when the dialog closes: its close button, Esc, a click on the backdrop, or a
    * `<form method="dialog">` submit.
    */
@@ -184,6 +190,7 @@ export function DialogFrame({
   onSubmit,
   error,
   width = "md",
+  initialFocus,
   onClose,
   closeLabel = "Close",
   role,
@@ -193,7 +200,7 @@ export function DialogFrame({
   const closeSlot = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  const closed = useModal(dialog, onClose);
+  const closed = useModal(dialog, onClose, initialFocus);
   const backdrop = useBackdropClose(dialog);
   const full = width === "full";
 
