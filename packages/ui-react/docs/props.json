@@ -2854,7 +2854,7 @@
         "name": "initialFocus",
         "type": "RefObject<HTMLElement | null>",
         "required": false,
-        "description": "The element that takes the focus when the dialog opens: a `ref` you also put on that field or\nbutton. Use it in place of `autoFocus`, which runs before the dialog is open. Left out, or when\nthe element is missing or disabled, the first field or footer button takes it.",
+        "description": "The element that takes the focus when the dialog opens: a `ref` you also put on that field or\nbutton. Use it in place of `autoFocus`, which runs before the dialog is open. Left out, or when\nthe element is missing or disabled, the first thing that can take focus other than Close takes\nit, a link in the description included, or the dialog itself when there is nothing.",
         "native": false
       },
       {
@@ -3160,7 +3160,7 @@
         "name": "initialFocus",
         "type": "RefObject<HTMLElement | null>",
         "required": false,
-        "description": "The element that takes the focus when the drawer opens: a `ref` you also put on that field or\nbutton. Use it in place of `autoFocus`, which runs before the drawer is open. Left out, or when\nthe element is missing or disabled, the first field or footer button takes it.",
+        "description": "The element that takes the focus when the drawer opens: a `ref` you also put on that field or\nbutton. Use it in place of `autoFocus`, which runs before the drawer is open. Left out, or when\nthe element is missing or disabled, the first thing that can take focus other than Close takes\nit, a link in the description included, or the drawer itself when there is nothing.",
         "native": false
       },
       {
@@ -8748,6 +8748,14 @@
         "required": false,
         "default": "false",
         "description": "Always underlined, for a link set inside running text, where colour alone does not mark it (WCAG 1.4.1).",
+        "native": false
+      },
+      {
+        "name": "wrap",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Let the link break across lines. `false` keeps it on one line, so an email address never breaks\nat its hyphen. For short text only: a long link on one line overflows a phone.",
         "native": false
       }
     ]

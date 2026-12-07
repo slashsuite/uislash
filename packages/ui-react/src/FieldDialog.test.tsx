@@ -48,6 +48,11 @@ describe("FieldDialog", () => {
     expect(screen.queryByText("Type a name first.")).toBeNull();
   });
 
+  it("opens with the focus on the field", () => {
+    open(() => Promise.resolve());
+    expect(document.activeElement).toBe(field());
+  });
+
   it("reports the empty field on submit, focuses it and sends nothing", async () => {
     const onSubmit = vi.fn<(value: string) => Promise<unknown>>(() => Promise.resolve());
     open(onSubmit);

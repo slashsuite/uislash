@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactElement } from "react";
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 import { cx, focusRing } from "./cx.js";
 import { type IconName, iconGlyph } from "./icons.js";
 import { renderLink } from "./link.js";
@@ -45,6 +45,19 @@ function colourClass(tone: TextLinkTone | undefined): string {
 // The trailing icon: one size, a touch under the text's, sitting on the baseline.
 const ICON = "ms-1 inline-block size-[0.875em] align-[-0.125em] [&>svg]:size-full";
 
+// The link's words, with the trailing icon when there is one.
+const withIcon = (children: ReactNode, icon: IconName | undefined): ReactNode =>
+  icon === undefined ? (
+    children
+  ) : (
+    <>
+      {children}
+      <span aria-hidden="true" className={ICON}>
+        {iconGlyph(icon)}
+      </span>
+    </>
+  );
+
 /** A TextLink's pinned type size, on the `Size` scale; left out, it takes the size of the text around it. */
 export type TextLinkSize = Size;
 
@@ -83,6 +96,12 @@ type TextLinkProps = {
   stretch?: boolean | undefined;
   /** Always underlined, for a link set inside running text, where colour alone does not mark it (WCAG 1.4.1). */
   underline?: boolean | undefined;
+  /**
+   * Let the link break across lines. `false` keeps it on one line, so an email address never breaks
+   * at its hyphen. For short text only: a long link on one line overflows a phone.
+   * @default true
+   */
+  wrap?: boolean | undefined;
   /** Where the link goes; an in-app path goes through the app's `LinkProvider`. */
   href: string;
 } & Unstyled<Omit<ComponentPropsWithoutRef<"a">, "href">>;
@@ -101,6 +120,7 @@ export function TextLink({
   external = false,
   stretch = false,
   underline = false,
+  wrap,
   href,
   icon,
   children,
@@ -116,17 +136,8 @@ export function TextLink({
       mono && "font-mono",
       stretch && linkStretchClass,
       underline && "underline",
+      wrap === false && "whitespace-nowrap",
     ),
-    children:
-      icon === undefined ? (
-        children
-      ) : (
-        <>
-          {children}
-          <span aria-hidden="true" className={ICON}>
-            {iconGlyph(icon)}
-          </span>
-        </>
-      ),
+    children: withIcon(children, icon),
   });
 }

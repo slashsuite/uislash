@@ -27,6 +27,20 @@ export const Underlined: S = {
   ),
 };
 
+/** `wrap={false}` keeps a short link on one line: the address moves down whole, not broken at its hyphen. */
+export const NoWrap: S = {
+  name: "wrap false",
+  render: () => (
+    <p className="w-64 text-base text-slate-700">
+      Questions? Email{" "}
+      <TextLink href="mailto:hello@corner-shop.example" wrap={false}>
+        hello@corner-shop.example
+      </TextLink>
+      .
+    </p>
+  ),
+};
+
 export const External: S = {
   render: () => (
     <TextLink href="https://example.com" external>

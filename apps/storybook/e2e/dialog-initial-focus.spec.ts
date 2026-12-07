@@ -90,6 +90,11 @@ test("a dialog with a form opens on its first field", async ({ page }) => {
   });
 });
 
+test("a FieldDialog opens on its field", async ({ page }) => {
+  await page.goto(storyUrl("feedback-fielddialog--default"));
+  await expect(page.getByRole("dialog").getByRole("textbox", { name: "Name" })).toBeFocused();
+});
+
 test("initialFocus opens the dialog on Email, its second field; Esc gives the focus back to its opener", async ({
   page,
 }) => {
