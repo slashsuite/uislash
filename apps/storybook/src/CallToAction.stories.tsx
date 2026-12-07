@@ -28,6 +28,19 @@ export const Default: S = {
   ),
 };
 
+/** `size="md"` sets the title one step down, for a page whose own headings are small. */
+export const Medium: S = {
+  render: () => (
+    <CallToAction
+      size="md"
+      overline="Ready when you are"
+      title="Start your first review today"
+      description="Free for open source, and a minute to set up."
+      actions={<Button href="#start">Get started</Button>}
+    />
+  ),
+};
+
 export const DoClose: S = {
   render: examples.DoClose,
 };

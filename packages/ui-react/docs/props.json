@@ -862,6 +862,14 @@
         "native": false
       },
       {
+        "name": "size",
+        "type": "\"md\" | \"lg\"",
+        "required": false,
+        "default": "lg",
+        "description": "The title's size: `lg` text-3xl (text-4xl from `sm`), `md` one step down, text-2xl (text-3xl\nfrom `sm`), for a page whose own headings are small. The heading level stays the same.",
+        "native": false
+      },
+      {
         "name": "title",
         "type": "ReactNode",
         "required": true,
@@ -1156,7 +1164,7 @@
   },
   "CardGrid": {
     "name": "CardGrid",
-    "description": "A responsive grid of tiles of one width: one column on a phone, two from `sm`, `columns` from `lg`.\nA main area beside a narrower one is not a grid of tiles: it is `SideColumn` (`asideWidth=\"third\"`\nfor two thirds and one). `columns=\"auto\"` instead fits as many per row as the width allows, each at least `minWidth` wide:\n`md` (17rem, the default) or `sm` (12rem). `align=\"start\"` keeps each card its own height\ninstead of stretching it to the tallest in its row; `align=\"regions\"` lines up each card's header,\nbody and footer across the row (CSS subgrid). `minColumns={2}` keeps two tiles to a row on a\nphone. Every cell has `min-w-0`, so a truncating name inside a card cuts instead of widening its\ncolumn. A `CardGridRow` spans every column. `as=\"ul\"` makes it a list of cards for a\nscreen reader: the grid is a `<ul>` and each child is wrapped in an `<li>`, still stretched.\nWith no children it draws `empty` (an `EmptyState`) in place of the grid. While `loading` with\nnone it draws one card of bones per column (three for `auto`), never `empty`.",
+    "description": "A responsive grid of tiles, each one column wide: one column on a phone, two from `sm`, `columns` from `lg`.\nA main area beside a narrower one is not a grid of tiles: it is `SideColumn` (`asideWidth=\"third\"`\nfor two thirds and one). `columns=\"auto\"` instead fits as many per row as the width allows, each at least `minWidth` wide:\n`md` (17rem, the default) or `sm` (12rem). `align=\"start\"` keeps each card its own height\ninstead of stretching it to the tallest in its row; `align=\"regions\"` lines up each card's header,\nbody and footer across the row (CSS subgrid). `minColumns={2}` keeps two tiles to a row on a\nphone. Every cell has `min-w-0`, so a truncating name inside a card cuts instead of widening its\ncolumn. A `CardGridRow` spans every column and a `CardGridSpan` two. `as=\"ul\"` makes it a list of cards for a\nscreen reader: the grid is a `<ul>` and each child is wrapped in an `<li>`, still stretched.\nWith no children it draws `empty` (an `EmptyState`) in place of the grid. While `loading` with\nnone it draws one card of bones per column (three for `auto`), never `empty`.",
     "props": [
       {
         "name": "align",
@@ -1233,6 +1241,33 @@
     "name": "CardGridRow",
     "description": "One item that spans every column of a `CardGrid`: a heading over a group of cards, or one wide\ncard in the run (an announcement among products). In `as=\"ul\"` its `<li>` spans the row. It takes\nno `align=\"regions\"` rows: what it holds keeps its own layout.",
     "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      }
+    ]
+  },
+  "CardGridSpan": {
+    "name": "CardGridSpan",
+    "description": "One card two columns wide in a `CardGrid`, from `sm` or `lg`: the featured tile of a run. Below\nthat it is one cell. For a grid with a fixed column count, never `columns=\"auto\"`, which may have\none column to span. In `as=\"ul\"` its `<li>` spans the columns. In `align=\"regions\"` its card is as\ntall as its neighbours and keeps its own layout.",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "One `Card`, which fills the cell's height.",
+        "native": false
+      },
+      {
+        "name": "from",
+        "type": "\"sm\" | \"lg\"",
+        "required": true,
+        "description": "The width it spans two columns from; below it, it is one cell like the rest.",
+        "native": false
+      },
       {
         "name": "id",
         "type": "string",

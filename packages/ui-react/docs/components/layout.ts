@@ -226,10 +226,10 @@ export const layout: ComponentSection = {
       usage: {
         do: [
           'Use `columns` 2, 3 or 4 when you know how many: one column on a phone, two from `sm` and `columns` from `lg`. Use `columns="auto"` when the count varies: as many per row as fit, none narrower than `minWidth` (`md`, the default, or `sm`).',
-          'Every tile in a `CardGrid` is one width. A main card beside a narrower one is a `SideColumn` (`asideWidth="third"` for two thirds and one third), not a grid.',
+          'Every tile in a `CardGrid` is one column wide, unless a `CardGridSpan` makes it two. A main card beside a narrower one is a `SideColumn` (`asideWidth="third"` for two thirds and one third), not a grid.',
           'By default every card stretches to the tallest in its row; `align="start"` keeps each its own height, and `align="regions"` lines up each card\'s title, body and footer across the row, so a long title does not push its body below its neighbours\' (one `Card` per cell).',
           "`minColumns={2}` keeps two tiles to a row on a phone, for small tiles such as `StatTile`s.",
-          '`CardGridRow` holds one child across the whole row, such as a wide card above the tiles; in an `as="ul"` grid it is its own list item.',
+          '`CardGridRow` holds one child across the whole row, such as a wide card above the tiles; in an `as="ul"` grid it is its own list item. `CardGridSpan` makes one card two columns wide from `sm` or `lg` (`from`), the featured tile of a run, in a grid with a fixed `columns`, not `columns="auto"`.',
           "`CardGrid` goes inside a page layout and sets no page width of its own. A single column of blocks is a `Stack`, not a one-column `CardGrid`.",
           '`as="ul"` makes the grid a list and wraps each child in a list item, for a set of like tiles a screen reader should count. The look is the same.',
           "`empty` is an `EmptyState`, drawn in place of the grid when it has no children.",
@@ -239,7 +239,7 @@ export const layout: ComponentSection = {
         'The grid is a plain `div` with no role: the cards keep their own order and semantics. With `as="ul"` it is a list, and each child is a list item.',
         "The order is the DOM order, so the tab order follows the reading order.",
       ],
-      api: ["CardGrid", "CardGridRow"],
+      api: ["CardGrid", "CardGridRow", "CardGridSpan"],
     },
     {
       slug: "show",

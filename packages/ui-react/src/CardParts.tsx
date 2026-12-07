@@ -40,7 +40,6 @@ export function CardHeading({
   level,
   count,
   status,
-  bar,
   spaced,
   size,
 }: {
@@ -50,11 +49,9 @@ export function CardHeading({
   level: HeadingLevel;
   count: number | undefined;
   status: ReactNode;
-  bar: boolean;
   spaced: boolean;
   size: Size;
 }) {
-  const ink = bar ? "text-slate-500" : "text-slate-400";
   return (
     <div
       className={cx(
@@ -68,11 +65,11 @@ export function CardHeading({
           {title}
         </NameTitle>
       ) : (
-        <CardOverline id={id} level={level} faint={!bar}>
+        <CardOverline id={id} level={level}>
           {title}
         </CardOverline>
       )}
-      {count !== undefined && <span className={cx("text-sm font-medium", ink)}>{count}</span>}
+      {count !== undefined && <span className="text-sm font-medium text-slate-500">{count}</span>}
       {status}
     </div>
   );

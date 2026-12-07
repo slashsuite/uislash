@@ -1,5 +1,5 @@
 export { Card, type CardHue } from "./Card.js";
-export { CardGridRow } from "./CardGrid.js";
+export { CardGridRow, CardGridSpan } from "./CardGrid.js";
 export { Pill, type PillTone } from "./Pill.js";
 export { Badge } from "./Badge.js";
 export { StatTile, type StatTileTone } from "./StatTile.js";

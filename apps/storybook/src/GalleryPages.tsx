@@ -5,6 +5,7 @@ import {
   Card,
   CardGrid,
   CardGridRow,
+  CardGridSpan,
   CenteredLayout,
   DocsLayout,
   ErrorPage,
@@ -190,6 +191,24 @@ function GridRegions() {
   );
 }
 
+/** A `CardGridSpan` beside a card, in a shell box. */
+function GridSpan() {
+  return (
+    <PageBox label="CardGrid with a span">
+      <CardGrid columns={3}>
+        <CardGridSpan from="sm">
+          <Card title="Enterprise" footer={<Text>Footer</Text>}>
+            <Text>CardGridSpan: two columns wide.</Text>
+          </Card>
+        </CardGridSpan>
+        <Card title="Schools" footer={<Text>Footer</Text>}>
+          <Text>One line.</Text>
+        </Card>
+      </CardGrid>
+    </PageBox>
+  );
+}
+
 /** The CardGrid layouts and SidebarLayout, each in a shell box. */
 export function GalleryGridPages() {
   return (
@@ -197,6 +216,7 @@ export function GalleryGridPages() {
       <PageBox label="CardGrid">
         <StatTiles columns={4} />
       </PageBox>
+      <GridSpan />
       <PageBox label="CardGrid columns auto, align start">
         <CardGrid columns="auto" minWidth="sm" align="start">
           <Card title="Dashboard">

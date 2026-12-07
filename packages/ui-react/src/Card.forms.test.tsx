@@ -2,7 +2,7 @@
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Card } from "./Card.js";
-import { CardGrid, CardGridRow } from "./index.js";
+import { CardGrid, CardGridRow, CardGridSpan } from "./index.js";
 import { Pill } from "./Pill.js";
 import { render, screen, user, within } from "./render.harness.js";
 
@@ -132,4 +132,25 @@ describe("CardGrid", () => {
       false,
     ]);
   });
+
+  it.each(["stretch", "regions"] as const)(
+    "holds a CardGridSpan's card in one list item, in order, with align=%s",
+    (align) => {
+      render(
+        <CardGrid as="ul" align={align}>
+          <Card title="Pale">a</Card>
+          <CardGridSpan from="sm">
+            <Card title="Stout" footer="Order">
+              b
+            </Card>
+          </CardGridSpan>
+        </CardGrid>,
+      );
+      const items = within(screen.getByRole("list")).getAllByRole("listitem");
+      expect(items.map((item) => within(item).getByRole("article").textContent)).toEqual([
+        "Palea",
+        "StoutbOrder",
+      ]);
+    },
+  );
 });

@@ -213,9 +213,27 @@ describe("settle", () => {
     );
   });
 
-  it("fails naming the build when the server errored it", async () => {
-    await expect(run([build("errored", 0, "shot too large")])).rejects.toThrow(
+  it("fails naming the build when two reads in a row give the same error", async () => {
+    const error = build("errored", 0, "shot too large");
+    await expect(run([error, error, build("changes", 0)])).rejects.toThrow(
       /build 22daf058 errored.*shot too large/,
+    );
+  });
+
+  it.each([
+    ["a different error", build("errored", 0, "diff ceiling: measured 30 of 45 shots")],
+    ["processing", build("processing", 0)],
+  ])("reads on when an errored build next reads %s", async (_, next) => {
+    const first = build("errored", 0, "diff ceiling: measured 15 of 45 shots");
+    const { result, reads } = await run([first, next, build("changes", 0)]);
+    expect(result.status).toBe("changes");
+    expect(reads).toBe(3);
+  });
+
+  it("fails naming the build and its last error when the error keeps changing past the timeout", async () => {
+    const errors = [1, 2, 3, 4, 5, 6].map((n) => build("errored", 0, `measured ${n} of 45`));
+    await expect(run(errors, 9000)).rejects.toThrow(
+      /build 22daf058 was still errored after 9s: measured 4 of 45/,
     );
   });
 });

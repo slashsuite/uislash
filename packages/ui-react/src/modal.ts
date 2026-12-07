@@ -10,14 +10,16 @@ async function exitTransitions(dialog: HTMLDialogElement): Promise<void> {
 }
 
 /**
- * The tab stops inside `dialog`, in tab order: shown (jsdom has no `checkVisibility`), not inert and
+ * The tab stops inside `dialog`, in tab order: shown, so neither `display: none`
+ * nor `visibility: hidden` (jsdom has no `checkVisibility`), not inert and
  * not disabled by a `<fieldset disabled>` around them. Tab order here is DOM order: a positive
  * `tabindex` is not honoured.
  */
 function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
   return [...dialog.querySelectorAll<HTMLElement>(TABBABLE)].filter(
     (el) =>
-      (typeof el.checkVisibility !== "function" || el.checkVisibility()) &&
+      (typeof el.checkVisibility !== "function" ||
+        el.checkVisibility({ visibilityProperty: true })) &&
       !el.closest("[inert]") &&
       !inDisabledFieldset(el),
   );
@@ -45,17 +47,31 @@ const sameRadioGroup = (a: HTMLElement, b: HTMLElement) =>
   a.name === b.name &&
   a.form === b.form;
 
-/** The stop `el` is part of: every radio of its named group, or `el` alone. */
-const groupOf = (stops: HTMLElement[], el: HTMLElement) =>
-  stops.filter((stop) => stop === el || sameRadioGroup(stop, el));
+/**
+ * Whether Tab can land on `el` from outside its radio group, as in Chromium. A group's checked radio
+ * is its one stop; with none that can be reached, the radio focused last is (`visited`), even once it
+ * is hidden or disabled; with neither, every radio is. Anything but a radio always takes Tab.
+ */
+function takesTab(stops: HTMLElement[], visited: HTMLElement[], el: HTMLElement): boolean {
+  const only =
+    stops.find((s) => sameRadioGroup(s, el) && s instanceof HTMLInputElement && s.checked) ??
+    visited.find((radio) => radio.isConnected && sameRadioGroup(radio, el));
+  return only === undefined || only === el;
+}
 
 /**
- * Where Tab lands in a stop: a radio group's checked radio, else its first radio going forward and
- * its last going backward, as browsers do; any other stop is its one element.
+ * Keeps `visited`, the radio focused last in each group with nothing checked, from the dialog's
+ * `focusin` and `change` events. Checking a radio makes Chromium forget it, so a group cleared later
+ * starts afresh.
  */
-const landing = (group: HTMLElement[], backward: boolean) =>
-  group.find((el) => el instanceof HTMLInputElement && el.checked) ??
-  (backward ? group.at(-1) : group[0]);
+function noteRadio(visited: HTMLElement[]) {
+  return ({ target }: Event) => {
+    if (!(target instanceof HTMLInputElement) || target.type !== "radio") return;
+    const at = visited.findIndex((radio) => sameRadioGroup(radio, target));
+    if (at >= 0) visited.splice(at, 1);
+    if (!target.checked) visited.push(target);
+  };
+}
 
 /**
  * Moves the focus off a modal's close button when the open landed on it: to the first tab stop
@@ -66,23 +82,25 @@ export function focusPastClose(dialog: HTMLDialogElement | null, close: HTMLElem
   const focused = dialog?.ownerDocument.activeElement;
   if (!dialog || !close || !(focused instanceof HTMLElement) || !close.contains(focused)) return;
   const stops = tabStops(dialog);
-  const first = stops.find((el) => !close.contains(el));
-  (first ? landing(groupOf(stops, first), false) : dialog)?.focus();
+  const first = stops.find((el) => !close.contains(el) && takesTab(stops, [], el));
+  (first ?? dialog).focus();
 }
 
 /**
  * Whether Tab (Shift+Tab when `backward`) from `active` leaves `stops`: every stop past it, in DOM
- * order, is one Tab skips, a radio of its own group or a radio that is not where Tab lands in its
- * group. A group that another control splits is still left from its last radio in the DOM.
+ * order, is one Tab skips, a radio of its own group or one that does not take Tab (`takesTab`).
  */
-function leavesStops(stops: HTMLElement[], active: Element | null, backward: boolean): boolean {
+function leavesStops(
+  stops: HTMLElement[],
+  visited: HTMLElement[],
+  active: Element | null,
+  backward: boolean,
+): boolean {
   if (!(active instanceof HTMLElement)) return false;
   const at = stops.indexOf(active);
   if (at < 0) return false;
   const past = backward ? stops.slice(0, at) : stops.slice(at + 1);
-  return past.every(
-    (el) => sameRadioGroup(el, active) || landing(groupOf(stops, el), backward) !== el,
-  );
+  return past.every((el) => sameRadioGroup(el, active) || !takesTab(stops, visited, el));
 }
 
 const plainTab = (event: KeyboardEvent) =>
@@ -97,22 +115,24 @@ const plainTab = (event: KeyboardEvent) =>
  * back (WAI-ARIA APG, dialog). The browser's own modal `<dialog>` lets Tab leave the page for the
  * browser's toolbar before it comes back.
  */
-function wrapTab(dialog: HTMLDialogElement) {
+function wrapTab(dialog: HTMLDialogElement, visited: HTMLElement[]) {
   return (event: KeyboardEvent) => {
     if (!plainTab(event)) return;
     const stops = tabStops(dialog);
-    const first = stops[0];
-    const last = stops.at(-1);
     const active = dialog.ownerDocument.activeElement;
-    if (!first || !last) {
+    if (stops.length === 0) {
       event.preventDefault();
       return;
     }
-    if (!leavesStops(stops, active, event.shiftKey) && !(event.shiftKey && active === dialog)) {
+    if (
+      !leavesStops(stops, visited, active, event.shiftKey) &&
+      !(event.shiftKey && active === dialog)
+    ) {
       return;
     }
     event.preventDefault();
-    landing(groupOf(stops, event.shiftKey ? last : first), event.shiftKey)?.focus();
+    const landings = stops.filter((el) => takesTab(stops, visited, el));
+    (event.shiftKey ? landings.at(-1) : landings[0])?.focus();
   };
 }
 
@@ -158,12 +178,19 @@ export function useModal(
   useLayoutEffect(() => {
     const el = dialog.current;
     mounted.current = true;
+    const visited: HTMLElement[] = [];
+    const note = noteRadio(visited);
+    const trap = el ? wrapTab(el, visited) : undefined;
+    // Before the open, which can itself focus a radio.
+    el?.addEventListener("focusin", note);
+    el?.addEventListener("change", note);
     el?.showModal();
-    const trap = el ? wrapTab(el) : undefined;
     if (el && trap) el.addEventListener("keydown", trap);
     opened(1);
     return () => {
       mounted.current = false;
+      el?.removeEventListener("focusin", note);
+      el?.removeEventListener("change", note);
       if (el && trap) el.removeEventListener("keydown", trap);
       el?.close();
       opened(-1);

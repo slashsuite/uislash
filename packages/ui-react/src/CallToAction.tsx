@@ -2,7 +2,7 @@ import { type ReactElement, type ReactNode, useId } from "react";
 import { Cluster } from "./Cluster.js";
 import { type HeadingLevel, useHeadingLevel } from "./headingLevel.js";
 import type { Passthrough } from "./props.js";
-import { Lead, Overline, PageHeading } from "./typography.js";
+import { CompactPageHeading, Lead, Overline, PageHeading } from "./typography.js";
 
 export type CallToActionProps = {
   /** The ask, one line: "Start your first review today". Its heading names the band. */
@@ -18,6 +18,12 @@ export type CallToActionProps = {
    * @default one below the heading that holds the band: 2 on the page
    */
   level?: HeadingLevel | undefined;
+  /**
+   * The title's size: `lg` text-3xl (text-4xl from `sm`), `md` one step down, text-2xl (text-3xl
+   * from `sm`), for a page whose own headings are small. The heading level stays the same.
+   * @default lg
+   */
+  size?: "md" | "lg" | undefined;
 } & Passthrough;
 
 /**
@@ -32,10 +38,12 @@ export function CallToAction({
   description,
   actions,
   level,
+  size = "lg",
   ...rest
 }: CallToActionProps): ReactElement {
   const id = useId();
   const own = useHeadingLevel(level);
+  const Title = size === "md" ? CompactPageHeading : PageHeading;
   const kicker = overline != null && overline !== false;
   return (
     <section
@@ -46,9 +54,9 @@ export function CallToAction({
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-4">
         <header>
           {kicker && <Overline mono>{overline}</Overline>}
-          <PageHeading as={`h${own}`} id={id}>
+          <Title as={`h${own}`} id={id}>
             {title}
-          </PageHeading>
+          </Title>
         </header>
         {description != null && description !== false && <Lead>{description}</Lead>}
         <div className="pt-2">

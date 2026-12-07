@@ -248,22 +248,25 @@ export type PollDeps = {
 
 /**
  * Reads the build until the server has finished diffing it, then returns it. Not `status --wait`,
- * which waits for a human to review. An `errored` build and a build still processing at the
- * timeout throw, naming the build.
+ * which waits for a human to review. While the server measures a big build in several runs, the
+ * build reads `errored` (diff ceiling) between two of them, so an errored build is read once more,
+ * one interval later, and throws only when that read has the same error. A build not done at the
+ * timeout throws too. Both name the build.
  */
 export async function settle(id: string, deps: PollDeps): Promise<BuildState> {
   const deadline = deps.now() + deps.timeoutMs;
-  const poll = async (): Promise<BuildState> => {
+  const poll = async (last?: BuildState): Promise<BuildState> => {
     const build = await deps.read();
-    if (build.status === "errored")
-      throw new Error(`build ${id} errored on the server${build.error ? `: ${build.error}` : ""}`);
+    const why = build.error ? `: ${build.error}` : "";
+    if (build.status === "errored" && last?.status === "errored" && last.error === build.error)
+      throw new Error(`build ${id} errored on the server${why}`);
     if (isSettled(build)) return build;
     if (deps.now() >= deadline)
       throw new Error(
-        `build ${id} was still ${build.status} after ${Math.round(deps.timeoutMs / 1000)}s`,
+        `build ${id} was still ${build.status} after ${Math.round(deps.timeoutMs / 1000)}s${why}`,
       );
     await deps.sleep(deps.intervalMs);
-    return poll();
+    return poll(build);
   };
   return poll();
 }

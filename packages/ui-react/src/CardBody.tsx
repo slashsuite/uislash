@@ -147,7 +147,6 @@ export function cardBody(form: BodyForm, parts: BodyParts): ReactNode {
       level={parts.level}
       count={parts.count}
       status={parts.status}
-      bar={form.bar}
       spaced={!form.bar && !parts.actions}
       size={form.size}
     />

@@ -60,6 +60,11 @@ export function GalleryShop() {
         description="Every print ships framed this week."
         actions={<Button href="#prints">Shop prints</Button>}
       />
+      <CallToAction
+        size="md"
+        title="Ask about a custom size"
+        actions={<Button href="#custom">Ask us</Button>}
+      />
     </div>
   );
 }
