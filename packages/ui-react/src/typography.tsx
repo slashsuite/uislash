@@ -251,6 +251,14 @@ export const PageHeading = typography(
   "default",
 );
 
+/** A `CallToAction size="md"`'s title: `PageHeading` one step down. Internal: not exported from the package. */
+export const CompactPageHeading = typography(
+  "CompactPageHeading",
+  "h2",
+  cx("text-2xl/8 font-bold tracking-tight sm:text-3xl/9", balanced),
+  "default",
+);
+
 // --- Prose: the long-form scale ---------------------------------------------
 
 /**

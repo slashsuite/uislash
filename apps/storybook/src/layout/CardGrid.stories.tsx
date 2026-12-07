@@ -4,9 +4,11 @@ import {
   Card,
   CardGrid,
   CardGridRow,
+  CardGridSpan,
   EmptyState,
   MediaTile,
   PageHeader,
+  Stack,
   StatTile,
   Text,
 } from "@slashsuite/ui-react";
@@ -201,6 +203,64 @@ export const FullRow: S = {
         <Card title="Kloof Street">Open until five.</Card>
         <Card title="Bree Street">Closed on Sundays.</Card>
       </CardGrid>
+    </DemoShell>
+  ),
+};
+
+/** `CardGridSpan` makes one card two columns wide from `sm` or `lg`, as tall as its neighbour. The second grid is a list, its wide card one list item. */
+export const Span: S = {
+  render: () => (
+    <DemoShell>
+      <PageHeader title="Shops" description="The flagship first." />
+      <Stack>
+        <CardGrid columns={3}>
+          <CardGridSpan from="lg">
+            <Card title="Cove Hardware">Harbour Road, open every day.</Card>
+          </CardGridSpan>
+          <Card title="Long Street">
+            Open until six on weekdays, until two on Saturdays, and closed on Sundays and public
+            holidays.
+          </Card>
+        </CardGrid>
+        <CardGrid as="ul" columns={4} aria-label="Markets">
+          <CardGridSpan from="sm">
+            <Card title="Harbour market">Every Saturday.</Card>
+          </CardGridSpan>
+          <Card title="Night market">
+            The first Thursday of the month, from six until the last stall packs up.
+          </Card>
+          <Card title="Book market">Sundays.</Card>
+        </CardGrid>
+      </Stack>
+    </DemoShell>
+  ),
+};
+
+/** In an `align="regions"` grid a `CardGridSpan` is as tall as its neighbours, whose own titles, bodies and footers still line up. The second grid is a list. */
+export const SpanRegions: S = {
+  render: () => (
+    <DemoShell>
+      <PageHeader title="Plans" description="Pick the one that fits." />
+      <Stack>
+        {(["div", "ul"] as const).map((as) => (
+          <CardGrid key={as} as={as} columns={4} align="regions">
+            <CardGridSpan from="sm">
+              <Card title="Studio" footer={<Button>Start a trial</Button>}>
+                <Text tone="muted">Five sites and shared themes.</Text>
+              </Card>
+            </CardGridSpan>
+            <Card title="Free" footer={<Button>Start free</Button>}>
+              <Text tone="muted">One site, community help.</Text>
+            </Card>
+            <Card
+              title="Agency, for teams who ship every week"
+              footer={<Button>Talk to us</Button>}
+            >
+              <Text tone="muted">Every site you run, with email help on weekdays.</Text>
+            </Card>
+          </CardGrid>
+        ))}
+      </Stack>
     </DemoShell>
   ),
 };

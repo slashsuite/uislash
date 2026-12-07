@@ -1,6 +1,6 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { Card } from "./Card.js";
-import { InRegions } from "./cardContext.js";
+import { InRegions, useRegions } from "./cardContext.js";
 import { cx } from "./cx.js";
 import { EmptySlot, hasNoChildren } from "./emptySlot.js";
 import { useWait } from "./layoutWait.js";
@@ -93,14 +93,14 @@ function gridColumns(
 }
 
 /**
- * A responsive grid of tiles of one width: one column on a phone, two from `sm`, `columns` from `lg`.
+ * A responsive grid of tiles, each one column wide: one column on a phone, two from `sm`, `columns` from `lg`.
  * A main area beside a narrower one is not a grid of tiles: it is `SideColumn` (`asideWidth="third"`
  * for two thirds and one). `columns="auto"` instead fits as many per row as the width allows, each at least `minWidth` wide:
  * `md` (17rem, the default) or `sm` (12rem). `align="start"` keeps each card its own height
  * instead of stretching it to the tallest in its row; `align="regions"` lines up each card's header,
  * body and footer across the row (CSS subgrid). `minColumns={2}` keeps two tiles to a row on a
  * phone. Every cell has `min-w-0`, so a truncating name inside a card cuts instead of widening its
- * column. A `CardGridRow` spans every column. `as="ul"` makes it a list of cards for a
+ * column. A `CardGridRow` spans every column and a `CardGridSpan` two. `as="ul"` makes it a list of cards for a
  * screen reader: the grid is a `<ul>` and each child is wrapped in an `<li>`, still stretched.
  * With no children it draws `empty` (an `EmptyState`) in place of the grid. While `loading` with
  * none it draws one card of bones per column (three for `auto`), never `empty`.
@@ -168,6 +168,7 @@ function GridItems({
   label: ReactElement;
   children: ReactNode;
 }): ReactElement {
+  const regions = useRegions();
   if (!list) {
     return (
       <>
@@ -178,18 +179,27 @@ function GridItems({
   }
   return (
     <>
-      {Children.toArray(children).map((child, index) => {
-        const row = isValidElement(child) && child.type === CardGridRow;
-        return (
-          // A grid, so the one child (a Card) fills the item's height as it does in a plain grid.
-          <li key={isValidElement(child) ? child.key : index} className={row ? ROW : item}>
-            {child}
-          </li>
-        );
-      })}
+      {Children.toArray(children).map((child, index) => (
+        // A grid, so the one child (a Card) fills the item's height as it does in a plain grid.
+        <li
+          key={isValidElement(child) ? child.key : index}
+          className={itemClass(child, item, regions)}
+        >
+          {child}
+        </li>
+      ))}
       {owner && <li className="sr-only">{label}</li>}
     </>
   );
+}
+
+/** A list item's class: its `CardGridRow`'s or `CardGridSpan`'s span, else the grid's own `item`. */
+function itemClass(child: ReactNode, item: string, regions: boolean): string {
+  if (isValidElement(child) && child.type === CardGridRow) return ROW;
+  if (isValidElement<CardGridSpanProps>(child) && child.type === CardGridSpan) {
+    return cx("flex flex-col", spanClass(child.props.from, regions));
+  }
+  return item;
 }
 
 /** A row's span: every column, whatever the grid's count. */
@@ -206,6 +216,35 @@ export function CardGridRow({
 }: { children: ReactNode } & Passthrough): ReactElement {
   return (
     <div {...rest} className={ROW}>
+      <InRegions value={false}>{children}</InRegions>
+    </div>
+  );
+}
+
+const SPAN = { sm: "sm:col-span-2", lg: "lg:col-span-2" } as const;
+
+/** A span's cells: two columns from `from`, and in a regions grid the three rows its neighbours fill. */
+const spanClass = (from: keyof typeof SPAN, regions: boolean) =>
+  cx(SPAN[from], regions && "row-span-3");
+
+type CardGridSpanProps = {
+  /** The width it spans two columns from; below it, it is one cell like the rest. */
+  from: keyof typeof SPAN;
+  /** One `Card`, which fills the cell's height. */
+  children: ReactNode;
+} & Passthrough;
+
+/**
+ * One card two columns wide in a `CardGrid`, from `sm` or `lg`: the featured tile of a run. Below
+ * that it is one cell. For a grid with a fixed column count, never `columns="auto"`, which may have
+ * one column to span. In `as="ul"` its `<li>` spans the columns. In `align="regions"` its card is as
+ * tall as its neighbours and keeps its own layout.
+ */
+export function CardGridSpan({ from, children, ...rest }: CardGridSpanProps): ReactElement {
+  const regions = useRegions();
+  return (
+    // In a list the `<li>` is a column flexbox: there `grow` fills it and the span does nothing.
+    <div {...rest} className={cx("grid grow grid-cols-1", spanClass(from, regions))}>
       <InRegions value={false}>{children}</InRegions>
     </div>
   );

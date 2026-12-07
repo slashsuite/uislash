@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { Button } from "./Button.js";
 import { CallToAction } from "./CallToAction.js";
-import { render, screen } from "./render.harness.js";
+import { render, screen, within } from "./render.harness.js";
 import { Section } from "./Section.js";
 
 describe("CallToAction", () => {
@@ -31,5 +31,17 @@ describe("CallToAction", () => {
       </Section>,
     );
     expect(screen.getByRole("heading", { name: "Talk to us" }).tagName).toBe("H3");
+  });
+
+  it('keeps its heading level and its name at size="md"', () => {
+    render(
+      <CallToAction
+        size="md"
+        title="Talk to us"
+        actions={<Button href="/contact">Contact</Button>}
+      />,
+    );
+    const region = screen.getByRole("region", { name: "Talk to us" });
+    expect(within(region).getByRole("heading", { level: 2, name: "Talk to us" })).toBeTruthy();
   });
 });

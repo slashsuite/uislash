@@ -91,6 +91,7 @@ export const shopPages: ComponentPage[] = [
     usage: {
       do: [
         "`title` is the ask, one line; `description` one sentence under it; `actions` a primary `Button` and, if it has one, an `outline` or `ghost` one.",
+        '`size="md"` sets the title one step down, for a page whose own headings are small; the heading level stays the same.',
         "One per page, as the last block of the page's `Stack`, before the `SiteFooter`. Its surface, edge and text are the theme's, held to AA in every theme.",
       ],
       dont: [
