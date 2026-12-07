@@ -149,6 +149,37 @@ describe("Drawer", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Close" }));
   });
 
+  it("wraps Shift+Tab to the control that splits a radio group when the checked radio comes before it", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <input type="radio" name="size" value="s" aria-label="Small" defaultChecked />
+        <button type="button">Middle</button>
+        <input type="radio" name="size" value="l" aria-label="Large" />
+      </Drawer>,
+    );
+    act(() => screen.getByRole("button", { name: "Close" }).focus());
+    await user().tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Middle" }));
+  });
+
+  it("forgets the radio focused last once a choice is made and cleared, so the whole group takes Tab again", async () => {
+    render(
+      <Drawer title="t" onClose={() => {}}>
+        <form>
+          <input type="radio" name="size" value="s" aria-label="Small" />
+          <button type="reset">Clear</button>
+          <input type="radio" name="size" value="l" aria-label="Large" />
+        </form>
+      </Drawer>,
+    );
+    const person = user();
+    await person.click(screen.getByRole("radio", { name: "Small" }));
+    await person.click(screen.getByRole("button", { name: "Clear" }));
+    act(() => screen.getByRole("button", { name: "Close" }).focus());
+    await person.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Large" }));
+  });
+
   it("opens on a radio group's checked radio when the group is its first stop", () => {
     // The browser's showModal opens the dialog and focuses its first tab stop, the Close button.
     showModal.mockImplementationOnce((dialog) => {
