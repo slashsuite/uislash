@@ -1,3 +1,38 @@
+## 0.3.4 (2026-12-07)
+
+### 🚀 Features
+
+- **ui-react:** add initialFocus to Dialog and Drawer and icon to Pill, bump dependencies ([#305](https://github.com/slashsuite/uislash/pull/305))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
+## 0.7.2 (2026-12-07)
+
+### 🚀 Features
+
+- **ui-react:** add initialFocus to Dialog and Drawer and icon to Pill, bump dependencies ([#305](https://github.com/slashsuite/uislash/pull/305))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
+## 0.18.7 (2026-12-07)
+
+### 🚀 Features
+
+- **ui-react:** add initialFocus to Dialog and Drawer and icon to Pill, bump dependencies ([#305](https://github.com/slashsuite/uislash/pull/305))
+- **ui-react:** darken card titles, fix modal radio Tab order, add CardGridSpan ([#301](https://github.com/slashsuite/uislash/pull/301))
+
+### 🩹 Fixes
+
+- **ui-react:** drop a Tabs row's chevron once its tabs fit the line ([#302](https://github.com/slashsuite/uislash/pull/302))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.6.6 (2026-12-03)
 
 ### 🧱 Updated Dependencies
