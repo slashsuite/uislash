@@ -200,7 +200,8 @@ function TabList({
 }): ReactElement {
   const step = useTypeStep();
   const [row, setRow] = useState<HTMLElement | null>(null);
-  useScrollEdges(stacked ? null : row, "x");
+  // The rule's line holds only the row and its chevrons.
+  useScrollEdges(stacked ? null : row, "x", row?.parentElement);
   const list = (
     <Switcher
       {...props}
