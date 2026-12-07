@@ -136,7 +136,8 @@ export type DrawerProps = {
   /**
    * The element that takes the focus when the drawer opens: a `ref` you also put on that field or
    * button. Use it in place of `autoFocus`, which runs before the drawer is open. Left out, or when
-   * the element is missing or disabled, the first field or footer button takes it.
+   * the element is missing or disabled, the first thing that can take focus other than Close takes
+   * it, a link in the description included, or the drawer itself when there is nothing.
    */
   initialFocus?: RefObject<HTMLElement | null> | undefined;
   /** Called when the drawer closes: Esc, a click on the scrim, the close button or a swipe to the right on touch. */

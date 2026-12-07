@@ -45,6 +45,15 @@ describe("TextLink", () => {
     expect(link("PDF").getAttribute("download")).toBe("cv.pdf");
   });
 
+  it("is named by its plain words with wrap={false}", () => {
+    render(
+      <TextLink href="mailto:hello@corner-shop.example" wrap={false}>
+        hello@corner-shop.example
+      </TextLink>,
+    );
+    expect(link("hello@corner-shop.example").textContent).toBe("hello@corner-shop.example");
+  });
+
   it("keeps its name to its words with a trailing icon, which is hidden", () => {
     render(
       <TextLink href="/pricing" icon="chevron-right">

@@ -83,6 +83,12 @@ type TextLinkProps = {
   stretch?: boolean | undefined;
   /** Always underlined, for a link set inside running text, where colour alone does not mark it (WCAG 1.4.1). */
   underline?: boolean | undefined;
+  /**
+   * Let the link break across lines. `false` keeps it on one line, so an email address never breaks
+   * at its hyphen. For short text only: a long link on one line overflows a phone.
+   * @default true
+   */
+  wrap?: boolean | undefined;
   /** Where the link goes; an in-app path goes through the app's `LinkProvider`. */
   href: string;
 } & Unstyled<Omit<ComponentPropsWithoutRef<"a">, "href">>;
@@ -101,6 +107,7 @@ export function TextLink({
   external = false,
   stretch = false,
   underline = false,
+  wrap = true,
   href,
   icon,
   children,
@@ -116,6 +123,7 @@ export function TextLink({
       mono && "font-mono",
       stretch && linkStretchClass,
       underline && "underline",
+      !wrap && "whitespace-nowrap",
     ),
     children:
       icon === undefined ? (
