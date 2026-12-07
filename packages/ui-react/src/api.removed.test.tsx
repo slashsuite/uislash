@@ -22,15 +22,15 @@ const fieldDialog = {
 export const removed = {
   // Tone, text and passthrough
   // @ts-expect-error CalloutTone is gone: Callout, Card and TimelineItem take Tone
-  r1: () => ((t: import("./index.js").CalloutTone) => void t)("info"),
+  r1: () => ((_t: import("./index.js").CalloutTone) => undefined)("info"),
   // @ts-expect-error TypographyColor is gone: tone is the one ink prop
-  r2: () => ((t: import("./index.js").TypographyColor) => void t)("muted"),
+  r2: () => ((_t: import("./index.js").TypographyColor) => undefined)("muted"),
   // @ts-expect-error ButtonLook is no longer exported
-  r3: () => ((t: import("./index.js").ButtonLook) => void t)({}),
+  r3: () => ((_t: import("./index.js").ButtonLook) => undefined)({}),
   // @ts-expect-error no *Props type is exported: ComponentProps<typeof X> covers a real need
-  r4: () => ((t: import("./index.js").DialogProps) => void t)({}),
+  r4: () => ((_t: import("./index.js").DialogProps) => undefined)({}),
   // @ts-expect-error no *Props type is exported (TypographyProps)
-  r5: () => ((t: import("./index.js").TypographyProps<"p">) => void t)({}),
+  r5: () => ((_t: import("./index.js").TypographyProps<"p">) => undefined)({}),
   // @ts-expect-error color="muted" is tone="muted"
   r6: () => <ui.Text color="muted">x</ui.Text>,
   // @ts-expect-error color="brand" is tone="accent"
@@ -62,10 +62,10 @@ export const removed = {
 
   // The router link adapter
   // @ts-expect-error LinkRender is gone: the app sets a LinkAdapter once on LinkProvider
-  r20: () => ((t: import("./index.js").LinkRender) => void t)(() => null),
+  r20: () => ((_t: import("./index.js").LinkRender) => undefined)(() => null),
   r21: () =>
     // @ts-expect-error LinkRenderProps is LinkAdapterProps
-    ((t: import("./index.js").LinkRenderProps) => void t)({ className: "", children: null }),
+    ((_t: import("./index.js").LinkRenderProps) => undefined)({ className: "", children: null }),
   // @ts-expect-error render is gone: href, drawn through LinkProvider
   r22: () => <ui.Button render={() => null}>x</ui.Button>,
   // @ts-expect-error a Crumb has no render: { label, href }
@@ -166,18 +166,18 @@ export const removed = {
 
   // EpicHeader and groupByEpic
   // @ts-expect-error EpicHeader is gone: a SubsectionHeading or an Overline over the group
-  r59: (t: typeof import("./index.js").EpicHeader) => void t,
+  r59: (_t: typeof import("./index.js").EpicHeader) => undefined,
   // @ts-expect-error groupByEpic is gone: Object.groupBy or a Map in the app
-  r60: (t: typeof import("./index.js").groupByEpic) => void t,
+  r60: (_t: typeof import("./index.js").groupByEpic) => undefined,
 
   // ToolCallCard
   // @ts-expect-error ToolCallCard is gone: a bordered Disclosure with a Pill
-  r61: (t: typeof import("./index.js").ToolCallCard) => void t,
+  r61: (_t: typeof import("./index.js").ToolCallCard) => undefined,
   // The Avatar helpers (D21)
   // @ts-expect-error avatarColourClass is not exported: Avatar picks the colour from name
-  d21a: (t: typeof import("./index.js").avatarColourClass) => void t,
+  d21a: (_t: typeof import("./index.js").avatarColourClass) => undefined,
   // @ts-expect-error initialsOf is not exported: Avatar draws the initials from name
-  d21b: (t: typeof import("./index.js").initialsOf) => void t,
+  d21b: (_t: typeof import("./index.js").initialsOf) => undefined,
   // Controls
   // @ts-expect-error a Checkbox's description is hint
   r63: () => <ui.Checkbox label="x" description="y" />,
@@ -274,11 +274,11 @@ export const removed = {
 
   // Forms
   // @ts-expect-error FilterGroup is gone: a Fieldset round a ButtonGroup of the chips
-  r94: (t: typeof import("./index.js").FilterGroup) => void t,
+  r94: (_t: typeof import("./index.js").FilterGroup) => undefined,
   // @ts-expect-error Input align is gone: a figure is numeric
   r95: () => <ui.Input align="end" />,
   // @ts-expect-error ControlAlign is gone with Input align
-  r96: () => ((t: import("./index.js").ControlAlign) => void t)("end"),
+  r96: () => ((_t: import("./index.js").ControlAlign) => undefined)("end"),
 
   // Layout and composition
   // @ts-expect-error truncate is lines={1}
@@ -288,9 +288,9 @@ export const removed = {
   // @ts-expect-error an Overline takes no truncate
   r99: () => <ui.Overline truncate>x</ui.Overline>,
   // @ts-expect-error AppShellHideBelow is Show from
-  r100: (t: typeof import("./index.js").AppShellHideBelow) => void t,
+  r100: (_t: typeof import("./index.js").AppShellHideBelow) => undefined,
   // @ts-expect-error AppShellBreakpoint is Breakpoint
-  r101: () => ((t: import("./index.js").AppShellBreakpoint) => void t)("sm"),
+  r101: () => ((_t: import("./index.js").AppShellBreakpoint) => undefined)("sm"),
   // @ts-expect-error CardGrid columns="2:1" is a SideColumn asideWidth="third"
   r102: () => <ui.CardGrid columns="2:1">x</ui.CardGrid>,
   // @ts-expect-error CardGrid columns="1:2" is a SideColumn asideWidth="third"

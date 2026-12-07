@@ -76,7 +76,7 @@ const bunOnly = ["workspace:", "file:", "catalog:"];
 // The root catalogs hold the one version of each dependency two or more packages share. A released
 // package cannot say `catalog:`, so it writes the catalog's version out, and this holds it there. A
 // peer written as a range (`>=19`, `^4`) is what consumers may bring, not a version this repo
-// installs, so only an exact peer (oxlint's `1.95.0`) is held to it.
+// installs, so only an exact peer (oxlint's `1.96.0`) is held to it.
 const rootManifest: unknown = JSON.parse(read("package.json"));
 const named = field(rootManifest, "catalogs") ?? {};
 const namedCatalogs: unknown[] =

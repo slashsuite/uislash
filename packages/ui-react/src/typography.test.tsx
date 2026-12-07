@@ -98,11 +98,11 @@ describe("typography `lines`", () => {
 
   it("is typed 1 to 4, on Text and Caption only", () => {
     // @ts-expect-error a clamp stops at 4 lines
-    void (() => <Text lines={5}>x</Text>);
+    expectTypeOf(() => <Text lines={5}>x</Text>).toBeFunction();
     // @ts-expect-error truncate is gone: lines={1}
-    void (() => <Text truncate>x</Text>);
+    expectTypeOf(() => <Text truncate>x</Text>).toBeFunction();
     // @ts-expect-error an Overline is a short label: no clamp
-    void (() => <Overline lines={1}>x</Overline>);
+    expectTypeOf(() => <Overline lines={1}>x</Overline>).toBeFunction();
     expectTypeOf<ComponentProps<typeof Caption>["lines"]>().toEqualTypeOf<
       1 | 2 | 3 | 4 | undefined
     >();
