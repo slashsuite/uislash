@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef, ReactElement } from "react";
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
 import { cx, focusRing } from "./cx.js";
 import { type IconName, iconGlyph } from "./icons.js";
 import { renderLink } from "./link.js";
@@ -44,6 +44,19 @@ function colourClass(tone: TextLinkTone | undefined): string {
 
 // The trailing icon: one size, a touch under the text's, sitting on the baseline.
 const ICON = "ms-1 inline-block size-[0.875em] align-[-0.125em] [&>svg]:size-full";
+
+// The link's words, with the trailing icon when there is one.
+const withIcon = (children: ReactNode, icon: IconName | undefined): ReactNode =>
+  icon === undefined ? (
+    children
+  ) : (
+    <>
+      {children}
+      <span aria-hidden="true" className={ICON}>
+        {iconGlyph(icon)}
+      </span>
+    </>
+  );
 
 /** A TextLink's pinned type size, on the `Size` scale; left out, it takes the size of the text around it. */
 export type TextLinkSize = Size;
@@ -107,7 +120,7 @@ export function TextLink({
   external = false,
   stretch = false,
   underline = false,
-  wrap = true,
+  wrap,
   href,
   icon,
   children,
@@ -123,18 +136,8 @@ export function TextLink({
       mono && "font-mono",
       stretch && linkStretchClass,
       underline && "underline",
-      !wrap && "whitespace-nowrap",
+      wrap === false && "whitespace-nowrap",
     ),
-    children:
-      icon === undefined ? (
-        children
-      ) : (
-        <>
-          {children}
-          <span aria-hidden="true" className={ICON}>
-            {iconGlyph(icon)}
-          </span>
-        </>
-      ),
+    children: withIcon(children, icon),
   });
 }
