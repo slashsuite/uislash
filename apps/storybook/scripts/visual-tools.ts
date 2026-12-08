@@ -2,8 +2,8 @@
  * What `visual.ts` runs: git, the pixelslash checkout, and the baseline worktree.
  *
  * pixelslash is not published: it runs from the checkout `PIXELSLASH_DIR` names (default
- * ~/dev/pixelslash), whose dependencies are installed from its lockfile here when behind. The base
- * is built in a reusable worktree at ~/dev/uislash.visual-main, so this checkout's branch and
+ * ~/dev/slash/pixelslash), whose dependencies are installed from its lockfile here when behind. The
+ * base is built in a reusable worktree at ~/dev/uislash.visual-main, so this checkout's branch and
  * working tree are never touched. That worktree is shared by every checkout on the machine, so it
  * is built and captured under a lock.
  */
@@ -22,7 +22,7 @@ export const repoRoot = join(appDir, "..", "..");
 export const out = join(appDir, ".pixelslash");
 export const config = join(appDir, "pixelslash.config.ts");
 const pixelslashDir = resolve(
-  process.env["PIXELSLASH_DIR"] ?? join(homedir(), "dev", "pixelslash"),
+  process.env["PIXELSLASH_DIR"] ?? join(homedir(), "dev", "slash", "pixelslash"),
 );
 export const pixelslashCli = join(pixelslashDir, "packages", "cli", "src", "index.ts");
 export const baselineDir = join(homedir(), "dev", "uislash.visual-main");
