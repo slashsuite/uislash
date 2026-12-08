@@ -1,3 +1,19 @@
+## 0.7.3 (2026-12-08)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.18.10
+
+## 0.18.10 (2026-12-08)
+
+### 🩹 Fixes
+
+- **ui-react:** keep the calendar's month and year arrows 8px from the edge with a mouse ([#308](https://github.com/slashsuite/uislash/pull/308))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.3.4 (2026-12-07)
 
 ### 🚀 Features
