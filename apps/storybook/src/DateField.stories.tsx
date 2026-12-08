@@ -4,8 +4,10 @@ import {
   Card,
   DateField,
   Dialog,
+  DateRangePicker,
   Drawer,
   fromISODate,
+  Input,
   Stack,
   Text,
 } from "@slashsuite/ui-react";
@@ -174,6 +176,45 @@ export const InDialog: S = {
       )}
     </Opened>
   ),
+};
+
+/** One field as a Dialog's whole body, by the name of the button that opens it. */
+const ONLY_FIELD: Record<string, { width: "md" | "full"; field: ReactNode }> = {
+  "Full, date": { width: "full", field: <DateField calendar label="Paid on" /> },
+  "Full, search": {
+    width: "full",
+    field: <Input type="search" aria-label="Find" defaultValue="Corner" />,
+  },
+  "Small date": { width: "md", field: <DateField calendar size="sm" label="Paid on" /> },
+  "Small search": {
+    width: "md",
+    field: <Input type="search" size="sm" aria-label="Find" defaultValue="Corner" />,
+  },
+  "Small range": { width: "md", field: <DateRangePicker size="sm" label="Period" /> },
+};
+
+function OnlyFieldDialogs() {
+  const [shown, setShown] = useState<string | null>(null);
+  const picked = shown === null ? undefined : ONLY_FIELD[shown];
+  return (
+    <Stack gap="sm">
+      {Object.keys(ONLY_FIELD).map((name) => (
+        <Button key={name} variant="outline" onClick={() => setShown(name)}>
+          {name}
+        </Button>
+      ))}
+      {picked && (
+        <Dialog title="One field" width={picked.width} onClose={() => setShown(null)}>
+          {picked.field}
+        </Dialog>
+      )}
+    </Stack>
+  );
+}
+
+/** Dialogs that hold one field and nothing else: the field's touch area must not make the body scroll. */
+export const OnlyFieldInDialog: S = {
+  render: () => <OnlyFieldDialogs />,
 };
 
 /** A calendar field in a modal Drawer: the calendar must still open, take focus and pick a day. */

@@ -236,7 +236,7 @@ export function DialogFrame({
           )}
           <FormColumn onSubmit={onSubmit}>
             {children && (
-              <div ref={attach} {...bodyProps} className={bodyClass}>
+              <div ref={attach} {...bodyProps} data-testid="dialog-body" className={bodyClass}>
                 <BodyContext>{children}</BodyContext>
               </div>
             )}

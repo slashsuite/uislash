@@ -96,6 +96,31 @@ for (const [picker, id] of [
   });
 }
 
+for (const [name, role] of [
+  ["Full, date", "spinbutton"],
+  ["Full, search", "searchbox"],
+  ["Small date", "spinbutton"],
+  ["Small search", "searchbox"],
+  ["Small range", "spinbutton"],
+] as const) {
+  test(`a Dialog with one field opens on it and does not scroll: ${name}`, async ({ page }) => {
+    const field = page.getByRole("dialog", { name: "One field" }).getByRole(role).first();
+    await test.step("open the Dialog", async () => {
+      await open(page, "forms-datefield--only-field-in-dialog");
+      await button(page, name).tap();
+    });
+    await test.step("the field has the focus", () => expect(field).toBeFocused());
+    await test.step("its body does not scroll, either way", async () => {
+      // testid: a Dialog's scrolling body has no role or text of its own.
+      const moved = await page.getByTestId("dialog-body").evaluate((body) => {
+        body.scrollBy(50, 50);
+        return { across: body.scrollLeft, down: body.scrollTop };
+      });
+      expect(moved).toEqual({ across: 0, down: 0 });
+    });
+  });
+}
+
 /** The calendar's own controls are on the screen, and nothing scrolls sideways to reach them. */
 const fitsAcross = async (page: Page) => {
   const control = (name: RegExp) => calendar(page).getByRole("button", { name }).first();

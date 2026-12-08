@@ -58,7 +58,7 @@ const chevron = (d: string) => (
 
 // A `<select>` draws no `::before`, so for a finger it is drawn 44px tall. The browser's own arrow then
 // sits too close to the edge, and padding does not move it, so `Dropdown` draws one further in.
-const selectClass = `flex-1 pointer-coarse:max-[24rem]:min-w-0 pointer-coarse:max-[24rem]:pl-1.5 rounded-md border border-slate-300 bg-white py-1 pr-1 pl-2 text-sm text-slate-900 pointer-coarse:h-11 pointer-coarse:appearance-none pointer-coarse:pr-6 pointer-coarse:text-base transition hover:border-violet-400 ${focusRing}`;
+const selectClass = `flex-1 pointer-coarse:min-w-0 pointer-coarse:max-[24rem]:ps-1.5 rounded-md border border-slate-300 bg-white py-1 pr-1 pl-2 text-sm text-slate-900 pointer-coarse:h-11 pointer-coarse:appearance-none pointer-coarse:ps-2 pointer-coarse:pe-6 pointer-coarse:text-base transition hover:border-violet-400 ${focusRing}`;
 
 /**
  * The month or the year dropdown: a `<select>`, with the library's arrow over it for a finger. The
@@ -66,9 +66,9 @@ const selectClass = `flex-1 pointer-coarse:max-[24rem]:min-w-0 pointer-coarse:ma
  */
 function Dropdown({ grow = false, ...select }: ComponentProps<"select"> & { grow?: boolean }) {
   return (
-    <span className={cx("relative flex", grow && "flex-1 pointer-coarse:max-[24rem]:min-w-0")}>
+    <span className={cx("relative flex", grow && "flex-1 pointer-coarse:min-w-0")}>
       <select {...select} className={selectClass} />
-      <span className="pointer-events-none absolute inset-y-0 right-2 z-10 hidden items-center text-slate-500 pointer-coarse:flex">
+      <span className="pointer-events-none absolute inset-y-0 end-2 z-10 hidden items-center text-slate-500 pointer-coarse:flex">
         <Icon name="chevron-down" size="sm" />
       </span>
     </span>
@@ -76,11 +76,11 @@ function Dropdown({ grow = false, ...select }: ComponentProps<"select"> & { grow
 }
 
 /**
- * For a finger below 24rem the header is as wide as the days, never wider: `w-0 min-w-full`. The month
- * dropdown takes what is left, so a wide font cannot push the calendar off a 320px screen.
+ * For a finger on a phone the header is as wide as the days, never wider: `w-0 min-w-full`. The month
+ * dropdown takes what is left, so a wide or big font cannot push the calendar off a phone.
  */
 const HEADER =
-  "flex items-center gap-1.5 pointer-coarse:max-[24rem]:w-0 pointer-coarse:max-[24rem]:min-w-full pointer-coarse:max-[24rem]:gap-1";
+  "flex items-center gap-1.5 pointer-coarse:max-sm:w-0 pointer-coarse:max-sm:min-w-full pointer-coarse:max-[24rem]:gap-1";
 
 /**
  * ‹, a month dropdown, a year dropdown and ›: a birth date decades back is two picks away. It reads
@@ -167,10 +167,11 @@ function ClearButton({ label }: { label: string }): ReactElement {
 
 /**
  * A day's box. Days touch, so a hit area would overlap the next day's: for a finger the day itself is
- * drawn 44px tall, and 40px wide from 24rem up. Below that it stays 36px wide, to fit a 320px screen.
+ * drawn 44px tall, and at least 40px wide from 24rem up. Below that it stays 36px wide, to fit a 320px
+ * screen. The 40 is in px, so a bigger root font does not widen the calendar past what a mouse gets.
  */
 const DAY =
-  "flex h-9 w-9 items-center justify-center text-sm tabular-nums pointer-coarse:h-11 pointer-coarse:min-[24rem]:w-10";
+  "flex h-9 w-9 items-center justify-center text-sm tabular-nums pointer-coarse:h-11 pointer-coarse:min-[24rem]:min-w-[40px]";
 
 const cellClass = ({
   isSelected,

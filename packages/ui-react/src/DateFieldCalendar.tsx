@@ -31,7 +31,7 @@ import { ShownInput, useShownDate } from "./shownDate.js";
 import type { SegmentedProps } from "./SegmentedField.js";
 import { type ResponsiveSize, type Size, sizeClass } from "./size.js";
 import { controlText, useTypeStep } from "./density.js";
-import { TOUCH_TARGET } from "./target.js";
+import { TOUCH_IN_FIELD, TOUCH_TARGET } from "./target.js";
 
 /** The picker's padding and calendar button, by `size` (its type is `controlText`'s). The button sets the height, so the padding is less than a `DateField`'s. */
 const PICKER_FRAME: Record<Size, string> = {
@@ -163,7 +163,9 @@ export function CalendarDateField<T extends CalendarDate | CalendarDateTime>({
                   </DateInput>
                 </PickerInput>
               </div>
-              <Button className={cx(iconButtonLook, pickerButton(size), TOUCH_TARGET)}>
+              <Button
+                className={cx(iconButtonLook, pickerButton(size), TOUCH_TARGET, TOUCH_IN_FIELD)}
+              >
                 {calendarIcon}
               </Button>
             </Group>

@@ -21,3 +21,10 @@ export const TOUCH_AREA =
  * drawn size, so stacked choices do not overlap.
  */
 export const TOUCH_TARGET = `relative ${TOUCH_AREA}`;
+
+/**
+ * Beside either of the above on a button inside a field, whose area is taller than the field. Layout
+ * containment makes what hangs out of the button ink, like a shadow: it still answers a tap, but a
+ * scrolling box around the field (a Dialog's body) does not grow a scroll for it.
+ */
+export const TOUCH_IN_FIELD = "pointer-coarse:contain-layout";
