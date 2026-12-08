@@ -56,19 +56,20 @@ const chevron = (d: string) => (
   </Icon>
 );
 
-// A `<select>` draws no `::before`, so for a finger it is drawn 44px tall. The browser's own arrow then
-// sits too close to the edge, and padding does not move it, so `Dropdown` draws one further in.
-const selectClass = `flex-1 pointer-coarse:min-w-0 pointer-coarse:max-[24rem]:ps-1.5 rounded-md border border-slate-300 bg-white py-1 pr-1 pl-2 text-sm text-slate-900 pointer-coarse:h-11 pointer-coarse:appearance-none pointer-coarse:ps-2 pointer-coarse:pe-6 pointer-coarse:text-base transition hover:border-violet-400 ${focusRing}`;
+// The browser's own arrow sits too close to the edge, and padding does not move it, so `Dropdown` draws
+// one further in. `h-7` is as tall as ‹ and ›. A `<select>` draws no `::before`, so for a finger it is
+// drawn 44px tall.
+const selectClass = `flex-1 pointer-coarse:min-w-0 pointer-coarse:max-[24rem]:ps-1.5 rounded-md border border-slate-300 appearance-none bg-white h-7 ps-2 pe-6 text-sm text-slate-900 pointer-coarse:h-11 pointer-coarse:text-base transition hover:border-violet-400 ${focusRing}`;
 
 /**
- * The month or the year dropdown: a `<select>`, with the library's arrow over it for a finger. The
- * arrow is `z-10` because a Card around the picker's Dialog lifts the select that far.
+ * The month or the year dropdown: a `<select>`, with the library's arrow over it. The arrow is
+ * `z-10` because a Card around the picker's Dialog lifts the select that far.
  */
 function Dropdown({ grow = false, ...select }: ComponentProps<"select"> & { grow?: boolean }) {
   return (
     <span className={cx("relative flex", grow && "flex-1 pointer-coarse:min-w-0")}>
       <select {...select} className={selectClass} />
-      <span className="pointer-events-none absolute inset-y-0 end-2 z-10 hidden items-center text-slate-500 pointer-coarse:flex">
+      <span className="pointer-events-none absolute inset-y-0 end-2 z-10 flex items-center text-slate-500">
         <Icon name="chevron-down" size="sm" />
       </span>
     </span>
