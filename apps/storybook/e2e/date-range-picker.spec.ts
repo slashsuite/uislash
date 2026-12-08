@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 // A British browser: the picker follows the browser's locale, so the days come first (DD/MM/YYYY).
 test.use({ locale: "en-GB" });
@@ -240,5 +240,54 @@ test(`DateRangePicker in a Dialog picks a range in its calendar`, async ({ page 
     await expect(sideText(page, "Start")).toHaveText("05/10/2026");
     await expect(sideText(page, "End")).toHaveText("15/10/2026");
     await expect(modal).toBeVisible();
+  });
+});
+
+/**
+ * The arrow drawn over a dropdown: its width, 0 when it is hidden, and its gap to the dropdown's edge.
+ * It is decorative, so it has no role or name to find it by.
+ */
+const arrowOf = (page: Page, name: "Month" | "Year") =>
+  page.getByRole("combobox", { name, exact: true }).evaluate((select) => {
+    const arrow = select.parentElement?.querySelector("svg")?.getBoundingClientRect(); // look-ok: the arrow must clear the edge, which no story can assert
+    return {
+      width: arrow?.width ?? 0,
+      gap: select.getBoundingClientRect().right - (arrow?.right ?? Infinity), // look-ok: as above
+    };
+  });
+
+const edges = (control: Locator) =>
+  control.evaluate((el) => {
+    const { left, right, width, height } = el.getBoundingClientRect(); // look-ok: a header wider than the days widens the whole calendar
+    return { left, right, width, height };
+  });
+
+test.describe("DateRangePicker calendar header with a mouse", () => {
+  for (const name of ["Month", "Year"] as const) {
+    test(`the ${name} dropdown's arrow is at least 8px from its edge`, async ({ page }) => {
+      await openCalendar(page);
+      const arrow = await arrowOf(page, name);
+      expect(arrow.width, "the arrow shows").toBeGreaterThan(0);
+      expect(arrow.gap).toBeGreaterThanOrEqual(8);
+    });
+  }
+
+  test("the dropdowns are as tall as the previous button", async ({ page }) => {
+    await openCalendar(page);
+    const previous = await edges(page.getByRole("button", { name: /^Previous/ }).first());
+    const month = await edges(page.getByRole("combobox", { name: "Month", exact: true }));
+    const year = await edges(page.getByRole("combobox", { name: "Year", exact: true }));
+    expect(month.height).toBe(previous.height);
+    expect(year.height).toBe(previous.height);
+  });
+
+  test("the header is no wider than the days in September", async ({ page }) => {
+    const grid = await openCalendar(page);
+    await page.getByRole("combobox", { name: "Month", exact: true }).selectOption("September");
+    const previous = await edges(page.getByRole("button", { name: /^Previous/ }).first());
+    const next = await edges(page.getByRole("button", { name: /^Next/ }).first());
+    // Seven days, not the grid: a wider header stretches the grid with it.
+    const day = await edges(grid.getByRole("gridcell").getByRole("button").first());
+    expect(next.right - previous.left).toBeLessThanOrEqual(7 * day.width);
   });
 });
