@@ -21,7 +21,7 @@ function closeStub(this: HTMLDialogElement): void {
 
 /** Stub the modal <dialog> methods jsdom lacks. Call from `beforeEach`. */
 export function stubDialog(): void {
-  showModal.mockClear();
+  showModal.mockReset();
   HTMLDialogElement.prototype.showModal = showModalStub;
   HTMLDialogElement.prototype.close = closeStub;
 }
