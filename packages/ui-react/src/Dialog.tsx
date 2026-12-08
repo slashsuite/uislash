@@ -15,7 +15,7 @@ import { InCard } from "./cardContext.js";
 import { cx } from "./cx.js";
 import { DensityProvider } from "./density.js";
 import { HeadingLevelProvider } from "./headingLevel.js";
-import { IconButton } from "./IconButton.js";
+import { CloseButton } from "./IconButton.js";
 import { focusPastClose, useBackdropClose, useModal } from "./modal.js";
 import type { Passthrough } from "./props.js";
 import { scrollStopProps, TABBABLE, useScrollStop } from "./scrollStop.js";
@@ -171,9 +171,10 @@ export function BodyContext({ children }: { children: ReactNode }): ReactElement
  * only while it is open. The page behind goes inert, Esc closes it and Tab wraps inside it; a click
  * on the backdrop (the `<dialog>` element itself, not its contents) closes it too, and so does the
  * close button in its top corner, which every dialog has. The close button comes last in the
- * keyboard order, so the open focuses the first field, not it. A windowed dialog is never taller
- * than the screen: a tall body scrolls and the title and footer stay on screen, and a scroll inside
- * it never carries on to the page behind.
+ * keyboard order, and the open focuses the first thing that can take focus other than Close, or the
+ * dialog itself when there is nothing. A windowed dialog is never taller than the screen: a tall
+ * body scrolls and the title and footer stay on screen, and a scroll inside it never carries on to
+ * the page behind.
  */
 export function Dialog(props: DialogProps): ReactElement {
   return <DialogFrame {...props} />;
@@ -245,11 +246,10 @@ export function DialogFrame({
         </div>
         {/* Last in the DOM, so `showModal()` focuses the first field ahead of it; drawn in the corner. */}
         <div ref={closeSlot} className="absolute end-4 top-4.5">
-          <IconButton
+          <CloseButton
             size="sm"
             variant="ghost"
             label={closeLabel}
-            icon="close"
             onClick={() => dialog.current?.close()}
           />
         </div>

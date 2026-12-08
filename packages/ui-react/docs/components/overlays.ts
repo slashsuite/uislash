@@ -37,7 +37,7 @@ export const overlayPages: ComponentPage[] = [
       "It is named by its `title`, an `h2`, through `aria-labelledby`.",
       'A click on the backdrop closes it, and so do the close button and a submit of a `<form method="dialog">`; every close calls `onClose`.',
       "The close button comes last in the keyboard order, after the footer. A Dialog opens on the first thing that can take focus other than Close, a link in the description included, or the dialog itself when there is nothing. To open on another field or button, pass `initialFocus` its `ref`, in place of `autoFocus`; closing still hands focus back to the element that opened it.",
-      "A tall body that holds nothing focusable, such as plain text, takes a tab stop so the arrow keys can scroll it. A tall form keeps its first focus on its first field.",
+      "A tall body that holds nothing focusable, such as plain text, takes a tab stop so the arrow keys can scroll it; the Dialog does not open on that stop. A tall form keeps its first focus on its first field.",
       'Once a form\'s `onSubmit` settles (a returned promise resolves or rejects), the focus moves to the first field marked invalid (`aria-invalid="true"`), so a failed submit puts the reader on what to fix.',
     ],
     api: ["Dialog"],

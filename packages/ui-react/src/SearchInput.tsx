@@ -15,6 +15,7 @@ import { useTypeStep } from "./density.js";
 import { InputShell } from "./InputShell.js";
 import type { Unstyled } from "./props.js";
 import { type ResponsiveSize, sizeClass } from "./size.js";
+import { TOUCH_AREA } from "./target.js";
 import { Tipped } from "./Tooltip.js";
 
 /** The browser's own search look is reset: no `searchfield` appearance, no cancel button or decoration. The clear button below replaces them. */
@@ -75,7 +76,7 @@ export const searchSizeTables = {
   clearIconMd: CLEAR_ICON_MD,
 };
 
-const CLEAR_BUTTON = `absolute top-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center justify-center rounded text-slate-500 hover:bg-slate-100 ${focusRing}`;
+const CLEAR_BUTTON = `absolute top-1/2 -translate-y-1/2 inline-flex cursor-pointer items-center justify-center rounded text-slate-500 hover:bg-slate-100 ${focusRing} ${TOUCH_AREA}`;
 
 type ValueDescriptor = { set?: (this: HTMLInputElement, value: string) => void };
 

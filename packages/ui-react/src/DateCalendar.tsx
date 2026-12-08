@@ -1,5 +1,5 @@
 import { type CalendarDate, getLocalTimeZone, today } from "@internationalized/date";
-import { type ReactElement, type ReactNode, useContext } from "react";
+import { type ComponentProps, type ReactElement, type ReactNode, useContext } from "react";
 import {
   Button,
   Calendar,
@@ -24,6 +24,7 @@ import { iconButtonClass } from "./DateField.js";
 import { monthNames } from "./dateLocale.js";
 import type { DateRangePreset } from "./DateRangePicker.js";
 import { Icon } from "./Icon.js";
+import { TOUCH_TARGET } from "./target.js";
 
 export const calendarIcon = (
   <Icon>
@@ -55,7 +56,31 @@ const chevron = (d: string) => (
   </Icon>
 );
 
-const selectClass = `rounded-md border border-slate-300 bg-white py-1 pr-1 pl-2 text-sm text-slate-900 pointer-coarse:text-base transition hover:border-violet-400 ${focusRing}`;
+// A `<select>` draws no `::before`, so for a finger it is drawn 44px tall. The browser's own arrow then
+// sits too close to the edge, and padding does not move it, so `Dropdown` draws one further in.
+const selectClass = `flex-1 pointer-coarse:max-[24rem]:min-w-0 pointer-coarse:max-[24rem]:pl-1.5 rounded-md border border-slate-300 bg-white py-1 pr-1 pl-2 text-sm text-slate-900 pointer-coarse:h-11 pointer-coarse:appearance-none pointer-coarse:pr-6 pointer-coarse:text-base transition hover:border-violet-400 ${focusRing}`;
+
+/**
+ * The month or the year dropdown: a `<select>`, with the library's arrow over it for a finger. The
+ * arrow is `z-10` because a Card around the picker's Dialog lifts the select that far.
+ */
+function Dropdown({ grow = false, ...select }: ComponentProps<"select"> & { grow?: boolean }) {
+  return (
+    <span className={cx("relative flex", grow && "flex-1 pointer-coarse:max-[24rem]:min-w-0")}>
+      <select {...select} className={selectClass} />
+      <span className="pointer-events-none absolute inset-y-0 right-2 z-10 hidden items-center text-slate-500 pointer-coarse:flex">
+        <Icon name="chevron-down" size="sm" />
+      </span>
+    </span>
+  );
+}
+
+/**
+ * For a finger below 24rem the header is as wide as the days, never wider: `w-0 min-w-full`. The month
+ * dropdown takes what is left, so a wide font cannot push the calendar off a 320px screen.
+ */
+const HEADER =
+  "flex items-center gap-1.5 pointer-coarse:max-[24rem]:w-0 pointer-coarse:max-[24rem]:min-w-full pointer-coarse:max-[24rem]:gap-1";
 
 /**
  * ‹, a month dropdown, a year dropdown and ›: a birth date decades back is two picks away. It reads
@@ -81,13 +106,13 @@ function CalendarHeader({ monthLabel, yearLabel }: CalendarLabels): ReactElement
   const last = Math.max(state.maxValue?.year ?? now + 10, focused.year);
   const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   return (
-    <div className="flex items-center gap-1.5">
-      <Button slot="previous" className={iconButtonClass}>
+    <div className={HEADER}>
+      <Button slot="previous" className={cx(iconButtonClass, TOUCH_TARGET)}>
         {chevron("M12.5 15l-5-5 5-5")}
       </Button>
-      <select
+      <Dropdown
+        grow
         aria-label={monthLabel}
-        className={cx(selectClass, "flex-1")}
         value={focused.month}
         disabled={state.isDisabled}
         onChange={(event) =>
@@ -99,10 +124,9 @@ function CalendarHeader({ monthLabel, yearLabel }: CalendarLabels): ReactElement
             {name}
           </option>
         ))}
-      </select>
-      <select
+      </Dropdown>
+      <Dropdown
         aria-label={yearLabel}
-        className={selectClass}
         value={focused.year}
         disabled={state.isDisabled}
         onChange={(event) =>
@@ -114,8 +138,8 @@ function CalendarHeader({ monthLabel, yearLabel }: CalendarLabels): ReactElement
             {year}
           </option>
         ))}
-      </select>
-      <Button slot="next" className={iconButtonClass}>
+      </Dropdown>
+      <Button slot="next" className={cx(iconButtonClass, TOUCH_TARGET)}>
         {chevron("M7.5 5l5 5-5 5")}
       </Button>
     </div>
@@ -130,7 +154,7 @@ function ClearButton({ label }: { label: string }): ReactElement {
   return (
     <button
       type="button"
-      className={`rounded-md px-2 py-1 text-sm font-medium text-violet-600 transition hover:bg-violet-50 ${focusRing}`}
+      className={`rounded-md px-2 py-1 text-sm font-medium text-violet-600 transition hover:bg-violet-50 ${focusRing} ${TOUCH_TARGET}`}
       onClick={() => {
         picker?.setValue(null);
         picker?.close();
@@ -140,6 +164,13 @@ function ClearButton({ label }: { label: string }): ReactElement {
     </button>
   );
 }
+
+/**
+ * A day's box. Days touch, so a hit area would overlap the next day's: for a finger the day itself is
+ * drawn 44px tall, and 40px wide from 24rem up. Below that it stays 36px wide, to fit a 320px screen.
+ */
+const DAY =
+  "flex h-9 w-9 items-center justify-center text-sm tabular-nums pointer-coarse:h-11 pointer-coarse:min-[24rem]:w-10";
 
 const cellClass = ({
   isSelected,
@@ -157,11 +188,7 @@ const cellClass = ({
   let tone = "cursor-pointer text-slate-700 hover:bg-slate-100";
   if (isSelected) tone = isInvalid ? "bg-red-50 text-red-700" : "bg-violet-600 text-violet-50";
   else if (isOutsideMonth || isDisabled || isUnavailable) tone = "text-slate-300";
-  return cx(
-    "flex h-9 w-9 items-center justify-center rounded-lg text-sm tabular-nums",
-    tone,
-    focusRing,
-  );
+  return cx(DAY, "rounded-lg", tone, focusRing);
 };
 
 type RangeCell = {
@@ -189,7 +216,7 @@ function rangeTone(cell: RangeCell): string {
  */
 const rangeCellClass = (cell: RangeCell): string =>
   cx(
-    "flex h-9 w-9 items-center justify-center text-sm tabular-nums",
+    DAY,
     rangeTone(cell),
     cell.isSelected && !cell.isOutsideMonth
       ? cx(cell.isSelectionStart && "rounded-l-lg", cell.isSelectionEnd && "rounded-r-lg")
@@ -220,6 +247,13 @@ function MonthGrid({
 }
 
 /**
+ * The popover's frame. For a finger its days are taller, so on a short screen it scrolls within the
+ * height react-aria leaves it, and below 24rem it pads less, to fit a 320px screen from inside a Dialog.
+ */
+const POPOVER =
+  "rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-lg pointer-coarse:overflow-y-auto pointer-coarse:overscroll-contain pointer-coarse:max-[24rem]:p-2";
+
+/**
  * The popover's frame and dialog. `container` is the modal `<dialog>` the picker sits in, if any: a
  * modal makes everything outside it inert and paints above the body, so the popover renders inside
  * it (which also keeps the theme's scope class).
@@ -237,7 +271,7 @@ function PickerPopover({
     <Popover
       {...(container ? { UNSTABLE_portalContainer: container } : {})}
       placement="bottom start"
-      className="rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-lg"
+      className={POPOVER}
     >
       <Dialog className="flex flex-col gap-3 outline-none">
         {children}

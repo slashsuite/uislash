@@ -1,6 +1,7 @@
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { ContainerFrame } from "./Container.js";
 import { cx, focusRing } from "./cx.js";
+import { TOUCH_TARGET } from "./target.js";
 
 /**
  * Where the header leaves menu mode: `md`, or `lg` for a shell with a `sidenav`, whose groups are
@@ -68,6 +69,7 @@ export function AppShellMenuButton({
       className={cx(
         "flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 select-none hover:bg-slate-50",
         focusRing,
+        TOUCH_TARGET,
         !folded && STEP[step].hidden,
       )}
     >

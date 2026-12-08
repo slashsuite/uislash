@@ -9,6 +9,7 @@ import { blockedProps, hasReason } from "./blocked.js";
 import { Tipped } from "./Tooltip.js";
 import type { Unstyled } from "./props.js";
 import { type ResponsiveSize, type Size, sizeClass } from "./size.js";
+import { TOUCH_AREA } from "./target.js";
 import type { Tone } from "./tone.js";
 
 /** An IconButton's look: `outline` with a border, or `ghost` with none until hover. */
@@ -108,6 +109,26 @@ function isLink(props: IconButtonAsButton | IconButtonAsLink): props is IconButt
  * new tab), with the same look.
  */
 export function IconButton(props: IconButtonAsButton | IconButtonAsLink): ReactElement {
+  return <Drawn own={props} />;
+}
+
+/**
+ * The close button of a `Dialog`, a `Drawer` and a toast: an `IconButton` a finger can hit within
+ * 44px (`TOUCH_AREA`). It stands alone; a public `IconButton` sits in rows, where the areas would
+ * overlap. Not exported from `index.ts`.
+ */
+export function CloseButton(props: Omit<IconButtonAsButton, "icon">): ReactElement {
+  return <Drawn own={{ ...props, icon: "close" }} area={TOUCH_AREA} />;
+}
+
+/** What `IconButton` and `CloseButton` draw: the button or link of `own`, with the hit `area`'s classes. */
+function Drawn({
+  own: props,
+  area,
+}: {
+  own: IconButtonAsButton | IconButtonAsLink;
+  area?: string;
+}): ReactElement {
   const drawn = useResponsiveDensity(props.size);
   const inside = (count: number | undefined, icon: IconName) => (
     <>
@@ -150,7 +171,7 @@ export function IconButton(props: IconButtonAsButton | IconButtonAsLink): ReactE
           {...tip}
           {...(blocked ? blockedProps() : {})}
           aria-label={named(label, count)}
-          className={look({ variant, tone, size: drawn })}
+          className={cx(look({ variant, tone, size: drawn }), area)}
         >
           {inside(count, icon)}
         </button>

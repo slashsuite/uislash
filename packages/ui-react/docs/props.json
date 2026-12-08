@@ -2812,7 +2812,7 @@
   },
   "Dialog": {
     "name": "Dialog",
-    "description": "A modal on the browser's own `<dialog>`: it is opened with `showModal()` on mount, so render it\nonly while it is open. The page behind goes inert, Esc closes it and Tab wraps inside it; a click\non the backdrop (the `<dialog>` element itself, not its contents) closes it too, and so does the\nclose button in its top corner, which every dialog has. The close button comes last in the\nkeyboard order, so the open focuses the first field, not it. A windowed dialog is never taller\nthan the screen: a tall body scrolls and the title and footer stay on screen, and a scroll inside\nit never carries on to the page behind.",
+    "description": "A modal on the browser's own `<dialog>`: it is opened with `showModal()` on mount, so render it\nonly while it is open. The page behind goes inert, Esc closes it and Tab wraps inside it; a click\non the backdrop (the `<dialog>` element itself, not its contents) closes it too, and so does the\nclose button in its top corner, which every dialog has. The close button comes last in the\nkeyboard order, and the open focuses the first thing that can take focus other than Close, or the\ndialog itself when there is nothing. A windowed dialog is never taller than the screen: a tall\nbody scrolls and the title and footer stay on screen, and a scroll inside it never carries on to\nthe page behind.",
     "props": [
       {
         "name": "closeLabel",

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { TONE_SURFACE, TONE_TEXT } from "./Callout.js";
 import { cx } from "./cx.js";
-import { IconButton } from "./IconButton.js";
+import { CloseButton } from "./IconButton.js";
 import { useModalOpen } from "./modal.js";
 import type { Passthrough } from "./props.js";
 import type { Tone } from "./tone.js";
@@ -128,10 +128,9 @@ function ToastItem({
       {toast.actions != null && (
         <div className="flex shrink-0 items-center gap-2">{toast.actions}</div>
       )}
-      <IconButton
+      <CloseButton
         size="sm"
         variant="ghost"
-        icon="close"
         label={dismissLabel}
         data-toast-dismiss=""
         onClick={(event) => {

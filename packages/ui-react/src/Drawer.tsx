@@ -11,7 +11,7 @@ import {
 } from "react";
 import { cx } from "./cx.js";
 import { BodyContext, FormColumn, FormError, ModalScope } from "./Dialog.js";
-import { IconButton } from "./IconButton.js";
+import { CloseButton } from "./IconButton.js";
 import { focusPastClose, useBackdropClose, useModal } from "./modal.js";
 import type { Passthrough } from "./props.js";
 import { ScrollBody } from "./scrollBody.js";
@@ -210,7 +210,7 @@ export function Drawer({
             )}
           </div>
           <div ref={close} className="contents">
-            <IconButton label={closeLabel} onClick={() => dialog.current?.close()} icon="close" />
+            <CloseButton label={closeLabel} onClick={() => dialog.current?.close()} />
           </div>
         </header>
         <FormColumn onSubmit={onSubmit}>

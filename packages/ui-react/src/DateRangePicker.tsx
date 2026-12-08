@@ -24,6 +24,7 @@ import { DateLocale } from "./dateLocale.js";
 import { pickerButton, useDialogContainer, usePickerFrame } from "./DateFieldCalendar.js";
 import { definedProps, type Passthrough } from "./props.js";
 import { ShownInput, type ShownRange, useShownRange } from "./shownDate.js";
+import { TOUCH_TARGET } from "./target.js";
 
 /** A from and to date: `start` on or before `end`. */
 export type DateRange = ShownRange;
@@ -201,7 +202,7 @@ export function DateRangePicker({
                 {toLabel}
               </span>
               <SideInput slot="end" name={endLabel} side={shown.end} onRead={shown.onReadEnd} />
-              <Button className={cx(iconButtonLook, pickerButton(size), "ml-auto")}>
+              <Button className={cx(iconButtonLook, pickerButton(size), TOUCH_TARGET, "ml-auto")}>
                 {calendarIcon}
               </Button>
             </Group>
