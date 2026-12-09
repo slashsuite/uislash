@@ -103,6 +103,7 @@ for (const [id, text] of [
   ["actions-button--disabled-reason-tooltip", "Pick a shop first"],
   ["actions-iconbutton--tooltip", "Settings"],
   ["content-pill--title-tooltip", "Accepted on 12 Oct by Ada Lovelace"],
+  ["feedback-tooltip--default", "Each person who can sign in counts once a month"],
 ] as const) {
   test(`${id} holds its tooltip open`, async ({ page }) => {
     await test.step("open the story", async () => {

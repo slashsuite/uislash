@@ -16,6 +16,10 @@ export const actions: ComponentSection = {
           when: "Toggles that filter a list: a `Fieldset` round a `ButtonGroup` of pressed `Button`s, one per facet.",
         },
         { slug: "text-link", when: "The link is a destination in running text." },
+        {
+          slug: "tooltip",
+          when: "The content is not an action: a term or a value a few words explain.",
+        },
       ],
       pairs: [
         "Button/OnePrimary",
@@ -52,6 +56,12 @@ export const actions: ComponentSection = {
       name: "IconButton",
       summary: "A square button for one icon.",
       whenToUse: "An action with a familiar icon and no room for a word: delete, settings, alerts.",
+      siblings: [
+        {
+          slug: "tooltip",
+          when: "The content is not an action: a term or a value a few words explain.",
+        },
+      ],
       pairs: [
         "IconButton/Label",
         "IconButton/Badge",

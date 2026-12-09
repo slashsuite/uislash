@@ -209,6 +209,10 @@ export const overlayPages: ComponentPage[] = [
     whenToUse:
       "A detail, a short explanation or a filter or two that belongs to one control and is not worth a page or a modal.",
     siblings: [
+      {
+        slug: "tooltip",
+        when: "The detail is a line of text on inline content, with nothing to click.",
+      },
       { slug: "menu", when: "The panel would be a list of actions." },
       {
         slug: "disclosure",
@@ -234,5 +238,41 @@ export const overlayPages: ComponentPage[] = [
       "Where the browser positions by anchor, the panel sits under the trigger and flips above when there is no room; elsewhere it shows in the middle of the screen.",
     ],
     api: ["Popover"],
+  },
+  {
+    slug: "tooltip",
+    name: "Tooltip",
+    summary: "A short description that shows on a piece of inline content.",
+    whenToUse:
+      "A term, an info glyph or a short value that a few words explain, where the explanation is a help and not the only copy.",
+    siblings: [
+      { slug: "popover", when: "The detail is more than a line, or holds a link or a control." },
+      {
+        slug: "icon-button",
+        when: "The tooltip names an icon-only action: its `label` is the tooltip.",
+      },
+      {
+        slug: "button",
+        when: "The tooltip says why an action is blocked: `disabledReason` is the tooltip.",
+      },
+    ],
+    pairs: ["Tooltip/Tooltip"],
+    usage: {
+      do: [
+        "Wrap a short piece of inline content, a term, a value or an `Icon`, and give `text` a sentence or less.",
+        "Keep the needed facts on the page: the tooltip adds a description, it does not hold the only copy.",
+      ],
+      dont: [
+        "Do not put a button or a link inside it: the Tooltip is its own tab stop, and a control inside would be a second one.",
+        "Do not put the only copy of needed information in it: a reader on a phone or a screen reader may never open it.",
+      ],
+    },
+    accessibility: [
+      "The content is a tab stop, and `text` is its description (`aria-describedby`).",
+      "It shows on hover after a short wait, at once on keyboard focus, and on a tap; the next tap elsewhere closes it.",
+      "Escape closes it and leaves the focus where it was.",
+      "Where the browser lacks anchor positioning, the content keeps `text` as its native `title`.",
+    ],
+    api: ["Tooltip"],
   },
 ];

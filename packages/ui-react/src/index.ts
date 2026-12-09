@@ -145,6 +145,7 @@ export type { IconName } from "./icons.js";
 export { IconButton, type IconButtonTone, type IconButtonVariant } from "./IconButton.js";
 export { Menu, type MenuAction } from "./Menu.js";
 export { Popover } from "./Popover.js";
+export { Tooltip } from "./Tooltip.js";
 export { ColourSchemeToggle } from "./ColourSchemeToggle.js";
 export {
   applyColourScheme,
