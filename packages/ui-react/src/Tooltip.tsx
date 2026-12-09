@@ -11,6 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import type { Passthrough } from "./props.js";
 
 // The tooltip's layer is a native `popover="manual"` in the top layer, so a clipping table cell or
 // card never cuts it off, placed above its trigger with CSS anchor positioning and flipped below
@@ -208,7 +209,7 @@ function handlers<E extends Element>(own: TriggerOwn<E>, tip: TipState): Trigger
  * props: it holds the same keys, merged (`aria-describedby` and the handlers keep the caller's), and
  * render `tooltip` right after the trigger. With no `text`, `props` is `own` unchanged and
  * `tooltip` is null. `enhanced` is false where the tooltip falls back to the native `title` (no
- * anchor positioning, and the server markup), which a hover shows but focus never does. Internal: not exported from the package.
+ * anchor positioning, and the server markup), which a hover shows but focus never does. Internal: the package exports `Tooltip`, not this hook.
  */
 export function useTooltip<E extends Element>(
   text: string | undefined,
@@ -289,5 +290,30 @@ export function Tipped<E extends Element>({
       {children(props)}
       {tooltip}
     </>
+  );
+}
+
+/** A tooltip on a short piece of inline content. */
+export type TooltipProps = Passthrough & {
+  /** The tooltip's text: a short description of the content, shown on hover, keyboard focus and a tap. */
+  text: string;
+  /** The content the tooltip describes: a term, a short value or an `Icon`. Never a button or a link. */
+  children: ReactNode;
+};
+
+/**
+ * A tooltip on inline content: a term, an info glyph, a short value. The content takes a tab stop,
+ * so the keyboard reaches it, and `text` is its description, shown on hover, keyboard focus and a
+ * tap; Escape closes it. Where the browser lacks anchor positioning the text is the native `title`.
+ */
+export function Tooltip({ text, children, ...own }: TooltipProps): ReactElement {
+  return (
+    <Tipped<HTMLSpanElement> text={text} describes tap own={own}>
+      {(tip) => (
+        <span {...own} {...tip} {...(text ? { tabIndex: 0 } : {})}>
+          {children}
+        </span>
+      )}
+    </Tipped>
   );
 }

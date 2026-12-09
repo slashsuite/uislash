@@ -26,6 +26,7 @@ import {
   startPageTransition,
   Tabs,
   Text,
+  Tooltip,
   type Toast,
   ToastRegion,
 } from "@slashsuite/ui-react";
@@ -174,6 +175,9 @@ export function GalleryDialogs() {
         </Button>
       ))}
       <Popover label="Open Popover">Only paid orders are shown.</Popover>
+      <Text>
+        Billed by <Tooltip text="Each person who can sign in counts once a month">seat</Tooltip>
+      </Text>
       {open === "dialog" && (
         <Dialog
           title="Delete build"

@@ -59,6 +59,11 @@ export function overlayCases(a: Record<string, string>): Record<string, () => Re
         p
       </ui.Popover>
     ),
+    Tooltip: () => (
+      <ui.Tooltip text="Tip" {...a}>
+        x
+      </ui.Tooltip>
+    ),
     ToastRegion: () => <ui.ToastRegion items={[]} onDismiss={noop} {...a} />,
   };
 }

@@ -9107,6 +9107,33 @@
     "signature": "toISODateTime(value: CalendarDateTime | null | undefined): string",
     "props": []
   },
+  "Tooltip": {
+    "name": "Tooltip",
+    "description": "A tooltip on inline content: a term, an info glyph, a short value. The content takes a tab stop,\nso the keyboard reaches it, and `text` is its description, shown on hover, keyboard focus and a\ntap; Escape closes it. Where the browser lacks anchor positioning the text is the native `title`.",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The content the tooltip describes: a term, a short value or an `Icon`. Never a button or a link.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "description": "The tooltip's text: a short description of the content, shown on hover, keyboard focus and a tap.",
+        "native": false
+      }
+    ]
+  },
   "TrendChart": {
     "name": "TrendChart",
     "description": "A chart of one or two series over ordered buckets (weeks, months), as bars or a line, on a\ny-axis from 0. The y-axis is labelled 0, half and a rounded maximum; the x-axis names the\nbuckets. A screen reader gets the same figures as a table. While `loading` the frame, the bucket\nnames and the key stay drawn and the plot is one bone, since 0 is a real value.",
