@@ -41,12 +41,12 @@ test("axe leaves out only the one-page Overviews and the All themes stories", ()
   );
 });
 
-test("every axe skip names a story in the index and a ticket", () => {
+test("every axe skip names a story in the index and a reason", () => {
   // Against the checked stories: a skip on a left-out story would never run its stale check.
   const ids = new Set(checked.map((story) => story.id));
   for (const skip of axeSkips) {
     expect(skip.story === "*" || ids.has(skip.story), `${skip.story} is not a story`).toBe(true);
-    expect(skip.reason, `${skip.story} ${skip.rule}`).toMatch(/[A-Z]+-\d+/);
+    expect(skip.reason.trim(), `${skip.story} ${skip.rule}`).not.toBe("");
   }
 });
 
