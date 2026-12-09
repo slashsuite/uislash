@@ -5,7 +5,7 @@
  * violations after axe runs; it never turns a rule off. An entry whose rule no longer fails in its
  * story, or whose story is not in the index, fails the run, so the list only shrinks.
  */
-export type AxeSkip = { story: string; rule: string; reason: string };
+type AxeSkip = { story: string; rule: string; reason: string };
 
 export const axeSkips: AxeSkip[] = [
   {

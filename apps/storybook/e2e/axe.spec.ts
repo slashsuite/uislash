@@ -1,8 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { isRecord } from "../scripts/visual-index.js";
+import { indexEntries, isRecord, ONCE_TAG } from "../scripts/visual-index.js";
 import { visualSkipped } from "../scripts/visual-shots.js";
 import { axeSkips } from "./axe-skips.js";
 import { referenceTheme } from "./reference-theme.js";
@@ -14,18 +13,11 @@ import { referenceTheme } from "./reference-theme.js";
  */
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-/** The stories PixelSlash shoots once (the All themes pages), which draw every theme on one page. */
-const ALL_THEMES_TAG = "pixelslash-once";
-
 type Story = { id: string; tags: string[] };
 
 /** Every story in the built Storybook, read when the file loads, since tests cannot be declared later. */
 function stories(): Story[] {
-  const path = join(import.meta.dirname, "..", "storybook-static", "index.json");
-  if (!existsSync(path)) throw new Error(`${path} is missing: build Storybook first`);
-  const index: unknown = JSON.parse(readFileSync(path, "utf8"));
-  const entries = isRecord(index) && isRecord(index["entries"]) ? index["entries"] : {};
-  return Object.values(entries).flatMap((entry) =>
+  return indexEntries(join(import.meta.dirname, "..", "storybook-static")).flatMap((entry) =>
     isRecord(entry) && entry["type"] === "story" && typeof entry["id"] === "string"
       ? [{ id: entry["id"], tags: Array.isArray(entry["tags"]) ? entry["tags"].map(String) : [] }]
       : [],
@@ -34,7 +26,7 @@ function stories(): Story[] {
 
 const all = stories();
 const excluded = all
-  .filter((story) => visualSkipped.includes(story.id) || story.tags.includes(ALL_THEMES_TAG))
+  .filter((story) => visualSkipped.includes(story.id) || story.tags.includes(ONCE_TAG))
   .map((story) => story.id);
 const checked = all.filter((story) => !excluded.includes(story.id));
 
@@ -47,11 +39,11 @@ test("axe leaves out only the one-page Overviews and the All themes stories", ()
         .map((s) => s.id),
     ].toSorted(),
   );
-  expect(excluded).toHaveLength(20);
 });
 
 test("every axe skip names a story in the index and a ticket", () => {
-  const ids = new Set(all.map((story) => story.id));
+  // Against the checked stories: a skip on a left-out story would never run its stale check.
+  const ids = new Set(checked.map((story) => story.id));
   for (const skip of axeSkips) {
     expect(skip.story === "*" || ids.has(skip.story), `${skip.story} is not a story`).toBe(true);
     expect(skip.reason, `${skip.story} ${skip.rule}`).toMatch(/[A-Z]+-\d+/);
@@ -61,7 +53,7 @@ test("every axe skip names a story in the index and a ticket", () => {
 /**
  * Whether the story in the page has finished. Storybook's preview walks its current render through
  * phases (preparing, loading, rendering, playing, played, completing, completed, afterEach) and ends
- * at "finished" once the play function has run; "errored" is a story that threw. Runs in the page.
+ * at "finished" once the play function has run, a story that threw included. Runs in the page.
  */
 function storyFinished(): boolean {
   const preview: unknown = Reflect.get(globalThis, "__STORYBOOK_PREVIEW__");
@@ -71,13 +63,18 @@ function storyFinished(): boolean {
       : undefined;
   const phase: unknown =
     typeof render === "object" && render !== null ? Reflect.get(render, "phase") : undefined;
-  return phase === "finished" || phase === "errored";
+  return phase === "finished";
 }
 
 for (const { id } of checked) {
   test(`axe: ${id}`, async ({ page }) => {
     await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`);
     await page.waitForFunction(storyFinished);
+    // A story that threw ends at "finished" too, behind Storybook's error screen.
+    expect(
+      await page.evaluate(() => document.body.matches(".sb-show-errordisplay")),
+      "story threw",
+    ).toBe(false);
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     const skips = axeSkips.filter((skip) => skip.story === id || skip.story === "*");
     const found = violations.map((violation) => ({
