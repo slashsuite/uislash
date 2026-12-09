@@ -16,6 +16,10 @@ import { unmappedUtilities } from "../packages/themes-shared/src/coverage.js";
 import { cvdFailures } from "../packages/themes-shared/src/cvd.js";
 import { distanceOf, distinctionFailures } from "../packages/themes-shared/src/distinction.js";
 import { declaresDark, themeScope } from "../packages/themes-shared/src/scope.js";
+import {
+  highContrastFailures,
+  scopingFailures,
+} from "../packages/themes-shared/src/highContrast.js";
 import { selectionFailures } from "../packages/themes-shared/src/selection.js";
 import { utilitiesOf } from "../packages/themes-shared/src/utilities.js";
 
@@ -117,6 +121,26 @@ it("gives a link a visible step apart from the primary fill in at least one them
   ).toBeGreaterThanOrEqual(0.08);
 });
 
+it("fails a theme with another at-rule, or an unscoped rule inside its prefers-contrast: more block", () => {
+  // The scoping check above is only worth having if it rejects these.
+  const base = ".x { color: #000000; }\n.x .bg-white { background-color: #ffffff; }\n";
+  expect(
+    scopingFailures(
+      `${base}@media (prefers-contrast: more) { .x .bg-white { background-color: #ffffff; } }`,
+    ),
+  ).toEqual([]);
+  expect(
+    scopingFailures(
+      `${base}@media (min-width: 1px) { .x .bg-white { background-color: #ffffff; } }`,
+    ),
+  ).not.toEqual([]);
+  expect(
+    scopingFailures(
+      `${base}@media (prefers-contrast: more) { .bg-white { background-color: #ffffff; } }`,
+    ),
+  ).not.toEqual([]);
+});
+
 it("fails a theme block that sets no type-face stack", () => {
   // The check above is only worth having if it rejects: a scope block with no `--font-sans` must
   // fail, and the two faces of a block that has them must pass whatever families the theme chose.
@@ -138,8 +162,6 @@ describe.each(files)("%s", (file) => {
   const css = read(file);
   const rules = strip(css);
   const scope = themeScope(css) ?? "";
-  // `.<scope>::selection` is the one rule on the scope element itself rather than inside it.
-  const scoped = new RegExp(`^\\.${escapeRe(scope)}(\\s|$|::selection$)`);
 
   // What the theme paints a utility, composited over `over` (an opaque colour).
   const utilities = utilitiesOf(css);
@@ -158,15 +180,9 @@ describe.each(files)("%s", (file) => {
     expect(!declaresDark(css) || variant.test(css)).toBe(true);
   });
 
-  it("scopes every rule under its own class, apart from the @custom-variant at-rule", () => {
+  it("scopes every rule under its own class, apart from @custom-variant and one prefers-contrast: more block", () => {
     // An unscoped rule (a bare `.link`) would restyle a consumer's page whatever theme it picked.
-    const flat = rules.replace(/@custom-variant[^;]*;/g, "");
-    expect(flat).not.toMatch(/@/);
-    const selectors = [...flat.matchAll(/([^{}]+)\{[^{}]*\}/g)].flatMap((rule) =>
-      (rule[1] ?? "").split(/,(?![^(]*\))/).map((selector) => selector.trim()),
-    );
-    expect(selectors.length).toBeGreaterThan(1);
-    expect(selectors.filter((selector) => !scoped.test(selector))).toEqual([]);
+    expect(scopingFailures(css)).toEqual([]);
   });
 
   it("leaves the Tailwind import to the consumer", () => {
@@ -202,6 +218,12 @@ describe.each(files)("%s", (file) => {
     // packages/themes-shared/src/contrastRules.ts says which pairs and which bar; a failure names
     // the pair, both colours, the ratio and the bar.
     expect(contrastFailures(css, palette)).toEqual([]);
+  });
+
+  it("meets the contracts in its prefers-contrast: more block, if it has one: text at 7:1, edges at 4.5:1", () => {
+    // packages/themes-shared/src/highContrast.ts measures the base rules with the block's over them:
+    // contrast at the raised bars, distinction, colour vision, and selection at 7:1 if restated.
+    expect(highContrastFailures(css, palette)).toEqual([]);
   });
 
   it("meets the distinction contract: the tones a page must tell apart, told apart", () => {
