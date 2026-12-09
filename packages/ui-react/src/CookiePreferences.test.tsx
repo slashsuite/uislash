@@ -71,6 +71,13 @@ describe("CookiePreferences", () => {
     expect(onSave).toHaveBeenCalledWith({ needed: true, analytics: true, ads: true });
   });
 
+  it("closes the dialog after a save", async () => {
+    const { onSave, onClose } = setup();
+    await user().click(screen.getByRole("button", { name: "Save choices" }));
+    expect(onSave).toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("Close calls onClose and saves nothing", async () => {
     const { onSave, onClose } = setup();
     await user().click(screen.getByRole("switch", { name: /^Advertising/ }));
