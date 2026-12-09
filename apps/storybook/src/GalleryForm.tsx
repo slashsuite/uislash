@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import {
   Button,
+  ErrorSummary,
   Field,
   FormGrid,
   FormRow,
@@ -49,7 +50,10 @@ export function GalleryNotes() {
 /** The two-column form: Fields, an errored Field, a full-width Field and a FormRow with a trailing action and a hint under the row. */
 export function GalleryForm() {
   return (
-    <div className="max-w-xl">
+    <div className="flex max-w-xl flex-col gap-4">
+      <ErrorSummary
+        items={[{ field: "gallery-email", message: "Enter an email address with an @." }]}
+      />
       <FormGrid>
         <Field label="First name" htmlFor="gallery-first">
           <Input id="gallery-first" />
@@ -57,8 +61,13 @@ export function GalleryForm() {
         <Field label="Last name" htmlFor="gallery-last">
           <Input id="gallery-last" />
         </Field>
-        <Field label="Email" span="full" error="Enter an email address with an @.">
-          <Input defaultValue="sam.example.com" />
+        <Field
+          label="Email"
+          htmlFor="gallery-email"
+          span="full"
+          error="Enter an email address with an @."
+        >
+          <Input id="gallery-email" defaultValue="sam.example.com" />
         </Field>
         <Field label="Notes" htmlFor="gallery-notes" span="full">
           <Textarea id="gallery-notes" />
