@@ -20,6 +20,10 @@ import {
   highContrastFailures,
   scopingFailures,
 } from "../packages/themes-shared/src/highContrast.js";
+import {
+  highContrastCss,
+  splitContrastBlock,
+} from "../packages/themes-shared/src/contrastBlock.js";
 import { selectionFailures } from "../packages/themes-shared/src/selection.js";
 import { utilitiesOf } from "../packages/themes-shared/src/utilities.js";
 
@@ -158,6 +162,14 @@ it("fails a theme block that sets no type-face stack", () => {
   ).toEqual(["font-family: var(--font-sans)"]);
 });
 
+it("at least one theme has a prefers-contrast: more block", () => {
+  // The high-contrast contracts below run on every theme's block; with no block anywhere they
+  // would pass on nothing. No theme is named: any one with a block holds the floor.
+  expect(
+    files.filter((file) => splitContrastBlock(read(file)).more !== undefined).length,
+  ).toBeGreaterThan(0);
+});
+
 describe.each(files)("%s", (file) => {
   const css = read(file);
   const rules = strip(css);
@@ -277,14 +289,18 @@ describe.each(files)("%s", (file) => {
     // A map popup or marker reads these with var(--hc-…) (README, "Colours for chrome the kit cannot
     // draw"). Each must equal the hex its utility's rule sets under this scope, so a palette edit
     // that forgets one fails here. The utilities are read by selector; no value or theme is listed.
-    const block =
-      new RegExp(`^\\.${escapeRe(scope)}\\s*\\{([^{}]*)\\}`, "m").exec(rules)?.[1] ?? "";
-    const exposed = new Map(
-      [...block.matchAll(/--hc-([\w-]+)\s*:\s*([^;]+);/g)].map((match) => [
-        match[1] ?? "",
-        (match[2] ?? "").trim().toLowerCase(),
-      ]),
-    );
+    // The high-contrast view (the base with the block's rules over them) is held to the same: a
+    // block that changes a utility restates its --hc-* value, and the scope rules read in order, so
+    // the block's `.<scope> { … }` wins over the base's.
+    const scopeRule = new RegExp(`^\\s*\\.${escapeRe(scope)}\\s*\\{([^{}]*)\\}`, "gm");
+    const exposedIn = (view: string) =>
+      new Map(
+        [...strip(view).matchAll(scopeRule)].flatMap((rule) =>
+          [...(rule[1] ?? "").matchAll(/--hc-([\w-]+)\s*:\s*([^;]+);/g)].map(
+            (match): [string, string] => [match[1] ?? "", (match[2] ?? "").trim().toLowerCase()],
+          ),
+        ),
+      );
     const chrome: Record<string, [utility: string, property: string]> = {
       surface: ["bg-white", "background-color"],
       subtle: ["bg-slate-50", "background-color"],
@@ -301,11 +317,26 @@ describe.each(files)("%s", (file) => {
       "cat-7": ["text-rose-600", "color"],
       "cat-8": ["text-yellow-600", "color"],
     };
-    expect([...exposed.keys()].toSorted()).toEqual(Object.keys(chrome).toSorted());
-    for (const [name, [utility, property]] of Object.entries(chrome)) {
-      const value = utilities.get(utility)?.[property] ?? "";
-      expect(value, `${utility} sets a hex ${property}`).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(exposed.get(name), `--hc-${name} equals ${utility}`).toBe(value.toLowerCase());
+    const more = highContrastCss(css);
+    const { base } = splitContrastBlock(css);
+    const views: [string, string][] =
+      more === undefined
+        ? [["base", base]]
+        : [
+            ["base", base],
+            ["prefers-contrast: more", more],
+          ];
+    for (const [label, view] of views) {
+      const exposed = exposedIn(view);
+      const paints = utilitiesOf(view);
+      expect([...exposed.keys()].toSorted()).toEqual(Object.keys(chrome).toSorted());
+      for (const [name, [utility, property]] of Object.entries(chrome)) {
+        const value = paints.get(utility)?.[property] ?? "";
+        expect(value, `${label}: ${utility} sets a hex ${property}`).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(exposed.get(name), `${label}: --hc-${name} equals ${utility}`).toBe(
+          value.toLowerCase(),
+        );
+      }
     }
   });
 

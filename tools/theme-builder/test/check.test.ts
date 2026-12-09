@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { splitContrastBlock } from "../../../packages/themes-shared/src/contrastBlock.js";
 import { THEMES } from "../src/build.js";
 
 const CHECK = join(import.meta.dirname, "../src/check.ts");
@@ -24,6 +25,21 @@ const check = (...paths: string[]) => {
 describe("check.ts", () => {
   it("passes a theme kept outside the repo", () => {
     const path = put("pass.css", base);
+    const run = check(path);
+    expect(run.code).toBe(0);
+    expect(run.out).toBe(`${path}: passes\n`);
+  });
+
+  it("passes a repo theme that ships a prefers-contrast: more block", () => {
+    // Whichever theme has a block; none is named, so a second one changes nothing here.
+    const withBlock = readdirSync(THEMES)
+      .filter((name) => name.endsWith(".css"))
+      .map((name) => readFileSync(join(THEMES, name), "utf8"))
+      .filter((css) => splitContrastBlock(css).more !== undefined);
+    expect(withBlock.length).toBeGreaterThan(0);
+    const css = withBlock[0] ?? "";
+    const path = put("with-block.css", css);
+    expect(splitContrastBlock(readFileSync(path, "utf8")).more).not.toBeUndefined();
     const run = check(path);
     expect(run.code).toBe(0);
     expect(run.out).toBe(`${path}: passes\n`);
