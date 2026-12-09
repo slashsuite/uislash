@@ -310,7 +310,7 @@ export function Tooltip({ text, children, ...own }: TooltipProps): ReactElement 
   return (
     <Tipped<HTMLSpanElement> text={text} describes tap own={own}>
       {(tip) => (
-        <span {...own} {...tip} tabIndex={0}>
+        <span {...own} {...tip} {...(text ? { tabIndex: 0 } : {})}>
           {children}
         </span>
       )}

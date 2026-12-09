@@ -74,4 +74,15 @@ describe("Tooltip", () => {
     expect(term().getAttribute("data-testid")).toBe("seat");
     expect(description(term())).toBe("Per person Counted monthly");
   });
+
+  it("takes no tab stop with an empty text, since it shows nothing", async () => {
+    render(
+      <>
+        <Tooltip text="">seat</Tooltip>
+        <button type="button">Next</button>
+      </>,
+    );
+    await user().tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Next" }));
+  });
 });
