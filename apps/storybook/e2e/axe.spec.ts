@@ -51,6 +51,35 @@ test("every axe skip names a story in the index and a ticket", () => {
 });
 
 /**
+ * Runs in the page before Storybook loads: records each error event the preview sends on its channel
+ * (a play function that threw, a story that threw, unhandled errors while playing) on
+ * `globalThis.axeStoryErrors`. A play function's throw is not drawn as Storybook's error screen, so
+ * the channel is the one place it shows.
+ */
+function recordStoryErrors(): void {
+  const errors: string[] = [];
+  Reflect.set(globalThis, "axeStoryErrors", errors);
+  const events = [
+    "playFunctionThrewException",
+    "storyThrewException",
+    "storyErrored",
+    "unhandledErrorsWhilePlaying",
+  ];
+  let channel: unknown;
+  Reflect.defineProperty(globalThis, "__STORYBOOK_ADDONS_CHANNEL__", {
+    configurable: true,
+    get: () => channel,
+    set: (next: unknown) => {
+      channel = next;
+      const on: unknown =
+        typeof next === "object" && next !== null ? Reflect.get(next, "on") : undefined;
+      for (const event of events)
+        if (typeof on === "function") Reflect.apply(on, next, [event, () => errors.push(event)]);
+    },
+  });
+}
+
+/**
  * Whether the story in the page has finished. Storybook's preview walks its current render through
  * phases (preparing, loading, rendering, playing, played, completing, completed, afterEach) and ends
  * at "finished" once the play function has run, a story that threw included. Runs in the page.
@@ -68,13 +97,14 @@ function storyFinished(): boolean {
 
 for (const { id } of checked) {
   test(`axe: ${id}`, async ({ page }) => {
+    await page.addInitScript(recordStoryErrors);
     await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`);
     await page.waitForFunction(storyFinished);
-    // A story that threw ends at "finished" too, behind Storybook's error screen.
+    // A story that threw ends at "finished" too.
     expect(
-      await page.evaluate(() => document.body.matches(".sb-show-errordisplay")),
+      await page.evaluate((): unknown => Reflect.get(globalThis, "axeStoryErrors")),
       "story threw",
-    ).toBe(false);
+    ).toEqual([]);
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     const skips = axeSkips.filter((skip) => skip.story === id || skip.story === "*");
     const found = violations.map((violation) => ({
