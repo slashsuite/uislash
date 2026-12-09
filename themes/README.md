@@ -92,7 +92,8 @@ writes nothing. It also reports how close the accent sits to the status colours 
 warn, danger): an accent under 0.09 in OKLab from a status text, or under 0.12 from a status fill,
 reads as that status, so pick another tone. It also warns on each pair of chart colours that falls
 under 0.04 in OKLab under simulated protanopia, deuteranopia or tritanopia; that is a report, not a
-failure. `theme-builder:test` fails when a committed file is not
+failure. A `@media (prefers-contrast: more)` block in the base is left out of the brand theme,
+since the new accent would need its own. `theme-builder:test` fails when a committed file is not
 what its spec builds.
 
 Do: start from the base whose canvas and ink you want, and let the builder find the failing pair,
@@ -107,7 +108,9 @@ A brand theme that lives in its own app's repo is measured from a UISlash checko
 `bun tools/theme-builder/src/check.ts <file.css>...`. It runs the same scope, coverage, contrast,
 distinction, colour vision and selection contracts as `themes.test.ts`, names each failure as `<path>: <failure>`
 and exits 1 on any, and reports the status distances and the chart pairs that collapse under a colour vision
-simulation as warnings. It writes nothing.
+simulation as warnings. A file with a `@media (prefers-contrast: more)` block is also measured as
+that block shows it, text at 7:1 and edges at 4.5:1, each such line prefixed `prefers-contrast: more:`.
+It writes nothing.
 
 ## Colours for chrome the kit cannot draw
 
