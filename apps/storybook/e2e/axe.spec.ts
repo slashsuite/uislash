@@ -1,9 +1,9 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import {
-  allStories,
-  checkedStories,
-  excludedStories,
+  allStories as all,
+  checkedStories as checked,
+  excludedStories as excluded,
   recordStoryErrors,
   storyErrors,
   storyFinished,
@@ -18,10 +18,6 @@ import { otherThemes, referenceTheme } from "./reference-theme.js";
  * whole page (`region`, `landmark-one-main`, `page-has-heading-one`) do not apply to it.
  */
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-const all = allStories;
-const excluded = excludedStories;
-const checked = checkedStories;
 
 test("axe leaves out only the one-page Overviews and the All themes stories", () => {
   expect(excluded.toSorted()).toEqual(
@@ -43,17 +39,15 @@ test("every axe skip names a story in the index and a reason", () => {
   }
 });
 
-/** Each theme id a themed skip names, with its story; `"others"` names none. */
-const themedSkips = axeSkips.flatMap((skip) => (skip.themes === undefined ? [] : [skip]));
-const namedThemes = themedSkips.flatMap((skip) =>
-  Array.isArray(skip.themes) ? skip.themes.map((theme) => `${skip.story} ${theme}`) : [],
-);
+const themedSkips = axeSkips.filter((skip) => skip.themes !== undefined);
 
 test("every themed axe skip names colour contrast and themes other than the reference", () => {
   expect(themedSkips.filter((skip) => skip.rule !== "color-contrast")).toEqual([]);
   expect(themedSkips.filter((skip) => skip.themes?.length === 0)).toEqual([]);
   expect(
-    namedThemes.filter((named) => !otherThemes.includes(named.split(" ")[1] ?? "")),
+    themedSkips.filter(
+      (skip) => skip.themes !== "others" && skip.themes?.some((t) => !otherThemes.includes(t)),
+    ),
     "not a theme other than the reference",
   ).toEqual([]);
 });
