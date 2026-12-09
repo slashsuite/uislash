@@ -340,8 +340,8 @@ export function themeWarnings(css: string, palette: Palette): string[] {
   let status: string[];
   try {
     status = statusWarnings(css);
-  } catch {
-    status = [];
+  } catch (error) {
+    status = [error instanceof Error ? error.message : String(error)];
   }
   return [
     ...status.map((warning) => `status, ${warning}`),
