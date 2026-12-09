@@ -242,7 +242,7 @@ Every task goes through moon (Nx is here only for `nx release`):
 bun install
 bunx moon run :typecheck :lint :test :build      # the gate
 bun run format:check                             # oxfmt, workspace-wide
-bunx moon run :pack-check                        # npm pack --dry-run per package; ui-react also typechecks its tarball in a consumer app
+bunx moon run :pack-check                        # npm pack --dry-run per package; ui-react also typechecks its tarball in a consumer app and checks its bundle size
 bunx moon run storybook:e2e                      # Playwright over the built Storybook, in Chromium (first time: bunx playwright install chromium)
 bunx moon run storybook:storybook                # http://localhost:6006
 ```
