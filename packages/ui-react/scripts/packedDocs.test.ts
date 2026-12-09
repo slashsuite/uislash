@@ -7,6 +7,7 @@ const whole = [
   "agent-docs/llms.txt",
   "agent-docs/components/card.md",
   "agent-docs/components/pill.md",
+  "agent-docs/schema.json",
 ];
 
 describe("packedDocsProblems", () => {
@@ -40,6 +41,16 @@ describe("packedDocsProblems", () => {
     expect(packedDocsProblems(whole, index, ["card"])).toEqual([
       "agent-docs/components/pill.md is in the tarball but no docs page has its slug",
     ]);
+  });
+
+  test("fails a tarball with no schema.json", () => {
+    expect(
+      packedDocsProblems(
+        whole.filter((path) => path !== "agent-docs/schema.json"),
+        index,
+        ["card", "pill"],
+      ),
+    ).toEqual(["agent-docs/schema.json is missing from the tarball"]);
   });
 
   test("fails a docs source in the tarball", () => {
