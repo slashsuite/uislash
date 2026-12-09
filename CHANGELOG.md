@@ -1,3 +1,20 @@
+## 0.7.5 (2026-12-09)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.18.12
+
+## 0.18.12 (2026-12-09)
+
+### 🚀 Features
+
+- **ui-react:** add ErrorSummary, a form's errors listed at its top ([#316](https://github.com/slashsuite/uislash/pull/316))
+- **ui-react:** let Combobox pick many with multiple ([#315](https://github.com/slashsuite/uislash/pull/315))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.7.3 (2026-12-08)
 
 ### 🧱 Updated Dependencies
