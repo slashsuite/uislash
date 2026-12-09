@@ -8,22 +8,28 @@ export const numberPages: ComponentPage[] = [
     summary: "A text field that filters a list of choices as the person types.",
     whenToUse:
       "One choice from more items than a `Select` reads well: a country, a time zone, a teammate.",
-    pairs: ["Combobox/TimeZone"],
+    pairs: ["Combobox/TimeZone", "Combobox/Tags"],
     usage: {
       do: [
         "Give it a `label`; it draws its own label, `hint` and `error`, so it is never put in a `Field`.",
         "`items` are a `Select`'s: `{ value, label, disabled? }`. Typing filters them by label; the chevron opens the whole list.",
         "Keep it with `defaultValue`, or control it with `value` and `onChange(value)`; `name` posts the chosen `value`.",
+        "Pick many with `multiple`: the value is a `string[]`, each pick a removable chip under the field, and `name` posts one entry per pick.",
         "Say what an empty filter means in another language with `emptyLabel`.",
         "`size` and `width` are the same choices as on `Input`. Up to a dozen choices is a `Select`, and up to five a `RadioGroup`.",
       ],
-      dont: ["Do not make the person scroll a long `Select` for their entry."],
+      dont: [
+        "Do not make the person scroll a long `Select` for their entry.",
+        "Do not draw a checkbox for each of a long list of choices.",
+      ],
     },
     accessibility: [
       "React Aria's combobox: the input is a `combobox` with the label as its name, and the list a `listbox` it controls.",
       "Arrow keys move through the list, Enter picks, Escape closes it; the chevron button is out of the tab order.",
       "A `hint` and an `error` are the field's description; an `error` marks it `aria-invalid` and is announced politely.",
       "Inside a modal `Dialog` the list draws in the dialog, so it stays reachable.",
+      "With `multiple` the list is `aria-multiselectable` and each pick `aria-selected`; Enter toggles an option, Backspace in an empty field drops the last pick, and each chip has a named remove button.",
+      "While the list is open, screen readers reach only the input and the list; the picked chips are read again once it closes.",
     ],
     api: ["Combobox"],
   },

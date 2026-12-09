@@ -71,3 +71,25 @@ export const Loading: S = {
 };
 export const DoTimeZone: S = { render: examples.DoTimeZone };
 export const DontTimeZone: S = { render: examples.DontTimeZone };
+export const Multiple: S = {
+  render: () => <Combobox label="Countries" items={COUNTRIES} multiple />,
+};
+export const MultipleChosen: S = {
+  render: () => (
+    <Combobox label="Countries" items={COUNTRIES} multiple defaultValue={["nl", "za", "gb"]} />
+  ),
+};
+export const MultipleInvalid: S = {
+  render: () => (
+    <Combobox
+      label="Countries"
+      items={COUNTRIES}
+      multiple
+      defaultValue={["gb"]}
+      hint="Where the order ships."
+      error="We do not ship there yet."
+    />
+  ),
+};
+export const DoTags: S = { render: examples.DoTags };
+export const DontTags: S = { render: examples.DontTags };

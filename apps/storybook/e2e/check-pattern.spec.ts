@@ -52,6 +52,11 @@ const cases: Record<string, Case> = {
     root: (page) => page.getByRole("combobox"),
     pattern: "combobox",
   },
+  "Combobox multiple (combobox)": {
+    story: "forms-combobox--multiple",
+    root: (page) => page.getByRole("combobox"),
+    pattern: "combobox",
+  },
   "Dialog (dialog)": {
     story: "feedback-dialog--default",
     root: (page) => page.getByRole("dialog"),
