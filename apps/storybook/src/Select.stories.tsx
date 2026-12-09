@@ -16,7 +16,7 @@ const rating = [
 ];
 
 export const Default: S = {
-  render: () => <Select defaultValue="5" items={rating} />,
+  render: () => <Select aria-label="Rating" defaultValue="5" items={rating} />,
 };
 export const Small: S = {
   render: () => <Select size="sm" width="md" aria-label="Rating" defaultValue="5" items={rating} />,
@@ -45,7 +45,7 @@ export const FillWidth: S = {
   ),
 };
 export const Disabled: S = {
-  render: () => <Select defaultValue="5" disabled items={rating} />,
+  render: () => <Select aria-label="Rating" defaultValue="5" disabled items={rating} />,
 };
 
 export const DoChoice: S = {

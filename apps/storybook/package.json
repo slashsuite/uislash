@@ -20,6 +20,7 @@
     "react-dom": "catalog:react"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@slashsuite/core": "workspace:*",
     "@storybook/react-vite": "^10.6.8",
     "@tailwindcss/vite": "^4.3.5",
