@@ -73,7 +73,7 @@ bun install                                        # a fresh checkout has no nod
 bunx moon run --concurrency 3 :typecheck :lint :test :build   # tsc strict · oxlint --type-aware --deny-warnings + check-slop · Vitest · dist + Storybook build
 bun run format:check                               # oxfmt --check  (`bun run format` fixes)
 bunx moon run --concurrency 3 :pack-check        # npm pack --dry-run for every package; ui-react also typechecks its tarball in a consumer app and checks its bundle size
-bunx moon run storybook:e2e                      # Playwright (Chromium): builds Storybook, serves it on a free loopback port, runs the specs and axe on every story in the reference theme; CI runs it as four shards
+bunx moon run storybook:e2e                      # Playwright (Chromium): builds Storybook, serves it on a free loopback port, runs the specs, axe on every story in the reference theme and axe colour contrast on every story in every other theme; CI runs it in shards, their count set only by the matrix in `ci.yml`
 ```
 
 `gate.json` at the root lists the run steps of CI's `gate` job in the same order (the e2e is its own `e2e` job and is not in it), and `scripts/gate-json.test.ts` fails when the two differ.
@@ -92,6 +92,8 @@ a look: `bunx moon run storybook:storybook`, flip the theme switcher, and read t
 The e2e runs every spec in Chromium and nothing else (`apps/storybook/playwright.config.ts`; Jacobus, 2026-11-15: "We only test on Chrome. Nothing else."). It needs Chromium once per machine: `bunx playwright install chromium` (on Linux, `--with-deps`; CI runs the e2e in Playwright's container image instead). Each app's `playwright.config.test.ts` fails on a project in any other engine; a phone project keeps its phone device and sets `browserName: "chromium"` beside it. A spec that cannot pass in Chromium is fixed, not skipped. A spec that checks behaviour in one theme opens its story in the reference theme (`e2e/reference-theme.ts`, the first theme file in sorted order) or in `theme:default`, so a new theme needs no test edit; how each theme looks is the visual check's.
 
 **Axe runs on every story.** `apps/storybook/e2e/axe.spec.ts` reads the built `storybook-static/index.json` when it loads and makes one test per story, in the reference theme, on the Chromium `desktop` project only. It waits until the story has rendered and its play function has run, fails on a story that threw, then fails on any WCAG 2.0, 2.1 or 2.2 A or AA violation, naming each rule and target; best-practice rules do not run, since a story is a fragment of a page. It leaves out the ids in `visualSkipped` and the stories tagged `pixelslash-once` (the All themes stories), and a test fails if anything else drops out. A violation not fixed yet goes in `axeSkips` (`apps/storybook/e2e/axe-skips.ts`) as `{ story, rule, reason }`, the reason in plain words; it filters the result and never turns a rule off, and an entry whose rule no longer fails there fails its test, so the list only shrinks. An entry marked `fonts: true` (a target that fails with one machine's fonts and passes with another's) is not held to that. A new component's stories pass it with no new entry.
+
+**Colour contrast runs on every story in every other theme.** `apps/storybook/e2e/axe-themes.spec.ts` checks the same stories, held out by the same rules, with axe's `color-contrast` rule and no other: a theme remaps colours only, so every other rule gives the reference theme's answer. It makes one test per story and one step per theme other than the reference (`otherThemes` in `e2e/reference-theme.ts`, read from `themes/*.css`, so a new theme needs no spec edit). The story loads once in the reference theme, and each step switches the theme in the page through the theme global, as the toolbar does (with CSS transitions off, so the colours apply at once), waits for the rerender's `storyFinished` and the new `data-theme`, and fails on a story error raised in that step. A failure there goes in `axeSkips` with `themes`: a list of theme ids, or `"others"` for every theme but the reference (an entry without `themes` is the reference run's). Such an entry names `color-contrast`, and its stale check runs per theme, so an entry must fail in every theme it names, or be narrowed.
 
 **The visual check** (PixelSlash, `CONTRIBUTING.md`, "The visual check") is split into one group
 per section of the site's component docs, read from `componentSections`: one `.pixelslash/<section>/` folder
@@ -210,7 +212,7 @@ global rule; what is particular to uislash:
 - **The squash subject stays conventional** (`gh pr merge <pr> --squash --subject "…"`),
   because `nx release` reads it.
 - **main requires `gate` and `e2e`.** The "protect main" ruleset blocks a merge until both checks
-  pass. `e2e` is the CI job that waits on the four e2e shards (`e2e shard 1/4` to `4/4`) and
+  pass. `e2e` is the CI job that waits on the e2e shards (`e2e shard 1/N` to `N/N`, N the length of the matrix) and
   fails unless every one passed; renaming `gate` or `e2e` in `ci.yml` breaks the ruleset. The release commit that `publish.yml` pushes bypasses it with the release deploy key
   (`docs/releasing.md`), the repository's only write deploy key. The ruleset does not see the
   visual check, so the architect enforces the rest: no merge while CI or a

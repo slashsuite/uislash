@@ -19,8 +19,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The gate runs beside the e2e. `gate` runs bun audit, typecheck, lint, test, build, pack-check, the
-# props check, format and knip. The e2e (Playwright over the built Storybook) runs as four shards,
-# `e2e shard 1/4` to `e2e shard 4/4`, and the `e2e` job waits on them and fails unless every one passed.
+# props check, format and knip. The e2e (Playwright over the built Storybook: the specs, axe on every
+# story in the reference theme and colour contrast on every story in every other theme) runs in
+# shards, `e2e shard 1/N` to `e2e shard N/N`, and the `e2e` job waits on them and fails unless
+# every one passed.
 # Each shard builds what it needs itself (moon's deps), or takes it from the remote cache, so it does
 # not wait on the gate. The shards reuse the gate's remote cache setup and setup steps through YAML
 # anchors, so the token rule is written once. The "protect main" ruleset requires the checks `gate`
@@ -98,11 +100,12 @@ jobs:
     # Playwright shards by test (`fullyParallel`), so each test runs in exactly one shard. The shard
     # count is the length of the matrix list and is written nowhere else: the name and `--shard` read
     # it from `strategy.job-total`. moon passes `--shard` through to `playwright test` and hashes
-    # it, so each shard caches on its own.
+    # it, so each shard caches on its own. The count keeps every shard's e2e step under eight minutes:
+    # when one goes over, add shards here.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     # Playwright's own image, pinned to the repo's @playwright/test version, holds Chromium and every
     # system package it needs, so no shard installs them. Installing them on the runner went through
     # apt, which once stalled for over seven minutes. The image is pinned by digest, like the actions by
