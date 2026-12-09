@@ -6,7 +6,8 @@ import { readPalette, themeFailures, themeWarnings } from "./build.js";
  * this repo or outside it, against the contracts every theme in themes/ meets. It writes nothing.
  * Each failure goes to stderr as `<path>: <failure>`, each status distance and each chart pair that collapses under a colour vision simulation as a warning, and a
  * passing file prints `<path>: passes`. Exits 1 when any file fails, 2 on no file or one it cannot
- * read, else 0.
+ * read, else 0. A theme with a `@media (prefers-contrast: more)` block is also measured as that block
+ * shows it, text at 7:1 and edges at 4.5:1, each such failure prefixed `prefers-contrast: more:`.
  */
 const out = (line: string): void => void process.stdout.write(`${line}\n`);
 const err = (line: string): void => void process.stderr.write(`${line}\n`);
