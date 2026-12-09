@@ -25,6 +25,7 @@ concurrency:
 # not wait on the gate. The shards reuse the gate's remote cache setup and setup steps through YAML
 # anchors, so the token rule is written once. The "protect main" ruleset requires the checks `gate`
 # and `e2e` by name: renaming either job, or giving a shard the name `e2e`, breaks it.
+# The gate job's run lines are mirrored in gate.json, and scripts/gate-json.test.ts keeps them in sync.
 jobs:
   gate:
     runs-on: ubuntu-latest

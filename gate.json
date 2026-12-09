@@ -1,0 +1,46 @@
+{
+  "steps": [
+    {
+      "name": "install",
+      "run": "bun install --frozen-lockfile",
+      "env": {
+        "MOON_BASE": "HEAD"
+      }
+    },
+    {
+      "name": "audit",
+      "run": "bun run audit",
+      "env": {
+        "MOON_BASE": "HEAD"
+      }
+    },
+    {
+      "name": "moon",
+      "run": "bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check",
+      "env": {
+        "MOON_BASE": "HEAD"
+      }
+    },
+    {
+      "name": "props",
+      "run": "git diff --exit-code packages/ui-react/docs",
+      "env": {
+        "MOON_BASE": "HEAD"
+      }
+    },
+    {
+      "name": "format",
+      "run": "bun run format:check",
+      "env": {
+        "MOON_BASE": "HEAD"
+      }
+    },
+    {
+      "name": "knip",
+      "run": "bunx knip",
+      "env": {
+        "MOON_BASE": "HEAD"
+      }
+    }
+  ]
+}
