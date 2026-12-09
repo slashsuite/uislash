@@ -1,5 +1,6 @@
 import { groupPages } from "./groups";
 import { datePages } from "./dates";
+import { errorSummaryPage } from "./errorSummary";
 import { numberPages } from "./numbers";
 import type { ComponentSection } from "./types";
 
@@ -254,6 +255,7 @@ export const forms: ComponentSection = {
       api: ["FormRow", "FormRowField", "FormGrid"],
       types: ["FormRowSpan"],
     },
+    errorSummaryPage,
     ...datePages,
     ...groupPages,
     {

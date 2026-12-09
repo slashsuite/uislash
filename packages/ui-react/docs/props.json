@@ -3582,6 +3582,34 @@
       }
     ]
   },
+  "ErrorSummary": {
+    "name": "ErrorSummary",
+    "description": "A form's errors listed at its top, each a link that moves the focus to its field. Put it first in\na `FormLayout`'s `children`. With no `items` it renders nothing. It takes the focus when it\nappears with items, so a screen reader reads its title and list once; it is not an alert, since\neach field's own error is already announced politely.",
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "items",
+        "type": "readonly ErrorSummaryItem[]",
+        "required": true,
+        "description": "One entry per field in error, in the order the fields appear.",
+        "native": false
+      },
+      {
+        "name": "title",
+        "type": "ReactNode",
+        "required": false,
+        "default": "There is a problem",
+        "description": "The heading over the list.",
+        "native": false
+      }
+    ]
+  },
   "Field": {
     "name": "Field",
     "description": "A label above a control, with a hint line under it and, when set, an error line under the hint\n(an alert icon and red text, announced politely). The hint stays while the error shows.\n`required` marks the label with a red asterisk and makes the control inside `required`.\nInside a `FormGrid`, `span=\"full\"` runs the field across both columns. The `Input`, `Select`,\n`Textarea` or `FileDrop` inside takes the label, the note (`aria-describedby`) and, with an error,\n`aria-invalid` and a red edge by itself: give it no `id` and the Field no `htmlFor`. While\n`loading` the label is drawn and the control is a bone of its height, read from the density\naround it (`sm` in a `sm` card or table).",

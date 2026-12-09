@@ -29,6 +29,7 @@ export const CASES: Record<string, () => ReactElement> = {
   Button: () => <ui.Button {...A}>x</ui.Button>,
   ButtonGroup: () => <ui.ButtonGroup {...A}>x</ui.ButtonGroup>,
   Callout: () => <ui.Callout {...A}>x</ui.Callout>,
+  ErrorSummary: () => <ui.ErrorSummary items={[{ field: "f", message: "x" }]} {...A} />,
   Caption: () => <ui.Caption {...A}>x</ui.Caption>,
   Card: () => <ui.Card {...A}>x</ui.Card>,
   CardGrid: () => <ui.CardGrid {...A}>x</ui.CardGrid>,

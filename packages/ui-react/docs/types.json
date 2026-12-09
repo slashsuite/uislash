@@ -169,6 +169,11 @@
     "description": "An `EmptyState`'s size: `md` a block with its heading, `sm` one muted line inside a card or a cell.",
     "definition": "\"sm\" | \"md\""
   },
+  "ErrorSummaryItem": {
+    "name": "ErrorSummaryItem",
+    "description": "One field in error: the id of its control and the message its own `error` shows.",
+    "definition": "{ field: string; message: ReactNode }"
+  },
   "FlowBox": {
     "name": "FlowBox",
     "description": "Where a node or a group sits, its top left corner and its size, in CSS pixels.",

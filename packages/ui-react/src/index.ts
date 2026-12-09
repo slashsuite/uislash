@@ -120,6 +120,7 @@ export type { CellAlign, RowTone } from "./tableRow.js";
 export { InlineEdit } from "./InlineEdit.js";
 export { TableEditCell } from "./TableEditCell.js";
 export { EmptyState } from "./EmptyState.js";
+export { ErrorSummary, type ErrorSummaryItem } from "./ErrorSummary.js";
 export type { EmptySize } from "./emptySlot.js";
 export { Step, Steps, type StepsSize } from "./Steps.js";
 export { Timeline, TimelineItem } from "./Timeline.js";

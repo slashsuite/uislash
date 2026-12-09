@@ -32,7 +32,7 @@ export const feedback: ComponentSection = {
           "`banner` is the flat strip at the top of a `Card flush`; do not use it anywhere else. In a page's column (a `FullBleedLayout`, padded or not) the notice is a plain Callout, first in the column's `Stack`.",
           'A section that failed to load is a `Callout tone="danger"` with a `title` that says what failed and one `Button` in `actions` that tries again. A whole page that failed is an `ErrorPage`.',
           "A block of content that has a status is a `Card` with `tone`; a Callout is the message.",
-          'A short confirmation that should not move the page ("Saved", "Copied") is a `Toast`. A message that must be answered before the reader goes on is a `Dialog`; a field\'s own error is the `error` of its `Field`; a submit\'s failure in a `Dialog` or `FormLayout` is its `error`.',
+          'A short confirmation that should not move the page ("Saved", "Copied") is a `Toast`. A message that must be answered before the reader goes on is a `Dialog`; a field\'s own error is the `error` of its `Field`, and a list of them at the top of a form is an `ErrorSummary`; a submit\'s failure in a `Dialog` or `FormLayout` is its `error`.',
           '`align="center"` centres the title and body, for a success that stands alone; with `actions` only the text is centred. `start` is the default.',
         ],
       },
