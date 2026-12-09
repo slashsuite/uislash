@@ -1,3 +1,29 @@
+## 0.7.4 (2026-12-09)
+
+### 🚀 Features
+
+- **themes:** keep status tones apart under colour-blindness simulation ([#320](https://github.com/slashsuite/uislash/pull/320))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
+## 0.7.7 (2026-12-09)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.18.14
+
+## 0.18.14 (2026-12-09)
+
+### 🚀 Features
+
+- **ui-react:** fail pack-check when the bundle grows past its baseline ([#318](https://github.com/slashsuite/uislash/pull/318))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.7.6 (2026-12-09)
 
 ### 🧱 Updated Dependencies
