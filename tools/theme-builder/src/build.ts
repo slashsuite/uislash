@@ -12,7 +12,10 @@ import { chartCvdWarnings, cvdFailures } from "../../../packages/themes-shared/s
 import { declaresDark, themeScope } from "../../../packages/themes-shared/src/scope.js";
 import { selectionFailures } from "../../../packages/themes-shared/src/selection.js";
 import { splitContrastBlock } from "../../../packages/themes-shared/src/contrastBlock.js";
-import { highContrastFailures } from "../../../packages/themes-shared/src/highContrast.js";
+import {
+  highContrastFailures,
+  scopingFailures,
+} from "../../../packages/themes-shared/src/highContrast.js";
 
 /** The repo root, from this file's place in it. */
 export const ROOT = resolve(import.meta.dirname, "../../..");
@@ -304,6 +307,7 @@ function statusWarnings(css: string): string[] {
 export function themeFailures(css: string, palette: Palette): string[] {
   if (themeScope(css) === undefined) return ["the theme names no scope class"];
   return [
+    ...scopingFailures(css),
     ...unmappedUtilities(css, palette).map((utility) => `palette: ${utility} is not remapped`),
     ...contrastFailures(css, palette),
     ...distinctionFailures(css, palette),

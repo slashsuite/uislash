@@ -16,7 +16,7 @@ export const UI_BAR = 3;
 /** WCAG 2.x AAA for text: the bar of a theme's `prefers-contrast: more` block. */
 export const HC_TEXT_BAR = 7;
 /** The bar of a control edge or graphic in a `prefers-contrast: more` block. */
-export const HC_UI_BAR = 4.5;
+const HC_UI_BAR = 4.5;
 
 /** The two bars a set of rules is measured at. */
 export type Bars = { text: number; ui: number };

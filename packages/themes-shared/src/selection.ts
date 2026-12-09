@@ -6,6 +6,13 @@ import { themeScope } from "./scope.js";
 const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const escapeRe = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** The `.<scope> ::selection, .<scope>::selection { … }` rule the contract reads, its body in group 1. */
+export const selectionRule = (scope: string): RegExp =>
+  new RegExp(
+    `\\.${escapeRe(scope)} ::selection,\\s*\\.${escapeRe(scope)}::selection\\s*\\{([^{}]*)\\}`,
+    "g",
+  );
+
 /**
  * Selected text in a theme: a `.<scope> ::selection, .<scope>::selection` rule that sets an opaque
  * background and text colour, the text at AA (4.5:1) on the background. Without one the browser's own
@@ -18,14 +25,7 @@ export function selectionFailures(css: string, bar: number = TEXT_BAR): string[]
   const scope = themeScope(css);
   if (scope === undefined) return ["::selection: the theme names no scope class"];
   const rules = stripComments(splitContrastBlock(css).base);
-  const rule = [
-    ...rules.matchAll(
-      new RegExp(
-        `\\.${escapeRe(scope)} ::selection,\\s*\\.${escapeRe(scope)}::selection\\s*\\{([^{}]*)\\}`,
-        "g",
-      ),
-    ),
-  ].at(-1);
+  const rule = [...rules.matchAll(selectionRule(scope))].at(-1);
   if (rule === undefined) {
     return [`::selection: no ".${scope} ::selection, .${scope}::selection" rule`];
   }

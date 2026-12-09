@@ -3,14 +3,7 @@ import { highContrastCss } from "./contrastBlock.js";
 import { EXEMPTIONS, MORE_BARS, rulesFor, type Palette, type Rule } from "./contrastRules.js";
 import { utilitiesOf, type Declarations } from "./utilities.js";
 
-export {
-  EXEMPTIONS,
-  HC_TEXT_BAR,
-  HC_UI_BAR,
-  TEXT_BAR,
-  UI_BAR,
-  type Palette,
-} from "./contrastRules.js";
+export { EXEMPTIONS, TEXT_BAR, UI_BAR, type Palette } from "./contrastRules.js";
 
 const PROPERTIES: readonly (readonly [RegExp, string])[] = [
   [/^bg-/, "background-color"],

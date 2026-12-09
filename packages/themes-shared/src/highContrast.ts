@@ -4,7 +4,7 @@ import { HC_TEXT_BAR, type Palette } from "./contrastRules.js";
 import { cvdFailures } from "./cvd.js";
 import { distinctionFailures } from "./distinction.js";
 import { themeScope } from "./scope.js";
-import { selectionFailures } from "./selection.js";
+import { selectionFailures, selectionRule } from "./selection.js";
 
 const stripComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const escapeRe = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -49,7 +49,10 @@ export function scopingFailures(css: string): string[] {
 export function highContrastFailures(css: string, palette: Palette): string[] {
   const view = highContrastCss(css);
   if (view === undefined) return [];
-  const restatesSelection = (splitContrastBlock(css).more ?? "").includes("::selection");
+  const scope = themeScope(css) ?? "";
+  const restatesSelection = selectionRule(scope).test(
+    stripComments(splitContrastBlock(css).more ?? ""),
+  );
   return [
     ...contrastMoreFailures(css, palette),
     ...[

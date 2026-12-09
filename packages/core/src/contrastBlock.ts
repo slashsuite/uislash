@@ -117,13 +117,3 @@ export function splitContrastBlock(css: string): ContrastSplit {
   }
   return { base: base + css.slice(from), more, problems };
 }
-
-/**
- * The CSS a reader who asks for more contrast gets: the base rules with the block's rules after
- * them, so a block value wins per property and a utility it does not restate keeps its base value.
- * Undefined when the theme has no block.
- */
-export function highContrastCss(css: string): string | undefined {
-  const { base, more } = splitContrastBlock(css);
-  return more === undefined ? undefined : `${base}\n${more}`;
-}
