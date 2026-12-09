@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { componentPages } from "../../../packages/ui-react/docs/components/index";
 import { docOf } from "../src/reference";
+import { allLiterals as literalsOf } from "../src/schema";
 import { listedValues } from "./usageRules";
 
 describe("listedValues", () => {
@@ -18,14 +19,6 @@ describe("listedValues", () => {
     expect(listedValues(rule, prop)).toEqual(values);
   });
 });
-
-/** The members of a prop's type when it is a union of string literals, else nothing. */
-function literalsOf(type: string): string[] | undefined {
-  const arms = type.split(" | ").filter((arm) => arm !== "undefined");
-  return arms.every((arm) => /^"[^"]*"$/.test(arm))
-    ? arms.map((arm) => arm.slice(1, -1))
-    : undefined;
-}
 
 describe("a usage rule that lists a prop's values lists them all", () => {
   const listings = componentPages.flatMap((page) =>

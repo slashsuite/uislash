@@ -1,4 +1,4 @@
-> **Agents:** the docs for this version ship in this package as Markdown. Read `agent-docs/llms.txt` (the index) first, then only the `agent-docs/components/<slug>.md` pages your task needs.
+> **Agents:** the docs for this version ship in this package as Markdown. Read `agent-docs/llms.txt` (the index) first, then only the `agent-docs/components/<slug>.md` pages your task needs. `agent-docs/schema.json` lists every component's props and allowed values as JSON.
 
 # @slashsuite/ui-react
 

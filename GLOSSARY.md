@@ -22,6 +22,9 @@ The Slash suite's dark theme. Its code name is `slash-suite-dark`.
 **Component**:
 An exported part that takes props and never `className` or `style`.
 
+**Component schema**:
+The JSON that `@slashsuite/ui-react` ships as `agent-docs/schema.json`: every component and helper with its props, types, defaults (as source text) and allowed values, for agents to read. Built when the package is packed, never committed.
+
 **Theme**:
 One CSS file that remaps every palette colour under its own scope class.
 

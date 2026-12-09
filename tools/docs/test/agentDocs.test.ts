@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { componentPages } from "../../../packages/ui-react/docs/components/index";
 import { renderAgentDocs, renderLlms } from "../src/llms";
+import { renderSchema } from "../src/schema";
 
 // llms.txt is the package index's setup followed by every package page, each linking its
 // siblings by their site address instead of their file. Missing pages read as empty, so the
@@ -19,5 +20,9 @@ const joined = [
 describe("/ui/llms.txt and the docs shipped in @slashsuite/ui-react", () => {
   test("/ui/llms.txt is the package's index setup and pages, joined", () => {
     expect(renderLlms()).toBe(`${joined}\n`);
+  });
+
+  test("the agent docs hold schema.json", () => {
+    expect(docs.get("schema.json")).toBe(renderSchema());
   });
 });

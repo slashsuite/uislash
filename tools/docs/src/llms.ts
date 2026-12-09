@@ -16,6 +16,7 @@ import {
 import { ui } from "../../../packages/ui-react/docs/ui.js";
 import { pairOf } from "./pairs.js";
 import { docOf, typeOf } from "./reference.js";
+import { renderSchema } from "./schema.js";
 import { themes } from "./themes.js";
 import { findStory } from "./stories.js";
 
@@ -171,11 +172,13 @@ function indexOf(): string {
 /**
  * The docs shipped in `@slashsuite/ui-react`, by path under `agent-docs/`: `llms.txt` (the setup and
  * an index of the pages) and `components/<slug>.md` (one per component page, the same section as on
- * `/ui/llms.txt`, linking its siblings by file).
+ * `/ui/llms.txt`, linking its siblings by file) and `schema.json` (every export's props and allowed
+ * values, `schema.ts`).
  */
 export function renderAgentDocs(): Map<string, string> {
   return new Map([
     ["llms.txt", `${[headOf(), setupOf(), indexOf()].join("\n\n")}\n`],
+    ["schema.json", renderSchema()],
     ...componentPages.map((page): [string, string] => [
       `components/${fileLink(page.slug)}`,
       `${sectionOf(page, fileLink)}\n`,
