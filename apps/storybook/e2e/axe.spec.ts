@@ -82,7 +82,7 @@ function recordStoryErrors(): void {
 /**
  * Whether the story in the page has finished. Storybook's preview walks its current render through
  * phases (preparing, loading, rendering, playing, played, completing, completed, afterEach) and ends
- * at "finished" once the play function has run, a story that threw included. Runs in the page.
+ * at "finished" once the play function has run, or at "errored" when the story threw. Runs in the page.
  */
 function storyFinished(): boolean {
   const preview: unknown = Reflect.get(globalThis, "__STORYBOOK_PREVIEW__");
@@ -92,7 +92,7 @@ function storyFinished(): boolean {
       : undefined;
   const phase: unknown =
     typeof render === "object" && render !== null ? Reflect.get(render, "phase") : undefined;
-  return phase === "finished";
+  return phase === "finished" || phase === "errored";
 }
 
 for (const { id } of checked) {
@@ -100,7 +100,6 @@ for (const { id } of checked) {
     await page.addInitScript(recordStoryErrors);
     await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`);
     await page.waitForFunction(storyFinished);
-    // A story that threw ends at "finished" too.
     expect(
       await page.evaluate((): unknown => Reflect.get(globalThis, "axeStoryErrors")),
       "story threw",
