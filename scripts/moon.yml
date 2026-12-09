@@ -1,7 +1,8 @@
 $schema: "../.moon/cache/schemas/project.json"
 
 # The repo's own scripts (check-slop, slopRules, releasePick, testing-lint-report, agent-bench). Each task runs
-# the package.json script of its name. Their tests live in themes-shared, so there is no `test`.
+# the package.json script of its name. The slopRules, releasePick and parityLine tests live in
+# themes-shared; `test` runs only gate-json.test.ts, which holds gate.json to CI's gate job.
 # The slop step runs from the repo root, so it scans scripts/, the root docs/ and the root *.md.
 tasks:
   typecheck:
@@ -10,6 +11,9 @@ tasks:
   lint:
     command: "bun run lint"
     inputs: ["**/*", "/docs/**/*", "/*.{css,md,mjs,sh}"]
+  test:
+    command: "bun run test"
+    inputs: ["**/*", "/gate.json", "/.github/workflows/ci.yml"]
   # The agent bench (agent-bench/README.md): run by hand before a release that changes the shape of
   # the docs the package ships. It calls the signed-in `claude` CLI, billed to the person running it,
   # so CI never runs it (CI names its tasks, and runInCI is off as well). Never cached: a second run
