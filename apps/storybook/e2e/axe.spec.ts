@@ -112,7 +112,8 @@ for (const { id } of checked) {
     }));
     expect(found.filter((v) => !skips.some((skip) => skip.rule === v.rule))).toEqual([]);
     const stale = skips
-      .filter((skip) => skip.story === id && !found.some((v) => v.rule === skip.rule))
+      .filter((skip) => skip.story === id && skip.fonts !== true)
+      .filter((skip) => !found.some((v) => v.rule === skip.rule))
       .map((skip) => skip.rule);
     expect(stale, "skips whose rule no longer fails here").toEqual([]);
   });

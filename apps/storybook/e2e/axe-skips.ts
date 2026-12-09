@@ -4,8 +4,12 @@
  * An entry matches one rule in one story, or in every story with `story: "*"`. The spec filters
  * violations after axe runs; it never turns a rule off. An entry whose rule no longer fails in its
  * story, or whose story is not in the index, fails the run, so the list only shrinks.
+ *
+ * `fonts: true` marks an entry whose rule fails or passes with the fonts the machine has: a target a
+ * pixel short of 24px with Inter, and clear of it with CI's fallback font. The spec does not hold such
+ * an entry to the stale check.
  */
-type AxeSkip = { story: string; rule: string; reason: string };
+type AxeSkip = { story: string; rule: string; reason: string; fonts?: true };
 
 export const axeSkips: AxeSkip[] = [
   {
@@ -152,21 +156,25 @@ export const axeSkips: AxeSkip[] = [
     story: "forms-datefield--sizes",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "forms-daterangepicker--sizes",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "forms-datetimefield--calendar",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "forms-datetimefield--do-moment",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "forms-datetimefield--empty",
@@ -177,16 +185,19 @@ export const axeSkips: AxeSkip[] = [
     story: "forms-datetimefield--external-error",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "forms-datetimefield--in-dialog",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "forms-datetimefield--locale",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "forms-datetimefield--sizes",
