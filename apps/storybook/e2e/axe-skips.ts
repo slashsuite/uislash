@@ -8,8 +8,19 @@
  * `fonts: true` marks an entry whose rule fails or passes with the fonts the machine has: a target a
  * pixel short of 24px with Inter, and clear of it with CI's fallback font. The spec does not hold such
  * an entry to the stale check.
+ *
+ * `themes` says where an entry applies. Absent, it is the run in the reference theme
+ * (`axe.spec.ts`). A list of theme ids, or `"others"` for every theme but the reference, puts it on
+ * the colour contrast run in those themes (`axe-themes.spec.ts`); such an entry names
+ * `color-contrast`, and it must fail in every theme it names, or be narrowed.
  */
-type AxeSkip = { story: string; rule: string; reason: string; fonts?: true };
+type AxeSkip = {
+  story: string;
+  rule: string;
+  reason: string;
+  fonts?: true;
+  themes?: readonly string[] | "others";
+};
 
 export const axeSkips: AxeSkip[] = [
   {
