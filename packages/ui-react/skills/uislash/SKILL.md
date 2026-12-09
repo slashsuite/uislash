@@ -13,7 +13,7 @@ The docs for the installed version ship in the package, as Markdown, under `node
 
 - `agent-docs/llms.txt` is the index: install, the themes and one line per component page. Read it first.
 - Then read only the pages your task needs, each at `agent-docs/components/<slug>.md`, like `agent-docs/components/table.md`.
-- `agent-docs/schema.json` lists every export's props, types, defaults and allowed values as JSON. Read it to check a prop or a value.
+- `agent-docs/schema.json` lists every component's props (type, default as source text, allowed values) and every helper's signature, as JSON. Read it to check a prop or a value.
 - Don't read `README.md` or the compiled JavaScript in `dist/`. The docs pages and the `.d.ts` types are the API.
 
 ## When you're done

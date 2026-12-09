@@ -42,6 +42,22 @@ describe("renderSchema", () => {
     expect(prop("Button", "ref")?.values).toBeUndefined();
   });
 
+  test("a union after a top-level arrow adds no values", () => {
+    const schema2 = buildSchema({
+      X: {
+        name: "X",
+        description: "",
+        props: [
+          { name: "f", type: '() => "a" | "b"', required: false, description: "", native: false },
+        ],
+      },
+    });
+    expect(schema2.exports["X"]).toEqual({
+      kind: "component",
+      props: { f: { type: '() => "a" | "b"', required: false } },
+    });
+  });
+
   test("a helper carries its signature and no props", () => {
     expect(schema.exports["fromISODate"]).toEqual({
       kind: "helper",

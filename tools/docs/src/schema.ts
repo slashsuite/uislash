@@ -1,6 +1,6 @@
 /**
- * The component schema: every export of `@slashsuite/ui-react` with its props, types, defaults and
- * allowed values, as JSON a program can read. Built from `props.json` and `types.json` by
+ * The component schema: every component and helper `@slashsuite/ui-react` exports, with its props,
+ * types, defaults (as source text) and allowed values, as JSON a program can read. Built from `props.json` and `types.json` by
  * `renderAgentDocs`, so it ships as `agent-docs/schema.json` and is never committed.
  */
 import propsJson from "../../../packages/ui-react/docs/props.json";
@@ -28,17 +28,27 @@ export type Schema = { exports: Record<string, SchemaExport> };
 const opens = new Set(["(", "<", "{", "["]);
 const closes = new Set([")", ">", "}", "]"]);
 
-/** The arms of a union, split on `|` only outside brackets; `undefined` is left out. */
+/** How a character moves the bracket depth; the `>` of an arrow (`=>`) is not a bracket. */
+function depthStep(type: string, i: number): number {
+  const char = type.charAt(i);
+  if (opens.has(char)) return 1;
+  return closes.has(char) && !(char === ">" && type.charAt(i - 1) === "=") ? -1 : 0;
+}
+
+const isArrow = (type: string, i: number) => type.charAt(i) === ">" && type.charAt(i - 1) === "=";
+
+/**
+ * The arms of a union, split on `|` only outside brackets; `undefined` is left out. A top-level
+ * arrow makes the whole type one arm, since the union after it is its return type.
+ */
 function armsOf(type: string): string[] {
   const arms: string[] = [];
   let depth = 0;
   let start = 0;
   for (let i = 0; i < type.length; i++) {
-    const char = type.charAt(i);
-    if (opens.has(char)) depth++;
-    // The `>` of an arrow is not a bracket.
-    else if (closes.has(char) && !(char === ">" && type.charAt(i - 1) === "=")) depth--;
-    else if (char === "|" && depth === 0) {
+    if (depth === 0 && isArrow(type, i)) return [type.trim()];
+    depth += depthStep(type, i);
+    if (depth === 0 && type.charAt(i) === "|") {
       arms.push(type.slice(start, i));
       start = i + 1;
     }
