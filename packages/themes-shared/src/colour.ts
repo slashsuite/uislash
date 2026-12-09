@@ -38,7 +38,8 @@ function fromHsl(hue: number, saturation: number, lightness: number): Rgb {
   return [chroma(0), chroma(8), chroma(4)];
 }
 
-const toGamma = (linear: number): number =>
+/** One linear-light value, 0 to 1, as an sRGB channel 0 to 255. */
+export const toGamma = (linear: number): number =>
   255 * (linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055);
 
 function fromOklch(lightness: number, chroma: number, hue: number): Rgb {
@@ -108,7 +109,7 @@ export function composite(colour: Colour, backdrop: Rgb): Rgb {
 }
 
 /** One sRGB channel, 0 to 255, as a linear-light value 0 to 1. */
-const linear = (channel: number): number => {
+export const linear = (channel: number): number => {
   const value = channel / 255;
   return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 };

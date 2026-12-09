@@ -46,6 +46,18 @@ describe("check.ts", () => {
     expect(run.err).not.toMatch(/\n\s+at /);
   });
 
+  it("keeps every failure line when a chart colour cannot be read", () => {
+    const CAT = /(\.slash-suite \.text-indigo-600 \{\n\s+color: )#[0-9a-f]{6}/;
+    expect(CAT.test(base)).toBe(true);
+    const path = put("chart-var.css", base.replace(CAT, "$1var(--x)").replace(INK, "$1#ffffff"));
+    const run = check(path);
+    expect(run.code).toBe(1);
+    expect(run.err).toMatch(
+      new RegExp(`^${path}: warning: chart, cat1 and cat2: .*cannot read the colour`, "m"),
+    );
+    expect(run.err).toMatch(new RegExp(`^${path}: .*text-slate-900`, "m"));
+  });
+
   it("exits 2 with no arguments or an unreadable file", () => {
     expect(check().code).toBe(2);
     const missing = join(dir, "missing.css");

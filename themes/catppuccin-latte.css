@@ -19,8 +19,8 @@
      yellow #df8e1d · green #40a02b · teal #179299 · sky #04a5e5
      sapphire #209fb5 · blue #1e66f5 · lavender #7287fd · pink #ea76cb
 
-   A token moves only where the contrast contract forces it
-   (packages/themes-shared/src/contrastRules.ts, run by themes.test.ts); each
+   A token moves only where the contrast contract or the colour vision contract
+   (packages/themes-shared/src/contrastRules.ts and cvd.ts, run by themes.test.ts) forces it; each
    such rule says which token it started from and why it moved. The accents are
    strong on white, so cards are white and lift off the base canvas.
    --------------------------------------------------------------------------- */
@@ -180,7 +180,7 @@
   color: #40a02b; /* green */
 }
 .latte .text-red-600 {
-  color: #d20f39; /* red */
+  color: #da202e; /* red #d20f39, moved so colour-blind readers tell the status tones apart */
 }
 
 /* Stat-card accent bars */
@@ -188,7 +188,7 @@
   background-color: #40a02b; /* green */
 }
 .latte .bg-red-500 {
-  background-color: #d20f39; /* red */
+  background-color: #da202e; /* red #d20f39, moved so colour-blind readers tell the status tones apart */
 }
 .latte .bg-slate-300 {
   background-color: #bcc0cc; /* surface1 */
@@ -239,7 +239,7 @@
 
 /* Danger button (Button tone="danger"): solid, outline and ghost */
 .latte .bg-red-600 {
-  background-color: #d20f39; /* red */
+  background-color: #da202e; /* red #d20f39, moved so colour-blind readers tell the status tones apart */
 }
 .latte .hover\:bg-red-700:hover {
   background-color: #d43f4d; /* maroon #e64553, darkened: the white label needs 4.5:1 on the hovered fill */
@@ -248,7 +248,7 @@
   color: #ffffff; /* text on the red button */
 }
 .latte .border-red-600 {
-  border-color: #d20f39; /* red */
+  border-color: #da202e; /* red #d20f39, moved so colour-blind readers tell the status tones apart */
 }
 .latte .hover\:bg-red-50:hover {
   background-color: rgba(
@@ -349,7 +349,7 @@
 .latte .text-amber-700,
 .latte .text-amber-800,
 .latte .text-amber-900 {
-  color: #8c591d; /* yellow #df8e1d */
+  color: #825c47; /* yellow #df8e1d, darkened so colour-blind readers tell it from green and red */
 }
 .latte .text-red-700,
 .latte .text-red-800,

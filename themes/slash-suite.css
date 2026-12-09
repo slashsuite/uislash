@@ -16,7 +16,7 @@
    base). The accent is the suite's orange: a vivid #e0660c fill with dark ink
    labels and an edge of its hovered tone #d2600a, so a button reads as one
    shape, and a deep orange #9e3b00 for text and links, which hold 4.5:1. The
-   status tones stay Latte's deep ones. The avatar initials are the accent's label, now dark, so
+   status tones stay Latte's deep ones, but for the moves the colour vision contract forces. The avatar initials are the accent's label, now dark, so
    the avatar fills (the green and yellow ones are also the positive button and
    the progress bars) are Latte's own colours, which the dark label clears, not
    the white-label darkened ones.
@@ -29,8 +29,8 @@
      yellow #df8e1d · green #40a02b · teal #179299 · sky #04a5e5
      sapphire #209fb5 · blue #1e66f5 · lavender #7287fd · pink #ea76cb
 
-   A token moves only where the contrast contract forces it
-   (packages/themes-shared/src/contrastRules.ts, run by themes.test.ts); each
+   A token moves only where the contrast contract or the colour vision contract
+   (packages/themes-shared/src/contrastRules.ts and cvd.ts, run by themes.test.ts) forces it; each
    such rule says which token it started from and why it moved.
    --------------------------------------------------------------------------- */
 
@@ -349,7 +349,7 @@
 .slash-suite .text-amber-700,
 .slash-suite .text-amber-800,
 .slash-suite .text-amber-900 {
-  color: #8c591d; /* yellow #df8e1d */
+  color: #8d4f00; /* yellow #df8e1d, darkened so colour-blind readers tell it from green and red */
 }
 .slash-suite .text-red-700,
 .slash-suite .text-red-800,

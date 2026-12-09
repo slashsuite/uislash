@@ -19,7 +19,7 @@ if (specs.length === 0) {
 
 const built = specs.flatMap((spec) => buildSpec(spec));
 for (const theme of built) {
-  for (const warning of theme.warnings) err(`${theme.id}: status, ${warning}`);
+  for (const warning of theme.warnings) err(`${theme.id}: ${warning}`);
 }
 const failing = built.filter((theme) => theme.failures.length > 0);
 for (const theme of failing) {

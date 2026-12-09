@@ -15,7 +15,7 @@
      canvas #fdfbf7 · surface #ffffff · subtle #f7f2e9 · line #ece3d4
      ink #1c1917 · ink-body #3b342e · ink-mute #6b6259
      accent #c2410c · accent-hover #9a3412 · accent-soft #fdf5f0
-     positive #047857 / #ecfdf5 · warn #b45309 / #fffbeb · note #0f766e / #f0fdfa
+     positive #047857 / #ecfdf5 · warn #b45309 / #fffbeb · note #00695e / #f0fdfa
      danger #7a1220 / #fdf2f4
    Added for 3:1 control edges (not in Thrifty's block): edge #948a7c
    Added for the two tones the clay alone cannot carry: accent-ink #9a3412, with accent-ink-hover
@@ -309,7 +309,7 @@
 .thrifty-paper .text-blue-700,
 .thrifty-paper .text-blue-800,
 .thrifty-paper .text-blue-900 {
-  color: #0f766e; /* note */
+  color: #00695e; /* note, #0f766e darkened so tritanopia tells it from positive */
 }
 .thrifty-paper .text-violet-600 {
   color: #9a3412; /* accent-ink */
@@ -433,7 +433,7 @@
   background-color: #e4e1d1; /* yellow: bg-amber-600 #7a6a1a at 20%, lowered from 25% so the ink keeps 4.5:1 */
 }
 .thrifty-paper .bg-blue-100 {
-  background-color: #cfe4e2; /* blue: text-blue-700 #0f766e at 20%, lowered from 25% so the ink keeps 4.5:1 */
+  background-color: #cfe4e2; /* blue: text-blue-700 at 20% of its old #0f766e, lowered from 25% so the ink keeps 4.5:1 */
 }
 .thrifty-paper .border-orange-300 {
   border-color: #6a4725; /* orange */

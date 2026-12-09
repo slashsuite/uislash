@@ -8,6 +8,7 @@ import {
   distanceOf,
   distinctionFailures,
 } from "../../../packages/themes-shared/src/distinction.js";
+import { chartCvdWarnings, cvdFailures } from "../../../packages/themes-shared/src/cvd.js";
 import { declaresDark, themeScope } from "../../../packages/themes-shared/src/scope.js";
 import { selectionFailures } from "../../../packages/themes-shared/src/selection.js";
 
@@ -276,7 +277,7 @@ function statusDistances(css: string): { from: string; to: string; apart: number
 }
 
 /** The status pairs closer than their bar, one readable line each: a report, not a contract. */
-export function statusWarnings(css: string): string[] {
+function statusWarnings(css: string): string[] {
   return statusDistances(css)
     .map((pair) => ({ ...pair, bar: pair.from.startsWith("bg-") ? FILL_APART : TEXT_APART }))
     .filter(({ apart, bar }) => apart < bar)
@@ -288,7 +289,7 @@ export function statusWarnings(css: string): string[] {
 
 /**
  * Every contract a theme's CSS fails, one readable line each: the scope, palette coverage, and the
- * contrast, distinction and selection contracts `themes/themes.test.ts` holds every theme to. The
+ * contrast, distinction, colour vision and selection contracts `themes/themes.test.ts` holds every theme to. The
  * status distances are not here: the suite's own light accent sits under them beside the warn tone, so
  * they are reported (`statusWarnings`) for a person to weigh, not refused.
  */
@@ -298,6 +299,7 @@ export function themeFailures(css: string, palette: Palette): string[] {
     ...unmappedUtilities(css, palette).map((utility) => `palette: ${utility} is not remapped`),
     ...contrastFailures(css, palette),
     ...distinctionFailures(css, palette),
+    ...cvdFailures(css),
     ...selectionFailures(css),
   ];
 }
@@ -333,6 +335,20 @@ const isSpec = (value: unknown): value is Spec => {
   return Array.isArray(themes) && themes.every(isThemeSpec);
 };
 
+/** The report lines of a theme: its status distances, then the chart pairs a simulation collapses. */
+export function themeWarnings(css: string, palette: Palette): string[] {
+  let status: string[];
+  try {
+    status = statusWarnings(css);
+  } catch (error) {
+    status = [error instanceof Error ? error.message : String(error)];
+  }
+  return [
+    ...status.map((warning) => `status, ${warning}`),
+    ...chartCvdWarnings(css, palette).map((warning) => `chart, ${warning}`),
+  ];
+}
+
 /** Every theme of a spec file, built and measured. `specPath` is the file, inside the repo. */
 export function buildSpec(specPath: string, palette = readPalette()): Built[] {
   const absolute = resolve(specPath);
@@ -349,7 +365,7 @@ export function buildSpec(specPath: string, palette = readPalette()): Built[] {
       file: join(THEMES, `${theme.id}.css`),
       css,
       failures: themeFailures(css, palette),
-      warnings: statusWarnings(css),
+      warnings: themeWarnings(css, palette),
     };
   });
 }

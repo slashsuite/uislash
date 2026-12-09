@@ -155,7 +155,7 @@
 }
 
 .thriftloop-dark .text-red-600 {
-  color: #fca5a5;
+  color: #f9a2a2; /* was #fca5a5, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop-dark .bg-emerald-500 {
@@ -163,7 +163,7 @@
 }
 
 .thriftloop-dark .bg-red-500 {
-  background-color: #fca5a5;
+  background-color: #f9a2a2; /* was #fca5a5, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop-dark .bg-slate-300 {
@@ -219,7 +219,7 @@
 }
 
 .thriftloop-dark .bg-red-600 {
-  background-color: #fca5a5;
+  background-color: #f9a2a2; /* was #fca5a5, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop-dark .hover\:bg-red-700:hover {
@@ -231,7 +231,7 @@
 }
 
 .thriftloop-dark .border-red-600 {
-  border-color: #fca5a5;
+  border-color: #f9a2a2; /* was #fca5a5, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop-dark .hover\:bg-red-50:hover {
@@ -334,7 +334,7 @@
 .thriftloop-dark .text-blue-700,
 .thriftloop-dark .text-blue-800,
 .thriftloop-dark .text-blue-900 {
-  color: #5eead4;
+  color: #2df1e1; /* was #5eead4, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop-dark .text-violet-600 {
@@ -387,7 +387,7 @@
 .thriftloop-dark .text-red-700,
 .thriftloop-dark .text-red-800,
 .thriftloop-dark .text-red-900 {
-  color: #fca5a5;
+  color: #f9a2a2; /* was #fca5a5, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop-dark .border-emerald-200 {
@@ -464,7 +464,7 @@
   background-color: #3f4741; /* yellow: bg-amber-600 #f9e2af at 20%, lowered from 30% so the ink keeps 4.5:1 */
 }
 .thriftloop-dark .bg-blue-100 {
-  background-color: #204849; /* blue: text-blue-700 #5eead4 at 20%, lowered from 30% so the ink keeps 4.5:1 */
+  background-color: #204849; /* blue: text-blue-700 at 20% of its old #5eead4, lowered from 30% so the ink keeps 4.5:1 */
 }
 .thriftloop-dark .border-orange-300 {
   border-color: #8e7c6c; /* orange */

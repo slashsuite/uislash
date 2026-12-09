@@ -168,7 +168,10 @@ A theme is one CSS file in the `themes/` package, and its file name is its id:
    `--hc-cat-8`), each equal to the value its named utility paints (`themes/README.md`). A new theme
    sets the eight categorical colours (`cat1` to `cat8` in `palette.json`) from its own hues, each at
    3:1 on every surface and every two at least 0.12 apart in OKLab (the distinction contract,
-   `packages/themes-shared/src/distinction.ts`). The colours must also clear WCAG AA: `themes/themes.test.ts` runs a contrast check
+   `packages/themes-shared/src/distinction.ts`). The status tones (the info, positive, warn and danger
+   text, and the primary, positive and danger fills) stay at least 0.04 apart in OKLab under normal
+   vision and under simulated protanopia, deuteranopia and tritanopia (the colour vision contract,
+   `packages/themes-shared/src/cvd.ts`); the chart colours are only reported. The colours must also clear WCAG AA: `themes/themes.test.ts` runs a contrast check
    (`packages/themes-shared/src/contrastRules.ts`) that measures every ink, link, accent and tone
    pairing in `palette.json` on every surface it sits on (4.5:1 for text, 3:1 for the edge of a
    control, a focus ring or a chart mark). A failure names the pair, both colours, the ratio and the

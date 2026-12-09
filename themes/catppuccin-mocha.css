@@ -296,7 +296,7 @@
   background-color: #f5c2e7; /* pink */
 }
 .dark .bg-amber-600 {
-  background-color: #f9e2af; /* yellow */
+  background-color: #ffe8b7; /* yellow #f9e2af, moved so colour-blind readers tell the status tones apart */
 }
 
 /* Hover states */
@@ -340,7 +340,7 @@
 .dark .text-amber-700,
 .dark .text-amber-800,
 .dark .text-amber-900 {
-  color: #f9e2af; /* yellow */
+  color: #ffe8b7; /* yellow #f9e2af, moved so colour-blind readers tell the status tones apart */
 }
 .dark .text-red-700,
 .dark .text-red-800,
@@ -402,7 +402,7 @@
   border-color: rgba(249, 226, 175, 0.4);
 }
 .dark .border-amber-600 {
-  border-color: #f9e2af; /* yellow: the strong warn edge (Card attention) */
+  border-color: #ffe8b7; /* yellow: the strong warn edge (Card attention) */
 }
 .dark .border-red-200,
 .dark .aria-invalid\:border-red-200[aria-invalid="true"],
@@ -473,7 +473,7 @@
   background-color: #323c3f; /* green: bg-emerald-600 #a6e3a1 at 15%, lowered from 30% so the ink keeps 4.5:1 */
 }
 .dark .bg-amber-100 {
-  background-color: #3f3b41; /* yellow: bg-amber-600 #f9e2af at 15%, lowered from 30% so the ink keeps 4.5:1 */
+  background-color: #3f3b41; /* yellow: bg-amber-600 at 15% of its old #f9e2af, lowered from 30% so the ink keeps 4.5:1 */
 }
 .dark .bg-blue-100 {
   background-color: #333c57; /* blue: text-blue-700 #89b4fa at 20%, lowered from 30% so the ink keeps 4.5:1 */
