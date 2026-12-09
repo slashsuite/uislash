@@ -6,7 +6,7 @@ iGrow's library is private and proprietary. This doc quotes token values and exp
 
 ## 1. The two libraries
 
-| | iGrow (`@igrow/ui`, `packages/ui/package.json`) | UISlash (`@slashsuite/ui-react`, `packages/ui-react/package.json`) |
+| | iGrow (`@igrow-wealth-investments/igrow-ui-component-library`, `packages/ui/package.json`) | UISlash (`@slashsuite/ui-react`, `packages/ui-react/package.json`) |
 | --- | --- | --- |
 | Version | 0.12.0 | 0.18.10 |
 | Licence | UNLICENSED, published to GitHub Packages (restricted) | MIT, npm |
