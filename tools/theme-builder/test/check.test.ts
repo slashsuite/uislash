@@ -58,6 +58,29 @@ describe("check.ts", () => {
     expect(run.err).toMatch(new RegExp(`^${path}: .*text-slate-900`, "m"));
   });
 
+  it("fails a prefers-contrast: more block whose ink is dim, naming the block", () => {
+    const block =
+      "@media (prefers-contrast: more) {\n  .slash-suite .text-slate-900 { color: #767676; }\n}\n";
+    const path = put("dim-block.css", base + block);
+    const run = check(path);
+    expect(run.code).toBe(1);
+    expect(run.err).toMatch(
+      new RegExp(`^${path}: prefers-contrast: more: .*text-slate-900 #767676.*needs 7:1`, "m"),
+    );
+  });
+
+  it("fails any other block at-rule rather than skip its rules", () => {
+    const path = put(
+      "min-width.css",
+      `${base}@media (min-width: 1px) {\n  .slash-suite .text-slate-900 { color: #ffffff; }\n}\n`,
+    );
+    const run = check(path);
+    expect(run.code).toBe(1);
+    expect(run.err).toMatch(
+      new RegExp(`^${path}: @media \\(min-width: 1px\\): the one block`, "m"),
+    );
+  });
+
   it("exits 2 with no arguments or an unreadable file", () => {
     expect(check().code).toBe(2);
     const missing = join(dir, "missing.css");

@@ -11,6 +11,11 @@ import {
 import { chartCvdWarnings, cvdFailures } from "../../../packages/themes-shared/src/cvd.js";
 import { declaresDark, themeScope } from "../../../packages/themes-shared/src/scope.js";
 import { selectionFailures } from "../../../packages/themes-shared/src/selection.js";
+import { splitContrastBlock } from "../../../packages/themes-shared/src/contrastBlock.js";
+import {
+  highContrastFailures,
+  scopingFailures,
+} from "../../../packages/themes-shared/src/highContrast.js";
 
 /** The repo root, from this file's place in it. */
 export const ROOT = resolve(import.meta.dirname, "../../..");
@@ -219,11 +224,15 @@ function normalised(theme: ThemeSpec): Accent {
  * accent slot (and each avatar the spec moves) set. Nothing else in the base changes.
  */
 export function render(theme: ThemeSpec, specPath: string): string {
+  return renderFrom(theme, readFileSync(join(THEMES, `${theme.base}.css`), "utf8"), specPath);
+}
+
+/** `render` on a base theme's CSS text, read by the caller. */
+export function renderFrom(theme: ThemeSpec, base: string, specPath: string): string {
   if (!/^[a-z][a-z0-9-]*$/.test(theme.id)) {
     throw new Error(`${theme.id}: an id is lower-case letters, digits and hyphens`);
   }
   if (theme.id === theme.base) throw new Error(`${theme.id}: the id must differ from the base`);
-  const base = readFileSync(join(THEMES, `${theme.base}.css`), "utf8");
   const baseScope = themeScope(base);
   if (baseScope === undefined) throw new Error(`${theme.base}.css names no scope class`);
   const accent = normalised(theme);
@@ -232,7 +241,9 @@ export function render(theme: ThemeSpec, specPath: string): string {
   if (opening === null) {
     throw new Error(`${theme.base}.css: no banner line followed by a dashed header comment`);
   }
-  const body = base.slice(opening[0].length);
+  // A prefers-contrast: more block is measured for its own base theme; the accent swap does not
+  // restate it, so a generated theme leaves it out.
+  const body = `${splitContrastBlock(base.slice(opening[0].length)).base.trimEnd()}\n`;
   const renamed = body.replace(
     new RegExp(`\\.${escapeRe(baseScope)}(?![\\w-])`, "g"),
     `.${theme.id}`,
@@ -296,11 +307,13 @@ function statusWarnings(css: string): string[] {
 export function themeFailures(css: string, palette: Palette): string[] {
   if (themeScope(css) === undefined) return ["the theme names no scope class"];
   return [
+    ...scopingFailures(css),
     ...unmappedUtilities(css, palette).map((utility) => `palette: ${utility} is not remapped`),
     ...contrastFailures(css, palette),
     ...distinctionFailures(css, palette),
     ...cvdFailures(css),
     ...selectionFailures(css),
+    ...highContrastFailures(css, palette),
   ];
 }
 

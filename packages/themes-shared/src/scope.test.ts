@@ -28,3 +28,25 @@ describe("declaresDark", () => {
     expect(declaresDark(".paper{}")).toBe(false);
   });
 });
+
+describe("a theme with a prefers-contrast: more block", () => {
+  const block = "@media (prefers-contrast: more) {\n  .dark .x { color: #fff; }\n}\n";
+  const plain = "@custom-variant dark (&:where(.dark, .dark *));\n.dark {\n  --x: 1;\n}\n";
+  const minified = "@custom-variant dark (&:where(.dark,.dark *));.dark{--x:1}";
+
+  it("reads the same scope and scheme, minified or not, before or after the block", () => {
+    for (const css of [
+      plain + block,
+      minified + "@media (prefers-contrast:more){.dark .x{color:#fff}}",
+    ]) {
+      expect(themeScope(css)).toBe("dark");
+      expect(declaresDark(css)).toBe(true);
+    }
+    expect(themeScope(".paper{}@media (prefers-contrast:more){.paper .x{color:#000}}")).toBe(
+      "paper",
+    );
+    expect(declaresDark(".paper{}@media (prefers-contrast:more){.paper .x{color:#000}}")).toBe(
+      false,
+    );
+  });
+});

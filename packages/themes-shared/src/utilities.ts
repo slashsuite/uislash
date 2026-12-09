@@ -1,3 +1,4 @@
+import { splitContrastBlock } from "./contrastBlock.js";
 import { themeScope } from "./scope.js";
 
 /** Property to value, as a theme's rule declares them. */
@@ -64,12 +65,13 @@ function recordSelector(
  * keyed by the utility's class name as a component writes it (`hover:bg-violet-700`, with Tailwind's
  * escapes undone). Takes the CSS text, never a path, so a theme can be read from several files.
  * Minified CSS reads the same as the source. A later rule for the same utility wins per property.
+ * Only the base rules are read: a `prefers-contrast: more` block is not (`highContrastCss` reads it).
  */
 export function utilitiesOf(css: string): Map<string, Declarations> {
   const scope = themeScope(css);
   const utilities = new Map<string, Declarations>();
   if (scope === undefined) return utilities;
-  const rules = stripComments(css).replace(/@[^;{}]*;/g, "");
+  const rules = stripComments(splitContrastBlock(css).base).replace(/@[^;{}]*;/g, "");
   const patterns = {
     within: new RegExp(`^\\.${scope}\\s+\\.((?:\\\\.|[\\w-])+)\\s+\\.((?:\\\\.|[\\w-])+)$`),
     plain: new RegExp(`^\\.${scope}\\s+\\.((?:\\\\.|[\\w-])+)`),

@@ -6,6 +6,7 @@ import {
   buildSpec,
   readPalette,
   render,
+  renderFrom,
   THEMES,
   themeFailures,
   type Accent,
@@ -40,6 +41,14 @@ const values = (css: string): Record<string, Record<string, string>> =>
   Object.fromEntries(utilitiesOf(css));
 
 describe("render", () => {
+  it("leaves a base's prefers-contrast: more block out of the generated theme", () => {
+    const block =
+      "@media (prefers-contrast: more) {\n  .slash-suite .text-slate-900 { color: #000000; }\n}\n";
+    const css = renderFrom(theme(), read("slash-suite") + block, "test");
+    expect(css).not.toMatch(/prefers-contrast/);
+    expect(css).toEqual(render(theme(), "test"));
+  });
+
   it("rebuilds the base exactly when the accent is the base's own", () => {
     // Rebuilt with the suite's own orange, every utility paints what the base paints: the builder
     // touches the accent's slots and nothing else.

@@ -102,3 +102,17 @@ describe("a theme's native map", () => {
     expect(nativeTheme(".day { color: #000; }", "day").theme.statusBar).toBe("dark-content");
   });
 });
+
+describe("a theme with a prefers-contrast: more block", () => {
+  it("gives the same native map as without it, plain or minified", () => {
+    const block =
+      "@media (prefers-contrast: more) {\n  .night .bg-white { background-color: #000000; }\n}\n";
+    expect(nativeTheme(css + block, "night")).toEqual(nativeTheme(css, "night"));
+    expect(
+      nativeTheme(
+        ".night{color:#eee}.night .bg-white{background-color:#1a1a1a}@media (prefers-contrast:more){.night .bg-white{background-color:#000}}",
+        "night",
+      ),
+    ).toEqual(nativeTheme(".night{color:#eee}.night .bg-white{background-color:#1a1a1a}", "night"));
+  });
+});

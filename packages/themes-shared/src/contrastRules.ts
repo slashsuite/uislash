@@ -13,6 +13,17 @@ export type Palette = Record<string, readonly string[]>;
 export const TEXT_BAR = 4.5;
 /** WCAG 2.x AA for large text, and for the parts of a control or graphic that identify it. */
 export const UI_BAR = 3;
+/** WCAG 2.x AAA for text: the bar of a theme's `prefers-contrast: more` block. */
+export const HC_TEXT_BAR = 7;
+/** The bar of a control edge or graphic in a `prefers-contrast: more` block. */
+const HC_UI_BAR = 4.5;
+
+/** The two bars a set of rules is measured at. */
+export type Bars = { text: number; ui: number };
+/** The bars of the base rules (WCAG AA). */
+const AA_BARS: Bars = { text: TEXT_BAR, ui: UI_BAR };
+/** The bars of a `prefers-contrast: more` block. */
+export const MORE_BARS: Bars = { text: HC_TEXT_BAR, ui: HC_UI_BAR };
 
 /**
  * One family of pairs. Every `fg` is painted on every `on` stack; a stack is a list of background
@@ -111,7 +122,7 @@ function surfaces(palette: Palette) {
 const TONES = ["accent", "positive", "warn", "danger", "info", "sky"] as const;
 
 /** The rules for one tone role: its text, its labels, its edges, measured on what they sit on. */
-function toneRules(palette: Palette, role: string, narrow: string[]): Rule[] {
+function toneRules(palette: Palette, role: string, narrow: string[], bars: Bars): Rule[] {
   const own = roleOf(palette, role);
   const pick = (pattern: RegExp): string[] => own.filter((utility) => pattern.test(utility));
   const text = pick(/^(?:hover:)?text-[a-z]+-(?:600|700|800|900)$/);
@@ -120,13 +131,13 @@ function toneRules(palette: Palette, role: string, narrow: string[]): Rule[] {
   const edges = pick(/^(?:[\w-]+:)?border-[a-z]+-(?:400|600)$/);
   const label = pick(/^text-[a-z]+-50$/);
   return [
-    { name: `${role} text`, bar: TEXT_BAR, fg: text, on: stacks(narrow), base: narrow },
-    { name: `${role} text on its tint`, bar: TEXT_BAR, fg: text, on: soft, base: narrow },
-    { name: `${role} label on its fill`, bar: TEXT_BAR, fg: label, on: solid, base: narrow },
-    { name: `${role} control edge`, bar: UI_BAR, fg: edges, on: stacks(narrow), base: narrow },
+    { name: `${role} text`, bar: bars.text, fg: text, on: stacks(narrow), base: narrow },
+    { name: `${role} text on its tint`, bar: bars.text, fg: text, on: soft, base: narrow },
+    { name: `${role} label on its fill`, bar: bars.text, fg: label, on: solid, base: narrow },
+    { name: `${role} control edge`, bar: bars.ui, fg: edges, on: stacks(narrow), base: narrow },
     {
       name: `${role} focus ring and native control`,
-      bar: UI_BAR,
+      bar: bars.ui,
       fg: pick(/(?:^|:)(?:outline|accent)-/),
       on: stacks(narrow),
       base: narrow,
@@ -143,7 +154,7 @@ function toneRules(palette: Palette, role: string, narrow: string[]): Rule[] {
  * neutral ghost fill). `toneRules` measures each tone's text only on its own tint, so these rules
  * are the ones that see a Button of one tone inside a Callout of another.
  */
-function buttonTintRules(palette: Palette, narrow: string[]): Rule[] {
+function buttonTintRules(palette: Palette, narrow: string[], bars: Bars): Rule[] {
   const calloutTints = [
     ...roleOf(palette, "subtle").filter((utility) => utility === "bg-slate-50"),
     ...["info", "positive", "warn", "danger"].flatMap((role) =>
@@ -161,7 +172,7 @@ function buttonTintRules(palette: Palette, narrow: string[]): Rule[] {
     roleOf(palette, role).filter((utility) => pattern.test(utility));
   const rule = (fg: string[], fills: string[]): Rule => ({
     name: "button text on a tone tint",
-    bar: TEXT_BAR,
+    bar: bars.text,
     fg: [...new Set(fg)],
     on: onFor(fills),
     base: narrow,
@@ -171,7 +182,7 @@ function buttonTintRules(palette: Palette, narrow: string[]): Rule[] {
     // A link is accent text with no fill: its hover text sits on the Callout tint alone.
     {
       name: "button text on a tone tint",
-      bar: TEXT_BAR,
+      bar: bars.text,
       fg: textOf("accent", /^hover:text-[a-z]+-700$/),
       on: stacks(tints),
       base: narrow,
@@ -191,11 +202,11 @@ function buttonTintRules(palette: Palette, narrow: string[]): Rule[] {
  * `FileDrop` (the `aria-invalid:` and `has-aria-invalid:` forms), and of one the person left invalid
  * by the browser's own check (the `user-invalid:` and `has-user-invalid:` forms).
  */
-function invalidEdge(palette: Palette, narrow: string[]): Rule {
+function invalidEdge(palette: Palette, narrow: string[], bars: Bars): Rule {
   const danger = roleOf(palette, "danger");
   return {
     name: "invalid field edge",
-    bar: UI_BAR,
+    bar: bars.ui,
     fg: danger.filter((utility) =>
       /^(?:(?:has-)?(?:aria|user)-invalid:)?border-[a-z]+-200$/.test(utility),
     ),
@@ -205,7 +216,7 @@ function invalidEdge(palette: Palette, narrow: string[]): Rule {
 }
 
 /** The media scrim is dark in every theme; its light text and focus ring are measured on it. */
-function scrimRules(palette: Palette, narrow: string[]): Rule[] {
+function scrimRules(palette: Palette, narrow: string[], bars: Bars): Rule[] {
   const own = roleOf(palette, "media-scrim");
   const scrim = own.filter((utility) => utility.startsWith("bg-"));
   const lit = own.filter((utility) => utility.startsWith("hover:bg-"));
@@ -216,14 +227,14 @@ function scrimRules(palette: Palette, narrow: string[]): Rule[] {
   return [
     {
       name: "media scrim text",
-      bar: TEXT_BAR,
+      bar: bars.text,
       fg: own.filter((utility) => utility.startsWith("text-")),
       on,
       base: narrow,
     },
     {
       name: "media scrim focus ring",
-      bar: UI_BAR,
+      bar: bars.ui,
       fg: own.filter((utility) => /outline-/.test(utility)),
       on,
       base: narrow,
@@ -240,13 +251,13 @@ function scrimRules(palette: Palette, narrow: string[]): Rule[] {
  * ribbon on it, and with all of them stacked, where they overlap. Each is taken at the full strength
  * the theme gives it; the blur only softens it.
  */
-function glowRules(palette: Palette): Rule[] {
+function glowRules(palette: Palette, bars: Bars): Rule[] {
   const glow = roleOf(palette, "glow").filter(isBackground);
   if (glow.length === 0) return [];
   return [
     {
       name: "hero text over the glow",
-      bar: TEXT_BAR,
+      bar: bars.text,
       fg: [
         ...roleOf(palette, "ink").filter((utility) => /^text-slate-(?:900|600|500)$/.test(utility)),
         ...roleOf(palette, "accent").filter((utility) =>
@@ -259,8 +270,11 @@ function glowRules(palette: Palette): Rule[] {
   ];
 }
 
-/** Every rule of the contract for this palette. */
-export function rulesFor(palette: Palette): Rule[] {
+/**
+ * Every rule of the contract for this palette, at `bars`: AA for the base rules, `MORE_BARS` for a
+ * `prefers-contrast: more` block (every text pair at 7:1, every edge and graphic at 4.5:1).
+ */
+export function rulesFor(palette: Palette, bars: Bars = AA_BARS): Rule[] {
   const { wide, narrow } = surfaces(palette);
   const ink = roleOf(palette, "ink");
   const identity = roleOf(palette, "identity");
@@ -270,37 +284,43 @@ export function rulesFor(palette: Palette): Rule[] {
   return [
     {
       name: "ink text",
-      bar: TEXT_BAR,
+      bar: bars.text,
       fg: ink.filter((utility) => !/slate-(?:400|300)$/.test(utility)),
       on: stacks(wide),
       base: wide,
     },
     {
       name: "muted and placeholder text",
-      bar: TEXT_BAR,
+      bar: bars.text,
       fg: ink.filter((utility) => utility.endsWith("slate-400")),
       on: stacks(narrow),
       base: narrow,
     },
     {
       name: "neutral control edge",
-      bar: UI_BAR,
+      bar: bars.ui,
       fg: roleOf(palette, "line").filter((utility) => /^border-slate-300$/.test(utility)),
       on: stacks(narrow),
       base: narrow,
     },
-    { name: "avatar initials", bar: TEXT_BAR, fg: accentLabel, on: stacks(identity), base: narrow },
+    {
+      name: "avatar initials",
+      bar: bars.text,
+      fg: accentLabel,
+      on: stacks(identity),
+      base: narrow,
+    },
     {
       name: "chart colour",
-      bar: UI_BAR,
+      bar: bars.ui,
       fg: roleOf(palette, "viz", "categorical"),
       on: stacks(narrow),
       base: narrow,
     },
-    ...TONES.flatMap((role) => toneRules(palette, role, narrow)),
-    ...buttonTintRules(palette, narrow),
-    invalidEdge(palette, narrow),
-    ...scrimRules(palette, narrow),
-    ...glowRules(palette),
+    ...TONES.flatMap((role) => toneRules(palette, role, narrow, bars)),
+    ...buttonTintRules(palette, narrow, bars),
+    invalidEdge(palette, narrow, bars),
+    ...scrimRules(palette, narrow, bars),
+    ...glowRules(palette, bars),
   ];
 }
