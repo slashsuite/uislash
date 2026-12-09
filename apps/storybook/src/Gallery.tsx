@@ -165,6 +165,7 @@ export const gallerySections: GallerySection[] = [
           <GalleryNameField />
           <GalleryNotes />
           <Select
+            aria-label="Rating"
             defaultValue={5}
             items={[
               { value: String(5), label: "★★★★★ (5)" },

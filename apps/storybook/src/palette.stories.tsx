@@ -22,7 +22,7 @@ const sample = (utility: string): ReactNode => {
     return <div className={`h-10 w-16 rounded-md border-2 ${utility}`} />;
   }
   if (base.startsWith("accent-")) {
-    return <input type="checkbox" readOnly checked className={utility} />;
+    return <input type="checkbox" readOnly checked aria-label={utility} className={utility} />;
   }
   return null;
 };

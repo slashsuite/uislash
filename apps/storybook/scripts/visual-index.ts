@@ -3,8 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { visualSkipped } from "./visual-shots.js";
 
-// PixelSlash shoots a story with this tag once, at the globals' defaults, not once per theme.
-const ONCE_TAG = "pixelslash-once";
+// PixelSlash shoots a story with this tag once, at the globals' defaults, not once per theme: the
+// All themes stories, which draw every theme on one page.
+export const ONCE_TAG = "pixelslash-once";
 
 export type StoryIndex = Map<string, { stories: number; once: number }>;
 
@@ -21,14 +22,18 @@ function storyOf(entry: unknown): { title: string; once: boolean } | undefined {
   return { title: entry["title"], once: Array.isArray(tags) && tags.includes(ONCE_TAG) };
 }
 
-/** Per story title in a built Storybook: how many stories the run shoots, and how many are shot once. */
-export function indexOf(staticDir: string): StoryIndex {
+/** Every entry of a built Storybook's `index.json`, in its order. */
+export function indexEntries(staticDir: string): unknown[] {
   const path = join(staticDir, "index.json");
   if (!existsSync(path)) throw new Error(`${path} is missing: build Storybook first`);
   const index: unknown = JSON.parse(readFileSync(path, "utf8"));
-  const entries = isRecord(index) && isRecord(index["entries"]) ? index["entries"] : {};
+  return Object.values(isRecord(index) && isRecord(index["entries"]) ? index["entries"] : {});
+}
+
+/** Per story title in a built Storybook: how many stories the run shoots, and how many are shot once. */
+export function indexOf(staticDir: string): StoryIndex {
   const titles: StoryIndex = new Map();
-  for (const story of Object.values(entries).map(storyOf)) {
+  for (const story of indexEntries(staticDir).map(storyOf)) {
     if (story === undefined) continue;
     const counts = titles.get(story.title) ?? { stories: 0, once: 0 };
     counts.stories += 1;
