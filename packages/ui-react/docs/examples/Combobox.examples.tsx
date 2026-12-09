@@ -37,29 +37,6 @@ export const DontTimeZone = () => (
   />
 );
 
-const TAGS = [
-  "Accessibility",
-  "Analytics",
-  "API",
-  "Billing",
-  "Build",
-  "Design",
-  "Docs",
-  "Email",
-  "Forms",
-  "i18n",
-  "Mobile",
-  "Onboarding",
-  "Performance",
-  "Privacy",
-  "Search",
-  "Security",
-  "Settings",
-  "Storage",
-  "Testing",
-  "Themes",
-].map((tag) => ({ value: tag.toLowerCase(), label: tag }));
-
 /** Many picks from a long list are a `Combobox multiple`: type to find each, and the picks show as chips. */
 export const DoTags = () => (
   <Combobox
@@ -67,15 +44,57 @@ export const DoTags = () => (
     multiple
     defaultValue={["design", "forms", "themes"]}
     width="md"
-    items={TAGS}
+    items={[
+      "Accessibility",
+      "Analytics",
+      "API",
+      "Billing",
+      "Build",
+      "Design",
+      "Docs",
+      "Email",
+      "Forms",
+      "i18n",
+      "Mobile",
+      "Onboarding",
+      "Performance",
+      "Privacy",
+      "Search",
+      "Security",
+      "Settings",
+      "Storage",
+      "Testing",
+      "Themes",
+    ].map((tag) => ({ value: tag.toLowerCase(), label: tag }))}
   />
 );
 
 /** A checkbox per tag makes the person read every one of twenty to find theirs. */
 export const DontTags = () => (
   <Fieldset label="Tags">
-    {TAGS.map((tag) => (
-      <Checkbox key={tag.value} label={tag.label} defaultChecked={tag.value === "design"} />
+    {[
+      "Accessibility",
+      "Analytics",
+      "API",
+      "Billing",
+      "Build",
+      "Design",
+      "Docs",
+      "Email",
+      "Forms",
+      "i18n",
+      "Mobile",
+      "Onboarding",
+      "Performance",
+      "Privacy",
+      "Search",
+      "Security",
+      "Settings",
+      "Storage",
+      "Testing",
+      "Themes",
+    ].map((tag) => (
+      <Checkbox key={tag} label={tag} defaultChecked={tag === "Design"} />
     ))}
   </Fieldset>
 );

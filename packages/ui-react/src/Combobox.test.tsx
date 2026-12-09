@@ -77,6 +77,9 @@ describe("Combobox", () => {
   });
 });
 
+const posted = (form: string) =>
+  new FormData(screen.getByRole<HTMLFormElement>("form", { name: form })).getAll("c");
+
 describe("Combobox with multiple", () => {
   it("with multiple, picks many and reports them as a string[]", async () => {
     const onChange = vi.fn<(value: string[]) => void>();
@@ -159,10 +162,8 @@ describe("Combobox with multiple", () => {
         </form>
       </>,
     );
-    const data = (name: string) =>
-      new FormData(screen.getByRole<HTMLFormElement>("form", { name })).getAll("c");
-    expect(data("Many")).toEqual(["nl", "za"]);
-    expect(data("None")).toEqual([]);
+    expect(posted("Many")).toEqual(["nl", "za"]);
+    expect(posted("None")).toEqual([]);
   });
 
   it("with multiple and required, an empty field is invalid", async () => {
@@ -174,9 +175,7 @@ describe("Combobox with multiple", () => {
     );
     await user().click(screen.getByRole("button", { name: "Send" }));
     expect(field().getAttribute("aria-invalid")).toBe("true");
-    const describedBy = field().getAttribute("aria-describedby") ?? "";
-    const said = describedBy.split(" ").map((id) => document.getElementById(id)?.textContent ?? "");
-    expect(said.join("").length).toBeGreaterThan(0);
+    expect(screen.getByRole("combobox", { name: "Country", description: /\S/ })).toBeTruthy();
   });
 
   it("with multiple, a pick clears the typed filter", async () => {

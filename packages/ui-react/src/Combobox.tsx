@@ -182,14 +182,17 @@ function ComboInput({
 }
 
 /** React Aria's value props for either mode, keeping `undefined` uncontrolled. */
-function valueProps(choice: OneChoice | ManyChoices) {
+function valueProps(choice: OneChoice | ManyChoices, picked: () => void) {
   if (choice.multiple) {
     const { value, defaultValue, onChange } = choice;
     return {
       selectionMode: "multiple" as const,
       ...(value === undefined ? {} : { value: [...value] }),
       ...(defaultValue === undefined ? {} : { defaultValue: [...defaultValue] }),
-      onChange: (keys: Key[]) => onChange?.(keys.map(String)),
+      onChange: (next: Key | Key[] | null) => {
+        picked();
+        onChange?.(pickedKeys(next));
+      },
     };
   }
   const { value, defaultValue, onChange } = choice;
@@ -197,8 +200,20 @@ function valueProps(choice: OneChoice | ManyChoices) {
     selectionMode: "single" as const,
     ...(value === undefined ? {} : { value }),
     ...(defaultValue === undefined ? {} : { defaultValue }),
-    onChange: (key: Key | null) => onChange?.(key === null ? null : String(key)),
+    onChange: (next: Key | Key[] | null) =>
+      onChange?.(next === null || Array.isArray(next) ? null : String(next)),
   };
+}
+
+/**
+ * The typed text and form props: a `multiple` one holds its typed text so a pick can clear it, and
+ * posts through `ComboHidden`; a single one posts its key through React Aria.
+ */
+function useTyped(many: boolean, name: string | undefined) {
+  const [typed, setTyped] = useState("");
+  const own = many ? { inputValue: typed, onInputChange: setTyped } : {};
+  const form = !many && name ? { name, formValue: "key" as const } : {};
+  return { props: { ...own, ...form }, clear: () => setTyped("") };
 }
 
 /** A combobox drawn: the label, the input with its chevron, the notes and the list in a popover. */
@@ -223,23 +238,13 @@ function ShownCombobox(props: DistributiveOmit<ComboboxProps, keyof LoadingProps
   const many = multiple === true;
   const step = useTypeStep();
   const { container, findDialog } = useDialogContainer();
-  const [typed, setTyped] = useState("");
-  const choice = valueProps(props as OneChoice | ManyChoices);
-  const onPick = choice.onChange as (value: Key | null | Key[]) => void;
+  const typed = useTyped(many, name);
   return (
     <AriaComboBox<SelectItem, "single" | "multiple">
       {...fieldFlags(disabled, required)}
       {...(error ? { isInvalid: true } : {})}
-      {...choice}
-      {...(many
-        ? { inputValue: typed, onInputChange: setTyped }
-        : name
-          ? { name, formValue: "key" as const }
-          : {})}
-      onChange={(next: Key | null | Key[]) => {
-        if (many) setTyped("");
-        onPick(next);
-      }}
+      {...valueProps(props, typed.clear)}
+      {...typed.props}
       defaultItems={items}
       menuTrigger="focus"
       allowsEmptyCollection
