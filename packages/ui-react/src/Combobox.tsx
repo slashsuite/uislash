@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactElement, type ReactNode, useContext, useState } from "react";
+import { type KeyboardEvent, type ReactElement, type ReactNode, useContext } from "react";
 import {
   Button,
   ComboBox as AriaComboBox,
@@ -114,7 +114,13 @@ function ComboNotes({ hint, error }: { hint: ReactNode; error: ReactNode }): Rea
 }
 
 /** The picks of a `multiple` combobox: a wrapping row of chips under the field, each removable. */
-function ComboChips({ items }: { items: readonly SelectItem[] }): ReactElement | null {
+function ComboChips({
+  items,
+  disabled,
+}: {
+  items: readonly SelectItem[];
+  disabled: boolean;
+}): ReactElement | null {
   const state = useContext(ComboBoxStateContext);
   const picked = pickedKeys(state?.value);
   if (!state || picked.length === 0) return null;
@@ -122,12 +128,19 @@ function ComboChips({ items }: { items: readonly SelectItem[] }): ReactElement |
     <div className="flex flex-wrap gap-1.5">
       {picked.map((key) => {
         const label = items.find((item) => item.value === key)?.label ?? key;
-        return (
+        return disabled ? (
+          <Pill key={key} size="sm">
+            {label}
+          </Pill>
+        ) : (
           <Pill
             key={key}
             size="sm"
             removeLabel={`Remove ${label}`}
-            onRemove={() => state.setValue(picked.filter((other) => other !== key))}
+            onRemove={() => {
+              state.setValue(picked.filter((other) => other !== key));
+              state.commitValidation();
+            }}
           >
             {label}
           </Pill>
@@ -142,14 +155,25 @@ function pickedKeys(value: unknown): string[] {
   return Array.isArray(value) ? value.map((key: Key) => String(key)) : [];
 }
 
-/** Backspace in an empty field drops the last pick of a `multiple` combobox. */
-function useDropLast(): (event: KeyboardEvent<HTMLInputElement>) => void {
+/**
+ * The keys a `multiple` combobox adds: Backspace in an empty field drops the last pick, and Tab
+ * closes the list first, so leaving the field does not toggle the option it was on.
+ */
+function useMultipleKeys(): {
+  onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+  onKeyDownCapture: (event: KeyboardEvent<HTMLInputElement>) => void;
+} {
   const state = useContext(ComboBoxStateContext);
-  return (event) => {
-    if (event.key !== "Backspace" || !state || state.inputValue !== "") return;
+  const onKeyDownCapture = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === "Tab" && state?.isOpen) state.close();
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key !== "Backspace" || event.repeat || event.nativeEvent.isComposing) return;
+    if (!state || state.inputValue !== "") return;
     const picked = pickedKeys(state.value);
     if (picked.length > 0) state.setValue(picked.slice(0, -1));
   };
+  return { onKeyDown, onKeyDownCapture };
 }
 
 /** The input and its chevron, inside the combobox so a `multiple` one can read its state. */
@@ -163,12 +187,12 @@ function ComboInput({
   attrs: object;
 }): ReactElement {
   const step = useTypeStep();
-  const dropLast = useDropLast();
+  const keys = useMultipleKeys();
   return (
     <Group className={(state) => cx(frameClass(state), controlHeight(size), "pr-1")}>
       <Input
         {...definedProps(attrs)}
-        {...(multiple ? { onKeyDown: dropLast } : {})}
+        {...(multiple ? keys : {})}
         className={cx(
           "h-full min-w-0 flex-1 rounded-lg bg-white px-3 text-slate-900 outline-none",
           controlText(size, step, true),
@@ -182,17 +206,14 @@ function ComboInput({
 }
 
 /** React Aria's value props for either mode, keeping `undefined` uncontrolled. */
-function valueProps(choice: OneChoice | ManyChoices, picked: () => void) {
+function valueProps(choice: OneChoice | ManyChoices) {
   if (choice.multiple) {
     const { value, defaultValue, onChange } = choice;
     return {
       selectionMode: "multiple" as const,
       ...(value === undefined ? {} : { value: [...value] }),
       ...(defaultValue === undefined ? {} : { defaultValue: [...defaultValue] }),
-      onChange: (next: Key | Key[] | null) => {
-        picked();
-        onChange?.(pickedKeys(next));
-      },
+      onChange: (next: Key | Key[] | null) => onChange?.(pickedKeys(next)),
     };
   }
   const { value, defaultValue, onChange } = choice;
@@ -203,17 +224,6 @@ function valueProps(choice: OneChoice | ManyChoices, picked: () => void) {
     onChange: (next: Key | Key[] | null) =>
       onChange?.(next === null || Array.isArray(next) ? null : String(next)),
   };
-}
-
-/**
- * The typed text and form props: a `multiple` one holds its typed text so a pick can clear it, and
- * posts through `ComboHidden`; a single one posts its key through React Aria.
- */
-function useTyped(many: boolean, name: string | undefined) {
-  const [typed, setTyped] = useState("");
-  const own = many ? { inputValue: typed, onInputChange: setTyped } : {};
-  const form = !many && name ? { name, formValue: "key" as const } : {};
-  return { props: { ...own, ...form }, clear: () => setTyped("") };
 }
 
 /** A combobox drawn: the label, the input with its chevron, the notes and the list in a popover. */
@@ -238,13 +248,12 @@ function ShownCombobox(props: DistributiveOmit<ComboboxProps, keyof LoadingProps
   const many = multiple === true;
   const step = useTypeStep();
   const { container, findDialog } = useDialogContainer();
-  const typed = useTyped(many, name);
   return (
     <AriaComboBox<SelectItem, "single" | "multiple">
       {...fieldFlags(disabled, required)}
       {...(error ? { isInvalid: true } : {})}
-      {...valueProps(props, typed.clear)}
-      {...typed.props}
+      {...valueProps(props)}
+      {...(!many && name ? { name, formValue: "key" as const } : {})}
       defaultItems={items}
       menuTrigger="focus"
       allowsEmptyCollection
@@ -253,8 +262,7 @@ function ShownCombobox(props: DistributiveOmit<ComboboxProps, keyof LoadingProps
     >
       <FieldLabel label={label} required={required} />
       <ComboInput multiple={many} size={size} attrs={rest} />
-      {many ? <ComboChips items={items} /> : null}
-      {many && name ? <ComboHidden name={name} /> : null}
+      {many ? <ComboPicks items={items} disabled={disabled === true} name={name} /> : null}
       <ComboNotes hint={hint} error={error} />
       <Popover
         {...(container ? { UNSTABLE_portalContainer: container } : {})}
@@ -286,7 +294,28 @@ function ShownCombobox(props: DistributiveOmit<ComboboxProps, keyof LoadingProps
   );
 }
 
-/** One hidden input per pick under `name`, so an empty pick posts nothing. */
+/** A `multiple` combobox's chips and, under `name`, its hidden inputs. */
+function ComboPicks({
+  items,
+  disabled,
+  name,
+}: {
+  items: readonly SelectItem[];
+  disabled: boolean;
+  name: string | undefined;
+}): ReactElement {
+  return (
+    <>
+      <ComboChips items={items} disabled={disabled} />
+      {name ? <ComboHidden name={name} /> : null}
+    </>
+  );
+}
+
+/**
+ * One hidden input per pick under `name`, so an empty pick posts nothing, as a `<select multiple>`
+ * does: React Aria's own inputs post one empty entry then.
+ */
 function ComboHidden({ name }: { name: string }): ReactElement {
   const state = useContext(ComboBoxStateContext);
   return (

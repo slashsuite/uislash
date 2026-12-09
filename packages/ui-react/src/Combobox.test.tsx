@@ -186,4 +186,20 @@ describe("Combobox with multiple", () => {
     await user().keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Remove New Zealand" })).toBeTruthy();
   });
+
+  it("with multiple and a controlled value, tabbing out keeps the picks and reports nothing", async () => {
+    const onChange = vi.fn<(value: string[]) => void>();
+    render(
+      <Combobox label="Country" items={COUNTRIES} multiple value={["nl"]} onChange={onChange} />,
+    );
+    await user().click(field());
+    await user().tab();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("with multiple and disabled, the chips have no remove button", () => {
+    render(<Combobox label="Country" items={COUNTRIES} multiple disabled defaultValue={["nl"]} />);
+    expect(screen.getByText("Netherlands")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Remove Netherlands" })).toBeNull();
+  });
 });
