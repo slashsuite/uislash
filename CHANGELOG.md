@@ -1,3 +1,19 @@
+## 0.7.6 (2026-12-09)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.18.13
+
+## 0.18.13 (2026-12-09)
+
+### 🚀 Features
+
+- **ui-react:** ship a machine-readable component schema for agents ([#317](https://github.com/slashsuite/uislash/pull/317))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.7.5 (2026-12-09)
 
 ### 🧱 Updated Dependencies
