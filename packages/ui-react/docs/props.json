@@ -1932,13 +1932,13 @@
   },
   "Combobox": {
     "name": "Combobox",
-    "description": "A text field that filters a list of choices as the person types, for a choice from more items\nthan a `Select` reads well (a country, a time zone, a teammate): React Aria's `ComboBox`. Typing\nnarrows the list by label; arrow keys move through it, Enter picks, Escape closes it. The chevron\nopens the whole list. Its value is the chosen item's `value`, posted under `name`. `label`, `hint`,\n`error`, `required` and `disabled` are a `DateField`'s; `size` and `width` an `Input`'s. Inside a\nmodal `Dialog` the list draws in the dialog. While `loading` the label is drawn and the field is a\nbone of its height.",
+    "description": "A text field that filters a list of choices as the person types, for a choice from more items\nthan a `Select` reads well (a country, a time zone, a teammate): React Aria's `ComboBox`. Typing\nnarrows the list by label; arrow keys move through it, Enter picks, Escape closes it. The chevron\nopens the whole list. Its value is the chosen item's `value`, posted under `name`. `label`, `hint`,\n`error`, `required` and `disabled` are a `DateField`'s; `size` and `width` an `Input`'s. Inside a\nmodal `Dialog` the list draws in the dialog. While `loading` the label is drawn and the field is a\nbone of its height. With `multiple` it picks many: each pick is a removable chip under the field,\nits value a `string[]`, posted as one entry per pick under `name`.",
     "props": [
       {
         "name": "defaultValue",
-        "type": "string | null",
+        "type": "string | readonly string[] | null",
         "required": false,
-        "description": "The item's `value` it starts with, uncontrolled.",
+        "description": "The item's `value` it starts with (with `multiple`, the `value`s), uncontrolled.",
         "native": false
       },
       {
@@ -2007,17 +2007,24 @@
         "native": false
       },
       {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "description": "Picks many items: the value is a `string[]`, each pick a removable chip under the field, Enter\non an option toggles it and keeps the list open, and Backspace in an empty field drops the last\npick. Left out, it picks one.",
+        "native": false
+      },
+      {
         "name": "name",
         "type": "string",
         "required": false,
-        "description": "Posts the chosen item's `value` in a form under this key.",
+        "description": "Posts the chosen item's `value` in a form under this key; with `multiple`, one entry per pick.",
         "native": false
       },
       {
         "name": "onChange",
-        "type": "((value: string | null) => void)",
+        "type": "((value: string | null) => void) | ((value: string[]) => void)",
         "required": false,
-        "description": "Called with the chosen item's `value`, or `null` when the choice is cleared.",
+        "description": "Called with the chosen item's `value`, or `null` when cleared; with `multiple`, every chosen `value` after each pick or removal.",
         "native": false
       },
       {
@@ -2037,9 +2044,9 @@
       },
       {
         "name": "value",
-        "type": "string | null",
+        "type": "string | readonly string[] | null",
         "required": false,
-        "description": "The chosen item's `value`, controlled, with `onChange`. `null` is nothing chosen.",
+        "description": "The chosen item's `value` (with `multiple`, every chosen `value`), controlled, with `onChange`. `null` is nothing chosen.",
         "native": false
       },
       {
