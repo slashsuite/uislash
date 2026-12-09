@@ -45,11 +45,11 @@ export function simulate(rgb: Rgb, kind: CvdKind): Rgb {
 }
 
 /** The status inks: info, positive, warn and danger. */
-export const CVD_TEXT = ["text-blue-700", "text-emerald-700", "text-amber-700", "text-red-700"];
+const CVD_TEXT = ["text-blue-700", "text-emerald-700", "text-amber-700", "text-red-700"];
 /** The fills a status paints beside the primary one: primary, positive and danger. */
-export const CVD_FILLS = ["bg-violet-600", "bg-emerald-600", "bg-red-600"];
+const CVD_FILLS = ["bg-violet-600", "bg-emerald-600", "bg-red-600"];
 /** Below this OKLab distance two tones read as one. */
-export const CVD_BAR = 0.04;
+const CVD_BAR = 0.04;
 
 const shown = (value: number): string => (Math.floor(value * 1000) / 1000).toFixed(3);
 
