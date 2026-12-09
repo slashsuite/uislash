@@ -72,7 +72,7 @@ all of these pass **from the checkout**:
 bun install                                        # a fresh checkout has no node_modules
 bunx moon run --concurrency 3 :typecheck :lint :test :build   # tsc strict · oxlint --type-aware --deny-warnings + check-slop · Vitest · dist + Storybook build
 bun run format:check                               # oxfmt --check  (`bun run format` fixes)
-bunx moon run --concurrency 3 :pack-check        # npm pack --dry-run for every package; ui-react also typechecks its tarball in a consumer app
+bunx moon run --concurrency 3 :pack-check        # npm pack --dry-run for every package; ui-react also typechecks its tarball in a consumer app and checks its bundle size
 bunx moon run storybook:e2e                      # Playwright (Chromium): builds Storybook, serves it on a free loopback port, flips every theme; CI runs it as two shards
 ```
 

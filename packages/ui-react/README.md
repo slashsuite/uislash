@@ -604,6 +604,8 @@ A theme remaps every utility in `palette.json`; a component uses no colour utili
 ## Develop
 
 From the workspace root: `bunx moon run ui-react:typecheck ui-react:lint ui-react:test ui-react:build` and
-`bunx moon run ui-react:pack-check` (the tarball is `dist/` plus `package.json`, `README.md`, `LICENSE`; it also typechecks the tarball in a
-consumer app: `scripts/consumer-types.ts`).
+`bunx moon run ui-react:pack-check` (the tarball is `dist/`, `agent-docs/`, `skills/` and `MIGRATING.md` plus `package.json`, `README.md`, `LICENSE`; it also
+typechecks the tarball in a consumer app and checks the gzip size of two bundles made from it against `bundle-size.json`: `scripts/consumer-types.ts`).
+A size more than 5% over its baseline fails; if the rise is intended (a new dependency, a dependency or Bun bump), run
+`bun scripts/bundle-size.ts --update` (or `--update=button`) here and commit `bundle-size.json` in the same change.
 The docs' code examples live in `docs/examples`, one module per component; the site's docs and the Storybook stories both render them.

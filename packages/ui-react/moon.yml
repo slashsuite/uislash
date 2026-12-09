@@ -3,7 +3,8 @@ $schema: "../../.moon/cache/schemas/project.json"
 # @slashsuite/ui-react. Each task runs the package.json script of its name (`prepack` is npm's, not a task).
 # docs/ is the component docs' data and their examples (docs/examples, never packed). Lint and
 # typecheck read all of it; pack-check reads docs/components (scripts/pack-docs.ts checks the tarball
-# holds one agent-docs page per docs page);
+# holds one agent-docs page per docs page), and bundle-size.json is the bundle size baseline
+# (scripts/consumer-types.ts checks the packed tarball against it);
 # build and test leave it out of their hash. agent-docs/ ships in the package and is never
 # committed: the agent-docs task writes it (the renderer is tools/docs, from the same sources as
 # llms.txt), and `prepack` runs it, so npm publish packs a fresh copy.
