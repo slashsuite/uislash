@@ -105,9 +105,11 @@ jobs:
         shard: [1, 2, 3, 4]
     # Playwright's own image, pinned to the repo's @playwright/test version, holds Chromium and every
     # system package it needs, so no shard installs them. Installing them on the runner went through
-    # apt, which once stalled for over seven minutes. Bump this tag with @playwright/test.
+    # apt, which once stalled for over seven minutes. The image is pinned by digest, like the actions by
+    # commit. Bump its tag and digest with @playwright/test: a mismatched image has no browser build
+    # for the new version, and Playwright then fails, naming the one it wants.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
     # The gate's remote cache setup, by anchor: read on a pull request, write only from main through
     # the `moon-cache-write` environment. storybook:e2e is cached on its inputs (the specs and
     # everything its build reads), so a pull request that changes none of them takes main's result,
@@ -123,14 +125,6 @@ jobs:
       # The image has Node and npm but not unzip, which setup-bun needs, so Bun comes from npm.
       - run: npm install --global "bun@$(cat .bun-version)"
       - *install
-
-      - name: The image's Playwright matches the repo's
-        run: |
-          repo=$(bunx playwright --version | awk '{print $2}')
-          if [ "$repo" != "1.65.2" ]; then
-            echo "::error::@playwright/test is $repo; set the container image tag in ci.yml to v$repo."
-            exit 1
-          fi
 
       - run: bunx moon run storybook:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
