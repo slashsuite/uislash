@@ -13,7 +13,7 @@ iGrow's library is private and proprietary. This doc quotes token values and exp
 | Repo | pnpm monorepo, one package, tsup to ESM and CJS | moon and Bun workspaces, tsc to ESM |
 | Peers | react and react-dom >=18 <20, tailwindcss >=4 | react and react-dom >=19, tailwindcss ^4 |
 | Runtime deps | Radix (accordion, slot, switch, tabs, toast, tooltip and more), @tanstack/react-table, @tanstack/react-virtual, @xyflow/react, cva, clsx, tailwind-merge, d3-force, elkjs, lucide-react, react-markdown, remark-gfm, recharts | react-aria-components (with @internationalized/date), @dagrejs/dagre |
-| Size | 313 PascalCase exports in `packages/ui/src/index.ts` (llms.txt also says "313 components"), 351 story files, 7097 committed PNG baselines | 173 PascalCase exports (components and types) in `packages/ui-react/src/index.ts` |
+| Size | 313 PascalCase exports in `packages/ui/src/index.ts` (llms.txt also says "313 components"), 351 story files, about 6695 committed PNG baselines (7097 PNGs in all) | 151 component exports (255 PascalCase names with types) in `packages/ui-react/src/index.ts` |
 | Entry points | `.`, `./utilities`, `./charts`, `./components/*`, tokens.json, manifest.json, ai-schema.json, theme.css, flow.css, accessibility.css, accessibility-boot.js, `./assets/*`, `./media-assets` | `.` only; themes ship separately as `@slashsuite/themes` |
 | Styling | Components take `className`, merged with `cn` (clsx plus tailwind-merge), variants by cva | No `className` or `style` on any export (`packages/ui-react/src/noStyling.test.tsx`) |
 | Theming | One `packages/ui/src/styles/theme.css` (6977 lines): `data-brand` (15 brands) times `data-theme` (light, dark), plus a contrast axis | One CSS file per theme in `themes/`, each remapping the utilities in `packages/ui-react/palette.json` under its scope class |
@@ -32,7 +32,7 @@ One row per concept, grouped by iGrow's barrel sections (`packages/ui/src/index.
 | --- | --- | --- | --- |
 | Button | Button | Button, ButtonGroup | iGrow pill shape (radius-button 99px) and `className`; UISlash tone and variant props only |
 | Icon button | IconButton | IconButton | Same idea |
-| Icon | Icon, ICON_NAMES (lucide-react) | Icon, IconName (own set, `packages/ui-react/src/icons.ts`) | iGrow brings lucide as a dependency; UISlash draws its own |
+| Icon | Icon, ICON_NAMES (lucide-react) | Icon, IconName (own set, `packages/ui-react/src/icons.tsx`) | iGrow brings lucide as a dependency; UISlash draws its own |
 | Card | Card, CardHeader, CardBody, CardFooter | Card (CardHue) | iGrow composes slots; UISlash one component with props |
 | Avatar | Avatar (initials) | Avatar, AvatarStack | UISlash also stacks |
 | Badge and chips | Chip, Tag, CountBadge, StatusChip (STATUS_TONES, workStatusPresentation) | Pill, Badge | iGrow splits status from tag; UISlash has one Pill with tones |
@@ -188,7 +188,7 @@ Beyond components, UISlash has: a theme per file with contracts any new theme mu
 
 ## 5. Theming map and an igrow theme sketch
 
-Source: `packages/ui/src/styles/theme.css`, the igrow block (lines 24 to 1015, selector `:root, [data-brand="igrow"]` and four aliases). Its header cites IGrow Group Brand Guidelines v1: Raspberry Wine #b6364b, Bright Grey #ecedf0, Dusty Grey #d1d0d4, Montserrat.
+Source: `packages/ui/src/styles/theme.css`, the igrow block (header comment from line 155, rules lines 234 to 1015, selector `:root, [data-brand="igrow"]` and four aliases). Its header cites IGrow Group Brand Guidelines v1: Raspberry Wine #b6364b, Bright Grey #ecedf0, Dusty Grey #d1d0d4, Montserrat.
 
 | UISlash role (`packages/ui-react/palette.json`) | iGrow light | iGrow dark |
 | --- | --- | --- |
@@ -262,9 +262,9 @@ Fonts: Montserrat is named in the stack, not bundled; iGrow bundles no font in i
 | Visual | Playwright toHaveScreenshot against committed PNGs; `visual-baseline.yml` regenerates on dispatch | PixelSlash server renders and diffs; no committed PNGs |
 | Bundle and packing | check:bundle, pack, packed consumer across React versions (check:compat) | pack-check with a consumer typecheck |
 | Time | no-wall-clock test | slopRules bans timers |
-| Bespoke CSS | `examples/no-bespoke-css.test.ts` | noStyling test and `@slashsuite/oxlint-ui` |
+| Bespoke CSS | `packages/ui/src/examples/no-bespoke-css.test.ts` | noStyling test and `@slashsuite/oxlint-ui` |
 
-Worth taking into UISlash: iGrow's CVD (colour vision) check on themes, and its React version matrix. Worth taking into iGrow: PixelSlash in place of 7097 committed PNGs.
+Worth taking into UISlash: iGrow's CVD (colour vision) check on themes, and its React version matrix. Worth taking into iGrow: PixelSlash in place of about 6695 committed PNG baselines.
 
 ## 7. Consumers in /Users/jacobus/dev/igrow
 
@@ -290,7 +290,7 @@ Found by `rg` over package.json files (node_modules excluded). Size is the count
 | tms-application-web | 0.4.1 | 10 | small |
 | igrow-component-library-figma-plugin | not found | 2 | small |
 
-None of these uses `@slashsuite/ui-react`. igrow-recruitment, said to use it, was not found in this search. Four repos are still on 0.4.1, so they face iGrow's own migration first.
+None of these uses `@slashsuite/ui-react`. igrow-recruitment does: `igrow-recruitment/apps/web/package.json` depends on `@slashsuite/ui-react`, and its root `package.json` also names the iGrow library, so it is already a mixed app. Four repos are still on 0.4.1, so they face iGrow's own migration first.
 
 ## 8. Recommended order and draft tickets
 
