@@ -31,6 +31,9 @@
     },
     "tools/codemod": {
       "entry": ["src/run.ts"]
+    },
+    "tools/theme-builder": {
+      "entry": ["src/cli.ts", "src/check.ts"]
     }
   }
 }

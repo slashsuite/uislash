@@ -99,6 +99,13 @@ then deepen or lift that one colour.
 Don't: copy a theme file and change its accent by hand. Nothing measures it until the suite runs,
 and the next change to the base never reaches it.
 
+### Check a theme kept outside this repo
+
+A brand theme that lives in its own app's repo is measured from a UISlash checkout with
+`bun tools/theme-builder/src/check.ts <file.css>...`. It runs the same scope, coverage, contrast,
+distinction and selection contracts as `themes.test.ts`, names each failure as `<path>: <failure>`
+and exits 1 on any, and reports the status distances as warnings. It writes nothing.
+
 ## Colours for chrome the kit cannot draw
 
 Some third-party DOM is not made of `@slashsuite/ui-react` parts, so it cannot take a utility: a
