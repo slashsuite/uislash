@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { contrastFailures, propertyOf, EXEMPTIONS, type Palette } from "./contrast.js";
+import {
+  contrastFailures,
+  contrastMoreFailures,
+  propertyOf,
+  EXEMPTIONS,
+  type Palette,
+} from "./contrast.js";
 
 const palette: Palette = {
   canvas: ["bg-gray-50"],
@@ -223,5 +229,65 @@ describe("propertyOf", () => {
     expect(propertyOf("has-focus-visible:outline-violet-600")).toBe("outline-color");
     expect(propertyOf("accent-violet-600")).toBe("accent-color");
     expect(propertyOf("rounded-md")).toBeUndefined();
+  });
+});
+
+/** A `prefers-contrast: more` block restating `overrides` over a block that clears 7 and 4.5. */
+const block = (overrides: Record<string, string> = {}, minify = false): string => {
+  const colours: Record<string, string> = {
+    "text-slate-900": "#ffffff",
+    "text-slate-400": "#e0e0e0",
+    "placeholder\\:text-slate-400::placeholder": "#e0e0e0",
+    "border-slate-300": "#bcbcbc",
+    ...overrides,
+  };
+  const rules = Object.entries(colours).map(
+    ([name, value]) => `.dark .${name} { ${cssProperty(name)}: ${value}; }`,
+  );
+  return minify
+    ? `@media (prefers-contrast:more){${rules.join("")}}`
+    : `@media (prefers-contrast: more) {\n${rules.join("\n")}\n}`;
+};
+describe("contrastMoreFailures", () => {
+  it("is empty for a theme with no block, and for a block that clears 7 and 4.5", () => {
+    expect(contrastMoreFailures(theme(), palette)).toEqual([]);
+    expect(contrastMoreFailures(`${theme()}\n${block()}`, palette)).toEqual([]);
+  });
+
+  it("holds block text to 7:1 that the base passes at 4.5:1", () => {
+    // #b0b0b0 is about 5:1 on bg-slate-100, the lightest wide surface: AA, not 7.
+    expect(contrastFailures(theme({ "text-slate-900": "#b0b0b0" }), palette)).toEqual([]);
+    for (const minify of [false, true]) {
+      const failures = contrastMoreFailures(
+        `${theme()}${block({ "text-slate-900": "#b0b0b0" }, minify)}`,
+        palette,
+      );
+      expect(
+        hasFailure(
+          failures,
+          "prefers-contrast: more: ink text: text-slate-900 #b0b0b0",
+          "needs 7:1",
+        ),
+      ).toBe(true);
+      expect(failures.every((line) => line.startsWith("prefers-contrast: more: "))).toBe(true);
+    }
+  });
+
+  it("holds a block control edge to 4.5:1 that the base passes at 3:1", () => {
+    // #7f849c is 3.40:1 on bg-slate-50: the fixture's own base edge.
+    expect(contrastFailures(theme(), palette)).toEqual([]);
+    expect(
+      contrastMoreFailures(`${theme()}\n${block({ "border-slate-300": "#7f849c" })}`, palette),
+    ).toContain(
+      "prefers-contrast: more: neutral control edge: border-slate-300 #7f849c on bg-slate-50 #313244 is 3.40:1, needs 4.5:1",
+    );
+  });
+
+  it("does not let block values pass the base check", () => {
+    const failures = contrastFailures(
+      `${theme({ "text-slate-900": "#6c7086" })}\n${block()}`,
+      palette,
+    );
+    expect(hasFailure(failures, "ink text: text-slate-900 #6c7086", "needs 4.5:1")).toBe(true);
   });
 });

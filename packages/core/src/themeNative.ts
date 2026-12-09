@@ -1,3 +1,4 @@
+import { splitContrastBlock } from "./contrastBlock.js";
 /**
  * The native theme generator: a theme's CSS (`themes/<id>.css`) as the style map a React Native
  * renderer reads (`themes/<id>.native.json`). Pure: it takes the CSS text and the palette and
@@ -287,7 +288,8 @@ const asPlaceholder = (style: NativeStyle): NativeStyle =>
  */
 export function nativeTheme(css: string, id: string): { theme: NativeTheme; unmapped: string[] } {
   const file = `${id}.css`;
-  const uncommented = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  // A native app has no `prefers-contrast` query, so the map carries the base rules only.
+  const uncommented = splitContrastBlock(css).base.replace(/\/\*[\s\S]*?\*\//g, "");
   const scheme = /@custom-variant\s+dark\b/.test(uncommented) ? "dark" : "light";
   const unmapped: string[] = [];
   const { scope, base, selection, utilities, states, within, headings, compounds } = parse(

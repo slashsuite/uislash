@@ -1,8 +1,16 @@
 import { composite, contrastRatio, parseColour, toHex, type Colour, type Rgb } from "./colour.js";
-import { EXEMPTIONS, rulesFor, type Palette, type Rule } from "./contrastRules.js";
+import { highContrastCss } from "./contrastBlock.js";
+import { EXEMPTIONS, MORE_BARS, rulesFor, type Palette, type Rule } from "./contrastRules.js";
 import { utilitiesOf, type Declarations } from "./utilities.js";
 
-export { EXEMPTIONS, TEXT_BAR, UI_BAR, type Palette } from "./contrastRules.js";
+export {
+  EXEMPTIONS,
+  HC_TEXT_BAR,
+  HC_UI_BAR,
+  TEXT_BAR,
+  UI_BAR,
+  type Palette,
+} from "./contrastRules.js";
 
 const PROPERTIES: readonly (readonly [RegExp, string])[] = [
   [/^bg-/, "background-color"],
@@ -108,9 +116,26 @@ function unmeasured(palette: Palette, rules: Rule[]): string[] {
  * a path, so a theme split over several files is checked from their concatenation.
  */
 export function contrastFailures(css: string, palette: Palette): string[] {
-  const utilities = utilitiesOf(css);
   const rules = rulesFor(palette);
-  const failures = unmeasured(palette, rules);
+  return [...unmeasured(palette, rules), ...measureAll(utilitiesOf(css), rules)];
+}
+
+/**
+ * The pairs a theme's `prefers-contrast: more` block breaks, measured on the base rules with the
+ * block's rules over them, every text pair at 7:1 and every edge at 4.5:1. Each line opens with
+ * `prefers-contrast: more:`. Empty when the theme has no block. The coverage gap is the base
+ * check's to report, so it is not repeated here.
+ */
+export function contrastMoreFailures(css: string, palette: Palette): string[] {
+  const more = highContrastCss(css);
+  if (more === undefined) return [];
+  return measureAll(utilitiesOf(more), rulesFor(palette, MORE_BARS)).map(
+    (line) => `prefers-contrast: more: ${line}`,
+  );
+}
+
+function measureAll(utilities: Map<string, Declarations>, rules: Rule[]): string[] {
+  const failures: string[] = [];
   for (const rule of rules) {
     try {
       failures.push(...measure(utilities, rule));

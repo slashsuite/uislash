@@ -1,4 +1,5 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { highContrastCss } from "./contrastBlock.js";
 import { utilitiesOf } from "./utilities.js";
 
 const css = `
@@ -49,4 +50,29 @@ it("reads minified CSS the same as source", () => {
 
 it("is empty for CSS with no scope class", () => {
   expect(utilitiesOf(".text-slate-900 { color: red }").size).toBe(0);
+});
+
+/** The high-contrast view, or "" when the CSS has no block. */
+const view = (sheet: string): string => highContrastCss(sheet) ?? "";
+
+describe("a prefers-contrast: more block", () => {
+  const plain = ".dark { color-scheme: dark; }\n.dark .text-slate-900 { color: #cdd6f4; }\n";
+  const block =
+    "@media (prefers-contrast: more) {\n  .dark .text-slate-900 { color: #ffffff; }\n  .dark .text-slate-500 { color: #eeeeee; }\n}\n";
+  const minified =
+    ".dark{color-scheme:dark}.dark .text-slate-900{color:#cdd6f4}@media (prefers-contrast:more){.dark .text-slate-900{color:#fff}}";
+
+  it("leaves utilitiesOf the base rules alone, plain or minified", () => {
+    expect(utilitiesOf(plain + block)).toEqual(utilitiesOf(plain));
+    expect(utilitiesOf(minified).get("text-slate-900")).toEqual({ color: "#cdd6f4" });
+  });
+
+  it("wins in the high-contrast view, and only for what it restates", () => {
+    const hc = utilitiesOf(view(plain + block));
+    expect(hc.get("text-slate-900")).toEqual({ color: "#ffffff" });
+    expect(hc.get("text-slate-500")).toEqual({ color: "#eeeeee" });
+    expect(utilitiesOf(view(minified)).get("text-slate-900")).toEqual({
+      color: "#fff",
+    });
+  });
 });

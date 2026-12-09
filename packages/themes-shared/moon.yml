@@ -4,10 +4,17 @@ $schema: "../../.moon/cache/schemas/project.json"
 # Its tests also cover the release workflow's pick script (scripts/releasePick.ts) and the parity
 # line check (scripts/parityLine.ts), so the typecheck and the test list both files. The test also
 # holds every released manifest to what npm publishes (releaseManifests.test.ts), so it lists them.
+# Its prefers-contrast splitter runs the case table core keeps (contrastBlock.cases.ts).
 tasks:
   typecheck:
     command: "bun run typecheck"
-    inputs: ["**/*", "/scripts/releasePick.ts", "/scripts/parityLine.ts"]
+    inputs:
+      [
+        "**/*",
+        "/scripts/releasePick.ts",
+        "/scripts/parityLine.ts",
+        "/packages/core/src/contrastBlock.cases.ts",
+      ]
   lint:
     command: "bun run lint"
     # The testing config this project's .oxlintrc.json extends: another project's files.
@@ -20,6 +27,7 @@ tasks:
         "**/*",
         "/scripts/releasePick.ts",
         "/scripts/parityLine.ts",
+        "/packages/core/src/contrastBlock.cases.ts",
         "/nx.json",
         "/packages/*/package.json",
         "/themes/package.json",
