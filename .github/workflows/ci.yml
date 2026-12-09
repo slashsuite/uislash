@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The gate runs beside the e2e. `gate` runs bun audit, typecheck, lint, test, build, pack-check, the
-# props check, format and knip. The e2e (Playwright over the built Storybook) runs as two shards,
-# `e2e shard 1/2` and `e2e shard 2/2`, and the `e2e` job waits on both and fails unless both passed.
+# props check, format and knip. The e2e (Playwright over the built Storybook) runs as four shards,
+# `e2e shard 1/4` to `e2e shard 4/4`, and the `e2e` job waits on them and fails unless every one passed.
 # Each shard builds what it needs itself (moon's deps), or takes it from the remote cache, so it does
 # not wait on the gate. The shards reuse the gate's remote cache setup and setup steps through YAML
 # anchors, so the token rule is written once. The "protect main" ruleset requires the checks `gate`
@@ -93,14 +93,23 @@ jobs:
       - run: bunx knip
 
   e2e-shard:
-    name: e2e shard ${{ matrix.shard }}/2
+    name: e2e shard ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
-    # Playwright shards by test (`fullyParallel`), so each test runs in exactly one shard. moon passes
-    # `--shard` through to `playwright test` and hashes it, so each shard caches on its own.
+    # Playwright shards by test (`fullyParallel`), so each test runs in exactly one shard. The shard
+    # count is the length of the matrix list and is written nowhere else: the name and `--shard` read
+    # it from `strategy.job-total`. moon passes `--shard` through to `playwright test` and hashes
+    # it, so each shard caches on its own.
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
+    # Playwright's own image, pinned to the repo's @playwright/test version, holds Chromium and every
+    # system package it needs, so no shard installs them. Installing them on the runner went through
+    # apt, which once stalled for over seven minutes. The image is pinned by digest, like the actions by
+    # commit. Bump its tag and digest with @playwright/test: a mismatched image has no browser build
+    # for the new version, and Playwright then fails, naming the one it wants.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
     # The gate's remote cache setup, by anchor: read on a pull request, write only from main through
     # the `moon-cache-write` environment. storybook:e2e is cached on its inputs (the specs and
     # everything its build reads), so a pull request that changes none of them takes main's result,
@@ -110,31 +119,14 @@ jobs:
     steps:
       - *moon-cache-check
       - *checkout
-      - *setup-bun
+      # The checkout belongs to another user than the container's root, and git refuses such a
+      # repository unless it is marked safe.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # The image has Node and npm but not unzip, which setup-bun needs, so Bun comes from npm.
+      - run: npm install --global "bun@$(cat .bun-version)"
       - *install
 
-      # The browser is cached under the Playwright version, so a version bump downloads a new one.
-      # The cache holds only the browser build Playwright downloads: no token, nothing of the repo.
-      - name: Playwright version
-        id: playwright
-        run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-
-      - name: Cache the Playwright browser
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-
-      - name: Install Chromium and its system packages
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: bunx playwright install --with-deps chromium
-
-      - name: Install Chromium's system packages (browser from the cache)
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: bunx playwright install-deps chromium
-
-      - run: bunx moon run storybook:e2e -- --shard=${{ matrix.shard }}/2
+      - run: bunx moon run storybook:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
   # The required `e2e` check. `if: always()` keeps it from being skipped when a shard fails: GitHub
   # counts a skipped required check as passing.
@@ -143,7 +135,7 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Both e2e shards passed
+      - name: Every e2e shard passed
         run: |
           if [ "$SHARDS" != "success" ]; then
             echo "::error::An e2e shard did not pass (result: $SHARDS)."
