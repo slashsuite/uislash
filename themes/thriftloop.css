@@ -444,7 +444,7 @@
   background-color: #e4ddc0; /* yellow: bg-amber-600 #7a6a1a at 20%, lowered from 25% so the ink keeps 4.5:1 */
 }
 .thriftloop .bg-blue-100 {
-  background-color: #cfe0d1; /* blue: text-blue-700 #0f766e at 20%, lowered from 25% so the ink keeps 4.5:1 */
+  background-color: #cfe0d1; /* blue: text-blue-700 at 20% of its old #0f766e, lowered from 25% so the ink keeps 4.5:1 */
 }
 .thriftloop .border-orange-300 {
   border-color: #724d24; /* orange */

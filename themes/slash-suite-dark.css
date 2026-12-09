@@ -13,7 +13,8 @@
 
    Built from Catppuccin Mocha. The neutrals are the Slash Night ground, a deep
    navy; the accent is the suite's peach pastel #fab387 throughout, with crust
-   labels on its fills. The status tones stay Mocha's.
+   labels on its fills. The status tones stay Mocha's,
+   but for the moves the colour vision contract forces.
 
    Palette (Mocha's role names, which the comments below use, on the Night values):
      crust #080d1c · mantle (canvas) #0d1326 · base (card) #19233e · surface0 #25304d
@@ -473,7 +474,7 @@
   background-color: #3e585d; /* green: green #a6e3a1 at 30% */
 }
 .slash-suite-dark .bg-amber-100 {
-  background-color: #494f5b; /* yellow: yellow #f9e2af at 25%, lowered from 30% so the ink keeps 4.5:1 */
+  background-color: #494f5b; /* yellow: yellow at 25% of its old #f9e2af, lowered from 30% so the ink keeps 4.5:1 */
 }
 .slash-suite-dark .bg-blue-100 {
   background-color: #374a72; /* blue: blue #89b4fa at 30% */

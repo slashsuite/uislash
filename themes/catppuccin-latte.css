@@ -19,8 +19,8 @@
      yellow #df8e1d · green #40a02b · teal #179299 · sky #04a5e5
      sapphire #209fb5 · blue #1e66f5 · lavender #7287fd · pink #ea76cb
 
-   A token moves only where the contrast contract forces it
-   (packages/themes-shared/src/contrastRules.ts, run by themes.test.ts); each
+   A token moves only where the contrast contract or the colour vision contract
+   (packages/themes-shared/src/contrastRules.ts and cvd.ts, run by themes.test.ts) forces it; each
    such rule says which token it started from and why it moved. The accents are
    strong on white, so cards are white and lift off the base canvas.
    --------------------------------------------------------------------------- */

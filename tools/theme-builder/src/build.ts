@@ -335,6 +335,20 @@ const isSpec = (value: unknown): value is Spec => {
   return Array.isArray(themes) && themes.every(isThemeSpec);
 };
 
+/** The report lines of a theme: its status distances, then the chart pairs a simulation collapses. */
+export function themeWarnings(css: string, palette: Palette): string[] {
+  let status: string[];
+  try {
+    status = statusWarnings(css);
+  } catch {
+    status = [];
+  }
+  return [
+    ...status.map((warning) => `status, ${warning}`),
+    ...chartCvdWarnings(css, palette).map((warning) => `chart, ${warning}`),
+  ];
+}
+
 /** Every theme of a spec file, built and measured. `specPath` is the file, inside the repo. */
 export function buildSpec(specPath: string, palette = readPalette()): Built[] {
   const absolute = resolve(specPath);
@@ -351,10 +365,7 @@ export function buildSpec(specPath: string, palette = readPalette()): Built[] {
       file: join(THEMES, `${theme.id}.css`),
       css,
       failures: themeFailures(css, palette),
-      warnings: [
-        ...statusWarnings(css).map((warning) => `status, ${warning}`),
-        ...chartCvdWarnings(css, palette).map((warning) => `chart, ${warning}`),
-      ],
+      warnings: themeWarnings(css, palette),
     };
   });
 }

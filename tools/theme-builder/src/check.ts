@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
-import { chartCvdWarnings } from "../../../packages/themes-shared/src/cvd.js";
-import { readPalette, statusWarnings, themeFailures } from "./build.js";
+import { readPalette, themeFailures, themeWarnings } from "./build.js";
 
 /**
  * `bun tools/theme-builder/src/check.ts <file.css>...`: measures theme files kept anywhere, inside
@@ -34,13 +33,9 @@ const palette = readPalette();
 let failed = false;
 for (const { path, css = "" } of read) {
   let failures: string[];
-  let warnings: string[] = [];
+  const warnings = themeWarnings(css, palette);
   try {
     failures = themeFailures(css, palette);
-    warnings = [
-      ...statusWarnings(css).map((w) => `status, ${w}`),
-      ...chartCvdWarnings(css, palette).map((w) => `chart, ${w}`),
-    ];
   } catch (error) {
     failures = [message(error)];
   }

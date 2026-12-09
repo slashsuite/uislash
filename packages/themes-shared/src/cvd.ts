@@ -99,13 +99,27 @@ export function cvdFailures(css: string): string[] {
  * `palette` is ui-react's palette.json, whose `categorical` role lists the chart colours.
  */
 export function chartCvdWarnings(css: string, palette: Palette): string[] {
-  const utilities = utilitiesOf(css);
+  let utilities: Map<string, Declarations>;
+  try {
+    utilities = utilitiesOf(css);
+  } catch (error) {
+    return [error instanceof Error ? error.message : String(error)];
+  }
   const scale = palette["categorical"] ?? [];
   const lines: string[] = [];
   scale.forEach((from, i) => {
     scale.slice(i + 1).forEach((to, j) => {
-      const a = opaque(utilities, from);
-      const b = opaque(utilities, to);
+      let a: Rgb;
+      let b: Rgb;
+      try {
+        a = opaque(utilities, from);
+        b = opaque(utilities, to);
+      } catch (error) {
+        lines.push(
+          `cat${i + 1} and cat${i + j + 2}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return;
+      }
       for (const kind of CVD_KINDS) {
         const apart = distance(simulate(a, kind), simulate(b, kind));
         if (apart < CVD_BAR)
