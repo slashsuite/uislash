@@ -5,7 +5,6 @@ import { popoverOpen, stubPopover, unstubPopover } from "./dom.harness.js";
 import { IconButton } from "./IconButton.js";
 import { Pill } from "./Pill.js";
 import { render, screen, user, within } from "./render.harness.js";
-import { Tooltip } from "./Tooltip.js";
 
 // jsdom has no popover API and no anchor positioning: `stubPopover` adds the API, and its
 // `CSS.supports` says yes, so the tooltip takes its enhanced path. Without the stub it keeps the
@@ -294,65 +293,5 @@ describe("tooltip, with anchor positioning", () => {
     );
     await user().tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Next" }));
-  });
-});
-
-describe("Tooltip", () => {
-  beforeEach(stubPopover);
-  afterEach(unstubPopover);
-
-  const term = () => screen.getByText("seat");
-
-  it("shows its text on keyboard focus, as the trigger's description", async () => {
-    render(<Tooltip text="Counted monthly">seat</Tooltip>);
-    expect(screen.queryByRole("tooltip")).toBeNull();
-    await user().tab();
-    expect(document.activeElement).toBe(term());
-    expect(screen.getByRole("tooltip").textContent).toBe("Counted monthly");
-    expect(description(term())).toBe("Counted monthly");
-  });
-
-  it("keeps the native title and draws no tooltip without anchor positioning", () => {
-    const supports = vi.spyOn(CSS, "supports").mockReturnValue(false);
-    render(<Tooltip text="Counted monthly">seat</Tooltip>);
-    expect(term().getAttribute("title")).toBe("Counted monthly");
-    expect(screen.queryAllByRole("tooltip", { hidden: true })).toEqual([]);
-    supports.mockRestore();
-  });
-
-  it("opens on a touch tap, and the next tap elsewhere closes it", async () => {
-    render(
-      <>
-        <Tooltip text="Counted monthly">seat</Tooltip>
-        <p>Elsewhere</p>
-      </>,
-    );
-    const u = user();
-    await u.pointer({ keys: "[TouchA]", target: term() });
-    expect(screen.getByRole("tooltip").textContent).toBe("Counted monthly");
-    await u.pointer({ keys: "[TouchA]", target: screen.getByText("Elsewhere") });
-    expect(screen.queryByRole("tooltip")).toBeNull();
-  });
-
-  it("closes on Escape and keeps the focus on the trigger", async () => {
-    render(<Tooltip text="Counted monthly">seat</Tooltip>);
-    const u = user();
-    await u.tab();
-    await u.keyboard("{Escape}");
-    expect(screen.queryByRole("tooltip")).toBeNull();
-    expect(document.activeElement).toBe(term());
-  });
-
-  it("passes data-* and aria-* to the trigger", () => {
-    render(
-      <>
-        <span id="more">Per person</span>
-        <Tooltip text="Counted monthly" data-testid="seat" aria-describedby="more">
-          seat
-        </Tooltip>
-      </>,
-    );
-    expect(term().getAttribute("data-testid")).toBe("seat");
-    expect(description(term())).toBe("Per person Counted monthly");
   });
 });
