@@ -208,6 +208,7 @@ export const axeSkips: AxeSkip[] = [
     story: "overview-gallery-sections--fields",
     rule: "target-size",
     reason: "UI-775: a control under the 24px target size",
+    fonts: true,
   },
   {
     story: "overview-gallery-sections--navigation",
