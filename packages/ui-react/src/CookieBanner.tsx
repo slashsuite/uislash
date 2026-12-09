@@ -32,15 +32,30 @@ export type CookieBannerProps = {
    * @default fixed
    */
   placement?: CookieBannerPlacement | undefined;
-  /** @default Cookie consent */
+  /**
+   * The region's name, for an app in another language.
+   * @default Cookie consent
+   */
   label?: string | undefined;
-  /** @default Accept all */
+  /**
+   * The accept button's words.
+   * @default Accept all
+   */
   acceptLabel?: string | undefined;
-  /** @default Reject all */
+  /**
+   * The reject button's words.
+   * @default Reject all
+   */
   rejectLabel?: string | undefined;
-  /** @default Manage cookies */
+  /**
+   * The words of the button that opens the preferences.
+   * @default Manage cookies
+   */
   manageLabel?: string | undefined;
-  /** @default Cookie policy */
+  /**
+   * The policy link's words.
+   * @default Cookie policy
+   */
   policyLabel?: string | undefined;
 } & Passthrough;
 

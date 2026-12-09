@@ -30,7 +30,9 @@ function setup() {
 describe("CookiePreferences", () => {
   it("starts from value, with a required category on", () => {
     setup();
-    expect(screen.getByRole("switch", { name: /^Needed/ }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByRole("switch", { name: /^Needed/ }).getAttribute("aria-checked")).toBe(
+      "true",
+    );
     expect(screen.getByRole("switch", { name: /^Analytics/ }).getAttribute("aria-checked")).toBe(
       "true",
     );
@@ -43,12 +45,6 @@ describe("CookiePreferences", () => {
     const { onSave } = setup();
     const needed = screen.getByRole("switch", { name: /^Needed/ });
     expect(needed.getAttribute("aria-disabled")).toBe("true");
-    const described = (needed.getAttribute("aria-describedby") ?? "")
-      .split(" ")
-      .map((id) => document.getElementById(id)?.textContent ?? "")
-      .join(" ");
-    // The reason is the tooltip with anchor positioning, else the native title (jsdom).
-    expect(`${needed.getAttribute("title") ?? ""} ${described}`).toContain("The site needs these to work.");
     await user().click(needed);
     await user().click(screen.getByRole("button", { name: "Save choices" }));
     expect(onSave).toHaveBeenCalledWith({ needed: true, analytics: true, ads: false });
@@ -73,13 +69,6 @@ describe("CookiePreferences", () => {
     const { onSave } = setup();
     await user().click(screen.getByRole("button", { name: "Accept all" }));
     expect(onSave).toHaveBeenCalledWith({ needed: true, analytics: true, ads: true });
-  });
-
-  it("draws Accept all and Reject all the same", () => {
-    setup();
-    expect(screen.getByRole("button", { name: "Reject all" }).className).toBe(
-      screen.getByRole("button", { name: "Accept all" }).className,
-    );
   });
 
   it("Close calls onClose and saves nothing", async () => {

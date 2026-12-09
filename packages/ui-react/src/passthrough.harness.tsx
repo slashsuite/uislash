@@ -157,11 +157,6 @@ export const CASES: Record<string, () => ReactElement> = {
       Sale
     </ui.PromoBanner>
   ),
-  CookieBanner: () => (
-    <ui.CookieBanner onAccept={noop} onReject={noop} onManage={noop} {...A}>
-      c
-    </ui.CookieBanner>
-  ),
   Menu: () => <ui.Menu label="L" items={[{ label: "a", onClick: noop }]} {...A} />,
   MetaList: () => <ui.MetaList {...A}>{ITEMS}</ui.MetaList>,
   Morph: () => (

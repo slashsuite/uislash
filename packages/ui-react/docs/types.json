@@ -124,6 +124,16 @@
     "description": "`full` fills the parent (the default); `fill` grows to the space left in a flex row; `auto` adds no width class, so the control is as wide as the browser makes it; the rest are fixed.",
     "definition": "\"sm\" | \"md\" | \"lg\" | \"xs\" | \"full\" | \"fill\" | \"auto\""
   },
+  "CookieBannerPlacement": {
+    "name": "CookieBannerPlacement",
+    "description": "Where the banner sits: `fixed` to the bottom of the viewport, or `inline` where it is written.",
+    "definition": "\"fixed\" | \"inline\""
+  },
+  "CookieCategory": {
+    "name": "CookieCategory",
+    "description": "One kind of cookie a person turns on or off as a whole.",
+    "definition": "{ id: string; label: string; description: ReactNode; required?: boolean }"
+  },
   "Crumb": {
     "name": "Crumb",
     "description": "A crumb that links: `href`, drawn by the app's router link through `LinkProvider` for an in-app\npath, else a plain `<a>`. `external` opens in a new tab. The last crumb is the current page: given\nan `href` it is a link to this page with `aria-current=\"page\"`.",

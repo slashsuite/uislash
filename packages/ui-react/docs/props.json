@@ -2158,6 +2158,198 @@
       }
     ]
   },
+  "CookieBanner": {
+    "name": "CookieBanner",
+    "description": "The first-visit cookie question: a message, Accept all and Reject all in the same look (rejecting\nis as easy as accepting), and Manage cookies to choose per category. It is a named region with no\nbackdrop, so the page stays usable. It stores nothing and never hides itself: the app keeps the\nchoice where its law needs and unmounts the banner once there is one.",
+    "props": [
+      {
+        "name": "acceptLabel",
+        "type": "string",
+        "required": false,
+        "default": "Accept all",
+        "description": "The accept button's words.",
+        "native": false
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The message, one or two short sentences: what the cookies are for.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Cookie consent",
+        "description": "The region's name, for an app in another language.",
+        "native": false
+      },
+      {
+        "name": "manageLabel",
+        "type": "string",
+        "required": false,
+        "default": "Manage cookies",
+        "description": "The words of the button that opens the preferences.",
+        "native": false
+      },
+      {
+        "name": "onAccept",
+        "type": "() => void",
+        "required": true,
+        "description": "The person accepts every category. Store the choice, then unmount the banner.",
+        "native": false
+      },
+      {
+        "name": "onManage",
+        "type": "() => void",
+        "required": true,
+        "description": "The person wants to choose per category: mount a `CookiePreferences`.",
+        "native": false
+      },
+      {
+        "name": "onReject",
+        "type": "() => void",
+        "required": true,
+        "description": "The person rejects every optional category. Store the choice, then unmount the banner.",
+        "native": false
+      },
+      {
+        "name": "placement",
+        "type": "\"inline\" | \"fixed\"",
+        "required": false,
+        "default": "fixed",
+        "description": "`fixed` sits at the bottom of the viewport over the page and reserves no space; `inline`\nrenders where it is written.",
+        "native": false
+      },
+      {
+        "name": "policyHref",
+        "type": "string",
+        "required": false,
+        "description": "The cookie policy page; shown as a link after the message.",
+        "native": false
+      },
+      {
+        "name": "policyLabel",
+        "type": "string",
+        "required": false,
+        "default": "Cookie policy",
+        "description": "The policy link's words.",
+        "native": false
+      },
+      {
+        "name": "rejectLabel",
+        "type": "string",
+        "required": false,
+        "default": "Reject all",
+        "description": "The reject button's words.",
+        "native": false
+      }
+    ]
+  },
+  "CookiePreferences": {
+    "name": "CookiePreferences",
+    "description": "The per-category cookie choice, in a `Dialog`: mount it to open it. Each category is a `Switch`;\na required one is on and blocked, with its reason. The switches are a draft until Save choices;\nReject all and Accept all save at once. Close, Esc and the backdrop save nothing. It stores\nnothing: `onSave` gets the choice and the app keeps it.",
+    "props": [
+      {
+        "name": "acceptLabel",
+        "type": "string",
+        "required": false,
+        "default": "Accept all",
+        "description": "The words of the button that saves every category on.",
+        "native": false
+      },
+      {
+        "name": "categories",
+        "type": "CookieCategory[]",
+        "required": true,
+        "description": "The categories in the order they are listed, required ones first.",
+        "native": false
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "default": "Close",
+        "description": "The name of the close button in the top corner, for an app in another language.",
+        "native": false
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "A muted line under the title.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "required": true,
+        "description": "Called when the dialog closes: a save, its close button, Esc or the backdrop.",
+        "native": false
+      },
+      {
+        "name": "onSave",
+        "type": "(next: Record<string, boolean>) => void",
+        "required": true,
+        "description": "Gets every category's choice (required ones `true`); the dialog then closes.",
+        "native": false
+      },
+      {
+        "name": "rejectLabel",
+        "type": "string",
+        "required": false,
+        "default": "Reject all",
+        "description": "The words of the button that saves every optional category off.",
+        "native": false
+      },
+      {
+        "name": "requiredReason",
+        "type": "string",
+        "required": false,
+        "default": "The site needs these to work.",
+        "description": "Why a required category cannot be turned off: its switch's tooltip and description.",
+        "native": false
+      },
+      {
+        "name": "saveLabel",
+        "type": "string",
+        "required": false,
+        "default": "Save choices",
+        "description": "The words of the button that saves the switches as they are.",
+        "native": false
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "default": "Cookie preferences",
+        "description": "The dialog's heading and accessible name.",
+        "native": false
+      },
+      {
+        "name": "value",
+        "type": "Record<string, boolean>",
+        "required": true,
+        "description": "The stored choice the switches start from; a category left out starts off.",
+        "native": false
+      }
+    ]
+  },
   "CopyButton": {
     "name": "CopyButton",
     "description": "Writes `text` to the clipboard and shows `copiedLabel` for two seconds, then `label` again; a refused or missing clipboard shows `failedLabel` instead. Defaults to `type=\"button\"` and is at least 24px square. Its accessible name stays `label`; a polite status region beside it announces `copiedLabel` or `failedLabel` on each press and empties again when the label goes back. Every other button prop, `disabled` included, goes on the `<button>`. Nothing is styled by a `<style>` element, so it works under a strict CSP. On a page rendered to static HTML without hydration, inline `copyScript` and the button works there too.",

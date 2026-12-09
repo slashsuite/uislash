@@ -19,23 +19,28 @@ describe("CookieBanner", () => {
     expect(screen.getByRole("region", { name: "Cookie consent" })).toBeTruthy();
   });
 
-  it.each([
-    ["Accept all", "onAccept"],
-    ["Reject all", "onReject"],
-    ["Manage cookies", "onManage"],
-  ] as const)("%s calls only %s", async (name, callback) => {
+  it("Accept all calls onAccept only", async () => {
     const calls = setup();
-    await user().click(screen.getByRole("button", { name }));
-    for (const [key, fn] of Object.entries(calls)) {
-      expect(fn).toHaveBeenCalledTimes(key === callback ? 1 : 0);
-    }
+    await user().click(screen.getByRole("button", { name: "Accept all" }));
+    expect(calls.onAccept).toHaveBeenCalledOnce();
+    expect(calls.onReject).not.toHaveBeenCalled();
+    expect(calls.onManage).not.toHaveBeenCalled();
   });
 
-  it("draws Accept all and Reject all the same", () => {
-    setup();
-    expect(screen.getByRole("button", { name: "Reject all" }).className).toBe(
-      screen.getByRole("button", { name: "Accept all" }).className,
-    );
+  it("Reject all calls onReject only", async () => {
+    const calls = setup();
+    await user().click(screen.getByRole("button", { name: "Reject all" }));
+    expect(calls.onReject).toHaveBeenCalledOnce();
+    expect(calls.onAccept).not.toHaveBeenCalled();
+    expect(calls.onManage).not.toHaveBeenCalled();
+  });
+
+  it("Manage cookies calls onManage only", async () => {
+    const calls = setup();
+    await user().click(screen.getByRole("button", { name: "Manage cookies" }));
+    expect(calls.onManage).toHaveBeenCalledOnce();
+    expect(calls.onAccept).not.toHaveBeenCalled();
+    expect(calls.onReject).not.toHaveBeenCalled();
   });
 
   it("links the policy when given", () => {

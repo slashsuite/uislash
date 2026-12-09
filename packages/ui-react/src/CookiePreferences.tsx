@@ -18,6 +18,7 @@ export type CookieCategory = {
 };
 
 export type CookiePreferencesProps = {
+  /** The categories in the order they are listed, required ones first. */
   categories: CookieCategory[];
   /** The stored choice the switches start from; a category left out starts off. */
   value: Record<string, boolean>;
@@ -27,17 +28,35 @@ export type CookiePreferencesProps = {
   onClose: () => void;
   /** A muted line under the title. */
   description?: ReactNode;
-  /** @default Cookie preferences */
+  /**
+   * The dialog's heading and accessible name.
+   * @default Cookie preferences
+   */
   title?: string | undefined;
-  /** Why a required category cannot be turned off. @default The site needs these to work. */
+  /**
+   * Why a required category cannot be turned off: its switch's tooltip and description.
+   * @default The site needs these to work.
+   */
   requiredReason?: string | undefined;
-  /** @default Accept all */
+  /**
+   * The words of the button that saves every category on.
+   * @default Accept all
+   */
   acceptLabel?: string | undefined;
-  /** @default Reject all */
+  /**
+   * The words of the button that saves every optional category off.
+   * @default Reject all
+   */
   rejectLabel?: string | undefined;
-  /** @default Save choices */
+  /**
+   * The words of the button that saves the switches as they are.
+   * @default Save choices
+   */
   saveLabel?: string | undefined;
-  /** @default Close */
+  /**
+   * The name of the close button in the top corner, for an app in another language.
+   * @default Close
+   */
   closeLabel?: string | undefined;
 } & Passthrough;
 
