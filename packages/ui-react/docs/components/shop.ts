@@ -130,4 +130,33 @@ export const shopPages: ComponentPage[] = [
     ],
     api: ["PromoBanner"],
   },
+  {
+    slug: "cookie-consent",
+    name: "Cookie consent",
+    summary: "A banner that asks once, and a dialog that lets a person choose per cookie category.",
+    whenToUse:
+      "A site that sets cookies it does not need to work: ask on the first visit and let the person change the choice later.",
+    pairs: ["CookieConsent/Consent"],
+    usage: {
+      do: [
+        "Mount `CookieBanner` while there is no stored choice, and unmount it once `onAccept`, `onReject` or a `CookiePreferences` save gives you one. It never hides itself.",
+        "`onManage` mounts a `CookiePreferences`; mount it again from a footer link so a person can change the choice later.",
+        "Store the choice yourself (a cookie, `localStorage` or your server), for as long as your law says, and load no optional script before it allows one. The components store nothing.",
+        "Give every category a `description` that says what its cookies do, and mark the ones the site cannot work without `required`.",
+        'Use `placement="fixed"` (the default) on a site; it reserves no space, so give a sticky footer room while it shows. `inline` is for a page that shows the banner in its flow.',
+      ],
+      dont: [
+        "Do not build a banner from a `Callout` and one Accept button: rejecting must be as easy as accepting, so Reject all sits beside Accept all in the same look.",
+        "Do not turn optional categories on before the person chooses: the switches start from the stored `value`, off when there is none.",
+      ],
+    },
+    accessibility: [
+      'The banner is a `<section>` named by `label` ("Cookie consent"), so it is a region; it has no backdrop and does not trap the focus.',
+      "`CookiePreferences` is a `Dialog`: it takes the focus when it opens and gives it back to the button that opened it when it closes.",
+      "Each category is a `Switch` named by its label and described by its `description`; a required one is blocked but keeps its focus, and its reason is read as its description.",
+      "`id`, `data-*` and `aria-*` go on the banner and on the dialog.",
+    ],
+    api: ["CookieBanner", "CookiePreferences"],
+    types: ["CookieBannerPlacement", "CookieCategory"],
+  },
 ];

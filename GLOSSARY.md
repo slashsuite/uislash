@@ -28,27 +28,6 @@ One CSS file that remaps every palette colour under its own scope class.
 **Scope class**:
 The class on `<html>` that a theme's rules hang from.
 
-**Reference theme**:
-The theme that sorts first, in which every story is shot.
-
-**Palette**:
-The colour utilities a component may use; only a theme remaps them.
-_Avoid_: tokens
-
-**Tone**:
-A named colour choice passed as a prop.
-
-**Colour scheme**:
-Light or dark.
-_Avoid_: color scheme
-
-**Contrast contract**:
-The WCAG AA check every theme must clear.
-
-**Shot**:
-One captured image of a story in a theme.
-_Avoid_: snapshot, screenshot
-
 **Baseline**:
 Main's shots, against which a change is compared.
 
@@ -57,3 +36,8 @@ An app that installs the UISlash packages.
 
 **UI review**:
 The reusable check that reads a consumer's pull request against the system's rules.
+
+**Cookie category**:
+One kind of cookie a person turns on or off as a whole in `CookiePreferences` ("Analytics"). A
+required category is always on.
+_Avoid_: cookie group, purpose (for the same idea)

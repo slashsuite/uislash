@@ -3,7 +3,7 @@ import * as ui from "./index.js";
 
 const noop = () => undefined;
 
-/** The overlays' cases of `CASES` (`passthrough.harness.tsx`), each given the probe attributes `a`. */
+/** The overlays' cases (and the cookie banner, which sits over the page) of `CASES` (`passthrough.harness.tsx`), each given the probe attributes `a`. */
 export function overlayCases(a: Record<string, string>): Record<string, () => ReactElement> {
   return {
     BottomSheet: () => (
@@ -36,6 +36,20 @@ export function overlayCases(a: Record<string, string>): Record<string, () => Re
         submit="s"
         busyLabel="b"
         onSubmit={async () => undefined}
+        onClose={noop}
+        {...a}
+      />
+    ),
+    CookieBanner: () => (
+      <ui.CookieBanner onAccept={noop} onReject={noop} onManage={noop} {...a}>
+        c
+      </ui.CookieBanner>
+    ),
+    CookiePreferences: () => (
+      <ui.CookiePreferences
+        categories={[{ id: "a", label: "A", description: "d" }]}
+        value={{}}
+        onSave={noop}
         onClose={noop}
         {...a}
       />
