@@ -15,7 +15,7 @@
      canvas #fdfbf7 · surface #ffffff · subtle #f7f2e9 · line #ece3d4
      ink #1c1917 · ink-body #3b342e · ink-mute #6b6259
      accent #c2410c · accent-hover #9a3412 · accent-soft #fdf5f0
-     positive #047857 / #ecfdf5 · warn #b45309 / #fffbeb · note #0f766e / #f0fdfa
+     positive #047857 / #ecfdf5 · warn #b45309 / #fffbeb · note #00695e / #f0fdfa
      danger #7a1220 / #fdf2f4
    Added for 3:1 control edges (not in Thrifty's block): edge #948a7c
    Added for the two tones the clay alone cannot carry: accent-ink #9a3412, with accent-ink-hover
@@ -309,7 +309,7 @@
 .thrifty-paper .text-blue-700,
 .thrifty-paper .text-blue-800,
 .thrifty-paper .text-blue-900 {
-  color: #0f766e; /* note */
+  color: #00695e; /* note, #0f766e darkened so tritanopia tells it from positive */
 }
 .thrifty-paper .text-violet-600 {
   color: #9a3412; /* accent-ink */

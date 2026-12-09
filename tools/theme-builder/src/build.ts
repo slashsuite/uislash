@@ -8,6 +8,7 @@ import {
   distanceOf,
   distinctionFailures,
 } from "../../../packages/themes-shared/src/distinction.js";
+import { chartCvdWarnings, cvdFailures } from "../../../packages/themes-shared/src/cvd.js";
 import { declaresDark, themeScope } from "../../../packages/themes-shared/src/scope.js";
 import { selectionFailures } from "../../../packages/themes-shared/src/selection.js";
 
@@ -288,7 +289,7 @@ export function statusWarnings(css: string): string[] {
 
 /**
  * Every contract a theme's CSS fails, one readable line each: the scope, palette coverage, and the
- * contrast, distinction and selection contracts `themes/themes.test.ts` holds every theme to. The
+ * contrast, distinction, colour vision and selection contracts `themes/themes.test.ts` holds every theme to. The
  * status distances are not here: the suite's own light accent sits under them beside the warn tone, so
  * they are reported (`statusWarnings`) for a person to weigh, not refused.
  */
@@ -298,6 +299,7 @@ export function themeFailures(css: string, palette: Palette): string[] {
     ...unmappedUtilities(css, palette).map((utility) => `palette: ${utility} is not remapped`),
     ...contrastFailures(css, palette),
     ...distinctionFailures(css, palette),
+    ...cvdFailures(css),
     ...selectionFailures(css),
   ];
 }
@@ -349,7 +351,10 @@ export function buildSpec(specPath: string, palette = readPalette()): Built[] {
       file: join(THEMES, `${theme.id}.css`),
       css,
       failures: themeFailures(css, palette),
-      warnings: statusWarnings(css),
+      warnings: [
+        ...statusWarnings(css).map((warning) => `status, ${warning}`),
+        ...chartCvdWarnings(css, palette).map((warning) => `chart, ${warning}`),
+      ],
     };
   });
 }

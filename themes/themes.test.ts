@@ -13,6 +13,7 @@ import {
 } from "../packages/core/src/themeNative.js";
 import { contrastFailures } from "../packages/themes-shared/src/contrast.js";
 import { unmappedUtilities } from "../packages/themes-shared/src/coverage.js";
+import { cvdFailures } from "../packages/themes-shared/src/cvd.js";
 import { distanceOf, distinctionFailures } from "../packages/themes-shared/src/distinction.js";
 import { declaresDark, themeScope } from "../packages/themes-shared/src/scope.js";
 import { selectionFailures } from "../packages/themes-shared/src/selection.js";
@@ -207,6 +208,12 @@ describe.each(files)("%s", (file) => {
     // packages/themes-shared/src/distinction.ts says which pairs two colours must read apart as, and
     // by how much in OKLab; a failure names the pair, both colours, the distance and the bar.
     expect(distinctionFailures(css, palette)).toEqual([]);
+  });
+
+  it("meets the colour vision contract: status tones stay apart under protanopia, deuteranopia and tritanopia", () => {
+    // packages/themes-shared/src/cvd.ts simulates each kind and says which tones must stay 0.04 apart
+    // in OKLab; a failure names the kind, the pair, both colours, the distance and the bar.
+    expect(cvdFailures(css)).toEqual([]);
   });
 
   it("owns the page canvas and the type faces", () => {

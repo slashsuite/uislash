@@ -210,7 +210,7 @@
 }
 
 .thriftloop .bg-red-600 {
-  background-color: #b31960;
+  background-color: #b70a78; /* was #b31960, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop .hover\:bg-red-700:hover {
@@ -222,7 +222,7 @@
 }
 
 .thriftloop .border-red-600 {
-  border-color: #b31960;
+  border-color: #b70a78; /* was #b31960, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop .hover\:bg-red-50:hover {
@@ -318,7 +318,7 @@
 .thriftloop .text-blue-700,
 .thriftloop .text-blue-800,
 .thriftloop .text-blue-900 {
-  color: #0f766e;
+  color: #00695e; /* was #0f766e, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop .text-violet-600 {
@@ -371,7 +371,7 @@
 .thriftloop .text-red-700,
 .thriftloop .text-red-800,
 .thriftloop .text-red-900 {
-  color: #b31960;
+  color: #b70a78; /* was #b31960, moved so colour-blind readers tell the status tones apart */
 }
 
 .thriftloop .border-emerald-200 {

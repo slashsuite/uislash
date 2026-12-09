@@ -123,13 +123,13 @@
       "accentColor": "#c2410c"
     },
     "bg-red-600": {
-      "backgroundColor": "#b31960"
+      "backgroundColor": "#b70a78"
     },
     "text-red-50": {
       "color": "#ffffff"
     },
     "border-red-600": {
-      "borderColor": "#b31960"
+      "borderColor": "#b70a78"
     },
     "text-emerald-50": {
       "color": "#ffffff"
@@ -195,16 +195,16 @@
       "color": "#ad4d00"
     },
     "text-blue-600": {
-      "color": "#0f766e"
+      "color": "#00695e"
     },
     "text-blue-700": {
-      "color": "#0f766e"
+      "color": "#00695e"
     },
     "text-blue-800": {
-      "color": "#0f766e"
+      "color": "#00695e"
     },
     "text-blue-900": {
-      "color": "#0f766e"
+      "color": "#00695e"
     },
     "text-violet-600": {
       "color": "#be3d04"
@@ -246,13 +246,13 @@
       "color": "#946231"
     },
     "text-red-700": {
-      "color": "#b31960"
+      "color": "#b70a78"
     },
     "text-red-800": {
-      "color": "#b31960"
+      "color": "#b70a78"
     },
     "text-red-900": {
-      "color": "#b31960"
+      "color": "#b70a78"
     },
     "border-emerald-200": {
       "borderColor": "rgba(4, 120, 87, 0.3)"

@@ -86,11 +86,13 @@ bun tools/theme-builder/src/cli.ts tools/theme-builder/specs/<brand>.json
 ```
 
 It rewrites only the accent and the theme's id, scope and header, measures the result against the
-same contrast, distinction, coverage and selection contracts as `themes.test.ts`, and writes
+same contrast, distinction, colour vision, coverage and selection contracts as `themes.test.ts`, and writes
 `themes/<id>.css` only when every theme in the spec passes; otherwise it names each failure and
 writes nothing. It also reports how close the accent sits to the status colours (info, positive,
 warn, danger): an accent under 0.09 in OKLab from a status text, or under 0.12 from a status fill,
-reads as that status, so pick another tone. `theme-builder:test` fails when a committed file is not
+reads as that status, so pick another tone. It also warns on each pair of chart colours that falls
+under 0.04 in OKLab under simulated protanopia, deuteranopia or tritanopia; that is a report, not a
+failure. `theme-builder:test` fails when a committed file is not
 what its spec builds.
 
 Do: start from the base whose canvas and ink you want, and let the builder find the failing pair,
@@ -103,8 +105,9 @@ and the next change to the base never reaches it.
 
 A brand theme that lives in its own app's repo is measured from a UISlash checkout with
 `bun tools/theme-builder/src/check.ts <file.css>...`. It runs the same scope, coverage, contrast,
-distinction and selection contracts as `themes.test.ts`, names each failure as `<path>: <failure>`
-and exits 1 on any, and reports the status distances as warnings. It writes nothing.
+distinction, colour vision and selection contracts as `themes.test.ts`, names each failure as `<path>: <failure>`
+and exits 1 on any, and reports the status distances and the chart pairs that collapse under a colour vision
+simulation as warnings. It writes nothing.
 
 ## Colours for chrome the kit cannot draw
 
