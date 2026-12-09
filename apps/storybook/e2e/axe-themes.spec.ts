@@ -18,6 +18,8 @@ import { otherThemes, referenceTheme } from "./reference-theme.js";
  * each other theme is then switched in the page through the theme global, the way the toolbar does. One step per theme, each checked softly, so a failure in one theme does not hide the rest.
  */
 
+const NO_TRANSITIONS = "*, *::before, *::after { transition: none !important; }";
+
 /** The themed skips for one story in one theme. */
 function skipsFor(id: string, theme: string) {
   return axeSkips.filter(
@@ -77,6 +79,10 @@ for (const { id } of checkedStories) {
     await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`);
     await page.waitForFunction(storyFinished);
     expect(await page.evaluate(storyErrors), "story threw").toEqual([]);
+    // A theme switch starts a colour transition on every element that has one, and the preview
+    // waits up to five seconds for them before it reports the rerender finished. With transitions
+    // off, each theme's colours apply at once, which is the state a transition ends in anyway.
+    await page.addStyleTag({ content: NO_TRANSITIONS });
     // One theme after another, in order: each step switches the same page.
     await otherThemes.reduce(
       (previous, theme) => previous.then(() => test.step(theme, () => checkTheme(page, id, theme))),

@@ -1,3 +1,5 @@
+import { themeSkips } from "./axe-theme-skips.js";
+
 /**
  * Axe violations the axe spec (`axe.spec.ts`) lets pass until each is fixed.
  *
@@ -14,7 +16,7 @@
  * the colour contrast run in those themes (`axe-themes.spec.ts`); such an entry names
  * `color-contrast`, and it must fail in every theme it names, or be narrowed.
  */
-type AxeSkip = {
+export type AxeSkip = {
   story: string;
   rule: string;
   reason: string;
@@ -231,4 +233,5 @@ export const axeSkips: AxeSkip[] = [
     rule: "target-size",
     reason: "a control under the 24px target size",
   },
+  ...themeSkips,
 ];
