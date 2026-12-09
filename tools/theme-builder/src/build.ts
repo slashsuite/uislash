@@ -276,7 +276,7 @@ function statusDistances(css: string): { from: string; to: string; apart: number
 }
 
 /** The status pairs closer than their bar, one readable line each: a report, not a contract. */
-function statusWarnings(css: string): string[] {
+export function statusWarnings(css: string): string[] {
   return statusDistances(css)
     .map((pair) => ({ ...pair, bar: pair.from.startsWith("bg-") ? FILL_APART : TEXT_APART }))
     .filter(({ apart, bar }) => apart < bar)
