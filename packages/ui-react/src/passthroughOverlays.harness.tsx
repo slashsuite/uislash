@@ -40,6 +40,15 @@ export function overlayCases(a: Record<string, string>): Record<string, () => Re
         {...a}
       />
     ),
+    CookiePreferences: () => (
+      <ui.CookiePreferences
+        categories={[{ id: "a", label: "A", description: "d" }]}
+        value={{}}
+        onSave={noop}
+        onClose={noop}
+        {...a}
+      />
+    ),
     Popover: () => (
       <ui.Popover label="L" {...a}>
         p
