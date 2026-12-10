@@ -11,7 +11,8 @@ export const SELECTED = "bg-violet-50 hover:bg-violet-50";
 
 /**
  * The status of a row: the Callout's tones, plus `muted`. A toned row gets a stripe on its leading
- * edge and the tone's soft fill; `muted` fades the row instead, for one that matters less. The
+ * edge and the tone's soft fill; `muted` sets the row's plain text in muted ink instead, for one
+ * that matters less. The
  * stripe takes the tone's text colour, which every theme already remaps, so no new palette entry.
  */
 export type RowTone = "neutral" | "info" | "positive" | "warn" | "danger" | "muted";
@@ -22,7 +23,7 @@ const ROW_TONE: Record<RowTone, string> = {
   positive: "bg-emerald-50 text-emerald-700",
   warn: "bg-amber-50 text-amber-700",
   danger: "bg-red-50 text-red-700",
-  muted: "opacity-60",
+  muted: "",
 };
 /** A stripe on the leading edge in the current text colour. Shared with `ListRow`. */
 export const STRIPE = "shadow-[inset_4px_0_0_0_currentColor]";
@@ -30,7 +31,7 @@ export const STRIPE = "shadow-[inset_4px_0_0_0_currentColor]";
 /** The row's mark: a `tone` (stripe and fill, or faded), a `stripe` alone or `emphasis`, only one of them. */
 export type RowMark =
   | {
-      /** The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` to fade the row. Give only one of `tone`, `stripe` and `emphasis`. */
+      /** The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` for muted ink. Give only one of `tone`, `stripe` and `emphasis`. */
       tone?: RowTone | undefined;
       /** A stripe on the leading edge in this tone, with no fill. Give only one of `tone`, `stripe` and `emphasis`. */
       stripe?: undefined;
@@ -45,7 +46,7 @@ export type RowMark =
   | {
       /** A stripe on the leading edge in this tone, with no fill. Give only one of `tone`, `stripe` and `emphasis`. */
       stripe?: Exclude<TextTone, "neutral"> | undefined;
-      /** The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` to fade the row. Give only one of `tone`, `stripe` and `emphasis`. */
+      /** The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` for muted ink. Give only one of `tone`, `stripe` and `emphasis`. */
       tone?: undefined;
       /**
        * A subtotal in the body: the look of a `TableFoot` row, with strong cells, a firmer line
@@ -63,7 +64,7 @@ export type RowMark =
        * A sign row or a subtotal needs no other part.
        */
       emphasis: boolean;
-      /** The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` to fade the row. Give only one of `tone`, `stripe` and `emphasis`. */
+      /** The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` for muted ink. Give only one of `tone`, `stripe` and `emphasis`. */
       tone?: undefined;
       /** A stripe on the leading edge in this tone, with no fill. Give only one of `tone`, `stripe` and `emphasis`. */
       stripe?: undefined;
@@ -84,7 +85,7 @@ export function rowClass(
   const hover = !plain && "hover:bg-slate-50";
   if (stripe !== undefined) return cx(line, hover, TEXT_TONE[stripe], STRIPE);
   if (tone === undefined) return cx(line, hover);
-  if (tone === "muted") return cx(line, hover, ROW_TONE.muted);
+  if (tone === "muted") return cx(line, hover);
   return cx(line, ROW_TONE[tone], STRIPE);
 }
 
@@ -132,6 +133,12 @@ export const ALIGN: Record<CellAlign, string> = {
  * strong cells) or the head or nowhere (neither).
  */
 export const SectionContext = createContext<"head" | "body" | "foot" | undefined>(undefined);
+
+/**
+ * Whether the body row around a cell is `tone="muted"`: its strong and neutral cells take muted ink.
+ * Ink, not opacity, so the text keeps its contrast in every theme.
+ */
+export const MutedRowContext = createContext(false);
 
 /** What an element passes through (`data-*`, `aria-*`, `id`, …): the layout and the children stay the component's. */
 export type Rest<

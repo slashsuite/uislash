@@ -110,12 +110,15 @@ function target(key: string, at: number, count: number, vertical: boolean): numb
   return -1;
 }
 
+/** The count after an option's label, in the option's own ink: a fade would drop it under 4.5:1. */
+export const COUNT = "ml-0.5 text-sm tabular-nums";
+
 /** The label with its count after it; the plain-space text node keeps the name "Shots 12". */
 function Label({ item }: { item: SwitchItem }): ReactElement {
   if (item.count === undefined) return <>{item.label}</>;
   return (
     <>
-      {item.label} <span className="ml-0.5 text-sm tabular-nums opacity-70">{item.count}</span>
+      {item.label} <span className={COUNT}>{item.count}</span>
     </>
   );
 }
