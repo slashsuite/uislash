@@ -503,3 +503,174 @@
 .slash-suite-dark .bg-zinc-50 {
   background-color: #080d1c; /* Slash Night crust, a step below the canvas */
 }
+
+@media (prefers-contrast: more) {
+  /* High contrast: text at 7:1, edges at 4.5:1. Ink and tone text brighten, the strip and peer
+     fills darken, tints and glows thin. Each hover is a darker step of its own fill. This comment stays inside the block: a theme
+     built from this base drops the block, so a comment above it would be left behind. */
+  .slash-suite-dark {
+    color: #eef2ff; /* the bare page's ink, as --hc-ink */
+    --hc-ink: #eef2ff; /* text-slate-900 */
+    --hc-mute: #d6dcee; /* text-slate-500 */
+    --hc-subtle: #212b47; /* bg-slate-50 */
+    --hc-accent: #ffd7ad; /* text-violet-600 */
+  }
+
+  /* Selected text: restated so it is measured at 7:1 too. */
+  .slash-suite-dark ::selection,
+  .slash-suite-dark::selection {
+    background-color: #fab387;
+    color: #080d1c;
+  }
+
+  /* Text. */
+  .slash-suite-dark .text-slate-900,
+  .slash-suite-dark .text-slate-800 {
+    color: #eef2ff;
+  }
+  .slash-suite-dark .text-slate-700,
+  .slash-suite-dark .text-slate-600 {
+    color: #dee4f6;
+  }
+  .slash-suite-dark .text-slate-500 {
+    color: #d6dcee;
+  }
+
+  /* Control edges and the neutral chart tone: 4.5:1. */
+  .slash-suite-dark .border-slate-300 {
+    border-color: #959bb3;
+  }
+  .slash-suite-dark .text-neutral-500 {
+    color: #959bb3;
+  }
+
+  /* The accent: a solid hovered edge; apricot text, apart from the pink danger text. */
+  .slash-suite-dark .hover\:border-violet-400:hover {
+    border-color: #ef9f6e;
+  }
+  .slash-suite-dark .text-violet-600,
+  .slash-suite-dark .text-violet-700,
+  .slash-suite-dark .link {
+    color: #ffd7ad;
+  }
+  .slash-suite-dark .hover\:text-violet-700:hover,
+  .slash-suite-dark .link:hover {
+    color: #ffe3c4;
+  }
+
+  /* Positive and danger hovers: a darker step of their own fill. */
+  .slash-suite-dark .hover\:bg-emerald-700:hover {
+    background-color: #8cd094;
+  }
+  .slash-suite-dark .hover\:bg-red-700:hover {
+    background-color: #e6809d;
+  }
+
+  /* Tone text at 7:1 on its tint over the strip, apart under colour blindness. */
+  .slash-suite-dark .text-emerald-700,
+  .slash-suite-dark .text-emerald-800 {
+    color: #b0eaaa;
+  }
+  .slash-suite-dark .text-amber-700,
+  .slash-suite-dark .text-amber-800,
+  .slash-suite-dark .text-amber-900 {
+    color: #fff3cf;
+  }
+  .slash-suite-dark .text-red-700,
+  .slash-suite-dark .text-red-800,
+  .slash-suite-dark .text-red-900,
+  .slash-suite-dark .bg-slate-50 .text-red-700,
+  .slash-suite-dark .bg-blue-50 .text-red-700,
+  .slash-suite-dark .bg-emerald-50 .text-red-700,
+  .slash-suite-dark .bg-amber-50 .text-red-700,
+  .slash-suite-dark .bg-red-50 .text-red-700 {
+    color: #ffc0de;
+  }
+  .slash-suite-dark .text-blue-600,
+  .slash-suite-dark .text-blue-700,
+  .slash-suite-dark .text-blue-800,
+  .slash-suite-dark .text-blue-900 {
+    color: #b0ccff;
+  }
+  .slash-suite-dark .text-sky-700 {
+    color: #a8eaf5;
+  }
+
+  /* The invalid field: a solid edge. */
+  .slash-suite-dark .border-red-200,
+  .slash-suite-dark .aria-invalid\:border-red-200[aria-invalid="true"],
+  .slash-suite-dark .user-invalid\:border-red-200:user-invalid,
+  .slash-suite-dark .has-user-invalid\:border-red-200:has(:user-invalid),
+  .slash-suite-dark .has-aria-invalid\:border-red-200:has([aria-invalid="true"]) {
+    border-color: #f38ba8;
+  }
+
+  /* Tints and the hero glow, thinned so the text on them keeps 7:1. */
+  .slash-suite-dark .bg-emerald-50,
+  .slash-suite-dark .bg-emerald-50\/60 {
+    background-color: rgba(166, 227, 161, 0.06);
+  }
+  .slash-suite-dark .hover\:bg-emerald-50:hover {
+    background-color: rgba(166, 227, 161, 0.07);
+  }
+  .slash-suite-dark .bg-amber-50,
+  .slash-suite-dark .bg-amber-50\/60 {
+    background-color: rgba(249, 226, 175, 0.05);
+  }
+  .slash-suite-dark .bg-red-50 {
+    background-color: rgba(243, 139, 168, 0.07);
+  }
+  .slash-suite-dark .hover\:bg-red-50:hover {
+    background-color: rgba(243, 139, 168, 0.045);
+  }
+  .slash-suite-dark .bg-blue-50 {
+    background-color: rgba(137, 180, 250, 0.08);
+  }
+  .slash-suite-dark .bg-violet-50 {
+    background-color: rgba(250, 179, 135, 0.08);
+  }
+  .slash-suite-dark .hover\:bg-violet-50:hover {
+    background-color: rgba(250, 179, 135, 0.07);
+  }
+  .slash-suite-dark .bg-sky-50 {
+    background-color: rgba(137, 220, 235, 0.08);
+  }
+  .slash-suite-dark .bg-indigo-400\/25 {
+    background-color: rgba(250, 179, 135, 0.05);
+  }
+  .slash-suite-dark .bg-teal-400\/25 {
+    background-color: rgba(148, 226, 213, 0.04);
+  }
+  .slash-suite-dark .bg-rose-400\/25 {
+    background-color: rgba(245, 194, 231, 0.04);
+  }
+
+  /* Peer fills and the strip, darker so the muted text keeps 7:1 on them. */
+  .slash-suite-dark .bg-orange-100 {
+    background-color: #4a404b;
+  }
+  .slash-suite-dark .bg-violet-100 {
+    background-color: #403e67;
+  }
+  .slash-suite-dark .bg-sky-100 {
+    background-color: #28465e;
+  }
+  .slash-suite-dark .bg-emerald-100 {
+    background-color: #2d474c;
+  }
+  .slash-suite-dark .bg-amber-100 {
+    background-color: #3d434f;
+  }
+  .slash-suite-dark .bg-blue-100 {
+    background-color: #30426a;
+  }
+  .slash-suite-dark .bg-slate-50,
+  .slash-suite-dark .bg-slate-50\/50,
+  .slash-suite-dark .bg-slate-50\/60,
+  .slash-suite-dark .bg-slate-50\/70 {
+    background-color: #212b47;
+  }
+  .slash-suite-dark .border-slate-50 {
+    border-color: #212b47;
+  }
+}

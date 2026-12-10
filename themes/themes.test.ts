@@ -162,12 +162,10 @@ it("fails a theme block that sets no type-face stack", () => {
   ).toEqual(["font-family: var(--font-sans)"]);
 });
 
-it("at least one theme has a prefers-contrast: more block", () => {
-  // The high-contrast contracts below run on every theme's block; with no block anywhere they
-  // would pass on nothing. No theme is named: any one with a block holds the floor.
-  expect(
-    files.filter((file) => splitContrastBlock(read(file)).more !== undefined).length,
-  ).toBeGreaterThan(0);
+it("every theme has a prefers-contrast: more block", () => {
+  // The high-contrast contracts below run on every theme's block, so a theme without one would
+  // pass them on nothing. No theme is named: a new theme file needs a block of its own.
+  expect(files.filter((file) => splitContrastBlock(read(file)).more === undefined)).toEqual([]);
 });
 
 describe.each(files)("%s", (file) => {

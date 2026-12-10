@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { splitContrastBlock } from "../../../packages/themes-shared/src/contrastBlock.js";
 import { utilitiesOf } from "../../../packages/themes-shared/src/utilities.js";
 import {
   buildSpec,
@@ -44,8 +45,14 @@ describe("render", () => {
   it("leaves a base's prefers-contrast: more block out of the generated theme", () => {
     const block =
       "@media (prefers-contrast: more) {\n  .slash-suite .text-slate-900 { color: #000000; }\n}\n";
-    const css = renderFrom(theme(), read("slash-suite") + block, "test");
+    const css = renderFrom(theme(), splitContrastBlock(read("slash-suite")).base + block, "test");
     expect(css).not.toMatch(/prefers-contrast/);
+    expect(css).toEqual(render(theme(), "test"));
+  });
+
+  it("carries none of the base's own high-contrast block or its comment", () => {
+    const css = render(theme(), "test");
+    expect(css).not.toMatch(/prefers-contrast|High contrast/);
     expect(css).toEqual(render(theme(), "test"));
   });
 

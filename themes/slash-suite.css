@@ -514,3 +514,219 @@
 .slash-suite .bg-zinc-50 {
   background-color: #ffffff; /* the card white, so it looks as the mat always has */
 }
+
+@media (prefers-contrast: more) {
+  /* High contrast: text at 7:1, edges and chart tones at 4.5:1. The dark labels stay, so the
+     accent and positive fills lighten and the danger fill darkens for its white label. Each
+     hover is a darker step of its own fill. This comment stays inside the block: a theme built
+     from this base drops the block, so a comment above it would be left behind. */
+  .slash-suite {
+    --hc-mute: #3d4055; /* text-slate-500 */
+    --hc-accent: #782400; /* text-violet-600 */
+    --hc-cat-1: #0f56ed; /* text-indigo-600 */
+    --hc-cat-2: #b23a00; /* text-orange-600 */
+    --hc-cat-3: #006f7b; /* text-teal-600 */
+    --hc-cat-4: #a73a84; /* text-pink-600 */
+    --hc-cat-5: #217400; /* text-lime-600 */
+    --hc-cat-7: #8a0638; /* text-rose-600 */
+    --hc-cat-8: #705716; /* text-yellow-600 */
+  }
+
+  /* Selected text: restated so it is measured at 7:1 too. */
+  .slash-suite ::selection,
+  .slash-suite::selection {
+    background-color: #ff8b42;
+    color: #080d1c;
+  }
+
+  /* Muted text and the scrim's text. */
+  .slash-suite .text-slate-500 {
+    color: #3d4055;
+  }
+  .slash-suite .text-slate-400,
+  .slash-suite .placeholder\:text-slate-400::placeholder {
+    color: #3d4055;
+  }
+  .slash-suite .text-white\/70 {
+    color: rgba(238, 242, 249, 0.9);
+  }
+
+  /* Control edges and the chart: 4.5:1, the categories still 0.12 apart. */
+  .slash-suite .border-slate-300 {
+    border-color: #616477;
+  }
+  .slash-suite .text-neutral-500 {
+    color: #616477;
+  }
+  .slash-suite .text-purple-700 {
+    color: #b04000;
+  }
+  .slash-suite .text-indigo-600 {
+    color: #0f56ed;
+  }
+  .slash-suite .text-orange-600 {
+    color: #b23a00;
+  }
+  .slash-suite .text-teal-600 {
+    color: #006f7b;
+  }
+  .slash-suite .text-pink-600 {
+    color: #a73a84;
+  }
+  .slash-suite .text-lime-600 {
+    color: #217400;
+  }
+  .slash-suite .text-rose-600 {
+    color: #8a0638;
+  }
+  .slash-suite .text-yellow-600 {
+    color: #705716;
+  }
+
+  /* The accent: a lighter fill for the dark label, a deep orange edge and ring. */
+  .slash-suite .bg-violet-600 {
+    background-color: #ff8b42;
+  }
+  .slash-suite .hover\:bg-violet-700:hover {
+    background-color: #f48137;
+  }
+  .slash-suite .border-violet-600,
+  .slash-suite .hover\:border-violet-400:hover {
+    border-color: #b04000;
+  }
+  .slash-suite .outline-violet-600,
+  .slash-suite .target\:outline-violet-600:target,
+  .slash-suite .focus-visible\:outline-violet-600:focus-visible,
+  .slash-suite .has-focus-visible\:outline-violet-600:has(:focus-visible) {
+    outline-color: #b04000;
+  }
+  .slash-suite .accent-violet-600 {
+    accent-color: #b04000;
+  }
+  .slash-suite .text-violet-600,
+  .slash-suite .text-violet-700,
+  .slash-suite .link {
+    color: #782400;
+  }
+  .slash-suite .hover\:text-violet-700:hover,
+  .slash-suite .link:hover {
+    color: #681400;
+  }
+
+  /* Positive and danger fills, and the avatars, at 7:1 for their labels. */
+  .slash-suite .bg-emerald-600 {
+    background-color: #60bf4d;
+  }
+  .slash-suite .hover\:bg-emerald-700:hover {
+    background-color: #56b543;
+  }
+  .slash-suite .bg-red-600 {
+    background-color: #ab0019;
+  }
+  .slash-suite .hover\:bg-red-700:hover {
+    background-color: #990005;
+  }
+  .slash-suite .bg-orange-600 {
+    background-color: #eb8484;
+  }
+  .slash-suite .bg-cyan-600 {
+    background-color: #39b0c6;
+  }
+  .slash-suite .bg-sky-600 {
+    background-color: #859cff;
+  }
+  .slash-suite .bg-pink-600 {
+    background-color: #ed78cd;
+  }
+  .slash-suite .bg-amber-600 {
+    background-color: #e19020;
+  }
+
+  /* Status edges and the invalid field: solid, 4.5:1. */
+  .slash-suite .border-emerald-600 {
+    border-color: #0f7500;
+  }
+  .slash-suite .border-amber-600 {
+    border-color: #975400;
+  }
+  .slash-suite .border-red-600 {
+    border-color: #ab0019;
+  }
+  .slash-suite .border-red-200,
+  .slash-suite .aria-invalid\:border-red-200[aria-invalid="true"],
+  .slash-suite .user-invalid\:border-red-200:user-invalid,
+  .slash-suite .has-user-invalid\:border-red-200:has(:user-invalid),
+  .slash-suite .has-aria-invalid\:border-red-200:has([aria-invalid="true"]) {
+    border-color: #ab0019;
+  }
+
+  /* Tone text at 7:1 on its tint over the strip, apart from the link and under colour blindness. */
+  .slash-suite .text-emerald-700,
+  .slash-suite .text-emerald-800 {
+    color: #004c2c;
+  }
+  .slash-suite .text-amber-700,
+  .slash-suite .text-amber-800,
+  .slash-suite .text-amber-900 {
+    color: #623700;
+  }
+  .slash-suite .text-red-700,
+  .slash-suite .text-red-800,
+  .slash-suite .text-red-900,
+  .slash-suite .bg-slate-50 .text-red-700,
+  .slash-suite .bg-blue-50 .text-red-700,
+  .slash-suite .bg-emerald-50 .text-red-700,
+  .slash-suite .bg-amber-50 .text-red-700,
+  .slash-suite .bg-red-50 .text-red-700 {
+    color: #781950;
+  }
+  .slash-suite .text-blue-600,
+  .slash-suite .text-blue-700,
+  .slash-suite .text-blue-800,
+  .slash-suite .text-blue-900 {
+    color: #0034ab;
+  }
+  .slash-suite .text-sky-700 {
+    color: #004278;
+  }
+
+  /* Tints and the hero glow, thinned so the text on them keeps 7:1. */
+  .slash-suite .bg-emerald-50,
+  .slash-suite .bg-emerald-50\/60 {
+    background-color: rgba(64, 160, 43, 0.04);
+  }
+  .slash-suite .hover\:bg-emerald-50:hover {
+    background-color: rgba(64, 160, 43, 0.04);
+  }
+  .slash-suite .bg-amber-50,
+  .slash-suite .bg-amber-50\/60 {
+    background-color: rgba(223, 142, 29, 0.04);
+  }
+  .slash-suite .bg-red-50 {
+    background-color: rgba(210, 15, 57, 0.04);
+  }
+  .slash-suite .hover\:bg-red-50:hover {
+    background-color: rgba(210, 15, 57, 0.04);
+  }
+  .slash-suite .bg-blue-50 {
+    background-color: rgba(30, 102, 245, 0.04);
+  }
+  .slash-suite .bg-violet-50 {
+    background-color: rgba(224, 102, 12, 0.06);
+  }
+  .slash-suite .hover\:bg-violet-50:hover {
+    background-color: rgba(224, 102, 12, 0.05);
+  }
+  .slash-suite .bg-sky-50 {
+    background-color: rgba(4, 165, 229, 0.04);
+  }
+  .slash-suite .bg-indigo-400\/25 {
+    background-color: rgba(224, 102, 12, 0.05);
+  }
+  .slash-suite .bg-teal-400\/25 {
+    background-color: rgba(23, 146, 153, 0.03);
+  }
+  .slash-suite .bg-rose-400\/25 {
+    background-color: rgba(234, 118, 203, 0.03);
+  }
+}
