@@ -30,19 +30,18 @@ describe("check.ts", () => {
     expect(run.out).toBe(`${path}: passes\n`);
   });
 
-  it("passes a repo theme that ships a prefers-contrast: more block", () => {
-    // Whichever theme has a block; none is named, so a second one changes nothing here.
+  it("passes every repo theme that ships a prefers-contrast: more block", () => {
+    // Every theme with a block, in sorted order; none is named, so another one changes nothing here.
     const withBlock = readdirSync(THEMES)
       .filter((name) => name.endsWith(".css"))
-      .map((name) => readFileSync(join(THEMES, name), "utf8"))
-      .filter((css) => splitContrastBlock(css).more !== undefined);
+      .toSorted()
+      .map((name) => ({ name, css: readFileSync(join(THEMES, name), "utf8") }))
+      .filter(({ css }) => splitContrastBlock(css).more !== undefined);
     expect(withBlock.length).toBeGreaterThan(0);
-    const css = withBlock[0] ?? "";
-    const path = put("with-block.css", css);
-    expect(splitContrastBlock(readFileSync(path, "utf8")).more).not.toBeUndefined();
-    const run = check(path);
+    const paths = withBlock.map(({ name, css }) => put(`with-block-${name}`, css));
+    const run = check(...paths);
     expect(run.code).toBe(0);
-    expect(run.out).toBe(`${path}: passes\n`);
+    expect(run.out).toBe(paths.map((path) => `${path}: passes\n`).join(""));
   });
 
   it("fails a theme whose ink is white, naming the contrast failure", () => {

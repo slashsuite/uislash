@@ -93,8 +93,10 @@ warn, danger): an accent under 0.09 in OKLab from a status text, or under 0.12 f
 reads as that status, so pick another tone. It also warns on each pair of chart colours that falls
 under 0.04 in OKLab under simulated protanopia, deuteranopia or tritanopia; that is a report, not a
 failure. A `@media (prefers-contrast: more)` block in the base is left out of the brand theme,
-since the new accent would need its own. One shipped theme, Catppuccin Mocha, has such a block today;
-its `--hc-*` values are restated in the block where it changes them. `theme-builder:test` fails when a committed file is not
+since the new accent would need its own. Three shipped themes have such a block today: Catppuccin Mocha,
+Catppuccin Latte and Thrifty Paper. Each block restates the `--hc-*` values it changes: Latte its
+ink, muted, accent and chart colours 1 to 5, 7 and 8, Thrifty Paper its muted, accent and chart colours
+1, 2, 3 and 5. `theme-builder:test` fails when a committed file is not
 what its spec builds.
 
 Do: start from the base whose canvas and ink you want, and let the builder find the failing pair,
