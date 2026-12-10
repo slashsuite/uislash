@@ -41,22 +41,26 @@ export const axeSkips: AxeSkip[] = [
   {
     story: "forms-switch--busy",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason:
+      "a busy switch is dimmed while it saves and ignores input; WCAG does not hold an inactive control to a contrast bar",
   },
   {
     story: "forms-switch--disabled",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason:
+      "a disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
   },
   {
     story: "forms-switch--do-disabled-reason",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason:
+      "a disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
   },
   {
     story: "forms-switch--dont-disabled-reason",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason:
+      "a disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
   },
   {
     story: "navigation-pagination--first-page",
@@ -71,7 +75,8 @@ export const axeSkips: AxeSkip[] = [
   {
     story: "overview-gallery-sections--choices",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason:
+      "the Large, disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
   },
   {
     story: "overview-palette--roles",

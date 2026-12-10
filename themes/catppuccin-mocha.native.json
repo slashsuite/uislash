@@ -75,7 +75,7 @@
       "color": "#a6adc8"
     },
     "text-slate-400": {
-      "color": "#969cb5"
+      "color": "#a3a9c2"
     },
     "text-slate-300": {
       "color": "#6c7086"
@@ -383,7 +383,7 @@
     },
     "placeholderTextColor": {
       "text-slate-400": {
-        "placeholderTextColor": "#969cb5"
+        "placeholderTextColor": "#a3a9c2"
       }
     },
     "scrim": {

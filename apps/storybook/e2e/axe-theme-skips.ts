@@ -4,26 +4,21 @@ import type { AxeSkip } from "./axe-skips.js";
  * The colour contrast failures in the themes other than the reference (`axe-themes.spec.ts`), each
  * on the themes where it fails. `axe-skips.ts` holds the rules for an entry.
  */
-function pending(story: string, themes: readonly string[] | "others"): AxeSkip {
-  return {
-    story,
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in these themes, fix pending",
-    themes,
-  };
+const inactive =
+  "a disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar";
+
+function exempt(story: string, reason: string): AxeSkip {
+  return { story, rule: "color-contrast", reason, themes: "others" };
 }
 
 export const themeSkips: AxeSkip[] = [
-  pending("feedback-bottomsheet--default", ["thriftloop", "thriftloop-dark"]),
-  pending("feedback-bottomsheet--expanded", ["thriftloop", "thriftloop-dark"]),
-  pending("feedback-bottomsheet--inline", ["thriftloop", "thriftloop-dark"]),
-  pending("feedback-bottomsheet--scrolling-page", ["thriftloop", "thriftloop-dark"]),
-  pending("forms-switch--disabled", "others"),
-  pending("forms-switch--do-disabled-reason", "others"),
-  pending("forms-switch--dont-disabled-reason", "others"),
-  pending("navigation-pagination--first-page", ["catppuccin-mocha"]),
-  pending("navigation-pagination--last-page", ["catppuccin-mocha"]),
-  pending("overview-gallery-sections--choices", "others"),
+  exempt("forms-switch--disabled", inactive),
+  exempt("forms-switch--do-disabled-reason", inactive),
+  exempt("forms-switch--dont-disabled-reason", inactive),
+  exempt(
+    "overview-gallery-sections--choices",
+    "the Large, disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
+  ),
   {
     story: "overview-palette--roles",
     rule: "color-contrast",

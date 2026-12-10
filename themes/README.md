@@ -243,7 +243,7 @@ clears 4.5:1 on the cream band while the fill and the focus rings keep the brand
 dark side the accent text is a step lighter than the fill, for the same reason.
 
 light: canvas `#f8f1d8` · surface `#fffaea` · subtle `#f5eac7` · line `#eedca0` · ink `#352d13` ·
-accent `#c2410c` · accent-ink `#be3d04` · danger `#b31960` · warn `#ad4d00` · positive `#047857`
+accent `#c2410c` · accent-ink `#b02f00` · danger `#b31960` · warn `#ad4d00` · positive `#047857`
 
 dark: canvas `#0c191d` · surface `#102026` · subtle `#18333c` · line `#214450` · ink `#e6edef` ·
-accent `#e2622b` · accent-ink `#f37c4c` · danger `#fca5a5` · warn `#fcd34d` · positive `#6ee7b7`
+accent `#e2622b` · accent-ink `#fa8252` · danger `#fca5a5` · warn `#fcd34d` · positive `#6ee7b7`

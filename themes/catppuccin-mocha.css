@@ -137,15 +137,15 @@
   color: #a6adc8; /* subtext0 */
 }
 .dark .text-slate-400 {
-  /* overlay2 (#9399b2) lifted a few steps: it is 4.45:1 on surface0, where a table header or a
-     toned panel puts it, and 4.5:1 is the AA bar for text. This is 4.62:1. */
-  color: #969cb5; /* overlay2, lifted: legible muted/headers */
+  /* overlay2 (#9399b2) lifted: muted text sits on bg-slate-100 (#3b3d50), the fill of a blocked
+     button, and 4.5:1 is the AA bar for text. This is 4.58:1 there and 5.40:1 on bg-slate-50. */
+  color: #a3a9c2; /* overlay2, lifted: legible muted/headers */
 }
 .dark .text-slate-300 {
   color: #6c7086; /* overlay0: dimmed (days outside the month); inactive, so under no contrast bar */
 }
 .dark .placeholder\:text-slate-400::placeholder {
-  color: #969cb5; /* as muted text: overlay1 (#7f849c) was 4.44:1 on base, 3.40:1 on surface0 */
+  color: #a3a9c2; /* as muted text: overlay1 (#7f849c) was 4.44:1 on base, 3.40:1 on surface0 */
 }
 
 /* Borders */
