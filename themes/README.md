@@ -140,13 +140,15 @@ What CI proves:
   rules, against the 7:1 and 4.5:1 bars.
 - The Storybook e2e runs axe's AAA colour contrast rule (`color-contrast-enhanced`) on every story
   in every theme with `prefers-contrast: more` set in the page. A story not yet at 7:1 is listed,
-  with its themes, in `apps/storybook/e2e/axe-contrast-more-skips.ts`, and that list only shrinks.
+  with its themes, in `apps/storybook/e2e/axe-contrast-more-skips.ts`; an entry that no longer
+  fails in a theme it names fails the run.
 
 The native maps (`<id>.native.json`) and brand themes leave the block out.
 
 Do: let the reader's system setting turn the block on.
 
-Don't: add a toggle or a separate high-contrast theme file. The block is the one way.
+Don't: add a contrast switch in an app, or a separate high-contrast theme file. The block is the
+one way.
 
 ## Colours for chrome the kit cannot draw
 

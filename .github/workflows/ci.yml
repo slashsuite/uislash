@@ -20,10 +20,10 @@ concurrency:
 
 # The gate runs beside the e2e. `gate` runs bun audit, typecheck, lint, test, build, pack-check, the
 # props check, format and knip. The e2e (Playwright over the built Storybook: the specs, axe on every
-# story in the reference theme and colour contrast on every story in every other theme, and AAA colour contrast on every story in
-# every theme under prefers-contrast: more) runs in
-# shards, `e2e shard 1/N` to `e2e shard N/N`, and the `e2e` job waits on them and fails unless
-# every one passed.
+# story in the reference theme, colour contrast on every story in every other theme, and AAA colour
+# contrast on every story in every theme under prefers-contrast: more) runs in shards,
+# `e2e shard 1/N` to `e2e shard N/N`, and the `e2e` job waits on them and fails unless every one
+# passed.
 # Each shard builds what it needs itself (moon's deps), or takes it from the remote cache, so it does
 # not wait on the gate. The shards reuse the gate's remote cache setup and setup steps through YAML
 # anchors, so the token rule is written once. The "protect main" ruleset requires the checks `gate`
