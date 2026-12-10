@@ -490,3 +490,132 @@
 .thriftloop-dark .bg-zinc-50 {
   background-color: #081214; /* the scrim's ground, a step below the canvas */
 }
+
+/* High contrast (prefers-contrast: more): the base rules above stay as they are, and this block
+   lays its rules over them, measured with text at 7:1 and edges at 4.5:1. Secondary and muted text
+   lift to reach 7:1 on the peer card fills, the subtle strip and the tone tints step darker and the
+   hero glows thin so the clay text reaches it too, and the clay fill turns a brighter orange so its
+   dark label does while it stays apart from the danger fill. Control and invalid edges lift to
+   4.5:1. Every hover fill is a darker step of its own fill's hue. The scope's color (#e6edef) and
+   background-color (#0c191d) hold their base values, and so do --hc-surface, --hc-line, --hc-ink
+   and --hc-cat-1 to 8. */
+@media (prefers-contrast: more) {
+  .thriftloop-dark {
+    --hc-mute: #d9e9ef; /* text-slate-500 */
+    --hc-subtle: #0e2932; /* bg-slate-50 */
+    --hc-accent: #ffa64c; /* text-violet-600 */
+  }
+
+  /* Selected text: restated so it is measured at 7:1 too. */
+  .thriftloop-dark ::selection,
+  .thriftloop-dark::selection {
+    background-color: #ff8c00;
+    color: #060c0e;
+  }
+
+  /* Text: secondary, muted and placeholder text lift to 7:1 on every card fill. */
+  .thriftloop-dark .text-slate-700,
+  .thriftloop-dark .text-slate-600 {
+    color: #dde9ed;
+  }
+  .thriftloop-dark .text-slate-500,
+  .thriftloop-dark .text-slate-400,
+  .thriftloop-dark .placeholder\:text-slate-400::placeholder {
+    color: #d9e9ef;
+  }
+
+  /* Control edges and the neutral chart tone: 4.5:1. */
+  .thriftloop-dark .border-slate-300 {
+    border-color: #6d9eae;
+  }
+  .thriftloop-dark .text-neutral-500 {
+    color: #879aa1;
+  }
+  .thriftloop-dark .border-red-200,
+  .thriftloop-dark .aria-invalid\:border-red-200[aria-invalid="true"],
+  .thriftloop-dark .user-invalid\:border-red-200:user-invalid,
+  .thriftloop-dark .has-user-invalid\:border-red-200:has(:user-invalid),
+  .thriftloop-dark .has-aria-invalid\:border-red-200:has([aria-invalid="true"]) {
+    border-color: #f9a2a2; /* danger, solid */
+  }
+
+  /* The accent: the fill lifts so its dark label reaches 7:1, the text so it does on a tint. */
+  .thriftloop-dark .bg-violet-600 {
+    background-color: #ff8c00;
+  }
+  .thriftloop-dark .hover\:bg-violet-700:hover {
+    background-color: #f28300;
+  }
+  .thriftloop-dark .border-violet-600,
+  .thriftloop-dark .hover\:border-violet-400:hover {
+    border-color: #ff8c00;
+  }
+  .thriftloop-dark .outline-violet-600,
+  .thriftloop-dark .target\:outline-violet-600:target,
+  .thriftloop-dark .focus-visible\:outline-violet-600:focus-visible,
+  .thriftloop-dark .has-focus-visible\:outline-violet-600:has(:focus-visible) {
+    outline-color: #ff8c00;
+  }
+  .thriftloop-dark .accent-violet-600 {
+    accent-color: #ff8c00;
+  }
+  .thriftloop-dark .text-violet-600,
+  .thriftloop-dark .text-violet-700,
+  .thriftloop-dark .link {
+    color: #ffa64c;
+  }
+  .thriftloop-dark .hover\:text-violet-700:hover,
+  .thriftloop-dark .link:hover {
+    color: #ffbd65;
+  }
+
+  /* Positive and danger hovers: a darker step of their own fill, the dark label still at 7:1. */
+  .thriftloop-dark .hover\:bg-emerald-700:hover {
+    background-color: #58d2a4;
+  }
+  .thriftloop-dark .hover\:bg-red-700:hover {
+    background-color: #e69191;
+  }
+
+  /* The subtle strip and the tone tints step darker, so accent and tone text on them reach 7:1. */
+  .thriftloop-dark .bg-slate-50,
+  .thriftloop-dark .bg-slate-50\/50,
+  .thriftloop-dark .bg-slate-50\/60,
+  .thriftloop-dark .bg-slate-50\/70 {
+    background-color: #0e2932;
+  }
+  .thriftloop-dark .hover\:bg-slate-50:hover {
+    background-color: #09242d;
+  }
+  .thriftloop-dark .bg-emerald-50,
+  .thriftloop-dark .bg-emerald-50\/60,
+  .thriftloop-dark .hover\:bg-emerald-50:hover {
+    background-color: #11302f;
+  }
+  .thriftloop-dark .bg-amber-50,
+  .thriftloop-dark .bg-amber-50\/60 {
+    background-color: #252d21;
+  }
+  .thriftloop-dark .bg-blue-50 {
+    background-color: #0f3033;
+  }
+  .thriftloop-dark .bg-violet-50,
+  .thriftloop-dark .hover\:bg-violet-50:hover {
+    background-color: #141b1c;
+  }
+  .thriftloop-dark .bg-red-50,
+  .thriftloop-dark .hover\:bg-red-50:hover {
+    background-color: #22262b;
+  }
+
+  /* The hero glow, fainter, so the hero's text over all three reaches 7:1. */
+  .thriftloop-dark .bg-indigo-400\/25 {
+    background-color: rgba(242, 112, 59, 0.03);
+  }
+  .thriftloop-dark .bg-teal-400\/25 {
+    background-color: rgba(94, 234, 212, 0.025);
+  }
+  .thriftloop-dark .bg-rose-400\/25 {
+    background-color: rgba(180, 190, 254, 0.025);
+  }
+}

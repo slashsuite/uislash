@@ -470,3 +470,165 @@
 .thriftloop .bg-zinc-50 {
   background-color: #fffaea; /* the card white, so it looks as the mat always has */
 }
+
+/* High contrast (prefers-contrast: more): the base rules above stay as they are, and this block
+   lays its rules over them, measured with text at 7:1 and edges at 4.5:1. Secondary and muted text
+   darken to reach 7:1 on the peer card fills, the accent and tone text darken to reach it on the
+   strip and the tints, and the solid fills darken so their white labels do. Every hover fill is a
+   darker step of its own fill's hue. The scope's color (#352d13) and background-color (#f8f1d8)
+   hold their base values, and so do --hc-surface, --hc-subtle, --hc-line, --hc-ink and
+   --hc-cat-1, 4, 6 and 7. */
+@media (prefers-contrast: more) {
+  .thriftloop {
+    --hc-mute: #504213; /* text-slate-500 */
+    --hc-accent: #842a09; /* text-violet-600 */
+    --hc-cat-2: #c82e0c; /* text-orange-600 */
+    --hc-cat-3: #005f4c; /* text-teal-600 */
+    --hc-cat-5: #2b7900; /* text-lime-600 */
+    --hc-cat-8: #905e2d; /* text-yellow-600 */
+  }
+
+  /* Selected text: restated so it is measured at 7:1 too. */
+  .thriftloop ::selection,
+  .thriftloop::selection {
+    background-color: #a03201;
+    color: #ffffff;
+  }
+
+  /* Text: secondary, muted and placeholder text darken to 7:1 on every card fill. */
+  .thriftloop .text-slate-700,
+  .thriftloop .text-slate-600,
+  .thriftloop .text-slate-500,
+  .thriftloop .text-slate-400 {
+    color: #504213;
+  }
+  .thriftloop .placeholder\:text-slate-400::placeholder {
+    color: #594c20;
+  }
+  .thriftloop .text-white\/70 {
+    color: #f8f1d8;
+  }
+
+  /* Control edges and the chart: 4.5:1, the categories still 0.12 apart. */
+  .thriftloop .text-neutral-500 {
+    color: #76683d;
+  }
+  .thriftloop .text-orange-600 {
+    color: #c82e0c;
+  }
+  .thriftloop .text-teal-600 {
+    color: #005f4c;
+  }
+  .thriftloop .text-lime-600 {
+    color: #2b7900;
+  }
+  .thriftloop .text-yellow-600 {
+    color: #905e2d;
+  }
+
+  /* The accent: the fill darkens so its white label reaches 7:1, the text so it does on a tint.
+     A hovered accent edge takes a darker step, so the hover still shows. */
+  .thriftloop .bg-violet-600 {
+    background-color: #a03201;
+  }
+  .thriftloop .hover\:bg-violet-700:hover {
+    background-color: #7c2d12;
+  }
+  .thriftloop .border-violet-600 {
+    border-color: #a03201;
+  }
+  .thriftloop .hover\:border-violet-400:hover {
+    border-color: #7c2d12;
+  }
+  .thriftloop .outline-violet-600,
+  .thriftloop .target\:outline-violet-600:target,
+  .thriftloop .focus-visible\:outline-violet-600:focus-visible,
+  .thriftloop .has-focus-visible\:outline-violet-600:has(:focus-visible) {
+    outline-color: #a03201;
+  }
+  .thriftloop .accent-violet-600 {
+    accent-color: #a03201;
+  }
+  .thriftloop .text-violet-600,
+  .thriftloop .link {
+    color: #842a09;
+  }
+  .thriftloop .text-violet-700,
+  .thriftloop .hover\:text-violet-700:hover,
+  .thriftloop .link:hover {
+    color: #6e2207;
+  }
+
+  /* Avatar and positive fills: dark enough for white initials at 7:1. */
+  .thriftloop .bg-emerald-600,
+  .thriftloop .bg-emerald-500 {
+    background-color: #006545;
+  }
+  .thriftloop .hover\:bg-emerald-700:hover {
+    background-color: #005436;
+  }
+  .thriftloop .border-emerald-600 {
+    border-color: #006545;
+  }
+  .thriftloop .bg-orange-600 {
+    background-color: #7e4d1d;
+  }
+  .thriftloop .bg-cyan-600 {
+    background-color: #00607b;
+  }
+  .thriftloop .bg-sky-600 {
+    background-color: #0d5f83;
+  }
+  .thriftloop .bg-pink-600 {
+    background-color: #a02a57;
+  }
+  .thriftloop .bg-amber-600 {
+    background-color: #685800;
+  }
+
+  /* Tone text at 7:1 on its tint and the strip. */
+  .thriftloop .text-emerald-700,
+  .thriftloop .text-emerald-800 {
+    color: #005839;
+  }
+  .thriftloop .text-amber-700,
+  .thriftloop .text-amber-800,
+  .thriftloop .text-amber-900 {
+    color: #753f00;
+  }
+  .thriftloop .border-amber-600 {
+    border-color: #ad4d00;
+  }
+  .thriftloop .text-blue-600,
+  .thriftloop .text-blue-700,
+  .thriftloop .text-blue-800,
+  .thriftloop .text-blue-900 {
+    color: #00405a;
+  }
+  .thriftloop .text-sky-700 {
+    color: #005276;
+  }
+
+  /* Danger: a deeper berry, solid on the invalid field edge. */
+  .thriftloop .bg-red-600 {
+    background-color: #8a0a6e;
+  }
+  .thriftloop .hover\:bg-red-700:hover {
+    background-color: #6f0858;
+  }
+  .thriftloop .border-red-600 {
+    border-color: #8a0a6e;
+  }
+  .thriftloop .text-red-700,
+  .thriftloop .text-red-800,
+  .thriftloop .text-red-900 {
+    color: #8a0a6e;
+  }
+  .thriftloop .border-red-200,
+  .thriftloop .aria-invalid\:border-red-200[aria-invalid="true"],
+  .thriftloop .user-invalid\:border-red-200:user-invalid,
+  .thriftloop .has-user-invalid\:border-red-200:has(:user-invalid),
+  .thriftloop .has-aria-invalid\:border-red-200:has([aria-invalid="true"]) {
+    border-color: #9e1660;
+  }
+}
