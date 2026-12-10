@@ -144,7 +144,7 @@ const lines = [
   { name: "Rounding", spent: "R 0.01", tone: "neutral" as const },
 ];
 
-/** `tone` on a row marks its state with a stripe on the leading edge and a soft fill: the Callout tones, plus `muted` to fade a row that is not the point (a transfer). No class, no style. */
+/** `tone` on a row marks its state with a stripe on the leading edge and a soft fill: the Callout tones, plus `muted` to set a row that is not the point in muted ink (a transfer). No class, no style. */
 export const RowTones: S = {
   render: () => (
     <Table label="Budget">

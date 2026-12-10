@@ -18,6 +18,8 @@ import {
   type RowMark,
   rowClass,
   SectionContext,
+  MutedRowContext,
+  type RowTone,
   SELECTED,
   BODY_LINE,
   PAD,
@@ -239,6 +241,10 @@ export function TableFoot({
   );
 }
 
+/** Whether a row's cells take muted ink: a body row with `tone="muted"` that is not the selected one. */
+const isMutedRow = (current: boolean, section: string | undefined, tone: RowTone | undefined) =>
+  !current && section === "body" && tone === "muted";
+
 /**
  * A `<tr>`, `relative`: the anchor a `TextLink stretch` (with `href`) stretches to. Any other link, button or
  * control in the row (a `TextLink`, a `Button`, a `Checkbox`) sits above that link and is clickable
@@ -246,7 +252,7 @@ export function TableFoot({
  * body. In the body it also draws the line above the row and, unless the table is in a card, the hover
  * fill. `selected` marks the current row (the one open beside the table, the one being edited): the
  * `ListRow` selected fill and `aria-current`, the row whose detail is open, not a multi-select; it wins over `tone` and `stripe`. `tone` marks the row's status (see `RowTone`): a stripe on the leading edge and a soft fill,
- * or `muted` to fade it. A toned row keeps its fill on hover (the status stays readable), so a
+ * or `muted` to set its plain text in muted ink. A toned row keeps its fill on hover (the status stays readable), so a
  * linked row's link, not a hover fill, says it is clickable. `stripe` is the stripe alone, in the
  * `TextTone` colours (the first five names of a `StackedBar` segment's `VizTone`), with no fill: the row keeps its hover
  * and its own look. Give `tone` or `stripe`, not both. Body rows only; colour alone does not say it,
@@ -274,19 +280,22 @@ export function TableRow({
   const { plain, stack } = useContext(TableContext);
   const section = emphasis && outer === "body" ? "foot" : outer;
   const current = selected && section === "body";
+  const muted = isMutedRow(current, section, tone);
   return (
     <SectionContext.Provider value={section}>
-      <tr
-        {...rest}
-        {...stackRole(stack, "row")}
-        {...(current ? { "aria-current": true } : {})}
-        className={cx(
-          current ? cx(BODY_LINE, SELECTED) : rowClass(section, plain, tone, stripe),
-          stack && STACK.row,
-        )}
-      >
-        {withColumns(children)}
-      </tr>
+      <MutedRowContext.Provider value={muted}>
+        <tr
+          {...rest}
+          {...stackRole(stack, "row")}
+          {...(current ? { "aria-current": true } : {})}
+          className={cx(
+            current ? cx(BODY_LINE, SELECTED) : rowClass(section, plain, tone, stripe),
+            stack && STACK.row,
+          )}
+        >
+          {withColumns(children)}
+        </tr>
+      </MutedRowContext.Provider>
     </SectionContext.Provider>
   );
 }

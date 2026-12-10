@@ -8630,7 +8630,7 @@
   },
   "TableRow": {
     "name": "TableRow",
-    "description": "A `<tr>`, `relative`: the anchor a `TextLink stretch` (with `href`) stretches to. Any other link, button or\ncontrol in the row (a `TextLink`, a `Button`, a `Checkbox`) sits above that link and is clickable\non its own, with no class from the caller. Use it in the head and the\nbody. In the body it also draws the line above the row and, unless the table is in a card, the hover\nfill. `selected` marks the current row (the one open beside the table, the one being edited): the\n`ListRow` selected fill and `aria-current`, the row whose detail is open, not a multi-select; it wins over `tone` and `stripe`. `tone` marks the row's status (see `RowTone`): a stripe on the leading edge and a soft fill,\nor `muted` to fade it. A toned row keeps its fill on hover (the status stays readable), so a\nlinked row's link, not a hover fill, says it is clickable. `stripe` is the stripe alone, in the\n`TextTone` colours (the first five names of a `StackedBar` segment's `VizTone`), with no fill: the row keeps its hover\nand its own look. Give `tone` or `stripe`, not both. Body rows only; colour alone does not say it,\nso name the status in a cell too (a `Pill`). A bold subtotal is not a tone: a total of the whole\ntable is a `TableFoot` row, and a subtotal among the body's rows is `emphasis`, the same look.",
+    "description": "A `<tr>`, `relative`: the anchor a `TextLink stretch` (with `href`) stretches to. Any other link, button or\ncontrol in the row (a `TextLink`, a `Button`, a `Checkbox`) sits above that link and is clickable\non its own, with no class from the caller. Use it in the head and the\nbody. In the body it also draws the line above the row and, unless the table is in a card, the hover\nfill. `selected` marks the current row (the one open beside the table, the one being edited): the\n`ListRow` selected fill and `aria-current`, the row whose detail is open, not a multi-select; it wins over `tone` and `stripe`. `tone` marks the row's status (see `RowTone`): a stripe on the leading edge and a soft fill,\nor `muted` to set its plain text in muted ink. A toned row keeps its fill on hover (the status stays readable), so a\nlinked row's link, not a hover fill, says it is clickable. `stripe` is the stripe alone, in the\n`TextTone` colours (the first five names of a `StackedBar` segment's `VizTone`), with no fill: the row keeps its hover\nand its own look. Give `tone` or `stripe`, not both. Body rows only; colour alone does not say it,\nso name the status in a cell too (a `Pill`). A bold subtotal is not a tone: a total of the whole\ntable is a `TableFoot` row, and a subtotal among the body's rows is `emphasis`, the same look.",
     "props": [
       {
         "name": "emphasis",
@@ -8659,7 +8659,7 @@
         "name": "tone",
         "type": "\"muted\" | \"neutral\" | \"info\" | \"positive\" | \"warn\" | \"danger\"",
         "required": false,
-        "description": "The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` to fade the row. Give only one of `tone`, `stripe` and `emphasis`.",
+        "description": "The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` for muted ink. Give only one of `tone`, `stripe` and `emphasis`.",
         "native": false
       }
     ]

@@ -15,6 +15,7 @@ import {
   PAD,
   type Rest,
   SectionContext,
+  MutedRowContext,
   STACK,
   stackRole,
 } from "./tableRow.js";
@@ -23,7 +24,7 @@ import { Bone, BusyLabel, busy, isEmptySlot, type LoadingProps, useLoading } fro
 import { CELL_BONE } from "./tableEmpty.js";
 import type { Tone } from "./tone.js";
 import { Truncated } from "./truncated.js";
-import { TEXT_TONE } from "./typography.js";
+import { cellInk } from "./tableInk.js";
 
 /* The head and body cells of a `Table`, exported from `Table.tsx`. */
 
@@ -33,12 +34,6 @@ import { TEXT_TONE } from "./typography.js";
  * overspend). Colour alone does not say it, so a signed figure or a word says it too.
  */
 export type CellTone = "strong" | "muted" | Tone;
-
-const TONE: Record<CellTone, string> = {
-  strong: "font-medium text-slate-900",
-  neutral: "text-slate-700",
-  ...TEXT_TONE,
-};
 
 /** A plain column title, or the hidden `label` of a column with none. */
 function HeadTitle({ label, children }: { label: string | undefined; children: ReactNode }) {
@@ -135,6 +130,7 @@ function RowHeader({
 } & Rest<"th", "align" | "scope" | "aria-sort">): ReactElement {
   const { size, stack } = useContext(TableContext);
   const stackLabel = useStackLabel(false);
+  const muted = useContext(MutedRowContext);
   return (
     <th
       {...rest}
@@ -143,7 +139,7 @@ function RowHeader({
       className={cx(
         PAD[size].cell,
         ALIGN[align],
-        TONE.strong,
+        cellInk("strong", muted),
         figureClass(false, false, isProse(children)),
         stackClass(stack, stackLabel),
       )}
@@ -272,6 +268,7 @@ export function TableCell({
   const { loading: waiting, owner } = useLoading(loading);
   const bone = waiting && isEmptySlot(children);
   const foot = useContext(SectionContext) === "foot";
+  const muted = useContext(MutedRowContext);
   const { size, columns, stack } = useContext(TableContext);
   const stackLabel = useStackLabel(spansColumns(span, colSpan));
   const column = useNumericColumn();
@@ -290,6 +287,7 @@ export function TableCell({
           indent,
           tone,
           foot,
+          muted,
           numeric: figure,
           mono,
           prose: isProse(children),
@@ -314,6 +312,7 @@ function cellClass({
   indent,
   tone,
   foot,
+  muted,
   numeric,
   mono,
   prose,
@@ -323,6 +322,7 @@ function cellClass({
   indent: Indent | undefined;
   tone: CellTone | undefined;
   foot: boolean;
+  muted: boolean;
   numeric: boolean;
   mono: boolean;
   prose: boolean;
@@ -332,7 +332,7 @@ function cellClass({
     PAD[size].cell,
     align === "start" && indent !== undefined && INDENT[size][indent],
     ALIGN[align],
-    TONE[resolved],
+    cellInk(resolved, muted),
     foot && resolved !== "strong" && "font-medium",
     figureClass(numeric, mono, prose),
   );

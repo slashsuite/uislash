@@ -15,12 +15,6 @@ function pending(story: string, themes?: readonly string[] | "others"): AxeSkip 
 }
 
 export const contrastMoreSkips: AxeSkip[] = [
-  pending("data-table--row-tones", [
-    "catppuccin-mocha",
-    "slash-suite-dark",
-    "thriftloop-dark",
-    "thrifty-paper",
-  ]),
   pending("feedback-bottomsheet--default", ["thriftloop", "thriftloop-dark", "thrifty-paper"]),
   pending("feedback-bottomsheet--expanded", ["thriftloop", "thriftloop-dark", "thrifty-paper"]),
   pending("feedback-bottomsheet--inline", ["thriftloop", "thriftloop-dark", "thrifty-paper"]),
@@ -28,12 +22,6 @@ export const contrastMoreSkips: AxeSkip[] = [
     "thriftloop",
     "thriftloop-dark",
     "thrifty-paper",
-  ]),
-  pending("forms-segmentedcontrol--with-counts", [
-    "catppuccin-mocha",
-    "slash-suite",
-    "slash-suite-dark",
-    "thriftloop-dark",
   ]),
   pending("forms-switch--busy", ["catppuccin-latte", "slash-suite", "thriftloop"]),
   pending("navigation-pagination--first-page", [
@@ -46,35 +34,6 @@ export const contrastMoreSkips: AxeSkip[] = [
     "catppuccin-mocha",
     "slash-suite-dark",
   ]),
-  pending("navigation-tabs--do-count", [
-    "catppuccin-latte",
-    "catppuccin-mocha",
-    "thriftloop",
-    "thriftloop-dark",
-  ]),
-  pending("navigation-tabs--in-page-header", [
-    "catppuccin-latte",
-    "catppuccin-mocha",
-    "thriftloop",
-    "thriftloop-dark",
-  ]),
-  pending("navigation-tabs--with-counts", [
-    "catppuccin-latte",
-    "catppuccin-mocha",
-    "thriftloop",
-    "thriftloop-dark",
-  ]),
   pending("overview-gallery-sections--choices", ["catppuccin-latte", "slash-suite", "thriftloop"]),
-  pending("overview-gallery-sections--navigation", [
-    "catppuccin-latte",
-    "catppuccin-mocha",
-    "thriftloop",
-    "thriftloop-dark",
-  ]),
-  pending("overview-gallery-sections--tables", [
-    "catppuccin-mocha",
-    "slash-suite-dark",
-    "thriftloop-dark",
-  ]),
   pending("overview-palette--roles"),
 ];

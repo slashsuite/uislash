@@ -39,16 +39,6 @@ export const axeSkips: AxeSkip[] = [
     reason: "a Don't story that leaves out the name on purpose",
   },
   {
-    story: "data-table--row-tones",
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
-  },
-  {
-    story: "forms-segmentedcontrol--with-counts",
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
-  },
-  {
     story: "forms-switch--busy",
     rule: "color-contrast",
     reason: "text under 4.5:1 in the reference theme",
@@ -79,32 +69,7 @@ export const axeSkips: AxeSkip[] = [
     reason: "text under 4.5:1 in the reference theme",
   },
   {
-    story: "navigation-tabs--do-count",
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
-  },
-  {
-    story: "navigation-tabs--in-page-header",
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
-  },
-  {
-    story: "navigation-tabs--with-counts",
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
-  },
-  {
     story: "overview-gallery-sections--choices",
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
-  },
-  {
-    story: "overview-gallery-sections--navigation",
-    rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
-  },
-  {
-    story: "overview-gallery-sections--tables",
     rule: "color-contrast",
     reason: "text under 4.5:1 in the reference theme",
   },
