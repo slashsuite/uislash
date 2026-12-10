@@ -38,13 +38,10 @@ describe("check.ts", () => {
       .map((name) => ({ name, css: readFileSync(join(THEMES, name), "utf8") }))
       .filter(({ css }) => splitContrastBlock(css).more !== undefined);
     expect(withBlock.length).toBeGreaterThan(0);
-    for (const { name, css } of withBlock) {
-      const path = put(`with-block-${name}`, css);
-      expect(splitContrastBlock(readFileSync(path, "utf8")).more).not.toBeUndefined();
-      const run = check(path);
-      expect(run.code).toBe(0);
-      expect(run.out).toBe(`${path}: passes\n`);
-    }
+    const paths = withBlock.map(({ name, css }) => put(`with-block-${name}`, css));
+    const run = check(...paths);
+    expect(run.code).toBe(0);
+    expect(run.out).toBe(paths.map((path) => `${path}: passes\n`).join(""));
   });
 
   it("fails a theme whose ink is white, naming the contrast failure", () => {

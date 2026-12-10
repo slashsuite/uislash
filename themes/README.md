@@ -95,7 +95,7 @@ under 0.04 in OKLab under simulated protanopia, deuteranopia or tritanopia; that
 failure. A `@media (prefers-contrast: more)` block in the base is left out of the brand theme,
 since the new accent would need its own. Three shipped themes have such a block today: Catppuccin Mocha,
 Catppuccin Latte and Thrifty Paper. Each block restates the `--hc-*` values it changes: Latte its
-ink, muted, accent and chart colours 1, 5, 7 and 8, Thrifty Paper its muted, accent and chart colours
+ink, muted, accent and chart colours 1 to 5, 7 and 8, Thrifty Paper its muted, accent and chart colours
 1, 2, 3 and 5. `theme-builder:test` fails when a committed file is not
 what its spec builds.
 

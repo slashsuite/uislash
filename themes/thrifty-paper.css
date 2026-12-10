@@ -544,6 +544,9 @@
   .thrifty-paper .bg-emerald-600 {
     background-color: #026548;
   }
+  .thrifty-paper .hover\:bg-emerald-700:hover {
+    background-color: #014a34;
+  }
   .thrifty-paper .bg-orange-600 {
     background-color: #7d4c1c;
   }
