@@ -106,7 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
     # Playwright's own image, pinned to the repo's @playwright/test version, holds Chromium and every
     # system package it needs, so no shard installs them. Installing them on the runner went through
     # apt, which once stalled for over seven minutes. The image is pinned by digest, like the actions by
