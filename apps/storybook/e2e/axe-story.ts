@@ -22,6 +22,9 @@ export const excludedStories = allStories
   .filter((story) => visualSkipped.includes(story.id) || story.tags.includes(ONCE_TAG))
   .map((story) => story.id);
 
+/** Turns CSS transitions off, so a theme or media switch applies its colours at once. */
+export const NO_TRANSITIONS = "*, *::before, *::after { transition: none !important; }";
+
 export const checkedStories = allStories.filter((story) => !excludedStories.includes(story.id));
 
 /**

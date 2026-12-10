@@ -1,3 +1,4 @@
+import { contrastMoreSkips } from "./axe-contrast-more-skips.js";
 import { themeSkips } from "./axe-theme-skips.js";
 
 /**
@@ -15,6 +16,12 @@ import { themeSkips } from "./axe-theme-skips.js";
  * (`axe.spec.ts`). A list of theme ids, or `"others"` for every theme but the reference, puts it on
  * the colour contrast run in those themes (`axe-themes.spec.ts`); such an entry names
  * `color-contrast`, and it must fail in every theme it names, or be narrowed.
+ *
+ * `contrast: "more"` puts an entry on the high-contrast pass instead (`axe-contrast-more.ts`),
+ * which both specs run with `prefers-contrast: more` set in the page. Such an entry names
+ * `color-contrast-enhanced`; `themes` absent means every theme, a list may name the reference, and
+ * `"others"` is every theme but the reference. It must fail in every theme it names, or be narrowed.
+ * The other runs never read it.
  */
 export type AxeSkip = {
   story: string;
@@ -22,6 +29,7 @@ export type AxeSkip = {
   reason: string;
   fonts?: true;
   themes?: readonly string[] | "others";
+  contrast?: "more";
 };
 
 export const axeSkips: AxeSkip[] = [
@@ -234,4 +242,5 @@ export const axeSkips: AxeSkip[] = [
     reason: "a control under the 24px target size",
   },
   ...themeSkips,
+  ...contrastMoreSkips,
 ];

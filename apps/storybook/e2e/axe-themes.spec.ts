@@ -7,7 +7,9 @@ import {
   storyErrors,
   storyFinished,
   switchTheme,
+  NO_TRANSITIONS,
 } from "./axe-story.js";
+import { checkContrastMore } from "./axe-contrast-more.js";
 import { axeSkips } from "./axe-skips.js";
 import { otherThemes, referenceTheme } from "./reference-theme.js";
 
@@ -15,15 +17,14 @@ import { otherThemes, referenceTheme } from "./reference-theme.js";
  * Axe's colour contrast rule, and no other, on every story `axe.spec.ts` checks, in every theme but
  * the reference. A theme remaps the colours and nothing else, so the other rules give the same answer
  * in every theme and run once, in the reference. One page load per story, in the reference theme;
- * each other theme is then switched in the page through the theme global, the way the toolbar does. One step per theme, each checked softly, so a failure in one theme does not hide the rest.
+ * each other theme is then switched in the page through the theme global, the way the toolbar does. After its AA check, each step also runs the AAA pass under `prefers-contrast: more` (`axe-contrast-more.ts`). One step per theme, each checked softly, so a failure in one theme does not hide the rest.
  */
-
-const NO_TRANSITIONS = "*, *::before, *::after { transition: none !important; }";
 
 /** The themed skips for one story in one theme. */
 function skipsFor(id: string, theme: string) {
   return axeSkips.filter(
     (skip) =>
+      skip.contrast === undefined &&
       skip.themes !== undefined &&
       (skip.themes === "others" || skip.themes.includes(theme)) &&
       (skip.story === id || skip.story === "*"),
@@ -71,6 +72,7 @@ async function checkTheme(page: Page, id: string, theme: string): Promise<void> 
     .filter((skip) => !found.some((v) => v.rule === skip.rule))
     .map((skip) => skip.rule);
   expect.soft(stale, `skips whose rule no longer fails in ${theme}`).toEqual([]);
+  await checkContrastMore(page, id, theme);
 }
 
 for (const { id } of checkedStories) {

@@ -45,7 +45,8 @@ tasks:
     command: "bun run test"
     inputs: ["**/*", "@group(deps)", "/themes/*.css"]
   # Playwright against the built Storybook: the specs and axe in the reference theme, and axe colour
-  # contrast in every other theme. Cached on what the run reads: the specs,
+  # contrast in every other theme, and axe AAA colour contrast in every theme under
+  # prefers-contrast: more. Cached on what the run reads: the specs,
   # e2e/serve.ts and playwright.config.ts (in **/*), and everything build hashes, since the specs run
   # against its storybook-static (playwright.config.ts fixes that path, so no env var changes what it
   # tests). The server is a loopback static one started per run, and the Playwright version is in
