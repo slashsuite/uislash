@@ -539,16 +539,19 @@
     border-color: #f9a2a2; /* danger, solid */
   }
 
-  /* The accent: the fill lifts so its dark label reaches 7:1, the text so it does on a tint. */
+  /* The accent: the fill lifts so its dark label reaches 7:1, the text so it does on a tint.
+     A hovered accent edge takes a darker step, so the hover still shows. */
   .thriftloop-dark .bg-violet-600 {
     background-color: #ff8c00;
   }
   .thriftloop-dark .hover\:bg-violet-700:hover {
     background-color: #f28300;
   }
-  .thriftloop-dark .border-violet-600,
-  .thriftloop-dark .hover\:border-violet-400:hover {
+  .thriftloop-dark .border-violet-600 {
     border-color: #ff8c00;
+  }
+  .thriftloop-dark .hover\:border-violet-400:hover {
+    border-color: #f28300;
   }
   .thriftloop-dark .outline-violet-600,
   .thriftloop-dark .target\:outline-violet-600:target,
