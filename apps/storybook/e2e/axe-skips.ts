@@ -1,5 +1,5 @@
 import { contrastMoreSkips } from "./axe-contrast-more-skips.js";
-import { themeSkips } from "./axe-theme-skips.js";
+import { choicesInactive, inactive, themeSkips } from "./axe-theme-skips.js";
 
 /**
  * Axe violations the axe spec (`axe.spec.ts`) lets pass until each is fixed.
@@ -47,20 +47,17 @@ export const axeSkips: AxeSkip[] = [
   {
     story: "forms-switch--disabled",
     rule: "color-contrast",
-    reason:
-      "a disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
+    reason: inactive,
   },
   {
     story: "forms-switch--do-disabled-reason",
     rule: "color-contrast",
-    reason:
-      "a disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
+    reason: inactive,
   },
   {
     story: "forms-switch--dont-disabled-reason",
     rule: "color-contrast",
-    reason:
-      "a disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
+    reason: inactive,
   },
   {
     story: "navigation-pagination--first-page",
@@ -75,8 +72,7 @@ export const axeSkips: AxeSkip[] = [
   {
     story: "overview-gallery-sections--choices",
     rule: "color-contrast",
-    reason:
-      "the Large, disabled switch's label is washed out on purpose; WCAG does not hold an inactive control to a contrast bar",
+    reason: choicesInactive,
   },
   {
     story: "overview-palette--roles",
