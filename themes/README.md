@@ -93,13 +93,8 @@ warn, danger): an accent under 0.09 in OKLab from a status text, or under 0.12 f
 reads as that status, so pick another tone. It also warns on each pair of chart colours that falls
 under 0.04 in OKLab under simulated protanopia, deuteranopia or tritanopia; that is a report, not a
 failure. A `@media (prefers-contrast: more)` block in the base is left out of the brand theme,
-since the new accent would need its own. Every shipped theme has such a block: Catppuccin Mocha,
-Catppuccin Latte, Thrifty Paper, Thriftloop, Thriftloop Dark, Slash suite and Slash suite dark. Each block restates the `--hc-*`
-values it changes: Mocha its subtle and muted, Latte its ink, muted, accent and chart colours 1 to 5,
-7 and 8, Thrifty Paper its muted, accent and chart colours 1, 2, 3 and 5, Thriftloop its muted,
-accent and chart colours 2, 3, 5 and 8, Thriftloop Dark its muted, subtle and accent, Slash suite its muted, accent and chart colours
-1 to 5, 7 and 8, and Slash suite dark its ink, muted, subtle and accent. `theme-builder:test` fails when a committed file is not
-what its spec builds.
+since the new accent would need its own ("High contrast", below). `theme-builder:test` fails when
+a committed file is not what its spec builds.
 
 Do: start from the base whose canvas and ink you want, and let the builder find the failing pair,
 then deepen or lift that one colour.
@@ -116,6 +111,42 @@ and exits 1 on any, and reports the status distances and the chart pairs that co
 simulation as warnings. A file with a `@media (prefers-contrast: more)` block is also measured as
 that block shows it, text at 7:1 and edges at 4.5:1, each such line prefixed `prefers-contrast: more:`.
 It writes nothing.
+
+## High contrast
+
+Every theme raises its contrast when the reader asks the system for more: a
+`@media (prefers-contrast: more)` block in the theme's file, under its scope class, restates only
+the `--hc-*` values it changes. Nothing else turns it on, and nothing in an app configures it.
+
+| Theme | What its block restates |
+| --- | --- |
+| Catppuccin Latte | ink, muted, accent, chart colours 1 to 5, 7 and 8 |
+| Catppuccin Mocha | subtle, muted |
+| Slash suite | muted, accent, chart colours 1 to 5, 7 and 8 |
+| Slash suite dark | ink, muted, subtle, accent |
+| Thriftloop | muted, accent, chart colours 2, 3, 5 and 8 |
+| Thriftloop Dark | muted, subtle, accent |
+| Thrifty Paper | muted, accent, chart colours 1, 2, 3 and 5 |
+
+The bar: with the block on, text reaches 7:1 against its ground (WCAG AAA) and edges 4.5:1. Without
+it, the theme holds the usual 4.5:1 for text and 3:1 for edges.
+
+To see it, turn on the system's increased contrast setting, or in Chrome DevTools open Rendering
+and set "Emulate CSS media feature prefers-contrast" to `more`.
+
+What CI proves:
+
+- `themes.test.ts` measures every palette pair of each theme with the block on top of the base
+  rules, against the 7:1 and 4.5:1 bars.
+- The Storybook e2e runs axe's AAA colour contrast rule (`color-contrast-enhanced`) on every story
+  in every theme with `prefers-contrast: more` set in the page. A story not yet at 7:1 is listed,
+  with its themes, in `apps/storybook/e2e/axe-contrast-more-skips.ts`, and that list only shrinks.
+
+The native maps (`<id>.native.json`) and brand themes leave the block out.
+
+Do: let the reader's system setting turn the block on.
+
+Don't: add a toggle or a separate high-contrast theme file. The block is the one way.
 
 ## Colours for chrome the kit cannot draw
 

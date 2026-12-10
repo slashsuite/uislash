@@ -20,7 +20,8 @@ concurrency:
 
 # The gate runs beside the e2e. `gate` runs bun audit, typecheck, lint, test, build, pack-check, the
 # props check, format and knip. The e2e (Playwright over the built Storybook: the specs, axe on every
-# story in the reference theme and colour contrast on every story in every other theme) runs in
+# story in the reference theme and colour contrast on every story in every other theme, and AAA colour contrast on every story in
+# every theme under prefers-contrast: more) runs in
 # shards, `e2e shard 1/N` to `e2e shard N/N`, and the `e2e` job waits on them and fails unless
 # every one passed.
 # Each shard builds what it needs itself (moon's deps), or takes it from the remote cache, so it does
@@ -105,7 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     # Playwright's own image, pinned to the repo's @playwright/test version, holds Chromium and every
     # system package it needs, so no shard installs them. Installing them on the runner went through
     # apt, which once stalled for over seven minutes. The image is pinned by digest, like the actions by

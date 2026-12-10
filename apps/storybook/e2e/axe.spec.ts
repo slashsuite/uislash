@@ -7,7 +7,9 @@ import {
   recordStoryErrors,
   storyErrors,
   storyFinished,
+  NO_TRANSITIONS,
 } from "./axe-story.js";
+import { checkContrastMore } from "./axe-contrast-more.js";
 import { visualSkipped } from "../scripts/visual-shots.js";
 import { axeSkips } from "./axe-skips.js";
 import { otherThemes, referenceTheme } from "./reference-theme.js";
@@ -39,7 +41,25 @@ test("every axe skip names a story in the index and a reason", () => {
   }
 });
 
-const themedSkips = axeSkips.filter((skip) => skip.themes !== undefined);
+const themedSkips = axeSkips.filter(
+  (skip) => skip.contrast === undefined && skip.themes !== undefined,
+);
+const moreSkips = axeSkips.filter((skip) => skip.contrast === "more");
+
+test("every high-contrast axe skip names the AAA rule and real themes", () => {
+  const themes = new Set([referenceTheme, ...otherThemes]);
+  expect(moreSkips.filter((skip) => skip.rule !== "color-contrast-enhanced")).toEqual([]);
+  expect(moreSkips.filter((skip) => skip.themes?.length === 0)).toEqual([]);
+  expect(
+    moreSkips.filter(
+      (skip) =>
+        skip.themes !== undefined &&
+        skip.themes !== "others" &&
+        skip.themes.some((t) => !themes.has(t)),
+    ),
+    "not a theme",
+  ).toEqual([]);
+});
 
 test("every themed axe skip names colour contrast and themes other than the reference", () => {
   expect(themedSkips.filter((skip) => skip.rule !== "color-contrast")).toEqual([]);
@@ -60,7 +80,10 @@ for (const { id } of checked) {
     expect(await page.evaluate(storyErrors), "story threw").toEqual([]);
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     const skips = axeSkips.filter(
-      (skip) => skip.themes === undefined && (skip.story === id || skip.story === "*"),
+      (skip) =>
+        skip.contrast === undefined &&
+        skip.themes === undefined &&
+        (skip.story === id || skip.story === "*"),
     );
     const found = violations.map((violation) => ({
       rule: violation.id,
@@ -72,5 +95,7 @@ for (const { id } of checked) {
       .filter((skip) => !found.some((v) => v.rule === skip.rule))
       .map((skip) => skip.rule);
     expect(stale, "skips whose rule no longer fails here").toEqual([]);
+    await page.addStyleTag({ content: NO_TRANSITIONS });
+    await checkContrastMore(page, id, referenceTheme);
   });
 }
