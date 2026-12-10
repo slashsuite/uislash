@@ -17,7 +17,7 @@
   --hc-line: #eedca0;
   --hc-ink: #352d13;
   --hc-mute: #6d5f33;
-  --hc-accent: #be3d04;
+  --hc-accent: #b02f00;
   --hc-cat-1: #1b6096; /* text-indigo-600 */
   --hc-cat-2: #d2391a; /* text-orange-600 */
   --hc-cat-3: #1b8177; /* text-teal-600 */
@@ -322,7 +322,7 @@
 }
 
 .thriftloop .text-violet-600 {
-  color: #be3d04;
+  color: #b02f00;
 }
 
 .thriftloop .text-violet-700 {
@@ -399,7 +399,7 @@
 }
 
 .thriftloop .link {
-  color: #be3d04;
+  color: #b02f00;
   font-weight: 500;
   text-underline-offset: 2px;
   transition: color 0.12s ease;

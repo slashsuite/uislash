@@ -1,5 +1,5 @@
 import { contrastMoreSkips } from "./axe-contrast-more-skips.js";
-import { themeSkips } from "./axe-theme-skips.js";
+import { choicesInactive, inactive, themeSkips } from "./axe-theme-skips.js";
 
 /**
  * Axe violations the axe spec (`axe.spec.ts`) lets pass until each is fixed.
@@ -41,22 +41,23 @@ export const axeSkips: AxeSkip[] = [
   {
     story: "forms-switch--busy",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason:
+      "a busy switch is dimmed while it saves and ignores input; WCAG does not hold an inactive control to a contrast bar",
   },
   {
     story: "forms-switch--disabled",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason: inactive,
   },
   {
     story: "forms-switch--do-disabled-reason",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason: inactive,
   },
   {
     story: "forms-switch--dont-disabled-reason",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason: inactive,
   },
   {
     story: "navigation-pagination--first-page",
@@ -71,7 +72,7 @@ export const axeSkips: AxeSkip[] = [
   {
     story: "overview-gallery-sections--choices",
     rule: "color-contrast",
-    reason: "text under 4.5:1 in the reference theme",
+    reason: choicesInactive,
   },
   {
     story: "overview-palette--roles",

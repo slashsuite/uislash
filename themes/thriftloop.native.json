@@ -207,7 +207,7 @@
       "color": "#00695e"
     },
     "text-violet-600": {
-      "color": "#be3d04"
+      "color": "#b02f00"
     },
     "text-violet-700": {
       "color": "#8f2f0a"
@@ -270,7 +270,7 @@
       "borderColor": "rgba(15, 118, 110, 0.3)"
     },
     "link": {
-      "color": "#be3d04",
+      "color": "#b02f00",
       "fontWeight": "500"
     },
     "bg-indigo-400/25": {
