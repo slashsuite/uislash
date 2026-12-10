@@ -306,7 +306,7 @@
   },
   "RowTone": {
     "name": "RowTone",
-    "description": "The status of a row: the Callout's tones, plus `muted`. A toned row gets a stripe on its leading\nedge and the tone's soft fill; `muted` sets the row's plain text in muted ink instead, for one\nthat matters less. The\nstripe takes the tone's text colour, which every theme already remaps, so no new palette entry.",
+    "description": "The status of a row: the Callout's tones, plus `muted`. A toned row gets a stripe on its leading\nedge and the tone's soft fill; `muted` sets the row's plain text in muted ink instead, for one\nthat matters less. The stripe takes the tone's text colour, which every theme already remaps, so no new palette entry.",
     "definition": "\"neutral\" | \"info\" | \"positive\" | \"warn\" | \"danger\" | \"muted\""
   },
   "SectionSize": {

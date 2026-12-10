@@ -12,23 +12,21 @@ export const SELECTED = "bg-violet-50 hover:bg-violet-50";
 /**
  * The status of a row: the Callout's tones, plus `muted`. A toned row gets a stripe on its leading
  * edge and the tone's soft fill; `muted` sets the row's plain text in muted ink instead, for one
- * that matters less. The
- * stripe takes the tone's text colour, which every theme already remaps, so no new palette entry.
+ * that matters less. The stripe takes the tone's text colour, which every theme already remaps, so no new palette entry.
  */
 export type RowTone = "neutral" | "info" | "positive" | "warn" | "danger" | "muted";
 
-const ROW_TONE: Record<RowTone, string> = {
+const ROW_TONE: Record<Exclude<RowTone, "muted">, string> = {
   neutral: "bg-slate-50 text-slate-500",
   info: "bg-blue-50 text-blue-700",
   positive: "bg-emerald-50 text-emerald-700",
   warn: "bg-amber-50 text-amber-700",
   danger: "bg-red-50 text-red-700",
-  muted: "",
 };
 /** A stripe on the leading edge in the current text colour. Shared with `ListRow`. */
 export const STRIPE = "shadow-[inset_4px_0_0_0_currentColor]";
 
-/** The row's mark: a `tone` (stripe and fill, or faded), a `stripe` alone or `emphasis`, only one of them. */
+/** The row's mark: a `tone` (stripe and fill, or muted ink), a `stripe` alone or `emphasis`, only one of them. */
 export type RowMark =
   | {
       /** The row's status: a stripe on the leading edge plus the tone's soft fill, or `muted` for muted ink. Give only one of `tone`, `stripe` and `emphasis`. */
@@ -84,8 +82,7 @@ export function rowClass(
   const line = BODY_LINE;
   const hover = !plain && "hover:bg-slate-50";
   if (stripe !== undefined) return cx(line, hover, TEXT_TONE[stripe], STRIPE);
-  if (tone === undefined) return cx(line, hover);
-  if (tone === "muted") return cx(line, hover);
+  if (tone === undefined || tone === "muted") return cx(line, hover);
   return cx(line, ROW_TONE[tone], STRIPE);
 }
 
