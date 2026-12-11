@@ -1,3 +1,19 @@
+## 0.7.10 (2026-12-11)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.18.17
+
+## 0.18.17 (2026-12-11)
+
+### 🩹 Fixes
+
+- **ui-react:** give a calendar day a 44px wide tap area on a phone ([#338](https://github.com/slashsuite/uislash/pull/338))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.7.4 (2026-12-09)
 
 ### 🚀 Features
