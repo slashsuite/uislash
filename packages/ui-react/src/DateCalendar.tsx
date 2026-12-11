@@ -168,11 +168,13 @@ function ClearButton({ label }: { label: string }): ReactElement {
 
 /**
  * A day's box. Days touch, so a hit area would overlap the next day's: for a finger the day itself is
- * drawn 44px tall, and at least 40px wide from 24rem up. Below that it stays 36px wide, to fit a 320px
- * screen. The 40 is in px, so a bigger root font does not widen the calendar past what a mouse gets.
+ * drawn 44px tall, and 44px wide from a 358px wide screen up: seven days (308), the popover's p-3 padding
+ * and border (26) and react-aria's 12px containerPadding on each side (24). Below 24rem the popover pads
+ * only p-2, so 358 keeps 8px spare. Below 358 a day stays 36px wide, to fit a 320px screen. The width
+ * is in px, so a bigger root font does not move it.
  */
 const DAY =
-  "flex h-9 w-9 items-center justify-center text-sm tabular-nums pointer-coarse:h-11 pointer-coarse:min-[24rem]:min-w-[40px]";
+  "flex h-9 w-9 items-center justify-center text-sm tabular-nums pointer-coarse:h-11 pointer-coarse:min-[358px]:w-11";
 
 const cellClass = ({
   isSelected,

@@ -83,15 +83,49 @@ for (const [picker, id] of [
       await open(page, id);
       await expect(calendar(page)).toBeVisible();
     });
-    await test.step("a day answers 40px across and 44px down", async () => {
+    await test.step("a day answers 44px across and 44px down", async () => {
       const day = page.getByRole("gridcell").getByRole("button", { disabled: false }).first();
-      await reaches(day, 39, 22);
+      await reaches(day, 43, 22);
       await reaches(day, 20, 43);
     });
     await test.step("both dropdowns answer 44px down", async () => {
       // From inside the 1px border, so 42 is the box's last row.
       await reaches(calendar(page).getByRole("combobox", { name: "Month" }), 20, 42);
       await reaches(calendar(page).getByRole("combobox", { name: "Year" }), 20, 42);
+    });
+  });
+}
+
+for (const [picker, id, modalName] of [
+  ["DateField", "forms-datefield--in-dialog", "Mark as paid"],
+  ["DateRangePicker", "forms-daterangepicker--in-dialog", "Filter the timeline"],
+] as const) {
+  test(`a ${picker}'s days in a Dialog answer 44 by 44 at 390px`, async ({ page }) => {
+    await test.step("open the calendar from the Dialog at 390px wide", async () => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page, id);
+      await page
+        .getByRole("dialog", { name: modalName })
+        .getByRole("button", { name: /^Calendar/ })
+        .click();
+      await expect(calendar(page)).toBeVisible();
+    });
+    await test.step("21px left and right of a day's centre is still that day", async () => {
+      // A probe 21px past the centre of a 44px day lands on the next day when the day is narrower.
+      const day = calendar(page)
+        .getByRole("gridcell")
+        .getByRole("button", { disabled: false })
+        .first();
+      await reaches(day, 22 - 21, 22);
+      await reaches(day, 22 + 21, 22);
+    });
+    await test.step("21px above and below its centre is still that day", async () => {
+      const day = calendar(page)
+        .getByRole("gridcell")
+        .getByRole("button", { disabled: false })
+        .first();
+      await reaches(day, 22, 22 - 21);
+      await reaches(day, 22, 22 + 21);
     });
   });
 }
@@ -157,6 +191,17 @@ test.describe("at 320px wide", () => {
       await page.touchscreen.tap(318, 400);
       await expect(page.getByRole("grid")).toBeHidden();
     });
+  });
+
+  test("the calendar of a DateRangePicker in a Dialog fits the screen", async ({ page }) => {
+    await test.step("open the calendar", async () => {
+      await open(page, "forms-daterangepicker--in-dialog");
+      await page
+        .getByRole("dialog", { name: "Filter the timeline" })
+        .getByRole("button", { name: /^Calendar/ })
+        .click();
+    });
+    await test.step("it lies within the screen's width", () => fitsAcross(page));
   });
 
   test("Clear is in reach on a short screen, in a Dialog", async ({ page }) => {
