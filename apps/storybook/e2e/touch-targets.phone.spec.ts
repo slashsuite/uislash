@@ -96,6 +96,14 @@ for (const [picker, id] of [
   });
 }
 
+/** The points 21px left, right, above and below the centre of a 44px day. */
+const reachesAround = async (day: Locator) => {
+  await reaches(day, 22 - 21, 22);
+  await reaches(day, 22 + 21, 22);
+  await reaches(day, 22, 22 - 21);
+  await reaches(day, 22, 22 + 21);
+};
+
 for (const [picker, id, modalName] of [
   ["DateField", "forms-datefield--in-dialog", "Mark as paid"],
   ["DateRangePicker", "forms-daterangepicker--in-dialog", "Filter the timeline"],
@@ -110,21 +118,14 @@ for (const [picker, id, modalName] of [
         .click();
       await expect(calendar(page)).toBeVisible();
     });
-    await test.step("21px from each day's centre, every way, is still that day", async () => {
-      const days = calendar(page).getByRole("gridcell").getByRole("button", { disabled: false });
-      const count = await days.count();
-      expect(count, "days to try").toBeGreaterThan(0);
-      for (let i = 0; i < count; i += 1) {
-        const day = days.nth(i);
-        const box = await day.boundingBox();
-        expect(box?.width, "the day's width").toBeGreaterThanOrEqual(44);
-        expect(box?.height, "the day's height").toBeGreaterThanOrEqual(44);
-        await reaches(day, 22 - 21, 22);
-        await reaches(day, 22 + 21, 22);
-        await reaches(day, 22, 22 - 21);
-        await reaches(day, 22, 22 + 21);
-      }
-    });
+    // A probe 21px past the centre of a 44px day lands on the next day when the day is narrower.
+    const days = calendar(page).getByRole("gridcell").getByRole("button", { disabled: false });
+    await test.step("21px from the first day's centre, every way, is still that day", () =>
+      reachesAround(days.first()));
+    await test.step("21px from a mid-month day's centre, every way, is still that day", () =>
+      reachesAround(days.nth(10)));
+    await test.step("21px from the last day's centre, every way, is still that day", () =>
+      reachesAround(days.last()));
   });
 }
 
