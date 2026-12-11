@@ -119,6 +119,14 @@ for (const [picker, id, modalName] of [
       await reaches(day, 22 - 21, 22);
       await reaches(day, 22 + 21, 22);
     });
+    await test.step("21px above and below its centre is still that day", async () => {
+      const day = calendar(page)
+        .getByRole("gridcell")
+        .getByRole("button", { disabled: false })
+        .first();
+      await reaches(day, 22, 22 - 21);
+      await reaches(day, 22, 22 + 21);
+    });
   });
 }
 
