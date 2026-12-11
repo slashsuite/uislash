@@ -153,6 +153,9 @@ import { DateField, fromISODate, toISODate, type CalendarDate } from "@slashsuit
   an `I18nProvider` from `react-aria-components` around the app does the same for every field.
   `name` posts `YYYY-MM-DD` whatever the locale. `calendar` adds a calendar button. The popover has ‹ › month steps, month and year dropdowns,
   Monday-first weeks and a Clear action. `defaultOpen` opens it on mount.
+  On a touch screen each day is 44px tall, and 44px wide on a screen 358px wide or more (in
+  `DateRangePicker` too); narrower, it stays 36px wide so the month fits a 320px screen. A mouse
+  gets 36px days at every width.
 - Without `calendar` it is typed only, for a date the person knows by heart.
 - It takes `label`, `hint`, `error`, `value` / `defaultValue` / `onChange`, `minValue`,
   `maxValue`, `disabled`, `required`, `size` and `name` (the form posts `YYYY-MM-DD`). With `calendar`,
