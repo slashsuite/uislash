@@ -1,6 +1,9 @@
 name: CI
 
-# Runs the gate on every pull request and on pushes to main. It uses the plain `pull_request`
+# Runs the gate on every pull request, on pushes to main, daily on main (so a new advisory that bun
+# audit finds shows up without waiting for the next pull request) and on manual dispatch. A schedule
+# or dispatch run takes the read token like a pull request: only a push writes the remote cache, and
+# the token check below stays push only. It uses the plain `pull_request`
 # trigger, so a fork's pull request runs with a read-only token and no secrets. Never switch it to
 # `pull_request_target`. The visual check is not part of CI: it needs a separate checkout and a
 # private server.
@@ -8,6 +11,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
