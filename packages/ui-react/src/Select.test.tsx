@@ -31,6 +31,12 @@ describe("Select", () => {
     expect(select().value).toBe("b");
   });
 
+  it("draws its chevron hidden from assistive tech, so the select is the one thing announced", () => {
+    render(<Select items={ITEMS} aria-label="Plan" />);
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.getAllByRole("combobox")).toHaveLength(1);
+  });
+
   it("reports the option a person picks", async () => {
     const onChange = vi.fn<(value: string) => void>();
     render(<Select items={ITEMS} aria-label="Plan" onChange={(e) => onChange(e.target.value)} />);

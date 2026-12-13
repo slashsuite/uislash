@@ -33,6 +33,12 @@ const pairs: Array<[string, Record<Size, string>, Record<Size, string>]> = [
   ["control horizontal padding", controlSizeTables.padX, controlSizeTables.padXMd],
   ["control icon gutter", controlSizeTables.padIcon, controlSizeTables.padIconMd],
   ["control height", controlSizeTables.height, controlSizeTables.heightMd],
+  ["select padding", controlSizeTables.selectPad, controlSizeTables.selectPadMd],
+  [
+    "select chevron inset",
+    controlSizeTables.selectGlyphInset,
+    controlSizeTables.selectGlyphInsetMd,
+  ],
   ["input icon", shellSizeTables.icon, shellSizeTables.iconMd],
   ["input prefix", shellSizeTables.prefix, shellSizeTables.prefixMd],
   ["search padding", searchSizeTables.pad, searchSizeTables.padMd],

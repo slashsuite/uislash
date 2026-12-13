@@ -75,6 +75,44 @@ const CONTROL_PAD_ICON_MD: Record<ControlSize, string> = {
   lg: "md:pr-4 md:pl-11",
 };
 
+/**
+ * A `Select`'s padding: the text's inset on the left, and on the right the same inset either side
+ * of its chevron (`pickerButton`'s box: 20, 28 and 32px), so the chevron sits as far from the right
+ * edge as the text from the left.
+ */
+const SELECT_PAD: Record<ControlSize, string> = {
+  sm: "pl-2 pr-9",
+  md: "pl-3 pr-13",
+  lg: "pl-4 pr-16",
+};
+
+/** `SELECT_PAD` from the `md` breakpoint up. */
+const SELECT_PAD_MD: Record<ControlSize, string> = {
+  sm: "md:pl-2 md:pr-9",
+  md: "md:pl-3 md:pr-13",
+  lg: "md:pl-4 md:pr-16",
+};
+
+/** A `Select` chevron's inset from the right edge: `CONTROL_PAD_X`'s, so it matches the text's. */
+const SELECT_GLYPH_INSET: Record<ControlSize, string> = { sm: "mr-2", md: "mr-3", lg: "mr-4" };
+
+/** `SELECT_GLYPH_INSET` from the `md` breakpoint up. */
+const SELECT_GLYPH_INSET_MD: Record<ControlSize, string> = {
+  sm: "md:mr-2",
+  md: "md:mr-3",
+  lg: "md:mr-4",
+};
+
+/** A `Select`'s padding at `size`, room for its chevron included. */
+export function selectPad(size: ControlSize | ResponsiveSize): string {
+  return sizeClass(SELECT_PAD, SELECT_PAD_MD, size);
+}
+
+/** A `Select` chevron's inset from the right edge at `size`. */
+export function selectGlyphInset(size: ControlSize | ResponsiveSize): string {
+  return sizeClass(SELECT_GLYPH_INSET, SELECT_GLYPH_INSET_MD, size);
+}
+
 /** A text control's height by `size`: its padding, line height and border, 26, 38 and 46px. */
 const CONTROL_HEIGHT: Record<ControlSize, string> = { sm: "h-6.5", md: "h-9.5", lg: "h-11.5" };
 
@@ -100,6 +138,10 @@ export const controlSizeTables = {
   padIconMd: CONTROL_PAD_ICON_MD,
   height: CONTROL_HEIGHT,
   heightMd: CONTROL_HEIGHT_MD,
+  selectPad: SELECT_PAD,
+  selectPadMd: SELECT_PAD_MD,
+  selectGlyphInset: SELECT_GLYPH_INSET,
+  selectGlyphInsetMd: SELECT_GLYPH_INSET_MD,
 };
 
 /** The horizontal padding of a control at `size`: plain, or with the gutter of a leading icon. */
