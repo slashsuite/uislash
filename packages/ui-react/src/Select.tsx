@@ -51,21 +51,20 @@ export function Select({
   const step = useTypeStep();
   const inField = useContext(FieldContext) !== undefined;
   const field = useFieldControl(own);
+  const shown = width ?? (inField ? "full" : "auto");
   return (
     // A grid of one cell holds the select and its chevron; the width class goes on it, so `full`,
     // `fill`, `auto` and the fixed widths size the pair as they sized the select.
-    <span
-      className={cx(
-        "group/select inline-grid align-middle",
-        CONTROL_WIDTH[width ?? (inField ? "full" : "auto")],
-      )}
-    >
+    <span className={cx("group/select inline-grid align-middle", CONTROL_WIDTH[shown])}>
       <select
         {...own}
         {...field}
         className={cx(
-          "col-start-1 row-start-1 min-w-0 appearance-none",
-          controlClass(size, "full", step),
+          "col-start-1 row-start-1 appearance-none",
+          // An `auto` select keeps its own width, so the cell grows to its widest option plus the
+          // chevron's room; every other width fills the cell the wrapper sized.
+          shown === "auto" ? undefined : "w-full min-w-0",
+          controlClass(size, "auto", step),
           // A native `<select>` sizes its text from the font and ignores the line height, so padding
           // alone falls short at `md` and `lg`: it takes the `Input`'s height outright.
           controlHeight(size),
