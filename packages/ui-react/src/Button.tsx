@@ -57,14 +57,12 @@ type ButtonVariantTone =
       /**
        * `primary` is filled, for the one main action; `outline` and `ghost` are quieter; `link` is
        * text with an underline on hover; `dashed` is an "add another" row that fills its container.
-       * @default primary
        */
       variant: "ghost";
       /**
        * `positive` is green, for accept and approve; `danger` is red, for delete and clear. Only
        * on `primary`, `outline` and `link`: a `ghost` Button takes `neutral` only, and
        * `dashed` has the one look.
-       * @default neutral
        */
       tone?: "neutral" | undefined;
     }
@@ -101,6 +99,9 @@ type ButtonLook = ButtonVariantTone & {
   icon?: IconName | undefined;
 };
 
+/** Size and tone, any pair: the wide look the implementation and the states take. */
+type AnyLook = { size?: ButtonSize | ResponsiveSize | undefined; tone?: ButtonTone | undefined };
+
 function shape(
   variant: ButtonVariant,
   size: ButtonSize | ResponsiveSize,
@@ -119,20 +120,17 @@ function shape(
 /** The classes of an idle Button: what `href` draws, and what the tests compare against. A `ghost` takes `neutral` only. */
 export function buttonClass(
   variant: "ghost",
-  look?: { size?: ButtonSize | ResponsiveSize | undefined; tone?: "neutral" | undefined },
+  look?: AnyLook & { tone?: "neutral" | undefined },
   step?: TypeStep,
 ): string;
 export function buttonClass(
   variant?: Exclude<ButtonVariant, "ghost">,
-  look?: { size?: ButtonSize | ResponsiveSize | undefined; tone?: ButtonTone | undefined },
+  look?: AnyLook,
   step?: TypeStep,
 ): string;
 export function buttonClass(
   variant: ButtonVariant = "primary",
-  {
-    size = "md",
-    tone = "neutral",
-  }: { size?: ButtonSize | ResponsiveSize | undefined; tone?: ButtonTone | undefined } = {},
+  { size = "md", tone = "neutral" }: AnyLook = {},
   step?: TypeStep,
 ): string {
   return idleClass(variant, size, tone, { step });
@@ -239,11 +237,7 @@ function stateClass(
     variant = "primary",
     size = "md",
     tone = "neutral",
-  }: {
-    variant?: ButtonVariant | undefined;
-    size?: ButtonSize | ResponsiveSize | undefined;
-    tone?: ButtonTone | undefined;
-  },
+  }: AnyLook & { variant?: ButtonVariant | undefined },
   state: State,
   pressed: boolean | undefined,
   step: TypeStep | undefined,

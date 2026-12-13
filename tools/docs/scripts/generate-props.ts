@@ -82,13 +82,6 @@ function typeOf(prop: PropItem): string {
   return name;
 }
 
-/**
- * react-docgen-typescript joins the `@default` of each arm of a union with a newline, so a prop
- * that two arms document prints its default twice; the same default prints once.
- */
-const oneDefault = (value: unknown): unknown =>
-  typeof value === "string" ? [...new Set(value.split("\n"))].join("\n") : value;
-
 const nativeOf = (component: string, prop: string): string | undefined => NATIVE[component]?.[prop];
 
 function propDoc(
@@ -97,7 +90,7 @@ function propDoc(
   arms: Map<string, string>,
   publicType: PublicType,
 ): PropDoc {
-  const fallback = oneDefault(valueOf(prop.defaultValue));
+  const fallback = valueOf(prop.defaultValue);
   const native = fromDom(prop) ? nativeOf(component, prop.name) : undefined;
   const fromArms = arms.get(prop.name);
   return {
