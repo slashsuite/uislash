@@ -36,7 +36,7 @@ import { useStyles } from "../theme/ThemeProvider.js";
  * Variant and tone, as one pair: a `ghost` Button is the quiet neutral action and takes no other
  * tone, as on the web. A danger or positive action uses `primary`, `outline` or `link`.
  */
-export type ButtonVariantTone =
+type ButtonVariantTone =
   | { variant: "ghost"; tone?: "neutral" | undefined }
   | { variant?: Exclude<ButtonVariant, "ghost"> | undefined; tone?: ButtonTone | undefined };
 

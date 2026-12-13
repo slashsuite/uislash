@@ -52,7 +52,7 @@ function withCount(children: ReactNode, count: number | undefined): ReactNode {
  * tone, so `variant="ghost" tone="danger"` (or `"positive"`) fails to type-check. A danger or
  * positive action uses `primary`, `outline` or `link`. `dashed` takes any tone and ignores it.
  */
-export type ButtonVariantTone =
+type ButtonVariantTone =
   | {
       /**
        * `primary` is filled, for the one main action; `outline` and `ghost` are quieter; `link` is
