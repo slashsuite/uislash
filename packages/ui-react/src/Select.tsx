@@ -56,7 +56,7 @@ export function Select({
     // `fill`, `auto` and the fixed widths size the pair as they sized the select.
     <span
       className={cx(
-        "group inline-grid align-middle",
+        "group/select inline-grid align-middle",
         CONTROL_WIDTH[width ?? (inField ? "full" : "auto")],
       )}
     >
@@ -82,7 +82,7 @@ export function Select({
       <span
         aria-hidden="true"
         className={cx(
-          "pointer-events-none col-start-1 row-start-1 inline-flex items-center justify-center self-center justify-self-end text-slate-500 group-has-disabled:opacity-50",
+          "pointer-events-none col-start-1 row-start-1 inline-flex items-center justify-center self-center justify-self-end text-slate-500 group-has-[select:disabled]/select:opacity-50",
           pickerButton(size),
           selectGlyphInset(size),
         )}
