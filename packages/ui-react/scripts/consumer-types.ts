@@ -45,6 +45,14 @@ await withPackedConsumer(async (app) => {
       "",
       "// @ts-expect-error className is not a Button prop (HC-128)",
       'export const noClass = <Button className="x">Save</Button>;',
+      "",
+      "// @ts-expect-error a ghost Button is neutral only: danger uses outline",
+      'export const ghostDanger = <Button variant="ghost" tone="danger">Remove</Button>;',
+      "",
+      "// @ts-expect-error a ghost Button is neutral only: positive uses outline",
+      'export const ghostPositive = <Button variant="ghost" tone="positive">Accept</Button>;',
+      "",
+      'export const ghostNeutral = <Button variant="ghost">Skip</Button>;',
     ].join("\n"),
   );
   run([tsc, "-p", "."], app);

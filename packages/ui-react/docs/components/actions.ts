@@ -35,7 +35,7 @@ export const actions: ComponentSection = {
           "Group the actions in a `ButtonGroup`, so the row spaces and wraps the same everywhere; `end` pushes one item, such as a Back link, to the far side, and `label` names the group.",
           "Say why a button cannot be pressed with `disabledReason`; use `busy` while the work is in flight.",
           "Going to another page is a `Button` with `href`: a real `<a>` with the same look, drawn by the app's router link through `LinkProvider`.",
-          'A destructive action is `tone="danger"`, an accept is `tone="positive"`; `size="sm"` is for a button inside a row or a card header, `size="lg"` for the one action of a hero or a sign-in form.',
+          'A destructive action is `tone="danger"`, an accept is `tone="positive"`, on `primary`, `outline` or `link`: a ghost is neutral only; `size="sm"` is for a button inside a row or a card header, `size="lg"` for the one action of a hero or a sign-in form.',
           '`pressed` makes a toggle. `busy` disables it while the work is in flight, and `busy="Saving"` also shows that label: one prop, `busy={saving && "Saving"}`.',
           "An icon-only action is an `IconButton`, not a Button holding a glyph.",
           '`variant="link"` is only for a `<button>`, an action, that sits in running text. A destination in text is a `TextLink`, and one that must look like a button is a `Button` with `href`.',

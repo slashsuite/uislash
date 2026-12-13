@@ -6,12 +6,13 @@
 import type { ButtonSize, ButtonTone, ButtonVariant } from "../button.js";
 import type { StoryFixture } from "./types.js";
 
-/** One Button in a fixture: its label and the props that change its look or state. */
-export type ButtonFixtureItem = {
+/** One Button in a fixture: its label and the props that change its look or state. A ghost is neutral only. */
+export type ButtonFixtureItem = (
+  | { variant: "ghost"; tone?: "neutral" }
+  | { variant?: Exclude<ButtonVariant, "ghost">; tone?: ButtonTone }
+) & {
   label: string;
-  variant?: ButtonVariant;
   size?: ButtonSize;
-  tone?: ButtonTone;
   pressed?: boolean;
   disabledReason?: string;
   busy?: boolean | string;
@@ -42,7 +43,6 @@ export const buttonFixtures = {
   Danger: fixture("Danger", "wrap-center", [
     { label: "Delete", tone: "danger" },
     { label: "Clear", tone: "danger", variant: "outline" },
-    { label: "Remove", tone: "danger", variant: "ghost" },
     { label: "Remove", tone: "danger", variant: "link" },
     { label: "Delete", tone: "danger", size: "sm" },
     { label: "Blocked", tone: "danger", disabledReason: "Nothing to delete" },
@@ -51,7 +51,6 @@ export const buttonFixtures = {
   Positive: fixture("Positive", "wrap-center", [
     { label: "Accept", tone: "positive" },
     { label: "Accept", tone: "positive", variant: "outline" },
-    { label: "Accept", tone: "positive", variant: "ghost" },
     { label: "Accept", tone: "positive", variant: "link" },
     { label: "Accept", tone: "positive", size: "sm" },
     { label: "Blocked", tone: "positive", disabledReason: "Nothing to accept" },
