@@ -33,6 +33,12 @@ const pairs: Array<[string, Record<Size, string>, Record<Size, string>]> = [
   ["control horizontal padding", controlSizeTables.padX, controlSizeTables.padXMd],
   ["control icon gutter", controlSizeTables.padIcon, controlSizeTables.padIconMd],
   ["control height", controlSizeTables.height, controlSizeTables.heightMd],
+  ["select padding", controlSizeTables.selectPad, controlSizeTables.selectPadMd],
+  [
+    "select chevron inset",
+    controlSizeTables.selectGlyphInset,
+    controlSizeTables.selectGlyphInsetMd,
+  ],
   ["input icon", shellSizeTables.icon, shellSizeTables.iconMd],
   ["input prefix", shellSizeTables.prefix, shellSizeTables.prefixMd],
   ["search padding", searchSizeTables.pad, searchSizeTables.padMd],
@@ -89,4 +95,35 @@ describe("field words", () => {
       expect(fieldTypeTable[step].note).toBe(controlTextTables.text[step].sm);
     },
   );
+});
+
+/** The spacing step a class names: `mr-3` and `md:pr-13` give 3 and 13; `h-7 w-7` gives the `w-`. */
+function spacing(classes: string, prefix: string): number {
+  const hit = classes.split(" ").find((part) => part.replace(/^md:/, "").startsWith(prefix));
+  if (hit === undefined) throw new Error(`no ${prefix} in "${classes}"`);
+  return Number(hit.replace(/^md:/, "").slice(prefix.length));
+}
+
+describe("the Select chevron", () => {
+  const twins: Array<["plain" | "md:", "" | "Md"]> = [
+    ["plain", ""],
+    ["md:", "Md"],
+  ];
+  for (const [label, md] of twins) {
+    for (const size of SIZES) {
+      const pad = spacing(controlSizeTables[`padX${md}`][size], "px-");
+      const inset = spacing(controlSizeTables[`selectGlyphInset${md}`][size], "mr-");
+      const glyph = spacing(pickerSizeTables[`button${md}`][size], "w-");
+      const select = controlSizeTables[`selectPad${md}`][size];
+
+      it(`sits as far from the right edge as the text from the left at ${size} (${label})`, () => {
+        expect(inset).toBe(pad);
+        expect(spacing(select, "pl-")).toBe(pad);
+      });
+
+      it(`leaves the select inset plus glyph plus inset on the right at ${size} (${label})`, () => {
+        expect(spacing(select, "pr-")).toBe(inset + glyph + inset);
+      });
+    }
+  }
 });

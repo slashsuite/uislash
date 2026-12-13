@@ -7121,7 +7121,7 @@
   },
   "Select": {
     "name": "Select",
-    "description": "A native `<select>` styled like `Input`, keeping the browser's own arrow, over its `items`. Takes\n`size` and `width` too: inside a `Field` it fills the row, and on its own it is as wide as its\nlongest choice. The `ref` reaches the `<select>`.",
+    "description": "A native `<select>` styled like `Input`, with the kit's chevron in place of the browser's arrow,\ninset from the right edge as far as the text is from the left, over its `items`. Takes\n`size` and `width` too: inside a `Field` it fills the row, and on its own it is as wide as its\nlongest choice. The `ref` reaches the `<select>`.",
     "props": [
       {
         "name": "disabled",

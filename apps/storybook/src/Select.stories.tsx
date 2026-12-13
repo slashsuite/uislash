@@ -44,6 +44,23 @@ export const FillWidth: S = {
     </div>
   ),
 };
+/** A choice longer than the select is wide ends before the chevron, at each size. */
+export const LongLabel: S = {
+  render: () => (
+    <div className="flex flex-col items-start gap-2">
+      {(["sm", "md", "lg"] as const).map((size) => (
+        <Select
+          key={size}
+          size={size}
+          width="md"
+          aria-label={`Plan ${size}`}
+          defaultValue="long"
+          items={[{ value: "long", label: "The yearly plan with every add-on included" }]}
+        />
+      ))}
+    </div>
+  ),
+};
 export const Disabled: S = {
   render: () => <Select aria-label="Rating" defaultValue="5" disabled items={rating} />,
 };
