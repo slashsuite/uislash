@@ -7,7 +7,7 @@ export const DoLabel = () => (
 
 /** A `Button` holding a glyph has no accessible name, no tooltip and the wrong box; an icon-only action is an `IconButton`. */
 export const DontLabel = () => (
-  <Button variant="ghost" tone="danger" size="sm">
+  <Button variant="outline" tone="danger" size="sm">
     <span aria-hidden="true">x</span>
   </Button>
 );

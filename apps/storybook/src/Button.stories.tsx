@@ -126,9 +126,11 @@ export const Disabled: S = {
           <Button tone={tone} variant="outline" disabled>
             Cancel
           </Button>
-          <Button tone={tone} variant="ghost" disabled>
-            Skip
-          </Button>
+          {tone === "neutral" && (
+            <Button variant="ghost" disabled>
+              Skip
+            </Button>
+          )}
           <Button tone={tone} variant="link" disabled>
             Edit
           </Button>
@@ -152,7 +154,7 @@ export const AsLink: S = {
       <Button href="#" variant="outline" size="sm">
         List your shop
       </Button>
-      <Button href="https://example.com" external tone="danger" variant="ghost">
+      <Button href="https://example.com" external tone="danger" variant="outline">
         External
       </Button>
     </div>

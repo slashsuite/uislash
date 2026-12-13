@@ -65,9 +65,6 @@ export function GalleryButtons() {
         <Button tone="danger" variant="outline">
           Clear
         </Button>
-        <Button tone="danger" variant="ghost">
-          Remove
-        </Button>
         <Button size="sm" tone="danger" variant="link">
           Remove
         </Button>

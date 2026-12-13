@@ -32,12 +32,18 @@ import { TextStyleProvider, renderText } from "../foundation/text.js";
 import { pick } from "../theme/resolve.js";
 import { useStyles } from "../theme/ThemeProvider.js";
 
-export type ButtonProps = {
+/**
+ * Variant and tone, as one pair: a `ghost` Button is the quiet neutral action and takes no other
+ * tone, as on the web. A danger or positive action uses `primary`, `outline` or `link`.
+ */
+export type ButtonVariantTone =
+  | { variant: "ghost"; tone?: "neutral" | undefined }
+  | { variant?: Exclude<ButtonVariant, "ghost"> | undefined; tone?: ButtonTone | undefined };
+
+export type ButtonProps = ButtonVariantTone & {
   children: ReactNode;
-  variant?: ButtonVariant | undefined;
   size?: ButtonSize | undefined;
-  tone?: ButtonTone | undefined;
-  /** An outline or ghost Button with `pressed` set is a toggle. */
+  /** An outline or ghost Button with `pressed` set is a toggle; a pressed ghost fills in the neutral primary. */
   pressed?: boolean | undefined;
   disabled?: boolean | undefined;
   /** Why the action is blocked: the Button is disabled and the reason is its hint. */
@@ -53,12 +59,25 @@ export type ButtonProps = {
 
 type State = "idle" | "blocked" | "busy";
 
-/** A Button's look: the three props that pick its classes. */
-export type ButtonLook = { variant: ButtonVariant; size: ButtonSize; tone: ButtonTone };
+/** A Button's look: the three props that pick its classes. A `ghost` takes `neutral` only. */
+export type ButtonLook = { size: ButtonSize } & (
+  | { variant: "ghost"; tone: "neutral" }
+  | { variant: Exclude<ButtonVariant, "ghost">; tone: ButtonTone }
+);
+
+type AnyLook = { variant: ButtonVariant; size: ButtonSize; tone: ButtonTone };
 
 /** The classes of a Button, as the web draws them at one size (no responsive size on native). */
 export function nativeButtonClass(
-  { variant, size, tone }: ButtonLook,
+  look: ButtonLook,
+  state: State = "idle",
+  options: { pressed?: boolean | undefined; step?: ControlTypeStep } = {},
+): string {
+  return classOf(look, state, options);
+}
+
+function classOf(
+  { variant, size, tone }: AnyLook,
   state: State = "idle",
   { pressed, step = "default" }: { pressed?: boolean | undefined; step?: ControlTypeStep } = {},
 ): string {
@@ -128,7 +147,7 @@ export function Button(props: ButtonProps): ReactElement {
   const { children, pressed, onClick } = props;
   const { variant, size, tone, step, disabled, busy } = withDefaults(props);
   const state = stateOf(Boolean(busy), props.disabledReason);
-  const styles = useStyles(nativeButtonClass({ variant, size, tone }, state, { pressed, step }));
+  const styles = useStyles(classOf({ variant, size, tone }, state, { pressed, step }));
   const [focused, setFocused] = useState(false);
   const off = disabled || state !== "idle";
   const toggle = pressed !== undefined && (variant === "outline" || variant === "ghost");

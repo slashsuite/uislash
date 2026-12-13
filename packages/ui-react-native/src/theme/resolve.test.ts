@@ -10,7 +10,7 @@ import {
 } from "@slashsuite/core";
 import { describe, expect, it } from "vitest";
 import { nativeThemes } from "../../test/themes.js";
-import { nativeButtonClass } from "../components/Button.js";
+import { type ButtonLook, nativeButtonClass } from "../components/Button.js";
 import { pick, resolve, staticUtility } from "./resolve.js";
 
 const VARIANTS: ButtonVariant[] = ["primary", "outline", "ghost", "link", "dashed"];
@@ -26,8 +26,14 @@ describe("resolve", () => {
   it.each(nativeThemes.map((theme) => [theme.id, theme] as const))(
     "places every class of every Button in %s",
     (_, theme) => {
+      // A ghost is neutral only, so it has no positive or danger look.
       const looks = VARIANTS.flatMap((variant) =>
-        SIZES.flatMap((size) => TONES.map((tone) => ({ variant, size, tone }))),
+        SIZES.flatMap((size) =>
+          TONES.flatMap((tone): ButtonLook[] => {
+            if (variant !== "ghost") return [{ variant, size, tone }];
+            return tone === "neutral" ? [{ variant, size, tone }] : [];
+          }),
+        ),
       );
       for (const look of looks)
         for (const state of STATES)

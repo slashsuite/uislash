@@ -16,7 +16,7 @@ export const DontPopover = () => (
   <Popover label="Actions">
     <Button variant="ghost">Rename</Button>
     <Button variant="ghost">Duplicate</Button>
-    <Button variant="ghost" tone="danger">
+    <Button variant="outline" tone="danger">
       Delete
     </Button>
   </Popover>

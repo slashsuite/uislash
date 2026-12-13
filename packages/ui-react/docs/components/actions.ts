@@ -71,7 +71,7 @@ export const actions: ComponentSection = {
       usage: {
         do: [
           "Always give the `label`: it is the accessible name and the tooltip, and the icon is only decoration.",
-          '`variant="ghost"` is the quiet one for a row or a toolbar; `tone="danger"` is for delete and clear.',
+          '`variant="ghost"` is the quiet neutral one for a row or a toolbar; `tone="danger"` is for delete and clear, on `primary`, `outline` or `link`, never on a ghost.',
           "`size` is `sm` (26px) inside a row or a chip, `md` (default, 38px, the height of a `Button`) or `lg` beside a large `Button`.",
           "An unread count is `count`, never part of the label; it is not shown at 0. The icon is `icon`, a name from the `Icon` set, never a child.",
           "Going to another page is `href` (through the app's `LinkProvider`), which draws the same button as a link.",

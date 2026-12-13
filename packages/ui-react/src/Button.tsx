@@ -47,14 +47,45 @@ function withCount(children: ReactNode, count: number | undefined): ReactNode {
   );
 }
 
+/**
+ * Variant and tone, as one pair: a `ghost` Button is the quiet neutral action and takes no other
+ * tone, so `variant="ghost" tone="danger"` (or `"positive"`) fails to type-check. A danger or
+ * positive action uses `primary`, `outline` or `link`. `dashed` takes any tone and ignores it.
+ */
+export type ButtonVariantTone =
+  | {
+      /**
+       * `primary` is filled, for the one main action; `outline` and `ghost` are quieter; `link` is
+       * text with an underline on hover; `dashed` is an "add another" row that fills its container.
+       * @default primary
+       */
+      variant: "ghost";
+      /**
+       * `positive` is green, for accept and approve; `danger` is red, for delete and clear. Only
+       * on `primary`, `outline` and `link`: a `ghost` Button takes `neutral` only, and
+       * `dashed` has the one look.
+       * @default neutral
+       */
+      tone?: "neutral" | undefined;
+    }
+  | {
+      /**
+       * `primary` is filled, for the one main action; `outline` and `ghost` are quieter; `link` is
+       * text with an underline on hover; `dashed` is an "add another" row that fills its container.
+       * @default primary
+       */
+      variant?: Exclude<ButtonVariant, "ghost"> | undefined;
+      /**
+       * `positive` is green, for accept and approve; `danger` is red, for delete and clear. Only
+       * on `primary`, `outline` and `link`: a `ghost` Button takes `neutral` only, and
+       * `dashed` has the one look.
+       * @default neutral
+       */
+      tone?: ButtonTone | undefined;
+    };
+
 /** Size, tone and variant: the look of a button, apart from its state. */
-type ButtonLook = {
-  /**
-   * `primary` is filled, for the one main action; `outline` and `ghost` are quieter; `link` is
-   * text with an underline on hover; `dashed` is an "add another" row that fills its container.
-   * @default primary
-   */
-  variant?: ButtonVariant | undefined;
+type ButtonLook = ButtonVariantTone & {
   /**
    * `sm` is compact, for table rows and toolbars; `lg` is larger, for a hero call to action. Left
    * out, a Button takes the size of the `Card`, `ListRow` or `Table` it sits in, else `md`.
@@ -66,12 +97,6 @@ type ButtonLook = {
    * @default md
    */
   size?: ButtonSize | ResponsiveSize | undefined;
-  /**
-   * `positive` is green, for accept and approve; `danger` is red, for delete and clear. Not for
-   * `dashed`, which has the one look.
-   * @default neutral
-   */
-  tone?: ButtonTone | undefined;
   /** An icon from the `Icon` set before the label, decorative, at the button's size. */
   icon?: IconName | undefined;
 };
@@ -91,10 +116,23 @@ function shape(
   );
 }
 
-/** The classes of an idle Button: what `href` draws, and what the tests compare against. */
+/** The classes of an idle Button: what `href` draws, and what the tests compare against. A `ghost` takes `neutral` only. */
+export function buttonClass(
+  variant: "ghost",
+  look?: { size?: ButtonSize | ResponsiveSize | undefined; tone?: "neutral" | undefined },
+  step?: TypeStep,
+): string;
+export function buttonClass(
+  variant?: Exclude<ButtonVariant, "ghost">,
+  look?: { size?: ButtonSize | ResponsiveSize | undefined; tone?: ButtonTone | undefined },
+  step?: TypeStep,
+): string;
 export function buttonClass(
   variant: ButtonVariant = "primary",
-  { size = "md", tone = "neutral" }: Omit<ButtonLook, "variant" | "icon"> = {},
+  {
+    size = "md",
+    tone = "neutral",
+  }: { size?: ButtonSize | ResponsiveSize | undefined; tone?: ButtonTone | undefined } = {},
   step?: TypeStep,
 ): string {
   return idleClass(variant, size, tone, { step });
@@ -143,6 +181,7 @@ type ButtonAsButton = ButtonLook & {
   /**
    * A toggle: sets `aria-pressed`. On `outline` and `ghost`, `false` draws the neutral off look
    * and `true` the tone's primary fill, so a row of filter chips shows the selected one plainly.
+   * A `ghost` is neutral only, so a pressed ghost takes the neutral primary fill when on.
    * Left out, the button is not a toggle, has no `aria-pressed` and keeps its variant's look.
    */
   pressed?: boolean | undefined;
@@ -196,7 +235,15 @@ function stateOf(busy: boolean, disabledReason: string | undefined): State {
 
 /** The classes of a Button in a given state: blocked swaps the colour out, busy keeps it. */
 function stateClass(
-  { variant = "primary", size = "md", tone = "neutral" }: ButtonLook,
+  {
+    variant = "primary",
+    size = "md",
+    tone = "neutral",
+  }: {
+    variant?: ButtonVariant | undefined;
+    size?: ButtonSize | ResponsiveSize | undefined;
+    tone?: ButtonTone | undefined;
+  },
   state: State,
   pressed: boolean | undefined,
   step: TypeStep | undefined,
@@ -216,7 +263,8 @@ function stateClass(
  * outline with muted text that fills its container). `icon` puts an `Icon` before the label.
  * `size="sm"` is compact and `size="lg"` larger, `size={{ base: "md", md: "lg" }}` changes at 48rem,
  * and with no `size` it takes its container's;
- * `tone="positive"` is green and `tone="danger"` is red;
+ * `tone="positive"` is green and `tone="danger"` is red, on `primary`, `outline` and `link` only
+ * (a `ghost` Button is the quiet neutral action and its type refuses another tone);
  * `pressed` makes it a toggle: neutral when off, the tone's fill when on. `count` puts a small
  * number chip after the label; the chip is part of the name, and a button that opens something
  * also takes `aria-expanded`.
@@ -262,7 +310,7 @@ function LinkButton({
     ...rest,
     href,
     external,
-    className: buttonClass(variant, { size: drawn, tone }, step),
+    className: idleClass(variant, drawn, tone, { step }),
     children: content(icon, drawn, withCount(children, count)),
   });
 }

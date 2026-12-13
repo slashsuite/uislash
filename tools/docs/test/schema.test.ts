@@ -19,7 +19,7 @@ describe("renderSchema", () => {
 
   test("Button.variant lists its values", () => {
     expect(prop("Button", "variant")).toMatchObject({
-      values: ["link", "primary", "outline", "ghost", "dashed"],
+      values: ["link", "ghost", "primary", "outline", "dashed"],
     });
     expect(prop("Button", "variant")?.open).toBeUndefined();
   });

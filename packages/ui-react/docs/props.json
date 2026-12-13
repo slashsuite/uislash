@@ -638,7 +638,7 @@
   },
   "Button": {
     "name": "Button",
-    "description": "A button in the primary, outline, ghost, link or dashed style (the link has no box: text with an\nunderline on hover, for an in-line action; `dashed` is the full-width \"add\" row, a dashed\noutline with muted text that fills its container). `icon` puts an `Icon` before the label.\n`size=\"sm\"` is compact and `size=\"lg\"` larger, `size={{ base: \"md\", md: \"lg\" }}` changes at 48rem,\nand with no `size` it takes its container's;\n`tone=\"positive\"` is green and `tone=\"danger\"` is red;\n`pressed` makes it a toggle: neutral when off, the tone's fill when on. `count` puts a small\nnumber chip after the label; the chip is part of the name, and a button that opens something\nalso takes `aria-expanded`.\nDefaults to `type=\"button\"`. `disabledReason` and `busy` are the two disabled states that say\nmore than a plain `disabled`, which keeps its half-opacity look; `busy=\"Saving\"` also swaps the\nlabel. `ref` reaches the `<button>` or the `<a>`. `href` makes it a link instead,\nwith the same look (the app's router link through `LinkProvider` for an in-app path, else a plain\n`<a>`; `external` opens a new tab).",
+    "description": "A button in the primary, outline, ghost, link or dashed style (the link has no box: text with an\nunderline on hover, for an in-line action; `dashed` is the full-width \"add\" row, a dashed\noutline with muted text that fills its container). `icon` puts an `Icon` before the label.\n`size=\"sm\"` is compact and `size=\"lg\"` larger, `size={{ base: \"md\", md: \"lg\" }}` changes at 48rem,\nand with no `size` it takes its container's;\n`tone=\"positive\"` is green and `tone=\"danger\"` is red, on `primary`, `outline` and `link` only\n(a `ghost` Button is the quiet neutral action and its type refuses another tone);\n`pressed` makes it a toggle: neutral when off, the tone's fill when on. `count` puts a small\nnumber chip after the label; the chip is part of the name, and a button that opens something\nalso takes `aria-expanded`.\nDefaults to `type=\"button\"`. `disabledReason` and `busy` are the two disabled states that say\nmore than a plain `disabled`, which keeps its half-opacity look; `busy=\"Saving\"` also swaps the\nlabel. `ref` reaches the `<button>` or the `<a>`. `href` makes it a link instead,\nwith the same look (the app's router link through `LinkProvider` for an in-app path, else a plain\n`<a>`; `external` opens a new tab).",
     "props": [
       {
         "name": "busy",
@@ -693,7 +693,7 @@
         "name": "pressed",
         "type": "boolean",
         "required": false,
-        "description": "A toggle: sets `aria-pressed`. On `outline` and `ghost`, `false` draws the neutral off look\nand `true` the tone's primary fill, so a row of filter chips shows the selected one plainly.\nLeft out, the button is not a toggle, has no `aria-pressed` and keeps its variant's look.",
+        "description": "A toggle: sets `aria-pressed`. On `outline` and `ghost`, `false` draws the neutral off look\nand `true` the tone's primary fill, so a row of filter chips shows the selected one plainly.\nA `ghost` is neutral only, so a pressed ghost takes the neutral primary fill when on.\nLeft out, the button is not a toggle, has no `aria-pressed` and keeps its variant's look.",
         "native": false
       },
       {
@@ -716,7 +716,7 @@
         "type": "\"neutral\" | \"positive\" | \"danger\"",
         "required": false,
         "default": "neutral",
-        "description": "`positive` is green, for accept and approve; `danger` is red, for delete and clear. Not for\n`dashed`, which has the one look.",
+        "description": "`positive` is green, for accept and approve; `danger` is red, for delete and clear. Only\non `primary`, `outline` and `link`: a `ghost` Button takes `neutral` only, and\n`dashed` has the one look.",
         "native": false
       },
       {
@@ -728,7 +728,7 @@
       },
       {
         "name": "variant",
-        "type": "\"link\" | \"primary\" | \"outline\" | \"ghost\" | \"dashed\"",
+        "type": "\"link\" | \"ghost\" | \"primary\" | \"outline\" | \"dashed\"",
         "required": false,
         "default": "primary",
         "description": "`primary` is filled, for the one main action; `outline` and `ghost` are quieter; `link` is\ntext with an underline on hover; `dashed` is an \"add another\" row that fills its container.",
@@ -4418,7 +4418,7 @@
       },
       {
         "name": "variant",
-        "type": "\"outline\" | \"ghost\"",
+        "type": "\"ghost\" | \"outline\"",
         "required": false,
         "default": "outline",
         "description": "`outline` has a border; `ghost` has none, until the hover fill.",
