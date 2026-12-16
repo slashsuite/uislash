@@ -2,43 +2,84 @@ import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-// gate.json at the root lists the steps a local gate runs. It must run what CI's `gate` job runs, in the
-// same order, so a change to one without the other fails here. Machine setup is not a gate step: a
-// one-line step is named by its run line, a multi-line one by its step name.
-const excludedRuns = new Set<string>();
-const excludedNames = new Set(["Check main can write the remote cache"]);
+const read = (path: string) => readFileSync(join(import.meta.dirname, "..", path), "utf8");
 
-const root = join(import.meta.dirname, "..");
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
-const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+type Step = {
+  name?: string;
+  run?: string;
+  uses?: string;
+  "working-directory"?: string;
+  "continue-on-error"?: boolean;
+};
+type Job = { steps: Step[]; if?: string; "continue-on-error"?: boolean };
 
-function ciSteps(): (Record<string, unknown> & { run: string })[] {
-  const ci: unknown = Bun.YAML.parse(readFileSync(join(root, ".github/workflows/ci.yml"), "utf8"));
-  const jobs = isRecord(ci) ? ci.jobs : undefined;
-  const gate = isRecord(jobs) ? jobs.gate : undefined;
-  if (!isRecord(gate)) throw new Error("ci.yml has no gate job");
-  return list(gate.steps).filter(
-    (s): s is Record<string, unknown> & { run: string } =>
-      isRecord(s) &&
-      typeof s.run === "string" &&
-      !excludedRuns.has(s.run.trim()) &&
-      !(typeof s.name === "string" && excludedNames.has(s.name)),
-  );
+function workflow<K extends string>(file: string, job: K) {
+  const data = Bun.YAML.parse(read(`.github/workflows/${file}.yml`)) as {
+    on: unknown;
+    permissions: unknown;
+    jobs: Record<K, Job>;
+  };
+  return { ...data, job: data.jobs[job] };
 }
 
-function gateRuns(): string[] {
-  const gate: unknown = JSON.parse(readFileSync(join(root, "gate.json"), "utf8"));
-  return list(isRecord(gate) ? gate.steps : undefined).map((s) =>
-    isRecord(s) && typeof s.run === "string" ? s.run : "",
+const ci = workflow("ci", "gate");
+const audit = workflow("audit", "audit");
+const local = JSON.parse(read("gate.json")) as Job;
+const install = "bun install --frozen-lockfile";
+const tests = "bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check";
+const report = "bun run audit";
+
+// The cache write check only runs on pushes to main. Setup actions have no shell command.
+function commands(job: Job) {
+  return job.steps.filter(
+    (step): step is Step & { run: string } =>
+      step.run !== undefined && step.name !== "Check main can write the remote cache",
   );
 }
 
 test("gate.json runs what CI's gate job runs, in the same order", () => {
-  const steps = ciSteps();
-  // gate.json runs every step from the root, so a CI step with its own directory would not match.
-  expect(steps.filter((s) => s["working-directory"] !== undefined).map((s) => s.run)).toEqual([]);
-  const ci = steps.map((s) => s.run.trim());
-  expect(ci.length).toBeGreaterThan(0);
-  expect(gateRuns()).toEqual(ci);
+  const steps = commands(ci.job);
+  for (const step of steps) expect(step["working-directory"]).toBeUndefined();
+  expect(local.steps.map((s) => s.run)).toEqual(steps.map((s) => s.run.trim()));
+});
+
+// Stub shell exits only. GitHub delivers events and evaluates the main branch guard.
+function run(job: Job, exits: Record<string, number>) {
+  for (const step of commands(job)) {
+    const exit = exits[step.run.trim()] ?? 0;
+    if (exit && !step["continue-on-error"]) return job["continue-on-error"] ? 0 : exit;
+  }
+  return 0;
+}
+
+for (const [name, job] of [
+  ["pull request", ci.job],
+  ["local", local],
+] as const) {
+  test(`${name} gate excludes audit and blocks on install or test failure`, () => {
+    expect(commands(job).map((s) => s.run.trim())).toEqual([
+      install,
+      tests,
+      "git diff --exit-code packages/ui-react/docs",
+      "bun run format:check",
+      "bunx knip",
+    ]);
+    expect(run(job, { [report]: 1 })).toBe(0);
+    expect(run(job, { [install]: 2 })).toBe(2);
+    expect(run(job, { [tests]: 3 })).toBe(3);
+  });
+}
+
+test("daily and manual audit on main reports failures", () => {
+  expect(audit.on).toEqual({ schedule: [{ cron: "37 5 * * *" }], workflow_dispatch: null });
+  expect(audit.permissions).toEqual({ contents: "read" });
+  expect(audit.job.if).toBe("github.ref == 'refs/heads/main'");
+  expect(audit.job.steps).toEqual([
+    ...ci.job.steps.filter((s) => s.uses),
+    { run: install },
+    { name: "audit", run: report },
+  ]);
+  expect(run(audit.job, {})).toBe(0);
+  expect(run(audit.job, { [install]: 2 })).toBe(2);
+  expect(run(audit.job, { [report]: 1 })).toBe(1);
 });

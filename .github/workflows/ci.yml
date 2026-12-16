@@ -1,7 +1,7 @@
 name: CI
 
-# Runs the gate on every pull request, on pushes to main, daily on main (so a new advisory that bun
-# audit finds shows up without waiting for the next pull request) and on manual dispatch. It uses the plain `pull_request`
+# Runs on pull requests, pushes to main, daily on main and on manual dispatch.
+# Dependency advisories are reported separately in audit.yml. CI uses the plain `pull_request`
 # trigger, so a fork's pull request runs with a read-only token and no secrets. Never switch it to
 # `pull_request_target`. The visual check is not part of CI: it needs a separate checkout and a
 # private server.
@@ -22,7 +22,7 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# The gate runs beside the e2e. `gate` runs bun audit, typecheck, lint, test, build, pack-check, the
+# The gate runs beside the e2e. `gate` runs typecheck, lint, test, build, pack-check, the
 # props check, format and knip. The e2e (Playwright over the built Storybook: the specs, axe on every
 # story in the reference theme, colour contrast on every story in every other theme, and AAA colour
 # contrast on every story in every theme under prefers-contrast: more) runs in shards,
@@ -79,11 +79,6 @@ jobs:
 
       - &install
         run: bun install --frozen-lockfile
-
-      # Fails on any advisory bun audit knows for an installed package. Fix it by moving to a fixed
-      # version (an override in the root package.json when a dependent pins the old one); never
-      # --ignore one.
-      - run: bun run audit
 
       # Three tasks at once: moon's default of one per core is too much for a shared runner.
       - run: bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check

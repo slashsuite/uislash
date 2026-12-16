@@ -13,7 +13,7 @@ tasks:
     inputs: ["**/*", "/docs/**/*", "/*.{css,md,mjs,sh}"]
   test:
     command: "bun run test"
-    inputs: ["**/*", "/gate.json", "/.github/workflows/ci.yml"]
+    inputs: ["**/*", "/gate.json", "/.github/workflows/ci.yml", "/.github/workflows/audit.yml"]
   # The agent bench (agent-bench/README.md): run by hand before a release that changes the shape of
   # the docs the package ships. It calls the signed-in `claude` CLI, billed to the person running it,
   # so CI never runs it (CI names its tasks, and runInCI is off as well). Never cached: a second run

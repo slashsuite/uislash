@@ -8,13 +8,6 @@
       }
     },
     {
-      "name": "audit",
-      "run": "bun run audit",
-      "env": {
-        "MOON_BASE": "HEAD"
-      }
-    },
-    {
       "name": "moon",
       "run": "bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check",
       "env": {

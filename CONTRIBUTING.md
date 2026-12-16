@@ -61,6 +61,10 @@ bunx moon run :pack-check                        # npm pack --dry-run for every 
 bunx moon run storybook:e2e                      # Playwright, in Chromium: builds Storybook, flips every theme
 ```
 
+**Dependency advisories.** Run `bun run audit` locally or dispatch Audit on `main`. It also runs
+daily at 05:37 UTC. An advisory fails that workflow and leaves pull request checks independent.
+Upgrade the affected dependency or use a root override when a dependent pins the old version.
+
 **The bundle size check.** ui-react's `pack-check` bundles two fixtures from the packed tarball (`all`, the whole entry with every runtime dependency, and `button`, one mounted `Button`) with the react peers external, and fails when either gzip size is more than 5% over `packages/ui-react/bundle-size.json`, or when `button` pulls in react-aria or dagre. A pull request that moves a size on purpose (a new dependency, a dependency or `.bun-version` bump) runs `bun scripts/bundle-size.ts --update` (or `--update=<entry>`) in `packages/ui-react` and commits `bundle-size.json` in the same pull request, so the rise shows as a JSON diff.
 
 moon runs every task through the cache, so an unchanged project is a cache hit; `--force` reruns
