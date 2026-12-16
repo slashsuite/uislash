@@ -3,6 +3,22 @@ const lines = (...text: string[]) => `${text.join("\n")}\n`;
 
 export const SIDEBAR_CASES: Case[] = [
   {
+    name: "comparisons and type arguments do not enter JSX text",
+    path: "src/routes.tsx",
+    source: lines(
+      'import { AppShell as Frame } from "@slashsuite/ui-react";',
+      "export const less = (a: number, b: number) => a < b;",
+      "export const pick = (x: number) => x;",
+      "export const local = (Frame: Component) => <Frame forceSidebarMode/>;",
+      'export const count = (n: number) => <>{n < 2 ? "one" : "many"}</>;',
+      "export const pane = (Frame: Component) => <Frame forceSidebarMode/>;",
+      "export function row(){ useState<Item>(); const Frame = Local; return <Item><Frame sidebarMode/></Item>; }",
+      "export function list(map: M) { for (const [name, Frame] of Object.entries(map)) { use(name, <Frame sidebarMode/>); } }",
+      "export const example = <div><p>Docs at https://x.io</p><Frame sidebarMode/></div>;",
+    ),
+    expect: [["no-forced-sidebar-mode", 9]],
+  },
+  {
     name: "JSX text is neither source code nor a string delimiter",
     path: "src/routes.tsx",
     source: lines(

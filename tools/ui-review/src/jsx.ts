@@ -228,17 +228,20 @@ export function stringsIn(value: string): Part[] {
   return found;
 }
 
-// A closing name distinguishes paired JSX tags from type arguments like f<Item>().
+// A tag in code starts an expression. Exclude comparisons and type arguments.
 // A brace returns to the previous context after its JS expression.
 type Context = "code" | "tag" | "text" | "close";
 function jsxContexts(source: string) {
   const stack: Context[] = [];
   let mode: Context = "code";
-  const closing = new Set([...source.matchAll(/<\/([\w$.:-]*)\s*>/g)].map((m) => m[1]));
   function beginTag(i: number) {
     if (source[i + 1] === "/") return "close";
-    const tag = /^<([\w$.:-]*)(?=[\s/>])/.exec(source.slice(i));
-    if (!tag || (mode !== "text" && !closing.has(tag[1]))) return mode;
+    if (!/^<(?:[A-Za-z_$]|>)/.test(source.slice(i, i + 2))) return mode;
+    if (
+      mode === "code" &&
+      !/(?:^|[=(,:?&|!{}[;>]|\b(?:return|yield|default))\s*$/.test(source.slice(0, i))
+    )
+      return mode;
     stack.push(mode);
     return "tag";
   }
@@ -258,25 +261,35 @@ function jsxContexts(source: string) {
   };
 }
 
-/** Blank JSX prose and strings without moving any diagnostic. Read module
- * literals from the original source only at a static declaration. */
-export function maskStrings(source: string): string {
-  const context = jsxContexts(source);
-  let out = "";
-  for (let i = 0; i < source.length;) {
-    const char = source.charAt(i);
+/** Preserve module literals for declaration parsing. Mask strings and JSX
+ * text for token scanning, and comments in both views. Offsets stay aligned. */
+export function shellSource(text: string) {
+  const context = jsxContexts(text);
+  let source = "";
+  let code = "";
+  for (let i = 0; i < text.length;) {
+    const char = text.charAt(i);
     const mode = context(i);
-    if (mode === "text" && char !== ">" && char !== "}") {
-      out += blank(char);
+    const comment = mode === "text" ? -1 : commentEnd(text, i);
+    if (comment !== -1) {
+      const spaces = blank(text.slice(i, comment));
+      source += spaces;
+      code += spaces;
+      i = comment;
+    } else if (mode === "text") {
+      source += char;
+      code += char === ">" || char === "}" ? char : blank(char);
       i++;
     } else if (isQuote(char) || char === "`") {
-      const end = skipValue(source, i);
-      out += blank(source.slice(i, end));
+      const end = skipValue(text, i);
+      source += text.slice(i, end);
+      code += blank(text.slice(i, end));
       i = end;
     } else {
-      out += char;
+      source += char;
+      code += char;
       i++;
     }
   }
-  return out;
+  return { source, code };
 }

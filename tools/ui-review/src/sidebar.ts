@@ -1,4 +1,4 @@
-import { blankComments, maskStrings, openingTag } from "./jsx.js";
+import { openingTag, shellSource } from "./jsx.js";
 type ShellUse = { kind: "rail" | "mode" | "nested"; at: number };
 
 const declaration =
@@ -39,7 +39,10 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
   function parameterList(end: number) {
     const start = params.pop() ?? end;
     if (/\bfor\s*$/.test(code.slice(0, start)))
-      return /^\(\s*(?:const|let)\s+([\w$]+)/.exec(code.slice(start, end))?.[1] ?? "";
+      return (
+        /^\(\s*(?:const|let)\s+(\{[^}]*\}|\[[^\]]*\]|[\w$]+)/.exec(code.slice(start, end))?.[1] ??
+        ""
+      );
     if (/\b(?:if|while|switch|with)\s*$/.test(code.slice(0, start))) return "";
     return code.slice(start, end);
   }
@@ -88,8 +91,7 @@ function expressionEnd(code: string, start: number): number {
 /** Static shell composition only. Fragments, wrappers and expression containers
  * all break the immediate JSX parent relationship. */
 export function shellUses(text: string): ShellUse[] {
-  const source = blankComments(text);
-  const code = maskStrings(source);
+  const { source, code } = shellSource(text);
   const uses: ShellUse[] = [];
   const shells = shellImports(source, code, uses);
   if (!shells.size) return uses;
