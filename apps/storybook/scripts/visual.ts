@@ -94,6 +94,8 @@ import {
 import {
   bundleGroups,
   pickGroups,
+  planPath,
+  readPlan,
   renderFrom,
   savedPlanFrom,
   stepFrom,
@@ -113,22 +115,6 @@ import {
 
 const upload = process.argv.includes("--upload");
 const everything = process.argv.includes("--all") || process.env["VISUAL_ALL"] === "1";
-const planPath = join(out, "plan.json");
-
-function readJson(path: string): unknown {
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
-}
-
-/** The saved plan's JSON; a file cut short (a plan step killed mid-write) reads as no plan. */
-function readPlan(): unknown {
-  try {
-    return readJson(planPath);
-  } catch (error) {
-    if (error instanceof SyntaxError) return null;
-    throw error;
-  }
-}
-
 /** The repo's groups, failing on a story file no docs page names, or a page naming no story file. */
 function checked(result: Grouping): Grouping {
   if (result.unsectioned.length > 0)
