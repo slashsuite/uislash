@@ -4,27 +4,34 @@ import { join } from "node:path";
 
 const read = (path: string) => readFileSync(join(import.meta.dirname, "..", path), "utf8");
 
-type Step = {
-  name?: string;
-  run?: string;
-  uses?: string;
-  "working-directory"?: string;
-  "continue-on-error"?: boolean;
-};
-type Job = { steps: Step[]; if?: string; "continue-on-error"?: boolean };
+function record(value: unknown): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("Expected a mapping");
+  }
+  return Object.fromEntries(Object.entries(value));
+}
 
-function workflow<K extends string>(file: string, job: K) {
-  const data = Bun.YAML.parse(read(`.github/workflows/${file}.yml`)) as {
-    on: unknown;
-    permissions: unknown;
-    jobs: Record<K, Job>;
+function parseJob(value: unknown) {
+  const job = record(value);
+  if (!Array.isArray(job.steps)) throw new Error("Expected job steps");
+  return {
+    ...job,
+    steps: job.steps.map(record),
+    if: job.if,
+    "continue-on-error": job["continue-on-error"],
   };
-  return { ...data, job: data.jobs[job] };
+}
+
+type Job = ReturnType<typeof parseJob>;
+
+function workflow(file: string, job: string) {
+  const data = record(Bun.YAML.parse(read(`.github/workflows/${file}.yml`)));
+  return { on: data.on, permissions: data.permissions, job: parseJob(record(data.jobs)[job]) };
 }
 
 const ci = workflow("ci", "gate");
 const audit = workflow("audit", "audit");
-const local = JSON.parse(read("gate.json")) as Job;
+const local = parseJob(JSON.parse(read("gate.json")));
 const install = "bun install --frozen-lockfile";
 const tests = "bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check";
 const report = "bun run audit";
@@ -32,8 +39,8 @@ const report = "bun run audit";
 // The cache write check only runs on pushes to main. Setup actions have no shell command.
 function commands(job: Job) {
   return job.steps.filter(
-    (step): step is Step & { run: string } =>
-      step.run !== undefined && step.name !== "Check main can write the remote cache",
+    (step): step is Record<string, unknown> & { run: string } =>
+      typeof step.run === "string" && step.name !== "Check main can write the remote cache",
   );
 }
 
