@@ -235,7 +235,8 @@ export function maskStrings(source: string): string {
   let start = 0;
   for (let i = 0; i < source.length; i++) {
     if (!isQuote(source[i]) && source[i] !== "`") continue;
-    const end = skipValue(source, i);
+    if (source[i] === "'" && /\w'\w/.test(source.slice(i - 1, i + 2))) continue;
+    const end = isQuote(source[i]) ? skipLineString(source, i) : skipValue(source, i);
     out += source.slice(start, i) + blank(source.slice(i, end));
     start = end;
     i = end - 1;

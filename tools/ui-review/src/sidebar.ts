@@ -6,12 +6,14 @@ const declaration =
 
 function shellImports(source: string, code: string, uses: ShellUse[]): Set<string> {
   const shells = new Set<string>();
-  for (const keyword of code.matchAll(/\b(?:import|export)\b/g)) {
-    const match = declaration.exec(source.slice(keyword.index));
+  // Both declaration keywords occupy six characters.
+  for (const keyword of code.matchAll(/(?:^|[;}])\s*(?:import|export)\b/gm)) {
+    const start = keyword.index + keyword[0].length - 6;
+    const match = declaration.exec(source.slice(start));
     const path = match?.[4];
     if (!match || !path) continue;
     if (/\/AppShellRail(?:\.[cm]?[jt]sx?)?$/.test(path)) {
-      uses.push({ kind: "rail", at: keyword.index + match[0].length - path.length - 2 });
+      uses.push({ kind: "rail", at: start + match[0].length - path.length - 2 });
     }
     if (match[1] !== "import" || match[2] || !/^@(?:slashsuite|hackcove)\/ui-react$/.test(path))
       continue;
@@ -29,8 +31,16 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
   const blocks: Scope[] = [];
   const params: number[] = [];
   let lastParams = "";
-  const namesIn = (text: string) =>
-    new Set((text.match(/[\w$]+/g) ?? []).filter((n) => shells.has(n)));
+  function namesIn(text: string) {
+    // In { Frame: Local } only Local is bound. Keep typed parameters (Frame: Props).
+    const bindings = text.replace(/\{[^}]*\}/g, (pattern) => pattern.replace(/[\w$]+\s*:/g, ""));
+    return new Set((bindings.match(/[\w$]+/g) ?? []).filter((n) => shells.has(n)));
+  }
+  function parameterList(end: number) {
+    const start = params.pop() ?? end;
+    if (/\b(?:if|while|switch|for|with)\s*$/.test(code.slice(0, start))) return "";
+    return code.slice(start, end);
+  }
   function scopeAt(text: string, at: number, word: string, paramsText: string) {
     const before = text.slice(0, at).trimEnd();
     let args = "";
@@ -46,7 +56,7 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
     const at = token.index;
     const word = token[0];
     if (word === "(") params.push(at);
-    else if (word === ")") lastParams = code.slice(params.pop() ?? at, at);
+    else if (word === ")") lastParams = parameterList(at);
     else if (word === "}") {
       const block = blocks.pop();
       if (block) block.end = at;
@@ -93,23 +103,31 @@ function scanTags(
   uses: ShellUse[],
   isImported: (name: string, at: number) => boolean,
 ) {
-  const stack: number[] = [];
-  let depth = 0;
+  // A JSX expression has its own parent stack. Discard any unmatched
+  // type arguments such as Array<Item> when leaving the expression.
+  const outer: boolean[][] = [];
+  let stack: boolean[] = [];
+  function expression(brace: string) {
+    if (brace === "{") {
+      outer.push(stack);
+      stack = [];
+    } else stack = outer.pop() ?? [];
+  }
   const tokens = /[{}]|<(\/?)([\w$.:-]+|(?=>))(?=[\s/>])/g;
   for (let token = tokens.exec(code); token; token = tokens.exec(code)) {
     if (/^[{}]$/.test(token[0])) {
-      depth += token[0] === "{" ? 1 : -1;
+      expression(token[0]);
       continue;
     }
+    const name = token[2] ?? "";
     if (token[1]) {
       stack.pop();
       continue;
     }
     const { attributes, end } = openingTag(code, tokens.lastIndex);
-    const name = token[2] ?? "";
     const managed = checkAttributes(attributes, uses, isImported(name, token.index));
-    if (managed && stack.at(-1) === depth) uses.push({ kind: "nested", at: token.index });
-    if (code[end - 1] !== "/") stack.push(managed ? depth : -1);
+    if (managed && stack.at(-1)) uses.push({ kind: "nested", at: token.index });
+    if (code[end - 1] !== "/") stack.push(managed);
   }
 }
 

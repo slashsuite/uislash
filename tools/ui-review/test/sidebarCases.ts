@@ -3,6 +3,42 @@ const lines = (...text: string[]) => `${text.join("\n")}\n`;
 
 export const SIDEBAR_CASES: Case[] = [
   {
+    name: "JSX prose and generics leave subsequent siblings in their own scope",
+    path: "src/routes.tsx",
+    source: lines(
+      'import { AppShell as Frame } from "@slashsuite/ui-react";',
+      "export const prose = <p>Don't</p>;",
+      "export const forced = <Frame sidebarMode />;",
+      "export const first = <Frame sidenav={x}><div>{f<string>()}</div></Frame>;",
+      "export const second = <Frame sidenav={y} />;",
+      "export const outer = <Frame sidenav={x as Array<Item>}>",
+      "  <p>Don't nest</p>",
+      "  <Frame sidenav={b} sidebarMode />",
+      "</Frame>;",
+      'export const example = <p>import "@slashsuite/ui-react/AppShellRail"</p>;',
+      "export const wrapped = <Frame sidenav><p>Don't</p><Wrap><p>it's</p><Frame sidenav/></Wrap></Frame>;",
+    ),
+    expect: [
+      ["no-forced-sidebar-mode", 3],
+      ["no-forced-sidebar-mode", 8],
+      ["no-nested-sidenav", 8],
+    ],
+  },
+  {
+    name: "references and destructuring keys do not shadow a shell",
+    path: "src/routes.tsx",
+    source: lines(
+      'import { AppShell as Frame } from "@slashsuite/ui-react";',
+      "export function pane(props: P) { const { Frame: other } = props; return <Frame sidebarMode/>; }",
+      "export function area() { if (Frame) { return <Frame sidebarMode/>; } }",
+      "export function view(props: P) { const { other: Frame } = props; return <Frame sidebarMode/>; }",
+    ),
+    expect: [
+      ["no-forced-sidebar-mode", 2],
+      ["no-forced-sidebar-mode", 3],
+    ],
+  },
+  {
     name: "private rail module literals in static imports and re-exports",
     path: "src/routes.ts",
     source: lines(
