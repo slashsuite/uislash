@@ -241,6 +241,12 @@ bunx moon run storybook:visual -- --all --group forms --group pages   # or sever
 bunx moon run storybook:visual -- --summary-only           # total the saved plan's results
 ```
 
+To run every local group in order, use `bun apps/storybook/scripts/visual-groups.ts`. To wrap
+only the group commands, append `--` and a command, for example `-- nice -n 10`. Each argument
+passes through literally. Planning and summary run outside the wrapper. On failure the runner
+stops and keeps completed results. Resume with the individual commands above for the failed
+and remaining groups, then run the summary. Starting the runner again creates a new plan.
+
 `--plan-only` writes `apps/storybook/.pixelslash/plan.json` and stops (for a local compare, after
 building the base Storybook) and prints the group slugs. `--group <slug>` runs only the named groups
 of that plan, and takes the same `--all` and `--upload` the plan had. It refuses when there is no

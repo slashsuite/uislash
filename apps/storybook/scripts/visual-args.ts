@@ -4,8 +4,10 @@
  * split run does the same one step at a time, so each step can run on its own (a group in one
  * browser slot, the plan and the summary outside it).
  */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { isRecord } from "./visual-index.js";
-import { VisualError, type Selection } from "./visual-tools.js";
+import { out, VisualError, type Selection } from "./visual-tools.js";
 import type { UploadMode } from "./visual-upload.js";
 
 /** A group's captures, in order: the reference theme's, then the Gallery sections' in the others. */
@@ -198,4 +200,20 @@ export function pickGroups(
       `the saved plan has no group ${unknown.join(", ")}; its groups are ${known.join(", ")}`,
     );
   return plan.groups.filter((g) => run.slugs.includes(g.slug));
+}
+
+export const planPath = join(out, "plan.json");
+
+function readJson(path: string): unknown {
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+}
+
+/** The saved plan's JSON; a file cut short (a plan step killed mid-write) reads as no plan. */
+export function readPlan(): unknown {
+  try {
+    return readJson(planPath);
+  } catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
 }
