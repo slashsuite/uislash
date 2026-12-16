@@ -7,7 +7,12 @@
   "AppShellNavGroup": {
     "name": "AppShellNavGroup",
     "description": "One tool in AppShell's `sidenav`: its name and mark over its pages. The group holding the current\npage is `current`, and that page is the item marked `selected`.",
-    "definition": "{ label: string; mark?: ReactNode; current?: boolean; items: SwitchLink[] }"
+    "definition": "{ label: string; mark?: ReactNode; current?: boolean; items: AppShellNavItem[] }"
+  },
+  "AppShellNavItem": {
+    "name": "AppShellNavItem",
+    "description": "A page link. An icon-only link needs a text label for its accessible name.",
+    "definition": "{  } & { label: ReactNode; count?: number; title?: string; } & { value?: string; selected?: boolean; disabled?: undefined; disabledReason?: undefined; external?: boolean; href: string; } & ({ iconOnly?: false; icon?: ReactElement; } | { iconOnly: true; label: string; icon: ReactElement; })"
   },
   "AvatarShape": {
     "name": "AvatarShape",
@@ -317,7 +322,7 @@
   "Segment": {
     "name": "Segment",
     "description": "One option of a SegmentedControl: a button with a `value`, or a link with an `href`; never both kinds in one group.",
-    "definition": "SwitchButton | SwitchLink"
+    "definition": "SwitchLink | SwitchButton"
   },
   "SegmentTone": {
     "name": "SegmentTone",
@@ -328,6 +333,11 @@
     "name": "SelectItem",
     "description": "One choice of a `Select`.",
     "definition": "{ value: string; label: string; disabled?: boolean }"
+  },
+  "SidebarPreference": {
+    "name": "SidebarPreference",
+    "description": "The inline sidebar the user prefers when space permits.",
+    "definition": "\"expanded\" | \"rail\""
   },
   "SideColumnSide": {
     "name": "SideColumnSide",
@@ -437,7 +447,7 @@
   "Tab": {
     "name": "Tab",
     "description": "One tab of a Tabs row: a button with a `value`, or a link with an `href`; never both kinds in one row.",
-    "definition": "TabButton | SwitchLink"
+    "definition": "SwitchLink | TabButton"
   },
   "TabButton": {
     "name": "TabButton",
