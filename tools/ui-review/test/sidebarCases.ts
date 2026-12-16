@@ -3,6 +3,18 @@ const lines = (...text: string[]) => `${text.join("\n")}\n`;
 
 export const SIDEBAR_CASES: Case[] = [
   {
+    name: "generic function signatures in TSX are not unclosed tags",
+    path: "src/routes.tsx",
+    source: lines(
+      'import { AppShell as Frame } from "@slashsuite/ui-react";',
+      "export const note = <b>(note)</b>;",
+      "type Pick = <T>(x: T) => T;",
+      "export const local = (Frame: Component) => <Frame forceSidebarMode/>;",
+      'export * from "@slashsuite/ui-react/src/AppShellRail";',
+    ),
+    expect: [["no-private-shell-rail", 5]],
+  },
+  {
     name: "regular expressions and generic arrows leave later bindings visible",
     path: "src/routes.tsx",
     source: lines(
