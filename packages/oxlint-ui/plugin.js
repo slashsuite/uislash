@@ -1,3 +1,4 @@
+import { privateRail, forcedMode, nestedSidenav } from "./sidebar.js";
 import { existsSync, readFileSync } from "node:fs";
 
 /** @import { Context, ESTree, Plugin, Rule, Visitor } from "@oxlint/plugins" */
@@ -439,6 +440,9 @@ const rawElement = rule("no raw HTML element that has a @slashsuite/ui-react par
 const plugin = {
   meta: { name: "uislash" },
   rules: {
+    "no-private-shell-rail": rule("use the public AppShell", privateRail),
+    "no-forced-sidebar-mode": rule("let AppShell choose the sidebar mode", forcedMode),
+    "no-nested-sidenav": rule("group destinations in one sidenav", nestedSidenav),
     "style-block": styleBlock,
     "raw-colour": rawColour,
     "dark-variant": darkVariant,

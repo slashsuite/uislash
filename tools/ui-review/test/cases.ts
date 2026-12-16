@@ -1,3 +1,4 @@
+import { SIDEBAR_CASES } from "./sidebarCases.js";
 import type { RuleId } from "../src/rules.js";
 
 /**
@@ -11,6 +12,7 @@ export type Case = { name: string; path: string; source: string; expect: [RuleId
 const lines = (...text: string[]) => `${text.join("\n")}\n`;
 
 export const CASES: Case[] = [
+  ...SIDEBAR_CASES,
   {
     name: "a clean page that composes UISlash parts",
     path: "src/Page.tsx",

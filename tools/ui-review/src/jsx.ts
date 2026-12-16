@@ -74,7 +74,7 @@ function skipValue(source: string, from: number): number {
 type Attribute = { name: string; at: number; end: number };
 
 /** The attributes of the opening tag whose name ends at `from`, and nothing after its `>`. */
-function attributesOf(source: string, from: number): Attribute[] {
+export function openingTag(source: string, from: number) {
   const found: Attribute[] = [];
   let i = from;
   while (i < source.length && source[i] !== ">") {
@@ -87,7 +87,7 @@ function attributesOf(source: string, from: number): Attribute[] {
       i = skipValue(source, i);
     } else i += 1;
   }
-  return found;
+  return { attributes: found, end: i };
 }
 
 /** Every `className`, `class` or `style` attribute on a component imported from `@slashsuite/ui-react`. */
@@ -98,8 +98,8 @@ export function stylingProps(source: string): StylingProp[] {
     const component = tag[1] ?? "";
     if (!imported.has(component)) return [];
     const from = (tag.index ?? 0) + tag[0].length;
-    return attributesOf(source, from)
-      .filter((attribute) => STYLING.has(attribute.name))
+    return openingTag(source, from)
+      .attributes.filter((attribute) => STYLING.has(attribute.name))
       .map((attribute) => ({ component, prop: attribute.name, line: lineAt(attribute.at) }));
   });
 }
@@ -175,7 +175,11 @@ export type Tag = { name: string; at: number; attributes: Attribute[] };
 export function openTags(source: string): Tag[] {
   return [...source.matchAll(ANY_OPEN_TAG)].map((tag) => {
     const at = tag.index ?? 0;
-    return { name: tag[1] ?? "", at, attributes: attributesOf(source, at + tag[0].length) };
+    return {
+      name: tag[1] ?? "",
+      at,
+      attributes: openingTag(source, at + tag[0].length).attributes,
+    };
   });
 }
 
@@ -222,4 +226,19 @@ export function stringsIn(value: string): Part[] {
     } else i += 1;
   }
   return found;
+}
+
+// Keep offsets for diagnostics. Read module literals from the original text only at a
+// static declaration, so quoted examples cannot introduce bindings or JSX.
+export function maskStrings(source: string): string {
+  let out = "";
+  let start = 0;
+  for (let i = 0; i < source.length; i++) {
+    if (!isQuote(source[i]) && source[i] !== "`") continue;
+    const end = skipValue(source, i);
+    out += source.slice(start, i) + blank(source.slice(i, end));
+    start = end;
+    i = end - 1;
+  }
+  return out + source.slice(start);
 }

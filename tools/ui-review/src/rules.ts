@@ -1,9 +1,13 @@
+import { shellUses } from "./sidebar.js";
 import type { Context } from "./context.js";
 import type { AddedLine } from "./diff.js";
 import { importedFromUi, stylingProps } from "./jsx.js";
 import { inlineColours, rawElements, styleBlocks, uncommentedLines } from "./markup.js";
 
 export type RuleId =
+  | "no-private-shell-rail"
+  | "no-forced-sidebar-mode"
+  | "no-nested-sidenav"
   | "new-css"
   | "style-block"
   | "raw-colour"
@@ -150,9 +154,39 @@ function duplicateComponents(file: ReviewFile, ctx: Context): Finding[] {
   return [...byFile, ...byDeclaration];
 }
 
+const shellRules = {
+  rail: [
+    "no-private-shell-rail",
+    "Use AppShell from @slashsuite/ui-react instead of importing AppShellRail.",
+  ],
+  mode: [
+    "no-forced-sidebar-mode",
+    "Use sidebarPreference on @slashsuite/ui-react AppShell instead of forcing its mode.",
+  ],
+  nested: ["no-nested-sidenav", "Group destinations in one @slashsuite/ui-react AppShell sidenav."],
+} as const;
+
+function shellComposition(file: ReviewFile): Finding[] {
+  const source = file.content;
+  if (
+    !source ||
+    !isCode(file.path) ||
+    !/\.[cm]?[jt]sx?$/.test(file.path) ||
+    !source.includes("AppShell")
+  )
+    return [];
+  const added = new Set(file.added.map((a) => a.line));
+  return shellUses(source).flatMap(({ kind, at }) => {
+    const line = source.slice(0, at).split("\n").length;
+    const [rule, message] = shellRules[kind];
+    return added.has(line) ? [found(rule, file, line, message)] : [];
+  });
+}
+
 /** Every layer-1 rule over one file. */
 export function reviewFile(file: ReviewFile, ctx: Context): Finding[] {
   return [
+    ...shellComposition(file),
     ...newCss(file),
     ...styleBlocks(file, isCode(file.path)),
     ...rawColours(file, ctx),

@@ -53,3 +53,17 @@ describe("oxlint reports what layer 1 reports", () => {
     expect(oxlintSays(i)).toEqual(layer1);
   });
 });
+
+it.each([
+  [
+    "no-private-shell-rail",
+    "Use AppShell from @slashsuite/ui-react instead of importing AppShellRail.",
+  ],
+  [
+    "no-forced-sidebar-mode",
+    "Use sidebarPreference on @slashsuite/ui-react AppShell instead of forcing its mode.",
+  ],
+  ["no-nested-sidenav", "Group destinations in one @slashsuite/ui-react AppShell sidenav."],
+])("%s gives the exact fix", (rule, message) => {
+  expect(hits.find((hit) => hit.rule === "uislash/" + rule)?.message).toBe(message);
+});

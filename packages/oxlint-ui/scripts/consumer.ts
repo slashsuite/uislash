@@ -102,6 +102,22 @@ try {
   writeFileSync(join(app, "src", "Save.test.tsx"), BAD);
 
   mustRun(["bun", "install", "--prefer-offline"], app);
+  for (const rule of ["no-private-shell-rail", "no-forced-sidebar-mode", "no-nested-sidenav"]) {
+    const file = "src/Routes.tsx";
+    const command = ["node_modules/.bin/oxlint", "-f", "json", file];
+    const fixture = (kind: string) =>
+      readFileSync(join(root, "fixtures", kind, rule + ".tsx"), "utf8");
+    writeFileSync(join(app, file), fixture("good"));
+    mustRun(command, app);
+    writeFileSync(join(app, file), fixture("bad"));
+    const result = run(command, app);
+    if (
+      result.code !== 1 ||
+      !diagnosticsOf(result.out).some((d) => d.code === "uislash(" + rule + ")")
+    ) {
+      throw new Error(rule + " did not fail consumer lint: " + result.out + result.err);
+    }
+  }
   // The report is stdout alone; oxlint may print a notice on stderr.
   const { out } = run(["node_modules/.bin/oxlint", "-f", "json", "src"], app);
   const ours = diagnosticsOf(out).filter((d) => d.code.startsWith("uislash("));
