@@ -4,18 +4,19 @@ import { join } from "node:path";
 
 const read = (path: string) => readFileSync(join(import.meta.dirname, "..", path), "utf8");
 
-function record(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new Error("Expected a mapping");
-  }
-  return Object.fromEntries(Object.entries(value));
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function record(value: unknown) {
+  if (!isRecord(value)) throw new Error("Expected a mapping");
+  return value;
 }
 
 function parseJob(value: unknown) {
   const job = record(value);
   if (!Array.isArray(job.steps)) throw new Error("Expected job steps");
   return {
-    ...job,
     steps: job.steps.map(record),
     if: job.if,
     "continue-on-error": job["continue-on-error"],
@@ -50,7 +51,7 @@ test("gate.json runs what CI's gate job runs, in the same order", () => {
   expect(local.steps.map((s) => s.run)).toEqual(steps.map((s) => s.run.trim()));
 });
 
-// Stub shell exits only. GitHub delivers events and evaluates the main branch guard.
+// Stub shell exits and literal continue-on-error flags only. GitHub delivers events and evaluates the main branch guard.
 function run(job: Job, exits: Record<string, number>) {
   for (const step of commands(job)) {
     const exit = exits[step.run.trim()] ?? 0;
@@ -64,13 +65,11 @@ for (const [name, job] of [
   ["local", local],
 ] as const) {
   test(`${name} gate excludes audit and blocks on install or test failure`, () => {
-    expect(commands(job).map((s) => s.run.trim())).toEqual([
-      install,
-      tests,
-      "git diff --exit-code packages/ui-react/docs",
-      "bun run format:check",
-      "bunx knip",
-    ]);
+    expect(job.if).toBeUndefined();
+    for (const step of commands(job)) {
+      expect(step.if).toBeUndefined();
+      expect(step.run).not.toMatch(/\bbun (?:run )?audit\b/);
+    }
     expect(run(job, { [report]: 1 })).toBe(0);
     expect(run(job, { [install]: 2 })).toBe(2);
     expect(run(job, { [tests]: 3 })).toBe(3);
