@@ -176,7 +176,7 @@ function shellComposition(file: ReviewFile): Finding[] {
   )
     return [];
   const added = new Set(file.added.map((a) => a.line));
-  return shellUses(source).flatMap(({ kind, at }) => {
+  return shellUses(source, file.path.endsWith("x")).flatMap(({ kind, at }) => {
     const line = source.slice(0, at).split("\n").length;
     const [rule, message] = shellRules[kind];
     return added.has(line) ? [found(rule, file, line, message)] : [];

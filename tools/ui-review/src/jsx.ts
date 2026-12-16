@@ -234,14 +234,16 @@ type Context = "code" | "tag" | "text" | "close";
 function jsxContexts(source: string) {
   const stack: Context[] = [];
   let mode: Context = "code";
+  function expressionTag(i: number) {
+    if (/^<[\w$]+\s*(?:,|extends\b)/.test(source.slice(i))) return false;
+    return /(?:^|[=(,:?&|!{}[;>]|\b(?:return|yield|default))\s*$/.test(
+      source.slice(Math.max(0, i - 80), i),
+    );
+  }
   function beginTag(i: number) {
     if (source[i + 1] === "/") return "close";
     if (!/^<(?:[A-Za-z_$]|>)/.test(source.slice(i, i + 2))) return mode;
-    if (
-      mode === "code" &&
-      !/(?:^|[=(,:?&|!{}[;>]|\b(?:return|yield|default))\s*$/.test(source.slice(0, i))
-    )
-      return mode;
+    if (mode === "code" && !expressionTag(i)) return mode;
     stack.push(mode);
     return "tag";
   }
@@ -261,16 +263,26 @@ function jsxContexts(source: string) {
   };
 }
 
+// A regex literal in an expression can contain apparent tags, comments and quotes.
+function ignoredEnd(text: string, i: number, mode: string) {
+  if (mode === "text") return -1;
+  const comment = commentEnd(text, i);
+  if (comment !== -1 || mode !== "code" || text[i] !== "/") return comment;
+  if (!/(?:^|[=(:,!?&|{;>]|\breturn)\s*$/.test(text.slice(Math.max(0, i - 80), i))) return -1;
+  const regex = /^\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\/[a-z]*/.exec(text.slice(i));
+  return regex ? i + regex[0].length : -1;
+}
+
 /** Preserve module literals for declaration parsing. Mask strings and JSX
  * text for token scanning, and comments in both views. Offsets stay aligned. */
-export function shellSource(text: string) {
-  const context = jsxContexts(text);
+export function shellSource(text: string, jsx: boolean) {
+  const context = jsx ? jsxContexts(text) : () => "code";
   let source = "";
   let code = "";
   for (let i = 0; i < text.length;) {
     const char = text.charAt(i);
     const mode = context(i);
-    const comment = mode === "text" ? -1 : commentEnd(text, i);
+    const comment = ignoredEnd(text, i, mode);
     if (comment !== -1) {
       const spaces = blank(text.slice(i, comment));
       source += spaces;

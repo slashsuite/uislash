@@ -38,16 +38,17 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
   }
   function parameterList(end: number) {
     const start = params.pop() ?? end;
-    if (/\bfor\s*$/.test(code.slice(0, start)))
+    if (/\bfor\s*$/.test(code.slice(Math.max(0, start - 80), start)))
       return (
         /^\(\s*(?:const|let)\s+(\{[^}]*\}|\[[^\]]*\]|[\w$]+)/.exec(code.slice(start, end))?.[1] ??
         ""
       );
-    if (/\b(?:if|while|switch|with)\s*$/.test(code.slice(0, start))) return "";
+    if (/\b(?:if|while|switch|with)\s*$/.test(code.slice(Math.max(0, start - 80), start)))
+      return "";
     return code.slice(start, end);
   }
   function scopeAt(text: string, at: number, word: string, paramsText: string) {
-    const before = text.slice(0, at).trimEnd();
+    const before = text.slice(Math.max(0, at - 80), at).trimEnd();
     let args = "";
     if (/\)(?:\s*:\s*[\w$.<>[\]| ]+)?$/.test(before)) args = paramsText;
     else if (word === "=>") args = /[\w$]+$/.exec(before)?.[0] ?? "";
@@ -69,7 +70,7 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
       const scope = scopeAt(code, at, word, lastParams);
       if (word === "{") blocks.push(scope);
       scopes.push(scope);
-    } else if (!/\bfor\s*\(\s*$/.test(code.slice(0, at))) {
+    } else if (!/\bfor\s*\(\s*$/.test(code.slice(Math.max(0, at - 80), at))) {
       const block = blocks.at(-1);
       namesIn(word).forEach((name) => block?.names.add(name));
     }
@@ -90,11 +91,11 @@ function expressionEnd(code: string, start: number): number {
 
 /** Static shell composition only. Fragments, wrappers and expression containers
  * all break the immediate JSX parent relationship. */
-export function shellUses(text: string): ShellUse[] {
-  const { source, code } = shellSource(text);
+export function shellUses(text: string, jsx: boolean): ShellUse[] {
+  const { source, code } = shellSource(text, jsx);
   const uses: ShellUse[] = [];
   const shells = shellImports(source, code, uses);
-  if (!shells.size) return uses;
+  if (!jsx || !shells.size) return uses;
   const shadows = shadowScopes(code, shells);
   const isImported = (name: string, at: number) =>
     shells.has(name) && !shadows.some((s) => s.start < at && at < s.end && s.names.has(name));

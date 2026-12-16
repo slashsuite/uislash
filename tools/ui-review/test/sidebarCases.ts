@@ -3,6 +3,30 @@ const lines = (...text: string[]) => `${text.join("\n")}\n`;
 
 export const SIDEBAR_CASES: Case[] = [
   {
+    name: "regular expressions and generic arrows leave later bindings visible",
+    path: "src/routes.tsx",
+    source: lines(
+      'import { AppShell as Frame } from "@slashsuite/ui-react";',
+      'export const strip = (s: string) => s.replace(/[<>]/g, "");',
+      "export const id = <T,>(x: T) => x;",
+      "export const value = <T extends X>(x: T) => x;",
+      "export const local = (Frame: Component) => <Frame forceSidebarMode/>;",
+      "export const empty = <></>;",
+      'export * from "@slashsuite/ui-react/src/AppShellRail";',
+    ),
+    expect: [["no-private-shell-rail", 7]],
+  },
+  {
+    name: "TypeScript assertions cannot hide private rail exports",
+    path: "src/routes.ts",
+    source: lines(
+      "export const id = <T>(x: T) => x;",
+      "export const value = <Foo>bar;",
+      'export * from "@slashsuite/ui-react/src/AppShellRail";',
+    ),
+    expect: [["no-private-shell-rail", 3]],
+  },
+  {
     name: "comparisons and type arguments do not enter JSX text",
     path: "src/routes.tsx",
     source: lines(
