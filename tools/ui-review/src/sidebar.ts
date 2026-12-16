@@ -38,7 +38,9 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
   }
   function parameterList(end: number) {
     const start = params.pop() ?? end;
-    if (/\b(?:if|while|switch|for|with)\s*$/.test(code.slice(0, start))) return "";
+    if (/\bfor\s*$/.test(code.slice(0, start)))
+      return /^\(\s*(?:const|let)\s+([\w$]+)/.exec(code.slice(start, end))?.[1] ?? "";
+    if (/\b(?:if|while|switch|with)\s*$/.test(code.slice(0, start))) return "";
     return code.slice(start, end);
   }
   function scopeAt(text: string, at: number, word: string, paramsText: string) {
@@ -51,7 +53,7 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
     return { start: at, end, names };
   }
   for (const token of code.matchAll(
-    /=>|[(){}]|\b(?:const|let|var|function|class)\s+(?:\{[^}]*\}|[\w$]+)/g,
+    /=>|[(){}]|\b(?:const|let|var|function|class)\s+(?:\{[^}]*\}|\[[^\]]*\]|[\w$]+)/g,
   )) {
     const at = token.index;
     const word = token[0];
@@ -64,7 +66,7 @@ function shadowScopes(code: string, shells: Set<string>): Scope[] {
       const scope = scopeAt(code, at, word, lastParams);
       if (word === "{") blocks.push(scope);
       scopes.push(scope);
-    } else {
+    } else if (!/\bfor\s*\(\s*$/.test(code.slice(0, at))) {
       const block = blocks.at(-1);
       namesIn(word).forEach((name) => block?.names.add(name));
     }

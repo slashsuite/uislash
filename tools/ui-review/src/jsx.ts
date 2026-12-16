@@ -228,18 +228,55 @@ export function stringsIn(value: string): Part[] {
   return found;
 }
 
-// Keep offsets for diagnostics. Read module literals from the original text only at a
-// static declaration, so quoted examples cannot introduce bindings or JSX.
-export function maskStrings(source: string): string {
-  let out = "";
-  let start = 0;
-  for (let i = 0; i < source.length; i++) {
-    if (!isQuote(source[i]) && source[i] !== "`") continue;
-    if (source[i] === "'" && /\w'\w/.test(source.slice(i - 1, i + 2))) continue;
-    const end = isQuote(source[i]) ? skipLineString(source, i) : skipValue(source, i);
-    out += source.slice(start, i) + blank(source.slice(i, end));
-    start = end;
-    i = end - 1;
+// A closing name distinguishes paired JSX tags from type arguments like f<Item>().
+// A brace returns to the previous context after its JS expression.
+type Context = "code" | "tag" | "text" | "close";
+function jsxContexts(source: string) {
+  const stack: Context[] = [];
+  let mode: Context = "code";
+  const closing = new Set([...source.matchAll(/<\/([\w$.:-]*)\s*>/g)].map((m) => m[1]));
+  function beginTag(i: number) {
+    if (source[i + 1] === "/") return "close";
+    const tag = /^<([\w$.:-]*)(?=[\s/>])/.exec(source.slice(i));
+    if (!tag || (mode !== "text" && !closing.has(tag[1]))) return mode;
+    stack.push(mode);
+    return "tag";
   }
-  return out + source.slice(start);
+  function restore() {
+    return stack.pop() ?? "code";
+  }
+  return (i: number) => {
+    const char = source[i];
+    if (char === "{") {
+      stack.push(mode);
+      mode = "code";
+    } else if (char === "}") mode = restore();
+    else if (char === "<") mode = beginTag(i);
+    else if (char === ">" && mode === "close") mode = restore();
+    else if (char === ">" && mode === "tag") mode = source[i - 1] === "/" ? restore() : "text";
+    return mode;
+  };
+}
+
+/** Blank JSX prose and strings without moving any diagnostic. Read module
+ * literals from the original source only at a static declaration. */
+export function maskStrings(source: string): string {
+  const context = jsxContexts(source);
+  let out = "";
+  for (let i = 0; i < source.length;) {
+    const char = source.charAt(i);
+    const mode = context(i);
+    if (mode === "text" && char !== ">" && char !== "}") {
+      out += blank(char);
+      i++;
+    } else if (isQuote(char) || char === "`") {
+      const end = skipValue(source, i);
+      out += blank(source.slice(i, end));
+      i = end;
+    } else {
+      out += char;
+      i++;
+    }
+  }
+  return out;
 }

@@ -3,6 +3,35 @@ const lines = (...text: string[]) => `${text.join("\n")}\n`;
 
 export const SIDEBAR_CASES: Case[] = [
   {
+    name: "JSX text is neither source code nor a string delimiter",
+    path: "src/routes.tsx",
+    source: lines(
+      'import { AppShell as Frame } from "@slashsuite/ui-react";',
+      "export const a = <Frame sidenav={x}>Users' links</Frame>;",
+      "export const b = <Frame sidenav={y} />;",
+      "export const c = <div><p>Users' area</p><Frame sidebarMode/></div>;",
+      "export const example = <p>",
+      ' import "@slashsuite/ui-react/AppShellRail"',
+      "</p>;",
+      'export const d = <div><p>12" screen</p><Frame sidebarMode/></div>;',
+    ),
+    expect: [
+      ["no-forced-sidebar-mode", 4],
+      ["no-forced-sidebar-mode", 8],
+    ],
+  },
+  {
+    name: "array bindings and loop variables only hide the import locally",
+    path: "src/routes.tsx",
+    source: lines(
+      'import { AppShell as Frame } from "@slashsuite/ui-react";',
+      "export function pane() { const [Frame] = useState(Local); return <Frame sidebarMode/>; }",
+      "export function area(xs: X[]) { for (const Frame of xs) { use(<Frame sidebarMode/>); }",
+      "  return <Frame sidebarMode/>; }",
+    ),
+    expect: [["no-forced-sidebar-mode", 4]],
+  },
+  {
     name: "JSX prose and generics leave subsequent siblings in their own scope",
     path: "src/routes.tsx",
     source: lines(
