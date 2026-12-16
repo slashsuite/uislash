@@ -40,6 +40,12 @@ await withPackedConsumer(async (app) => {
     join(app, "types", "use.tsx"),
     [
       'import { Button } from "@slashsuite/ui-react";',
+      'import { AppShell, type SidebarPreference, type AppShellNavItem } from "@slashsuite/ui-react";',
+      'const preference: SidebarPreference = "rail";',
+      'const item: AppShellNavItem = { href: "/", label: "Home", iconOnly: true, icon: <svg /> };',
+      'export const shell = <AppShell sidenav={[{ label: "Tools", items: [item] }]} sidebarPreference={preference}>Page</AppShell>;',
+      "// @ts-expect-error a header cannot set a sidebar preference",
+      'export const invalidShell = <AppShell nav="Home" sidebarPreference={preference}>Page</AppShell>;',
       "",
       'export const ok = <Button variant="outline">Save</Button>;',
       "",

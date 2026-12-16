@@ -11,6 +11,12 @@ import {
 } from "./stickyColumn.js";
 import type { SwitchLink } from "./switcher.js";
 
+/** A page link. An icon-only link needs a text label for its accessible name. */
+export type AppShellNavItem = SwitchLink &
+  (
+    | { iconOnly?: false; icon?: ReactElement }
+    | { iconOnly: true; label: string; icon: ReactElement }
+  );
 /**
  * One tool in AppShell's `sidenav`: its name and mark over its pages. The group holding the current
  * page is `current`, and that page is the item marked `selected`.
@@ -23,7 +29,7 @@ export type AppShellNavGroup = {
   /** The tool the page belongs to: its group is open in the server's markup. */
   current?: boolean;
   /** The tool's pages, links (`href`); the current one is `selected`. */
-  items: SwitchLink[];
+  items: AppShellNavItem[];
 };
 
 /** The groups, collapsible, the current one open: drawn in the rail from `lg` and in the Menu below it. */

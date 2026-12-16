@@ -8,6 +8,7 @@ import { DensityProvider } from "./density.js";
 import { renderLink } from "./link.js";
 import { useNavFold } from "./navFold.js";
 import type { Passthrough } from "./props.js";
+import type { SidebarPreference } from "./sidebarPolicy.js";
 import type { Size } from "./size.js";
 
 /**
@@ -190,6 +191,7 @@ type ShellNavigation =
       subnavPlacement?: "below" | "row";
       sidenav?: undefined;
       sidenavLabel?: undefined;
+      sidebarPreference?: undefined;
     }
   | {
       /**
@@ -205,6 +207,8 @@ type ShellNavigation =
        * @default Site
        */
       sidenavLabel?: string;
+      /** Preferred inline sidebar when space permits. Only valid with sidenav. */
+      sidebarPreference?: SidebarPreference;
       nav?: undefined;
       subnav?: undefined;
       subnavPlacement?: undefined;
@@ -317,6 +321,7 @@ export function AppShell({
   subnavPlacement = "below",
   sidenav,
   sidenavLabel = "Site",
+  sidebarPreference: _sidebarPreference,
   menuLabel = "Menu",
   footer,
   bleed = false,

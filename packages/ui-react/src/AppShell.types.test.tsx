@@ -1,0 +1,60 @@
+import { expect, it } from "vitest";
+import {
+  AppShell,
+  type AppShellNavGroup,
+  type AppShellNavItem,
+  type SidebarPreference,
+  type SwitchLink,
+} from "./index.js";
+
+const home: SwitchLink = { href: "/", label: "Home" };
+const tools: AppShellNavItem = { href: "/tools", iconOnly: true, icon: <svg />, label: "Tools" };
+const sidenav: AppShellNavGroup[] = [{ label: "Site", items: [home, tools] }];
+const preference: SidebarPreference = "expanded";
+
+it("accepts a preference alongside grouped links", () => {
+  const shell = (
+    <AppShell sidenav={sidenav} sidebarPreference={preference}>
+      Page
+    </AppShell>
+  );
+  expect(shell.props.sidebarPreference).toBe("expanded");
+});
+
+export const header = (
+  <AppShell nav="Home" subnav="Pages">
+    Page
+  </AppShell>
+);
+export const both = (
+  // @ts-expect-error header and sidebar navigation conflict
+  <AppShell sidenav={sidenav} nav="Home">
+    Page
+  </AppShell>
+);
+export const second = (
+  // @ts-expect-error a sidebar excludes a second header row
+  <AppShell sidenav={sidenav} subnav="Pages">
+    Page
+  </AppShell>
+);
+// @ts-expect-error a preference needs a sidebar
+export const missing = <AppShell sidebarPreference="rail">Page</AppShell>;
+export const overlay = (
+  // @ts-expect-error overlay is computed
+  <AppShell sidenav={sidenav} sidebarPreference="overlay">
+    Page
+  </AppShell>
+);
+export const forced = (
+  // @ts-expect-error consumers cannot force a mode
+  <AppShell sidenav={sidenav} sidebarMode="rail">
+    Page
+  </AppShell>
+);
+// @ts-expect-error the icon needs a name
+export const unnamed: AppShellNavItem = { href: "/", iconOnly: true, icon: <svg /> };
+// @ts-expect-error an element cannot name an icon-only link
+export const markup: AppShellNavItem = { ...tools, label: <span /> };
+// @ts-expect-error icon-only links need an icon
+export const missingIcon: AppShellNavItem = { href: "/", iconOnly: true, label: "Home" };

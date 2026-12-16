@@ -90,6 +90,13 @@
         "native": false
       },
       {
+        "name": "sidebarPreference",
+        "type": "\"expanded\" | \"rail\"",
+        "required": false,
+        "description": "Preferred inline sidebar when space permits. Only valid with sidenav.",
+        "native": false
+      },
+      {
         "name": "sidenav",
         "type": "AppShellNavGroup[]",
         "required": false,

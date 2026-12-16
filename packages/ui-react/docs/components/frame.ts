@@ -19,6 +19,7 @@ export const framePages: ComponentPage[] = [
     usage: {
       do: [
         "Fill the slots and write no wrapper: `brand`, `nav` (`Tabs` of links), `controls` (a picker, a `ColourSchemeToggle`), then an optional `subnav` row and `footer`. A suite of tools, each with its own pages, is one `sidenav` in place of `nav` and `subnav`: `AppShellNavGroup`s (a tool's `label`, `mark` and `items`, the tool the page belongs to `current`), a rail left of the page from `lg` with the current tool open, and in the Menu below `lg`; `sidenavLabel` names the rail (`Site` by default).",
+        "Only a `sidenav` accepts `sidebarPreference` (`expanded` or `rail`). Give each `AppShellNavItem` with `iconOnly: true` an `icon` and a text `label` for its accessible name. These settings do not yet change how the shell renders.",
         '`brand` is an `AppShellBrand`: logo and label in one link. `collapse` leaves only the logo below `sm`. `logoSize` is `sm` (20px), `md` (24px, the default, an `Avatar size="sm"`) or `lg` (32px); an `<img>` or `<svg>` logo fills it.',
         'A header control that only matters on a wide screen, such as the viewer\'s name, goes in a `Show from="sm"` (or `md`, `lg`) in `controls`; put a `Cluster` inside it to keep an avatar and a name together.',
         "Header, main and footer each sit in a `Container`, so a page never sets its own width or padding.",
@@ -42,7 +43,7 @@ export const framePages: ComponentPage[] = [
       "A `sidenav` rail is an `<aside>` (a complementary landmark) named by `sidenavLabel`, between the header and main in the markup and the Tab order. Each tool is a native `<details>`: its summary (the mark, hidden from assistive tech, and the name) opens and closes it with Enter or Space and no script, and its pages are a `<nav>` named by the tool, the selected page `aria-current`. The current tool is open in the server's markup, and a tool the user opens stays open.",
     ],
     api: ["AppShell", "AppShellBrand"],
-    types: ["AppShellDensity", "AppShellNavGroup"],
+    types: ["AppShellDensity", "AppShellNavGroup", "AppShellNavItem", "SidebarPreference"],
     functions: [
       {
         name: "appShellRootClassFor",
