@@ -27,6 +27,7 @@
   "files": [
     ".oxlintrc.json",
     "plugin.js",
+    "sidebar.js",
     "ui-react.json",
     "LICENSE"
   ],

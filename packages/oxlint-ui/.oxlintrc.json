@@ -7,7 +7,10 @@
     "uislash/styling-prop": "error",
     "uislash/duplicate-component": "error",
     "uislash/inline-colour": "error",
-    "uislash/raw-element": "error"
+    "uislash/raw-element": "error",
+    "uislash/no-private-shell-rail": "error",
+    "uislash/no-forced-sidebar-mode": "error",
+    "uislash/no-nested-sidenav": "error"
   },
   "overrides": [
     {
@@ -19,7 +22,10 @@
         "uislash/styling-prop": "off",
         "uislash/duplicate-component": "off",
         "uislash/inline-colour": "off",
-        "uislash/raw-element": "off"
+        "uislash/raw-element": "off",
+        "uislash/no-private-shell-rail": "off",
+        "uislash/no-forced-sidebar-mode": "off",
+        "uislash/no-nested-sidenav": "off"
       }
     }
   ]

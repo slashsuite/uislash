@@ -36,6 +36,7 @@ const expected = [
   "README.md",
   "package.json",
   "plugin.js",
+  "sidebar.js",
   "ui-react.json",
 ];
 

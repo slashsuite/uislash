@@ -74,7 +74,7 @@ function skipValue(source: string, from: number): number {
 type Attribute = { name: string; at: number; end: number };
 
 /** The attributes of the opening tag whose name ends at `from`, and nothing after its `>`. */
-function attributesOf(source: string, from: number): Attribute[] {
+export function openingTag(source: string, from: number) {
   const found: Attribute[] = [];
   let i = from;
   while (i < source.length && source[i] !== ">") {
@@ -87,7 +87,7 @@ function attributesOf(source: string, from: number): Attribute[] {
       i = skipValue(source, i);
     } else i += 1;
   }
-  return found;
+  return { attributes: found, end: i };
 }
 
 /** Every `className`, `class` or `style` attribute on a component imported from `@slashsuite/ui-react`. */
@@ -98,8 +98,8 @@ export function stylingProps(source: string): StylingProp[] {
     const component = tag[1] ?? "";
     if (!imported.has(component)) return [];
     const from = (tag.index ?? 0) + tag[0].length;
-    return attributesOf(source, from)
-      .filter((attribute) => STYLING.has(attribute.name))
+    return openingTag(source, from)
+      .attributes.filter((attribute) => STYLING.has(attribute.name))
       .map((attribute) => ({ component, prop: attribute.name, line: lineAt(attribute.at) }));
   });
 }
@@ -175,7 +175,11 @@ export type Tag = { name: string; at: number; attributes: Attribute[] };
 export function openTags(source: string): Tag[] {
   return [...source.matchAll(ANY_OPEN_TAG)].map((tag) => {
     const at = tag.index ?? 0;
-    return { name: tag[1] ?? "", at, attributes: attributesOf(source, at + tag[0].length) };
+    return {
+      name: tag[1] ?? "",
+      at,
+      attributes: openingTag(source, at + tag[0].length).attributes,
+    };
   });
 }
 
@@ -222,4 +226,88 @@ export function stringsIn(value: string): Part[] {
     } else i += 1;
   }
   return found;
+}
+
+// A tag in code starts an expression. Exclude comparisons and type arguments.
+// A brace returns to the previous context after its JS expression.
+type Context = "code" | "tag" | "text" | "close";
+function jsxContexts(source: string) {
+  const stack: Context[] = [];
+  let mode: Context = "code";
+  // A bare <T> in a type signature has no closing element. Requiring a
+  // closing name for bare tags keeps their following code out of JSX text.
+  // A type parameter and a paired JSX element sharing a name remain ambiguous.
+  const paired = new Set([...source.matchAll(/<\/([\w$.:-]+)\s*>/g)].map((match) => match[1]));
+  function expressionTag(i: number) {
+    const bare = /^<([\w$.:-]+)\s*>/.exec(source.slice(i));
+    if (bare && !paired.has(bare[1])) return false;
+    if (/^<(?:const\s+)?[\w$]+\s*(?:,|extends\b|=)/.test(source.slice(i))) return false;
+    return /(?:^|[=(,:?&|!{}[;>]|\b(?:return|yield|default))\s*$/.test(
+      source.slice(Math.max(0, i - 80), i),
+    );
+  }
+  function beginTag(i: number) {
+    if (source[i + 1] === "/") return "close";
+    if (!/^<(?:[A-Za-z_$]|>)/.test(source.slice(i, i + 2))) return mode;
+    if (mode === "code" && !expressionTag(i)) return mode;
+    stack.push(mode);
+    return "tag";
+  }
+  function restore() {
+    return stack.pop() ?? "code";
+  }
+  return (i: number) => {
+    const char = source[i];
+    if (char === "{") {
+      stack.push(mode);
+      mode = "code";
+    } else if (char === "}") mode = restore();
+    else if (char === "<") mode = beginTag(i);
+    else if (char === ">" && mode === "close") mode = restore();
+    else if (char === ">" && mode === "tag") mode = source[i - 1] === "/" ? restore() : "text";
+    return mode;
+  };
+}
+
+// A regex literal in an expression can contain apparent tags, comments and quotes.
+function ignoredEnd(text: string, i: number, mode: string) {
+  if (mode === "text") return -1;
+  const comment = commentEnd(text, i);
+  if (comment !== -1 || mode !== "code" || text[i] !== "/") return comment;
+  if (!/(?:^|[=(:,!?&|{;>]|\breturn)\s*$/.test(text.slice(Math.max(0, i - 80), i))) return -1;
+  const regex = /^\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\/[a-z]*/.exec(text.slice(i));
+  return regex ? i + regex[0].length : -1;
+}
+
+/** Preserve module literals for declaration parsing. Mask strings and JSX
+ * text for token scanning, and comments in both views. Offsets stay aligned. */
+export function shellSource(text: string, jsx: boolean) {
+  const context = jsx ? jsxContexts(text) : () => "code";
+  let source = "";
+  let code = "";
+  for (let i = 0; i < text.length;) {
+    const char = text.charAt(i);
+    const mode = context(i);
+    const comment = ignoredEnd(text, i, mode);
+    if (comment !== -1) {
+      const spaces = blank(text.slice(i, comment));
+      source += spaces;
+      code += spaces;
+      i = comment;
+    } else if (mode === "text") {
+      source += char;
+      code += char === ">" || char === "}" ? char : blank(char);
+      i++;
+    } else if (isQuote(char) || char === "`") {
+      const end = skipValue(text, i);
+      source += text.slice(i, end);
+      code += blank(text.slice(i, end));
+      i = end;
+    } else {
+      source += char;
+      code += char;
+      i++;
+    }
+  }
+  return { source, code };
 }

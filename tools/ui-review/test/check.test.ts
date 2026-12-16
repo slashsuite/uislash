@@ -89,3 +89,43 @@ it("the check prints UISlash check on its output line, clean or with a count", (
   expect(failing.status).toBe(1);
   expect(failing.stdout).toContain("UISlash check: 1 violation(s).\n");
 });
+
+const shellImport = 'import { AppShell as Frame } from "@slashsuite/ui-react";\n';
+it.each([
+  ["no-private-shell-rail", 'export * from "@slashsuite/ui-react/src/AppShellRail";'],
+  ["no-forced-sidebar-mode", "export const page = <Frame sidebarMode />;"],
+  [
+    "no-nested-sidenav",
+    "export const page = <Frame sidenav={main}><Frame sidenav={more}/></Frame>;",
+  ],
+  ["clean", "export const page = <Frame sidebarPreference={choice}><aside><nav/></aside></Frame>;"],
+])("the PR CLI checks added lines for %s", (rule, line) => {
+  const cwd = mkdtempSync(join(tmpdir(), "ui-review-"));
+  dirs.push(cwd);
+  git(cwd, "init", "-q", "-b", "main");
+  const file = join(cwd, "Routes.tsx");
+  writeFileSync(file, shellImport);
+  git(cwd, "add", ".");
+  git(cwd, "commit", "-qm", "base");
+  writeFileSync(file, shellImport + line + "\n");
+  git(cwd, "commit", "-qam", "page");
+  const result = spawnSync(
+    "bun",
+    [
+      join(import.meta.dirname, "../src/check.ts"),
+      "--base",
+      "HEAD^",
+      "--head",
+      "HEAD",
+      "--hackcove",
+      join(import.meta.dirname, "../../.."),
+    ],
+    { cwd, encoding: "utf8" },
+  );
+  expect(result.status).toBe(rule === "clean" ? 0 : 1);
+  expect(result.stdout).toContain(
+    rule === "clean"
+      ? "UISlash check: clean."
+      : "file=Routes.tsx,line=2,title=UISlash (" + rule + ")",
+  );
+});
