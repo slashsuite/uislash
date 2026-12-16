@@ -236,11 +236,12 @@ function jsxContexts(source: string) {
   let mode: Context = "code";
   // A bare <T> in a type signature has no closing element. Requiring a
   // closing name for bare tags keeps their following code out of JSX text.
+  // A type parameter and a paired JSX element sharing a name remain ambiguous.
   const paired = new Set([...source.matchAll(/<\/([\w$.:-]+)\s*>/g)].map((match) => match[1]));
   function expressionTag(i: number) {
     const bare = /^<([\w$.:-]+)\s*>/.exec(source.slice(i));
     if (bare && !paired.has(bare[1])) return false;
-    if (/^<[\w$]+\s*(?:,|extends\b)/.test(source.slice(i))) return false;
+    if (/^<(?:const\s+)?[\w$]+\s*(?:,|extends\b|=)/.test(source.slice(i))) return false;
     return /(?:^|[=(,:?&|!{}[;>]|\b(?:return|yield|default))\s*$/.test(
       source.slice(Math.max(0, i - 80), i),
     );

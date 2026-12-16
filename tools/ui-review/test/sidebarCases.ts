@@ -9,10 +9,12 @@ export const SIDEBAR_CASES: Case[] = [
       'import { AppShell as Frame } from "@slashsuite/ui-react";',
       "export const note = <b>(note)</b>;",
       "type Pick = <T>(x: T) => T;",
+      "export const id = <const T,>(x: T) => x;",
+      "type Def = <U = string>(x: U) => U;",
       "export const local = (Frame: Component) => <Frame forceSidebarMode/>;",
       'export * from "@slashsuite/ui-react/src/AppShellRail";',
     ),
-    expect: [["no-private-shell-rail", 5]],
+    expect: [["no-private-shell-rail", 7]],
   },
   {
     name: "regular expressions and generic arrows leave later bindings visible",
