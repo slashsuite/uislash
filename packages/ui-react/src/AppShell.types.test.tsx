@@ -18,7 +18,7 @@ it("accepts a preference alongside grouped links", () => {
       Page
     </AppShell>
   );
-  expect(shell.props.sidebarPreference).toBe("expanded");
+  expect(shell).toMatchObject({ props: { sidebarPreference: "expanded" } });
 });
 
 export const header = (
