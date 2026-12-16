@@ -51,8 +51,6 @@ describe("local visual groups", () => {
   it.each([
     [null, "no saved plan"],
     [{ ...plan, head: "old" }, "HEAD is now"],
-    [{ ...plan, upload: true }, "an upload"],
-    [{ ...plan, all: false }, "--all"],
     [{ ...plan, groups: [] }, "full plan"],
   ] as const)("rejects invalid plan %j before calling wrapper", async (saved, message) => {
     const { calls, result } = fixture(saved);

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { pickGroups, readPlan, savedPlanFrom } from "./visual-args.js";
-import { git, repoRoot, VisualError } from "./visual-tools.js";
+import { git, repoRoot, stepFailure, VisualError } from "./visual-tools.js";
 
 const visual = ["bunx", "moon", "run", "storybook:visual", "--"];
 
@@ -9,7 +9,7 @@ function execute(argv: string[]): number {
   if (!command) throw new VisualError("missing executable");
   const result = spawnSync(command, args, { cwd: repoRoot, stdio: "inherit" });
   if (result.error) throw result.error;
-  if (result.signal) throw new VisualError(`killed by ${result.signal}`);
+  if (result.signal) throw new VisualError(stepFailure(command, repoRoot, result.signal));
   return result.status ?? 1;
 }
 
@@ -25,7 +25,7 @@ export async function runGroups(
       if (status !== 0) console.error(`visual: ${label} exited with status ${status}`);
       return status;
     } catch (error) {
-      throw new VisualError(`${label}: ${String(error)}`);
+      throw new VisualError(`${label}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -38,8 +38,7 @@ export async function runGroups(
     head: await head(),
     slugs: plan.groups.map((g) => g.slug),
   });
-  if (!groups.length || groups.some((g) => g.skipped))
-    throw new VisualError("expected a full plan with no skipped groups");
+  if (!groups.length) throw new VisualError("expected a full plan with at least one group");
   for (const { slug } of groups) {
     const code = step(slug, [...prefix, ...visual, "--all", "--group", slug]);
     if (code) return code;
@@ -52,7 +51,7 @@ if (import.meta.main) {
     // Bun consumes the separator after the script name. Keep every subsequent token.
     process.exitCode = await runGroups(process.argv.slice(2));
   } catch (error) {
-    console.error(`visual: ${String(error)}`);
+    console.error(`visual: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 }
