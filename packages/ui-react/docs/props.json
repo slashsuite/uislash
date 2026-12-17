@@ -2962,7 +2962,7 @@
   },
   "DetailLayout": {
     "name": "DetailLayout",
-    "description": "A detail page: header, then `children` (two thirds from `lg`) beside `aside` (one third), which\nstacks below on a smaller screen: a `SideColumn asideWidth=\"third\"` under a `PageHeader`. `sticky` keeps the aside in view from `lg` as a long page\nscrolls: it sticks under AppShell's header and, if it is taller than the room left, scrolls\nitself so its end stays reachable. While `loading` it owns the wait and passes it to everything inside, the header too.",
+    "description": "A detail page: header, then `children` (two thirds in a row at least 984px wide) beside `aside` (one third), which\nstacks below in a narrower row: a `SideColumn asideWidth=\"third\"` under a `PageHeader`. `sticky` keeps the aside in view in a row at least 984px wide as a long page\nscrolls: it sticks under AppShell's header and, if it is taller than the room left, scrolls\nitself so its end stays reachable. While `loading` it owns the wait and passes it to everything inside, the header too.",
     "props": [
       {
         "name": "actions",
@@ -2975,7 +2975,7 @@
         "name": "aside",
         "type": "ReactNode",
         "required": true,
-        "description": "The side column: one third from `lg`, below `children` on a smaller screen.",
+        "description": "The side column: one third in a row at least 984px wide, below `children` in a narrower row.",
         "native": false
       },
       {
@@ -3026,7 +3026,7 @@
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "From `lg`, keeps the aside in view under the header as the page scrolls; an aside taller than\nthe screen scrolls inside itself. Off by default, since an aside of ordinary cards may be\ntaller than the screen. Below `lg` the aside stacks as ever.",
+        "description": "When inline, keeps the aside in view under the header as the page scrolls; an aside taller than\nthe screen scrolls inside itself. Off by default, since an aside of ordinary cards may be\ntaller than the screen. Below 984px the aside stacks as ever.",
         "native": false
       },
       {
@@ -4200,13 +4200,13 @@
   },
   "FullBleedLayout": {
     "name": "FullBleedLayout",
-    "description": "Edge-to-edge `children` with an optional `aside` at the end (`lg:w-72`) that stacks below on a smaller\nscreen. Render it in `<AppShell bleed>`. It deliberately breaks the shared start edge: a viewer\nthat needs the whole width has no Container of its own, so `children` start at the viewport's\nstart edge. `padded` gives them the Container's padding instead (`px-4`, `sm:px-6`, `py-8`), for\na page of ordinary content beside a full-height `aside`. A `bar` is a `StickyBar` above both: the\nfull width, on the surface with a bottom line, sticking under AppShell's header as the page scrolls.\nWhile `loading` it owns the wait and passes it to everything inside, the header too.",
+    "description": "Edge-to-edge `children` with an optional `aside` at the end (18rem) that stacks below in a row narrower than 928px. Render it in `<AppShell bleed>`. It deliberately breaks the shared start edge: a viewer\nthat needs the whole width has no Container of its own, so `children` start at the viewport's\nstart edge. `padded` gives them the Container's padding instead (`px-4`, `sm:px-6`, `py-8`), for\na page of ordinary content beside a full-height `aside`. A `bar` is a `StickyBar` above both: the\nfull width, on the surface with a bottom line, sticking under AppShell's header as the page scrolls.\nWhile `loading` it owns the wait and passes it to everything inside, the header too.",
     "props": [
       {
         "name": "aside",
         "type": "ReactNode",
         "required": false,
-        "description": "A side column on the right (`lg:w-72`) on a tinted surface; below `lg` it stacks under `children`.",
+        "description": "A side column on the right (18rem) on a tinted surface; below 928px of available width it stacks under `children`.",
         "native": false
       },
       {
@@ -7284,13 +7284,13 @@
   },
   "SideColumn": {
     "name": "SideColumn",
-    "description": "A main area beside a side column, in the Container the page already has: from `lg` the `aside`\nis `asideWidth` on the right and `children` take the room left; below `lg` the aside stacks under\n`children`. It sets no page width, padding or header of its own, so it sits inside a layout, a\n`Card` or a panel. `asideWidth` is `xs` (12rem), `sm` (18rem), `md` (24rem) or `third` (one\nthird of the row, the main area two thirds: the split `DetailLayout` draws). A rail of links on\nthe left is `SidebarLayout`.\n\n`side=\"start\"` puts the aside on the left from `lg`, and first in reading order, so below `lg`\nit stacks above `children`.\n\n`asideLabel` names the `<aside>` landmark. `fold` is for an aside that should not take the\nphone's screen: below `lg` it folds, closed, behind a native disclosure named by `asideLabel`,\nand from `lg` it is the same column, always shown. The aside stays mounted while folded, so a\nconversation or a draft inside it is kept.\n\n`sticky` keeps the aside in view from `lg` as a long page scrolls: it sticks under AppShell's\nheader and, if it is taller than the room left, scrolls itself (a tab stop named by `asideLabel`)\nso its end stays reachable.",
+    "description": "A main area beside a side column, in the Container the page already has: when the row fits both columns, the `aside`\nis `asideWidth` on the right and `children` take the room left; otherwise the aside stacks under\n`children`. It sets no page width, padding or header of its own, so it sits inside a layout, a\n`Card` or a panel. `asideWidth` is `xs` (12rem), `sm` (18rem), `md` (24rem) or `third` (one\nthird of the row, the main area two thirds: the split `DetailLayout` draws). A rail of links on\nthe left is `SidebarLayout`.\n\n`side=\"start\"` puts the aside on the left when inline, and first in reading order, so in a narrower row\nit stacks above `children`.\n\n`asideLabel` names the `<aside>` landmark. `fold` is for an aside that should not take the\nphone's screen: when stacked it folds, closed, behind a native disclosure named by `asideLabel`,\nand when inline it is the same column, always shown. The aside stays mounted while folded, so a\nconversation or a draft inside it is kept.\n\n`sticky` keeps the aside in view when inline as a long page scrolls: it sticks under AppShell's\nheader and, if it is taller than the room left, scrolls itself (a tab stop named by `asideLabel`)\nso its end stays reachable.",
     "props": [
       {
         "name": "aside",
         "type": "ReactNode",
         "required": true,
-        "description": "The side column: `asideWidth` wide on `side` from `lg`, stacked with `children` below it.",
+        "description": "The side column: `asideWidth` wide on `side` when inline, otherwise stacked with `children`.",
         "native": false
       },
       {
@@ -7305,7 +7305,7 @@
         "type": "\"sm\" | \"md\" | \"xs\" | \"third\"",
         "required": false,
         "default": "md",
-        "description": "The aside's width from `lg`: `xs` 12rem, `sm` 18rem, `md` 24rem, or `third`, one third of the row.",
+        "description": "The aside's width when inline: `xs` 12rem, `sm` 18rem, `md` 24rem, or `third`, one third of the row.",
         "native": false
       },
       {
@@ -7313,7 +7313,7 @@
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "Folds the aside, closed, behind a disclosure named by `asideLabel` below `lg`.",
+        "description": "Folds the aside, closed, behind a disclosure named by `asideLabel` when stacked.",
         "native": false
       },
       {
@@ -7328,7 +7328,7 @@
         "type": "\"end\" | \"start\"",
         "required": false,
         "default": "end",
-        "description": "The aside's side from `lg`: `end` (the right) or `start` (the left, and first in reading order).",
+        "description": "The aside's side when inline: `end` (the right) or `start` (the left, and first in reading order).",
         "native": false
       },
       {
@@ -7336,7 +7336,7 @@
         "type": "boolean",
         "required": false,
         "default": "false",
-        "description": "From `lg`, keeps the aside in view under the header as the page scrolls; an aside taller than\nthe screen scrolls inside itself.",
+        "description": "When inline, keeps the aside in view under the header as the page scrolls; an aside taller than\nthe screen scrolls inside itself.",
         "native": false
       }
     ]

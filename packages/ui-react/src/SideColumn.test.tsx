@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
-import { follows, render, screen, within } from "./render.harness.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { shellLayout } from "./dom.harness.js";
+import { follows, render, screen, within, user } from "./render.harness.js";
 import { SideColumn } from "./SideColumn.js";
 
 describe("SideColumn", () => {
@@ -77,4 +78,68 @@ describe("SideColumn", () => {
     );
     expect(view).not.toBeNull();
   });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+function renderFold(asideWidth: "xs" | "sm" | "md" | "third") {
+  let measure: (width: number) => void;
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private report: (entries: { contentRect: { width: number } }[]) => void) {}
+      observe(target: Element) {
+        if (target instanceof HTMLElement && shellLayout(target).utilities === "@container")
+          measure = (width) => this.report([{ contentRect: { width } }]);
+      }
+      disconnect() {}
+    },
+  );
+  render(
+    <SideColumn asideWidth={asideWidth} fold asideLabel="Notes" aside={<input aria-label="Note" />}>
+      <input aria-label="Draft" />
+    </SideColumn>,
+  );
+  return (width: number) => measure(width);
+}
+
+it.each([
+  ["xs", 856],
+  ["sm", 952],
+  ["third", 984],
+  ["md", 1048],
+] as const)("opens the %s disclosure exactly when the grid fits", (width, threshold) => {
+  const resize = renderFold(width);
+  const details = screen.getByRole("group");
+  const grid = shellLayout(screen.getByRole("complementary")).row;
+  if (!grid) throw new Error("Missing grid");
+  expect(shellLayout(grid).utilities).toContain(`@[${threshold}px]:grid-cols-`);
+  expect(shellLayout(screen.getByText("Notes")).utilities).toContain(`@[${threshold}px]:hidden`);
+  resize(threshold);
+  expect(details).toHaveProperty("open", true);
+  resize(threshold - 1);
+  expect(details).toHaveProperty("open", false);
+});
+
+it("returns focus to the summary and retains both drafts across a fold", async () => {
+  const u = user();
+  const resize = renderFold("xs");
+  resize(856);
+  const draft = screen.getByLabelText("Draft");
+  const note = screen.getByLabelText("Note");
+  await u.type(draft, "Reply");
+  await u.type(note, "Private");
+  resize(855);
+  const summary = screen.getByText("Notes");
+  expect(document.activeElement).toBe(summary);
+  await u.click(summary);
+  resize(854);
+  expect(screen.getByRole("group")).toHaveProperty("open", true);
+  resize(856);
+  expect(screen.getByLabelText("Draft")).toBe(draft);
+  expect(screen.getByLabelText("Note")).toBe(note);
+  expect(draft).toHaveProperty("value", "Reply");
+  expect(note).toHaveProperty("value", "Private");
 });

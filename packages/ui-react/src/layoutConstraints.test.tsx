@@ -8,6 +8,7 @@ import {
   SideColumn,
   SidebarLayout,
   DetailLayout,
+  FullBleedLayout,
   useSidebarMode,
   type LayoutConstraint,
 } from "./index.js";
@@ -205,4 +206,20 @@ it("reports the shared row once and reuses its width when the preference flips t
   expect(screen.getByText("rail true")).toBeTruthy();
   expect(resolve.mock.lastCall?.[0].width).toBe(1400);
   expect(callbacks).toBe(1);
+});
+
+const page = (aside?: string) => (
+  <AppShell bleed="full" sidenav={groups}>
+    <FullBleedLayout aside={aside}>Canvas</FullBleedLayout>
+  </AppShell>
+);
+it("reserves 928px only while FullBleedLayout has an aside", () => {
+  const resolve = vi.spyOn(policy, "resolveSidebarPolicy");
+  const view = render(page("Facts"));
+  measure(1200);
+  expect(resolve.mock.lastCall?.[0].constraints).toEqual([
+    { minContentWidth: 928, localColumns: 2 },
+  ]);
+  view.rerender(page());
+  expect(resolve.mock.lastCall?.[0].constraints).toEqual([]);
 });

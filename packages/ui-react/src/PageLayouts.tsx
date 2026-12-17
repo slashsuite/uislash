@@ -1,3 +1,4 @@
+import { useLayoutConstraint, fullBleedConstraint } from "./layoutConstraints.js";
 import { Children, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import { Callout } from "./Callout.js";
 import { Card } from "./Card.js";
@@ -72,8 +73,8 @@ function ListBody({
 }
 
 /**
- * A detail page: header, then `children` (two thirds from `lg`) beside `aside` (one third), which
- * stacks below on a smaller screen: a `SideColumn asideWidth="third"` under a `PageHeader`. `sticky` keeps the aside in view from `lg` as a long page
+ * A detail page: header, then `children` (two thirds in a row at least 984px wide) beside `aside` (one third), which
+ * stacks below in a narrower row: a `SideColumn asideWidth="third"` under a `PageHeader`. `sticky` keeps the aside in view in a row at least 984px wide as a long page
  * scrolls: it sticks under AppShell's header and, if it is taller than the room left, scrolls
  * itself so its end stays reachable. While `loading` it owns the wait and passes it to everything inside, the header too.
  */
@@ -91,14 +92,14 @@ export function DetailLayout({
   loadingLabel,
   ...rest
 }: PageHeaderProps & {
-  /** The side column: one third from `lg`, below `children` on a smaller screen. */
+  /** The side column: one third in a row at least 984px wide, below `children` in a narrower row. */
   aside: ReactNode;
   /** Names the aside's landmark (`aria-label`), so a page with another complementary landmark can tell them apart. It does not fold the aside. Left out, the aside is unnamed. */
   asideLabel?: string | undefined;
   /**
-   * From `lg`, keeps the aside in view under the header as the page scrolls; an aside taller than
+   * When inline, keeps the aside in view under the header as the page scrolls; an aside taller than
    * the screen scrolls inside itself. Off by default, since an aside of ordinary cards may be
-   * taller than the screen. Below `lg` the aside stacks as ever.
+   * taller than the screen. Below 984px the aside stacks as ever.
    * @default false
    */
   sticky?: boolean | undefined;
@@ -235,9 +236,20 @@ export function ProseLayout({
   );
 }
 
+function FullBleedAside({ children, label }: { children: ReactNode; label: string | undefined }) {
+  useLayoutConstraint(fullBleedConstraint);
+  return (
+    <aside
+      className="w-full shrink-0 border-t border-slate-200 bg-slate-50 p-4 @[928px]:w-72 @[928px]:border-t-0 @[928px]:border-l"
+      aria-label={label}
+    >
+      {children}
+    </aside>
+  );
+}
+
 /**
- * Edge-to-edge `children` with an optional `aside` at the end (`lg:w-72`) that stacks below on a smaller
- * screen. Render it in `<AppShell bleed>`. It deliberately breaks the shared start edge: a viewer
+ * Edge-to-edge `children` with an optional `aside` at the end (18rem) that stacks below in a row narrower than 928px. Render it in `<AppShell bleed>`. It deliberately breaks the shared start edge: a viewer
  * that needs the whole width has no Container of its own, so `children` start at the viewport's
  * start edge. `padded` gives them the Container's padding instead (`px-4`, `sm:px-6`, `py-8`), for
  * a page of ordinary content beside a full-height `aside`. A `bar` is a `StickyBar` above both: the
@@ -256,7 +268,7 @@ export function FullBleedLayout({
 }: {
   /** A full-width row above `children` and `aside` that sticks under the header, e.g. a viewer's title and actions. `padded` does not pad it. */
   bar?: ReactNode;
-  /** A side column on the right (`lg:w-72`) on a tinted surface; below `lg` it stacks under `children`. */
+  /** A side column on the right (18rem) on a tinted surface; below 928px of available width it stacks under `children`. */
   aside?: ReactNode;
   /** Names the `<aside>` landmark (`aria-label`). Left out, it is unnamed. */
   asideLabel?: string | undefined;
@@ -269,32 +281,14 @@ export function FullBleedLayout({
 } & LoadingProps &
   Passthrough): ReactElement {
   const wait = useWait(loading, loadingLabel);
-  const row = (
-    <>
-      <div className={cx("min-w-0 flex-1", padded && "px-4 py-8 sm:px-6")}>{children}</div>
-      {aside && (
-        <aside
-          className="w-full shrink-0 border-t border-slate-200 bg-slate-50 p-4 lg:w-72 lg:border-t-0 lg:border-l"
-          aria-label={asideLabel}
-        >
-          {aside}
-        </aside>
-      )}
-    </>
-  );
-  if (!bar) {
-    return (
-      <div {...rest} {...wait.attrs} className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <LoadingScope loading={wait.loading}>{row}</LoadingScope>
-        {wait.label}
-      </div>
-    );
-  }
   return (
-    <div {...rest} {...wait.attrs} className="flex min-h-0 flex-1 flex-col">
+    <div {...rest} {...wait.attrs} className="@container flex min-h-0 flex-1 flex-col">
       <LoadingScope loading={wait.loading}>
-        <StickyBar>{bar}</StickyBar>
-        <div className="flex min-h-0 flex-1 flex-col lg:flex-row">{row}</div>
+        {bar && <StickyBar>{bar}</StickyBar>}
+        <div className="flex min-h-0 flex-1 flex-col @[928px]:flex-row">
+          <div className={cx("min-w-0 flex-1", padded && "px-4 py-8 sm:px-6")}>{children}</div>
+          {aside && <FullBleedAside label={asideLabel}>{aside}</FullBleedAside>}
+        </div>
       </LoadingScope>
       {wait.label}
     </div>
