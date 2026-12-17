@@ -2,7 +2,8 @@
 import { StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { shellLayout } from "./dom.harness.js";
+import { assert, afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   AppShell,
   SideColumn,
@@ -220,6 +221,10 @@ it("reserves 928px only while FullBleedLayout has an aside", () => {
   expect(resolve.mock.lastCall?.[0].constraints).toEqual([
     { minContentWidth: 928, localColumns: 2 },
   ]);
+  const panel = shellLayout(screen.getByText("Facts"));
+  assert.isNotNull(panel.row);
+  expect(panel.utilities).toContain("@[928px]:w-72");
+  expect(shellLayout(panel.row).utilities).toContain("@[928px]:flex-row");
   view.rerender(page());
   expect(resolve.mock.lastCall?.[0].constraints).toEqual([]);
 });

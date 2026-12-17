@@ -23,13 +23,18 @@ export const SLIM_RAIL_PX = 64;
 export const EXPANDED_WIDTH = EXPANDED_RAIL_PX + RAIL_GAP_PX;
 export const RAIL_WIDTH = SLIM_RAIL_PX + RAIL_GAP_PX;
 const MAIN_MIN_WIDTH = 640;
+// Inline containment hides the contents from shrink-to-fit parents. Give those
+// parents a single 18rem panel as an intrinsic size, without imposing a minimum.
+export const splitContainer = "@container w-full min-w-0 [contain-intrinsic-inline-size:18rem]";
+
 // Keep the shell constraint and both literal Tailwind variants in step.
 function split<const N extends number>(
   minContentWidth: N,
   start: `@[${NoInfer<N>}px]:grid-cols-${string}`,
   end: `@[${NoInfer<N>}px]:grid-cols-${string}`,
+  main?: `@[${NoInfer<N>}px]:col-span-2`,
 ) {
-  return { minContentWidth, start, end };
+  return { minContentWidth, start, end, main };
 }
 export const splits = {
   xs: split(
@@ -47,9 +52,12 @@ export const splits = {
     "@[1048px]:grid-cols-[24rem_minmax(0,1fr)]",
     "@[1048px]:grid-cols-[minmax(0,1fr)_24rem]",
   ),
-  third: split(984, "@[984px]:grid-cols-3", "@[984px]:grid-cols-3"),
+  third: split(984, "@[984px]:grid-cols-3", "@[984px]:grid-cols-3", "@[984px]:col-span-2"),
 };
 export type SplitWidth = (typeof splits)[SideColumnWidth]["minContentWidth"];
+export type SplitVariants<Key extends string> = {
+  [N in SplitWidth]: Record<Key, `@[${N}px]:${string}`>;
+};
 export function splitConstraint(width: SideColumnWidth) {
   return { minContentWidth: splits[width].minContentWidth, localColumns: 2 as const };
 }

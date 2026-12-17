@@ -105,7 +105,6 @@ export const Banner: S = {
 
 /** In a padded `FullBleedLayout` column the notice is a plain Callout, first in the column's `Stack`: `banner` is for the top of a `Card flush` only, and the padding would inset it. */
 export const InPaddedColumn: S = {
-  parameters: { layout: "fullscreen" },
   render: () => (
     <FullBleedLayout padded aside={<Text tone="muted">The side panel.</Text>}>
       <Stack gap="sm">

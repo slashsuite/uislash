@@ -2,6 +2,7 @@ import {
   useLayoutConstraint,
   splitConstraint,
   splits,
+  splitContainer,
   type SplitWidth,
 } from "./layoutConstraints.js";
 import { useRef, type ReactElement, type ReactNode } from "react";
@@ -141,9 +142,7 @@ export function SplitColumns({
   useLayoutConstraint(splitConstraint(asideWidth));
   const container = useRef<HTMLDivElement>(null);
   const columns = splits[asideWidth];
-  const main = (
-    <div className={cx("min-w-0", asideWidth === "third" && "@[984px]:col-span-2")}>{children}</div>
-  );
+  const main = <div className={cx("min-w-0", columns.main)}>{children}</div>;
   const column = (
     <Aside width={columns.minContentWidth} label={label} sticky={sticky}>
       {fold && label !== undefined ? (
@@ -156,7 +155,7 @@ export function SplitColumns({
     </Aside>
   );
   return (
-    <div {...rest} ref={container} className="@container">
+    <div {...rest} ref={container} className={splitContainer}>
       <div className={cx("grid grid-cols-1 gap-6", columns[side])}>
         {side === "start" ? column : null}
         {main}

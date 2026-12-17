@@ -1,5 +1,5 @@
 import { type RefObject, type ReactElement, type ReactNode, useEffect, useRef } from "react";
-import type { SplitWidth } from "./layoutConstraints.js";
+import type { SplitWidth, SplitVariants } from "./layoutConstraints.js";
 import { cx, focusRing } from "./cx.js";
 
 /** The breakpoint a folded column opens up at: below it the column sits behind a disclosure. */
@@ -48,7 +48,7 @@ const containerFold = {
     summary: "@[984px]:hidden",
     body: "@[984px]:mt-0",
   },
-} satisfies Record<SplitWidth, Omit<(typeof FOLD)["lg"], "query">>;
+} satisfies SplitVariants<"content" | "summary" | "body">;
 /**
  * A side column that folds behind a native `<details>` disclosure named `label`, closed, below
  * `from`, and is the same column, always open, from `from` up. The column stays mounted while it is
@@ -65,11 +65,12 @@ export function FoldedColumn({
   label,
   children,
 }: {
-  from: FoldFrom | SplitWidth;
-  container?: RefObject<HTMLDivElement | null>;
   label: string;
   children: ReactNode;
-}): ReactElement {
+} & (
+  | { from: FoldFrom; container?: never }
+  | { from: SplitWidth; container: RefObject<HTMLDivElement | null> }
+)): ReactElement {
   const fold = typeof from === "number" ? containerFold[from] : FOLD[from];
   const details = useRef<HTMLDetailsElement>(null);
 

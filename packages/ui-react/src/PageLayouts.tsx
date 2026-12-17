@@ -1,4 +1,3 @@
-import { useLayoutConstraint, fullBleedConstraint } from "./layoutConstraints.js";
 import { Children, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import { Callout } from "./Callout.js";
 import { Card } from "./Card.js";
@@ -9,6 +8,7 @@ import { SplitColumns } from "./SideColumn.js";
 import { StickyBar } from "./StickyBar.js";
 import type { Passthrough, Unstyled } from "./props.js";
 import { EmptySlot } from "./emptySlot.js";
+import { useLayoutConstraint, fullBleedConstraint, splitContainer } from "./layoutConstraints.js";
 import { useWait } from "./layoutWait.js";
 export { CardGrid } from "./CardGrid.js";
 import { type LoadingProps, LoadingScope } from "./skeleton.js";
@@ -282,7 +282,7 @@ export function FullBleedLayout({
   Passthrough): ReactElement {
   const wait = useWait(loading, loadingLabel);
   return (
-    <div {...rest} {...wait.attrs} className="@container flex min-h-0 flex-1 flex-col">
+    <div {...rest} {...wait.attrs} className={cx(splitContainer, "flex min-h-0 flex-1 flex-col")}>
       <LoadingScope loading={wait.loading}>
         {bar && <StickyBar>{bar}</StickyBar>}
         <div className="flex min-h-0 flex-1 flex-col @[928px]:flex-row">

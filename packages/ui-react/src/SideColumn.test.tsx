@@ -91,7 +91,10 @@ function renderFold(asideWidth: "xs" | "sm" | "md" | "third") {
     class {
       constructor(private report: (entries: { contentRect: { width: number } }[]) => void) {}
       observe(target: Element) {
-        if (target instanceof HTMLElement && shellLayout(target).utilities === "@container")
+        if (
+          target instanceof HTMLElement &&
+          shellLayout(target).utilities.split(" ").includes("@container")
+        )
           measure = (width) => this.report([{ contentRect: { width } }]);
       }
       disconnect() {}

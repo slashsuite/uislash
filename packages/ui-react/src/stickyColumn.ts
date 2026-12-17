@@ -1,6 +1,8 @@
+import type { SplitVariants } from "./layoutConstraints.js";
+
 /**
  * A column that stays in view as the page scrolls (`SidebarLayout`'s rail from `md`, `DetailLayout`'s
- * aside when inline when asked). The `<aside>` sticks directly under AppShell's header (`--app-header`,
+ * optional sticky aside when inline). The `<aside>` sticks directly under AppShell's header (`--app-header`,
  * as `StickyBar` does; 0 outside a shell) and is as tall as its content. A sticky `top` also pushes a
  * column that starts above it down, so it is exactly the header and no gap: a gap would move a rail
  * rendered at the top of its box. Inside it the scroller is capped at the viewport less the header
@@ -46,7 +48,6 @@ export const STICKY_FADE_LG =
 export const STICKY_FADE_XL =
   "xl:data-more-start:[--fade-start:1.5rem] xl:data-more-end:[--fade-end:1.5rem] xl:data-more:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] xl:data-more:focus-visible:[mask-image:none]";
 
-import type { SplitWidth } from "./layoutConstraints.js";
 export const stickySplit = {
   856: {
     aside: "@[856px]:sticky @[856px]:top-[var(--app-header,0px)] @[856px]:self-start",
@@ -72,4 +73,4 @@ export const stickySplit = {
       "@[984px]:-m-1 @[984px]:max-h-[calc(100dvh-var(--app-header,0px)-2rem)] @[984px]:overflow-y-auto @[984px]:p-1",
     fade: "@[984px]:data-more-start:[--fade-start:1.5rem] @[984px]:data-more-end:[--fade-end:1.5rem] @[984px]:data-more:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] @[984px]:data-more:focus-visible:[mask-image:none]",
   },
-} satisfies Record<SplitWidth, { aside: string; scroll: string; fade: string }>;
+} satisfies SplitVariants<"aside" | "scroll" | "fade">;

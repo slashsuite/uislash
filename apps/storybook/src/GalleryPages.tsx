@@ -138,7 +138,7 @@ function SideColumnBoxes() {
         <SideColumn
           aside={
             <Card title="Reply agent">
-              <Text>A 24rem column from lg.</Text>
+              <Text>A 24rem column when both columns fit.</Text>
             </Card>
           }
           asideLabel="Ask the reply agent"
@@ -154,12 +154,12 @@ function SideColumnBoxes() {
           asideWidth="third"
           aside={
             <Card title="Facts">
-              <Text>One third from lg.</Text>
+              <Text>One third when both columns fit.</Text>
             </Card>
           }
         >
           <Card title="Record">
-            <Text>Two thirds from lg.</Text>
+            <Text>Two thirds when both columns fit.</Text>
           </Card>
         </SideColumn>
       </PageBox>

@@ -5,7 +5,7 @@ import { referenceTheme } from "./reference-theme.js";
 const url = (id: string) => `/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`;
 
 // Observe both edges after layout, once the scroll has landed.
-const edge = (element: Element, side: "top" | "bottom") =>
+const edge = (element: Element, side: "top" | "bottom" | "left" | "right") =>
   new Promise<number>((resolve) => {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry) return;
@@ -24,6 +24,9 @@ test("the expanded navigation leaves room for a sticky side column", async ({ pa
   const main = page.getByRole("region", { name: "Conversation" });
   const aside = page.getByRole("complementary", { name: "Details" });
   expect(await main.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(640);
+  expect(await aside.evaluate(edge, "left" as const)).toBeGreaterThan(
+    await main.evaluate(edge, "right" as const),
+  );
   await page.evaluate(() => window.scrollTo(0, 300));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   const bottom = await page.getByRole("banner").evaluate(edge, "bottom" as const);
