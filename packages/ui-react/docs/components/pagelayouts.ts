@@ -61,6 +61,31 @@ export const pagelayouts: ComponentSection = {
       api: ["DetailLayout"],
     },
     {
+      slug: "three-column-layout",
+      name: "ThreeColumnLayout",
+      summary: "A workspace with controls on the left and supporting details on the right.",
+      whenToUse:
+        "A reader needs both a list of items and details about the current item alongside their work.",
+      pairs: ["ThreeColumnLayout/Workspace"],
+      fullPage: "ThreeColumnLayout/FullPage",
+      usage: {
+        do: [
+          "Put the work in `children`, selection in `left` and supporting information in `right`. Each slot takes its content directly.",
+          "Name both landmarks with `leftLabel` and `rightLabel`. The left label also names the disclosure.",
+          'Keep both widths at `xs` (192px) in the default Container. The three columns need 1072px of its 1104px. Set `bleed="full"` on `AppShell` for `sm` (288px) on either side. One wider panel needs 1168px and two need 1264px.',
+          "Use `sticky` to keep inline panels under the header while the page scrolls. Global navigation opens as an overlay.",
+        ],
+        dont: [
+          "Do not put essential actions in the left panel. To preserve 640px for the work, the right panel moves below it first, then the left folds below 856px (`xs`) or 952px (`sm`).",
+        ],
+      },
+      accessibility: [
+        "Reading order stays left, main, right. Focus inside the left panel moves to its disclosure when it folds.",
+      ],
+      api: ["ThreeColumnLayout"],
+      types: ["ThreeColumnWidth"],
+    },
+    {
       slug: "form-layout",
       name: "FormLayout",
       summary: "A page that is one form: header, fields, then the actions.",

@@ -9,6 +9,7 @@ import {
   SideColumn,
   SidebarLayout,
   DetailLayout,
+  ThreeColumnLayout,
   FullBleedLayout,
   useSidebarMode,
   type LayoutConstraint,
@@ -227,4 +228,24 @@ it("reserves 928px only while FullBleedLayout has an aside", () => {
   expect(shellLayout(panel.row).utilities).toContain("@[928px]:flex-row");
   view.rerender(page());
   expect(resolve.mock.lastCall?.[0].constraints).toEqual([]);
+});
+
+const workspace = (show: boolean) => (
+  <AppShell aria-label="Workspace" bleed="full" sidenav={groups}>
+    {show ? (
+      <ThreeColumnLayout left="List" leftLabel="Inbox" right="Notes" rightLabel="Details">
+        Record
+      </ThreeColumnLayout>
+    ) : (
+      "Home"
+    )}
+  </AppShell>
+);
+it("keeps global navigation in overlay only while the three-column page is mounted", () => {
+  const view = render(workspace(true));
+  measure(1600);
+  const shell = screen.getByLabelText("Workspace");
+  expect(shell.getAttribute("data-sidebar-mode")).toBe("overlay");
+  view.rerender(workspace(false));
+  expect(shell.getAttribute("data-sidebar-mode")).toBe("expanded");
 });

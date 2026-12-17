@@ -34,7 +34,7 @@ test("the expanded navigation leaves room for a sticky side column", async ({ pa
 });
 
 for (const { id } of allStories.filter((story) =>
-  /^(layout-sidecolumn|page-layouts-(detail|fullbleed)layout)--/.test(story.id),
+  /^(layout-sidecolumn|page-layouts-(detail|fullbleed|threecolumn)layout)--/.test(story.id),
 )) {
   test(`200% zoom at 1280 by 720 fits without horizontal scrolling: ${id}`, async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 360 });
@@ -49,3 +49,16 @@ for (const { id } of allStories.filter((story) =>
     ).toBeLessThanOrEqual(0);
   });
 }
+
+test("both inline panels stick below the header", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(url("page-layouts-threecolumnlayout--full-page"));
+  const left = page.getByRole("complementary", { name: "Conversations" });
+  const right = page.getByRole("complementary", { name: "Client" });
+  await expect(left).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const bottom = await page.getByRole("banner").evaluate(edge, "bottom" as const);
+  expect(await left.evaluate(edge, "top" as const)).toBe(bottom);
+  expect(await right.evaluate(edge, "top" as const)).toBe(bottom);
+});

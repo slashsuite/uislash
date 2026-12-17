@@ -1,4 +1,4 @@
-import type { SplitVariants } from "./layoutConstraints.js";
+import type { SplitVariants, ThreeSplitWidth } from "./layoutConstraints.js";
 
 /**
  * A column that stays in view as the page scrolls (`SidebarLayout`'s rail from `md`, `DetailLayout`'s
@@ -73,4 +73,24 @@ export const stickySplit = {
       "@[984px]:-m-1 @[984px]:max-h-[calc(100dvh-var(--app-header,0px)-2rem)] @[984px]:overflow-y-auto @[984px]:p-1",
     fade: "@[984px]:data-more-start:[--fade-start:1.5rem] @[984px]:data-more-end:[--fade-end:1.5rem] @[984px]:data-more:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] @[984px]:data-more:focus-visible:[mask-image:none]",
   },
-} satisfies SplitVariants<"aside" | "scroll" | "fade">;
+  1072: {
+    aside: "@[1072px]:sticky @[1072px]:top-[var(--app-header,0px)] @[1072px]:self-start",
+    scroll:
+      "@[1072px]:-m-1 @[1072px]:max-h-[calc(100dvh-var(--app-header,0px)-2rem)] @[1072px]:overflow-y-auto @[1072px]:p-1",
+    fade: "@[1072px]:data-more-start:[--fade-start:1.5rem] @[1072px]:data-more-end:[--fade-end:1.5rem] @[1072px]:data-more:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] @[1072px]:data-more:focus-visible:[mask-image:none]",
+  },
+  1168: {
+    aside: "@[1168px]:sticky @[1168px]:top-[var(--app-header,0px)] @[1168px]:self-start",
+    scroll:
+      "@[1168px]:-m-1 @[1168px]:max-h-[calc(100dvh-var(--app-header,0px)-2rem)] @[1168px]:overflow-y-auto @[1168px]:p-1",
+    fade: "@[1168px]:data-more-start:[--fade-start:1.5rem] @[1168px]:data-more-end:[--fade-end:1.5rem] @[1168px]:data-more:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] @[1168px]:data-more:focus-visible:[mask-image:none]",
+  },
+  1264: {
+    aside: "@[1264px]:sticky @[1264px]:top-[var(--app-header,0px)] @[1264px]:self-start",
+    scroll:
+      "@[1264px]:-m-1 @[1264px]:max-h-[calc(100dvh-var(--app-header,0px)-2rem)] @[1264px]:overflow-y-auto @[1264px]:p-1",
+    fade: "@[1264px]:data-more-start:[--fade-start:1.5rem] @[1264px]:data-more-end:[--fade-end:1.5rem] @[1264px]:data-more:[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%_-_var(--fade-end,0px)),transparent)] @[1264px]:data-more:focus-visible:[mask-image:none]",
+  },
+} satisfies SplitVariants<"aside" | "scroll" | "fade"> & {
+  [N in ThreeSplitWidth]: Record<"aside" | "scroll" | "fade", `@[${N}px]:${string}`>;
+};

@@ -23,7 +23,7 @@ import {
   Text,
 } from "@slashsuite/ui-react";
 import { DemoShell } from "../../../packages/ui-react/docs/examples/DemoShell.js";
-import { DetailPage, FormPage, ListPage, ProsePage, StatTiles } from "./layout/pages";
+import { InboxPage, DetailPage, FormPage, ListPage, ProsePage, StatTiles } from "./layout/pages";
 
 /** An AppShell in a box that scrolls under its sticky header; `bleed` is for the full-height layouts. */
 function PageBox({
@@ -54,6 +54,9 @@ export function PageSequence() {
       </PageBox>
       <PageBox label="Detail">
         <DetailPage />
+      </PageBox>
+      <PageBox label="ThreeColumnLayout">
+        <InboxPage />
       </PageBox>
       <PageBox label="Form">
         <FormPage />

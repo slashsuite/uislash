@@ -6,6 +6,7 @@ import {
   Card,
   CardGrid,
   DetailLayout,
+  ThreeColumnLayout,
   Field,
   Fieldset,
   FormLayout,
@@ -193,5 +194,18 @@ export function StatTiles({ columns }: { columns: 2 | 3 | 4 }) {
         </Card>
       ))}
     </CardGrid>
+  );
+}
+
+export function InboxPage() {
+  return (
+    <ThreeColumnLayout
+      leftLabel="Inbox"
+      left={<Card title="Inbox">Quote request</Card>}
+      rightLabel="Client"
+      right={<Card title="Client">Naledi Mokoena</Card>}
+    >
+      <Card title="Quote request">Please send the updated quote.</Card>
+    </ThreeColumnLayout>
   );
 }

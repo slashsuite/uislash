@@ -65,6 +65,7 @@ export {
   type DocsNavGroup,
   type DocsNeighbour,
 } from "./DocsLayout.js";
+export { ThreeColumnLayout, type ThreeColumnWidth } from "./ThreeColumnLayout.js";
 export { SideColumn, type SideColumnSide, type SideColumnWidth } from "./SideColumn.js";
 export { StickyBar } from "./StickyBar.js";
 export { ErrorPage, Forbidden, Maintenance, NotFound, Offline } from "./StatusPages.js";

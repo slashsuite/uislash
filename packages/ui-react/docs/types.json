@@ -504,6 +504,11 @@
     "description": "The meaning of a run of inline text: the library's `Tone`, plus `muted` for a quieter line and\n`accent` for the theme's accent ink. `neutral` (the default) is the role's own ink. Colour alone\ndoes not say a meaning, so the words do too.",
     "definition": "Tone | \"accent\" | \"muted\""
   },
+  "ThreeColumnWidth": {
+    "name": "ThreeColumnWidth",
+    "description": "The inline width of either panel, 12rem for `xs` and 18rem for `sm`.",
+    "definition": "\"sm\" | \"xs\""
+  },
   "Toast": {
     "name": "Toast",
     "description": "One notice in a `ToastRegion`. The caller holds the list; the region draws it.",
