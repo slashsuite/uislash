@@ -80,7 +80,7 @@ export function sidenavMenu(groups: AppShellNavGroup[] | undefined, label: strin
 export type ShellSidenav = {
   /**
    * A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an
-   * `<aside>` 14rem wide that sticks under the header and scrolls itself, below `lg` in the
+   * `<aside>` that fits beside the page or opens over it, below `lg` in the
    * Menu (whose button then shows up to `lg`). Each group is a native `<details>`, its summary the
    * tool's `mark` and `label`; the `current` group is open in the server's markup and its
    * `selected` page is marked `aria-current`. The header keeps the brand and `controls`.
@@ -207,7 +207,7 @@ function GroupButton({ group, open }: { group: AppShellNavGroup; open: SidebarCo
           BUTTON,
           focusRing,
           "flex font-semibold",
-          group.current && "bg-slate-100 underline ring-2 ring-current",
+          group.current && "bg-slate-100 ring-2 ring-current",
         )}
         onClick={(event) => open({ opener: event.currentTarget, group: group.label })}
       >
@@ -308,7 +308,9 @@ export function AppShellRail(props: RailProps): ReactElement | null {
   const id = useId();
   const { mode, measured } = useSidebarMode();
   const slim = measured && mode === "rail";
-  const overlay = controls.request && <SidebarOverlay {...props} request={controls.request} />;
+  const overlay = controls.request && (
+    <SidebarOverlay key={controls.request.group} {...props} request={controls.request} />
+  );
   if (measured && mode === "overlay") return overlay ?? null;
   const rail = (
     <aside

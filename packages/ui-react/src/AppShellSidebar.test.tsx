@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { renderToString } from "react-dom/server";
 import { assert, afterEach, beforeEach, expect, it, vi } from "vitest";
+import { NavGroups } from "./navGroups.js";
+import {
+  STICKY_ASIDE_LG,
+  STICKY_SCROLL_LG,
+  STICKY_BAR_LG,
+  STICKY_FADE_LG,
+  STICKY_INK_LG,
+} from "./stickyColumn.js";
 import { AppShell } from "./AppShell.js";
 import type { LayoutConstraint } from "./sidebarPolicy.js";
 import { SLIM_RAIL_PX, EXPANDED_RAIL_PX, useLayoutConstraint } from "./layoutConstraints.js";
@@ -36,6 +44,7 @@ const tips = () =>
     .queryAllByRole("tooltip", { hidden: true })
     .filter(popoverOpen)
     .map((t) => t.textContent);
+const withoutIds = (html: string) => html.replaceAll(/ id="[^"]+"/g, "");
 const tools = [
   { label: "Work", mark: <svg aria-label="Logo" />, items: [{ label: "Inbox", href: "#inbox" }] },
   {
@@ -79,6 +88,22 @@ it("keeps the server rail and phone Menu identical with sidebar controls configu
       </AppShell>,
     ),
   ).toBe(plain);
+  // The original CSS-only rail, independent of measurement and preference.
+  const original = renderToString(
+    <aside aria-label="Site" className={`hidden shrink-0 lg:block lg:w-56 ${STICKY_ASIDE_LG}`}>
+      <div className={`${STICKY_SCROLL_LG} ${STICKY_BAR_LG} ${STICKY_FADE_LG}`}>
+        <div className={`py-8 ${STICKY_INK_LG}`}>
+          <NavGroups
+            collapsible
+            label="Site"
+            groups={tools.map(({ label, ...group }) => ({ ...group, title: label }))}
+          />
+        </div>
+      </div>
+    </aside>,
+  );
+
+  expect(withoutIds(plain)).toContain(withoutIds(original));
   expect(plain).toContain("hidden shrink-0 lg:block lg:w-56");
   expect(plain).not.toContain("Collapse navigation");
   vi.stubGlobal("ResizeObserver", undefined);

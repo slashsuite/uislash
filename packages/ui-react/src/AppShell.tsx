@@ -355,8 +355,9 @@ type AppShellProps = {
  *
  * `sidenav` is the other way to navigate, for a suite of tools each with its own pages, in place
  * of `nav` and `subnav`: the header keeps `brand`, `header` and `controls`, and the groups are a
- * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, 14rem wide, sticky under the
- * header and scrolling itself when taller than the screen). Each group is a native `<details>`, the
+ * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, initially 14rem wide, sticky under the
+ * header and scrolling itself when taller than the screen). Once measured it can shrink to a 4rem
+ * rail or open over the page. Each group is a native `<details>`, the
  * current one open in the server's markup, so the rail works with no script. Below `lg` the groups
  * are in the Menu, whose button then shows up to `lg`. Main shares the rail's Container and keeps its
  * vertical padding, `bleed` or not, so its content needs no padding of its own (a `FullBleedLayout`

@@ -17,7 +17,7 @@ import {
 import type { SideColumnWidth } from "./SideColumn.js";
 
 // CSS pixels at 16px/rem. Both shell widths include lg:gap-10.
-export const RAIL_GAP_PX = 40;
+const RAIL_GAP_PX = 40;
 export const EXPANDED_RAIL_PX = 224;
 export const SLIM_RAIL_PX = 64;
 export const EXPANDED_WIDTH = EXPANDED_RAIL_PX + RAIL_GAP_PX;
