@@ -1,3 +1,4 @@
+import type { ThreeColumnWidth } from "./ThreeColumnLayout.js";
 import {
   createContext,
   useCallback,
@@ -58,6 +59,59 @@ export type SplitWidth = (typeof splits)[SideColumnWidth]["minContentWidth"];
 export type SplitVariants<Key extends string> = {
   [N in SplitWidth]: Record<Key, `@[${N}px]:${string}`>;
 };
+export const twoColumnPlacement = {
+  856: { left: "@[856px]:row-span-2", right: "@[856px]:col-start-2" },
+  952: { left: "@[952px]:row-span-2", right: "@[952px]:col-start-2" },
+} satisfies {
+  [N in (typeof splits)[ThreeColumnWidth]["minContentWidth"]]: {
+    left: `@[${N}px]:row-span-2`;
+    right: `@[${N}px]:col-start-2`;
+  };
+};
+
+function threeSplit<const N extends number>(
+  minContentWidth: N,
+  grid: `@[${NoInfer<N>}px]:grid-cols-${string}`,
+  left: `@[${NoInfer<N>}px]:row-span-1`,
+  right: `@[${NoInfer<N>}px]:col-start-3`,
+) {
+  return { minContentWidth, grid, left, right };
+}
+export const threeSplits = {
+  xs: {
+    xs: threeSplit(
+      1072,
+      "@[1072px]:grid-cols-[12rem_minmax(0,1fr)_12rem]",
+      "@[1072px]:row-span-1",
+      "@[1072px]:col-start-3",
+    ),
+    sm: threeSplit(
+      1168,
+      "@[1168px]:grid-cols-[12rem_minmax(0,1fr)_18rem]",
+      "@[1168px]:row-span-1",
+      "@[1168px]:col-start-3",
+    ),
+  },
+  sm: {
+    xs: threeSplit(
+      1168,
+      "@[1168px]:grid-cols-[18rem_minmax(0,1fr)_12rem]",
+      "@[1168px]:row-span-1",
+      "@[1168px]:col-start-3",
+    ),
+    sm: threeSplit(
+      1264,
+      "@[1264px]:grid-cols-[18rem_minmax(0,1fr)_18rem]",
+      "@[1264px]:row-span-1",
+      "@[1264px]:col-start-3",
+    ),
+  },
+};
+export type ThreeSplitWidth =
+  (typeof threeSplits)[ThreeColumnWidth][ThreeColumnWidth]["minContentWidth"];
+export function threeColumnConstraint(left: ThreeColumnWidth, right: ThreeColumnWidth) {
+  return { minContentWidth: threeSplits[left][right].minContentWidth, localColumns: 3 as const };
+}
 export function splitConstraint(width: SideColumnWidth) {
   return { minContentWidth: splits[width].minContentWidth, localColumns: 2 as const };
 }

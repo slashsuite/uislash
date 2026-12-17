@@ -16,12 +16,13 @@ import {
 import { PageHeader } from "./PageHeader.js";
 import { render, screen } from "./render.harness.js";
 import { SidebarLayout } from "./SidebarLayout.js";
+import { ThreeColumnLayout } from "./ThreeColumnLayout.js";
 import { StatTile } from "./StatTile.js";
 import { Text } from "./typography.js";
 
 /** The bones on the page, by the marker each one renders: every one hidden from assistive tech. */
-function bones(): HTMLElement[] {
-  const found = queryAllByAttribute("data-skeleton", document.body, "");
+function bones(root: HTMLElement = document.body): HTMLElement[] {
+  const found = queryAllByAttribute("data-skeleton", root, "");
   for (const bone of found) expect(isInaccessible(bone)).toBe(true);
   return found;
 }
@@ -30,6 +31,18 @@ const busyRoots = (): HTMLElement[] => queryAllByAttribute("aria-busy", document
 
 /** What each layout holds: a tile whose figure is not here yet. */
 const inside = <StatTile label="Revenue" value={undefined} />;
+
+const workspace = (loading?: boolean) => (
+  <ThreeColumnLayout
+    loading={loading}
+    leftLabel="List"
+    left={<Text>{null}</Text>}
+    rightLabel="Facts"
+    right={<Text>{null}</Text>}
+  >
+    {inside}
+  </ThreeColumnLayout>
+);
 
 /** Each layout and the header, holding `inside`, with `loading` as given. */
 const layouts: Record<string, (loading?: boolean) => ReactNode> = {
@@ -44,6 +57,7 @@ const layouts: Record<string, (loading?: boolean) => ReactNode> = {
       {inside}
     </DetailLayout>
   ),
+  ThreeColumnLayout: workspace,
   FormLayout: (loading) => (
     <FormLayout title="Quotes" loading={loading}>
       {inside}
@@ -93,6 +107,13 @@ describe("loading page layouts", () => {
       expect(screen.queryByText("Loading")).toBeNull();
     });
   }
+
+  it("passes the loading state to both panels of a three-column workspace", () => {
+    render(workspace(true));
+    for (const name of ["List", "Facts"]) {
+      expect(bones(screen.getByRole("complementary", { name })).length).toBeGreaterThan(0);
+    }
+  });
 
   it("a part inside a loading layout opts out with loading false", () => {
     render(

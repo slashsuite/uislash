@@ -9023,6 +9023,93 @@
       }
     ]
   },
+  "ThreeColumnLayout": {
+    "name": "ThreeColumnLayout",
+    "description": "Two named panels around the main content. As space runs out the right panel stacks first, then the left folds.",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Main content between the panels.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "left",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Panel before the main content, folded in a narrow row.",
+        "native": false
+      },
+      {
+        "name": "leftLabel",
+        "type": "string",
+        "required": true,
+        "description": "Names the left landmark and its disclosure.",
+        "native": false
+      },
+      {
+        "name": "leftWidth",
+        "type": "\"sm\" | \"xs\"",
+        "required": false,
+        "default": "xs",
+        "description": "Inline left panel width.",
+        "native": false
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "The data is not here yet: an empty slot draws a bone of its shape, a filled one draws as usual.\nLeft out, the part takes the nearest loading layout's or part's; `false` opts it out inside one.",
+        "native": false
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": "What a screen reader hears while this part is loading, when its own `loading` is set.",
+        "native": false
+      },
+      {
+        "name": "right",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Panel after the main content, always visible.",
+        "native": false
+      },
+      {
+        "name": "rightLabel",
+        "type": "string",
+        "required": true,
+        "description": "Names the right landmark.",
+        "native": false
+      },
+      {
+        "name": "rightWidth",
+        "type": "\"sm\" | \"xs\"",
+        "required": false,
+        "default": "xs",
+        "description": "Inline right panel width.",
+        "native": false
+      },
+      {
+        "name": "sticky",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Keep each inline panel below the shell header while scrolling.",
+        "native": false
+      }
+    ]
+  },
   "Timeline": {
     "name": "Timeline",
     "description": "A vertical list of events, newest or oldest first as the caller orders them. A named `<ol>` of\n`TimelineItem`s on a rail; with no children it draws `empty` (an `EmptyState`, one muted line here)\ninstead of an empty list. While `loading` with no items it draws three items of bones, never\n`empty`.",

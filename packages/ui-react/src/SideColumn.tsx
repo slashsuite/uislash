@@ -3,7 +3,6 @@ import {
   splitConstraint,
   splits,
   splitContainer,
-  type SplitWidth,
 } from "./layoutConstraints.js";
 import { useRef, type ReactElement, type ReactNode } from "react";
 import { cx } from "./cx.js";
@@ -88,7 +87,8 @@ type SideColumnFold =
     };
 
 /** The `<aside>`: when `sticky`, it stays under the header when inline and scrolls itself, with a scroll stop when it overflows. */
-function Aside({
+export function Aside({
+  placement,
   width,
   label,
   sticky,
@@ -96,14 +96,18 @@ function Aside({
 }: {
   label: string | undefined;
   sticky: boolean;
-  width: SplitWidth;
+  width: keyof typeof stickySplit;
+  placement?: string;
   children: ReactNode;
 }): ReactElement {
   const { element, attach, stop } = useScrollStop();
   useScrollEdges(element, "y");
   const { props, ring } = scrollStopProps(sticky && stop, { label });
   return (
-    <aside className={cx("min-w-0", sticky && stickySplit[width].aside)} aria-label={label}>
+    <aside
+      className={cx("min-w-0", placement, sticky && stickySplit[width].aside)}
+      aria-label={label}
+    >
       <div
         ref={sticky ? attach : undefined}
         {...props}
