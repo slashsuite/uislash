@@ -9,6 +9,11 @@ export function layoutCases(a: Record<string, string>): Record<string, () => Rea
         x
       </ui.CardGridSpan>
     ),
+    ThreeColumnLayout: () => (
+      <ui.ThreeColumnLayout left="l" leftLabel="List" right="r" rightLabel="Facts" {...a}>
+        x
+      </ui.ThreeColumnLayout>
+    ),
     SideColumn: () => (
       <ui.SideColumn aside="a" {...a}>
         x
