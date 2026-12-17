@@ -1,3 +1,37 @@
+## 0.8.1 (2026-12-17)
+
+### 🚀 Features
+
+- **oxlint-ui:** enforce managed sidebar composition in lint and UI review ([#344](https://github.com/slashsuite/uislash/pull/344))
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.19.1
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+- Jacobus Langner @madangryscientist
+
+## 0.19.1 (2026-12-17)
+
+### 🚀 Features
+
+- **ui-react:** keep main content readable as three-column panels reflow ([#350](https://github.com/slashsuite/uislash/pull/350))
+- **app-shell:** keep navigation within reach when space is tight ([#348](https://github.com/slashsuite/uislash/pull/348))
+- **app-shell:** resolve sidebar mode from mounted layouts ([#347](https://github.com/slashsuite/uislash/pull/347))
+- **ui-react:** keep sidebar preference independent of available space ([#343](https://github.com/slashsuite/uislash/pull/343))
+
+### 🩹 Fixes
+
+- **ui-react:** fit shell navigation before split columns reflow ([#352](https://github.com/slashsuite/uislash/pull/352))
+- **ui-react:** keep room for main content when side columns reflow ([#349](https://github.com/slashsuite/uislash/pull/349))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+- Jacobus Langner @madangryscientist
+
 ## 0.7.10 (2026-12-11)
 
 ### 🧱 Updated Dependencies
