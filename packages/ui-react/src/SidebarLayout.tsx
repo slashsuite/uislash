@@ -1,3 +1,4 @@
+import { useLayoutConstraint, sidebarConstraint } from "./layoutConstraints.js";
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { cx } from "./cx.js";
 import { FoldedColumn } from "./foldedColumn.js";
@@ -70,6 +71,7 @@ export function SidebarLayout({
   children: ReactNode;
 } & LoadingProps &
   Passthrough): ReactElement {
+  useLayoutConstraint(sidebarConstraint);
   const wait = useWait(loading, loadingLabel);
   const { element, attach, stop } = useScrollStop();
   useScrollEdges(element, "y");

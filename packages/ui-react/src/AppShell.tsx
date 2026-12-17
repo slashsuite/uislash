@@ -1,3 +1,4 @@
+import { LayoutConstraintProvider, useShellConstraints } from "./layoutConstraints.js";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 import { AppShellHeader } from "./AppShellHeader.js";
 import { type AppShellNavGroup, AppShellRail, sidenavMenu } from "./AppShellRail.js";
@@ -219,6 +220,7 @@ type ShellNavigation =
  * the rail starts at the brand's x and main gets no Container of its own.
  */
 function ShellBody({
+  observe,
   mainId,
   sidenav,
   sidenavLabel,
@@ -226,6 +228,7 @@ function ShellBody({
   hideChromeInPrint,
   children,
 }: {
+  observe: (frame: HTMLElement | null) => (() => void) | undefined;
   mainId: string;
   sidenav: AppShellNavGroup[] | undefined;
   sidenavLabel: string;
@@ -242,6 +245,7 @@ function ShellBody({
   }
   return (
     <ContainerFrame
+      ref={observe}
       wide={bleed === "full"}
       className={cx("flex flex-1 lg:gap-10", hideChromeInPrint && "print:p-0")}
     >
@@ -321,7 +325,7 @@ export function AppShell({
   subnavPlacement = "below",
   sidenav,
   sidenavLabel = "Site",
-  sidebarPreference: _sidebarPreference,
+  sidebarPreference,
   menuLabel = "Menu",
   footer,
   bleed = false,
@@ -393,43 +397,57 @@ export function AppShell({
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
   const folded = useNavFold(row, !!nav);
+  const { register, observe, sidebar } = useShellConstraints(sidebarPreference);
   return (
-    <DensityProvider type={density}>
-      <div {...rest} className={shellClass(subnav ? subnavPlacement : undefined)}>
-        <SkipLink target={mainId} label={skipLabel} />
-        <AppShellHeader
-          brand={brand}
-          nav={nav}
-          controls={controls}
-          menuControls={menuControls}
-          subnav={subnav}
-          subnavInRow={subnavPlacement === "row"}
-          sidenav={sidenavMenu(sidenav, sidenavLabel)}
-          menuLabel={menuLabel}
-          folded={folded}
-          onRow={setRow}
-          hideChromeInPrint={hideChromeInPrint}
-          wide={bleed === "full"}
+    <LayoutConstraintProvider register={register} sidebar={sidebar}>
+      <DensityProvider type={density}>
+        <div
+          {...rest}
+          data-sidebar-mode={sidebar}
+          className={shellClass(subnav ? subnavPlacement : undefined)}
         >
-          {header}
-        </AppShellHeader>
-        <ShellBody
-          mainId={mainId}
-          sidenav={sidenav}
-          sidenavLabel={sidenavLabel}
-          bleed={bleed}
-          hideChromeInPrint={hideChromeInPrint}
-        >
-          {children}
-        </ShellBody>
-        {footer && (
-          <footer className={cx("border-t border-slate-200", hideChromeInPrint && "print:hidden")}>
-            <ContainerFrame wide={bleed === "full"} className="py-6 text-sm text-slate-500">
-              {footer}
-            </ContainerFrame>
-          </footer>
-        )}
-      </div>
-    </DensityProvider>
+          <SkipLink target={mainId} label={skipLabel} />
+          <AppShellHeader
+            brand={brand}
+            nav={nav}
+            controls={controls}
+            menuControls={menuControls}
+            subnav={subnav}
+            subnavInRow={subnavPlacement === "row"}
+            sidenav={sidenavMenu(sidenav, sidenavLabel)}
+            menuLabel={menuLabel}
+            folded={folded}
+            onRow={setRow}
+            hideChromeInPrint={hideChromeInPrint}
+            wide={bleed === "full"}
+          >
+            {header}
+          </AppShellHeader>
+          <ShellBody
+            observe={observe}
+            mainId={mainId}
+            sidenav={sidenav}
+            sidenavLabel={sidenavLabel}
+            bleed={bleed}
+            hideChromeInPrint={hideChromeInPrint}
+          >
+            {children}
+          </ShellBody>
+          {shellFooter(footer, bleed === "full", hideChromeInPrint)}
+        </div>
+      </DensityProvider>
+    </LayoutConstraintProvider>
+  );
+}
+
+function shellFooter(footer: ReactNode, wide: boolean, hideChromeInPrint: boolean): ReactNode {
+  return (
+    footer && (
+      <footer className={cx("border-t border-slate-200", hideChromeInPrint && "print:hidden")}>
+        <ContainerFrame wide={wide} className="py-6 text-sm text-slate-500">
+          {footer}
+        </ContainerFrame>
+      </footer>
+    )
   );
 }

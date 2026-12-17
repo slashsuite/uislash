@@ -42,7 +42,8 @@ export {
 export { Markdown } from "./Markdown.js";
 export { AppShell, AppShellBrand, type AppShellDensity, appShellRootClassFor } from "./AppShell.js";
 export type { AppShellNavGroup, AppShellNavItem } from "./AppShellRail.js";
-export type { SidebarPreference } from "./sidebarPolicy.js";
+export type { LayoutConstraint, SidebarMode, SidebarPreference } from "./sidebarPolicy.js";
+export { useSidebarMode } from "./layoutConstraints.js";
 export { SiteFooter, type SiteFooterLink } from "./SiteFooter.js";
 export { Container } from "./Container.js";
 export { PageHeader } from "./PageHeader.js";

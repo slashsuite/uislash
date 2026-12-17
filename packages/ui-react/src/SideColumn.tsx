@@ -1,3 +1,4 @@
+import { useLayoutConstraint, splitConstraint } from "./layoutConstraints.js";
 import type { ReactElement, ReactNode } from "react";
 import { cx } from "./cx.js";
 import { FoldedColumn } from "./foldedColumn.js";
@@ -166,6 +167,7 @@ export function SplitColumns({
   sticky?: boolean | undefined;
   children: ReactNode;
 } & Passthrough): ReactElement {
+  useLayoutConstraint(splitConstraint(asideWidth));
   const columns = COLUMNS[side][asideWidth];
   const main = <div className={cx("min-w-0", columns.main)}>{children}</div>;
   const column = (
