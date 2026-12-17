@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { shellLayout } from "./dom.harness.js";
 import { follows, render, screen, within, user } from "./render.harness.js";
 import { SideColumn } from "./SideColumn.js";
@@ -114,7 +114,7 @@ it.each([
   const resize = renderFold(width);
   const details = screen.getByRole("group");
   const grid = shellLayout(screen.getByRole("complementary")).row;
-  if (!grid) throw new Error("Missing grid");
+  assert.isNotNull(grid);
   expect(shellLayout(grid).utilities).toContain(`@[${threshold}px]:grid-cols-`);
   expect(shellLayout(screen.getByText("Notes")).utilities).toContain(`@[${threshold}px]:hidden`);
   resize(threshold);

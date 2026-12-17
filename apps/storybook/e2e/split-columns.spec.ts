@@ -4,6 +4,17 @@ import { referenceTheme } from "./reference-theme.js";
 
 const url = (id: string) => `/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`;
 
+// Observe both edges after layout, once the scroll has landed.
+const edge = (element: Element, side: "top" | "bottom") =>
+  new Promise<number>((resolve) => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      observer.disconnect();
+      resolve(entry.boundingClientRect[side]);
+    });
+    observer.observe(element);
+  });
+
 test("the expanded navigation leaves room for a sticky side column", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(url("layout-sidecolumn--with-sidenav"));
@@ -15,12 +26,12 @@ test("the expanded navigation leaves room for a sticky side column", async ({ pa
   expect(await main.evaluate((el) => el.clientWidth)).toBeGreaterThanOrEqual(640);
   await page.evaluate(() => window.scrollTo(0, 300));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  const bottom = await page.getByRole("banner").evaluate((el) => el.getBoundingClientRect().bottom);
-  await expect.poll(() => aside.evaluate((el) => el.getBoundingClientRect().top)).toBe(bottom);
+  const bottom = await page.getByRole("banner").evaluate(edge, "bottom" as const);
+  expect(await aside.evaluate(edge, "top" as const)).toBe(bottom);
 });
 
-for (const { id } of allStories.filter(({ id }) =>
-  /^(layout-sidecolumn|page-layouts-(detail|fullbleed)layout)--/.test(id),
+for (const { id } of allStories.filter((story) =>
+  /^(layout-sidecolumn|page-layouts-(detail|fullbleed)layout)--/.test(story.id),
 )) {
   test(`200% zoom at 1280 by 720 fits without horizontal scrolling: ${id}`, async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 360 });
