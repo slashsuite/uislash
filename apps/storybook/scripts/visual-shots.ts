@@ -25,8 +25,12 @@ export const MAX_SHOT_PIXELS = 24_500_000;
 /** A shot this share of the limit is reported, so a section is split before it fails. */
 const NEAR_LIMIT = 0.75;
 
-/** Story ids the run does not shoot: the one-page Overviews, shot as their sections instead. */
-export const visualSkipped = ["overview--gallery", "overview--all-themes"];
+/** Shoot the Overviews in sections and leave the intentionally broken browser fixture out. */
+export const visualSkipped = [
+  "overview--gallery",
+  "overview--all-themes",
+  "fixtures-adaptive--broken",
+];
 
 /** The viewports every story is shot at, once each; the config passes them and the run counts them. */
 export const variants = [

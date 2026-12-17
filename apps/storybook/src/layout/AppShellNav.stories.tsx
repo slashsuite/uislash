@@ -1,3 +1,4 @@
+import { suiteGroups, suiteTools, mark } from "./suite.js";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AppShell,
@@ -98,14 +99,6 @@ export const NavFoldsWithSubnav: S = {
   ),
 };
 
-/** A small product mark per tool: a coloured tile with a white dot, as an app's own logos would be. */
-const mark = (fill: string) => (
-  <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-    <rect width="20" height="20" rx="5" fill={fill} />
-    <circle cx="10" cy="10" r="4" fill="#ffffff" />
-  </svg>
-);
-
 const tools = [
   { label: "Builds", fill: "#2563eb" },
   { label: "Shots", fill: "#db2777" },
@@ -190,15 +183,6 @@ export const SubnavInRowFolds: S = {
   ),
 };
 
-const suiteTools = [
-  { label: "OmniSlash", fill: "#2563eb" },
-  { label: "UISlash", fill: "#db2777" },
-  { label: "TaskSlash", fill: "#16a34a" },
-  { label: "FlakeSlash", fill: "#ca8a04" },
-  { label: "PixelSlash", fill: "#7c3aed" },
-  { label: "ToggleSlash", fill: "#0891b2" },
-];
-
 /**
  * A suite site's header, with the labels and widths of a real one: the brand's name hides from `md`
  * to `lg`, the tools' marks show from `lg`, and the tool's five pages are the subnav, placed in the
@@ -260,15 +244,6 @@ export const SuiteHeader: S = {
 /** A page long enough to scroll well past the rail, so the rail is seen to stick. */
 const builds = Array.from({ length: 20 }, (_, i) => `Build ${140 - i}`);
 
-const sidebarPages: Record<string, string[]> = {
-  OmniSlash: ["Overview"],
-  UISlash: ["Components", "llms.txt"],
-  TaskSlash: ["Overview"],
-  FlakeSlash: ["Overview", "Docs"],
-  PixelSlash: ["Overview", "How it works", "Compare", "Pricing", "Docs"],
-  ToggleSlash: ["Overview"],
-};
-
 /**
  * The suite's tools as a `sidenav`: the header keeps the brand and the toggle, and the tools and
  * their pages are a rail left of the page from `lg`, each tool a group that opens and closes, the
@@ -279,16 +254,7 @@ export const SuiteSidebar: S = {
     <AppShell
       bleed="full"
       brand={<AppShellBrand href="#" logo={mark("#0f172a")} label="slashslash.build" />}
-      sidenav={suiteTools.map(({ label, fill }) => ({
-        label,
-        mark: mark(fill),
-        current: label === "PixelSlash",
-        items: (sidebarPages[label] ?? []).map((page, i) => ({
-          label: page,
-          href: `#${label}-${page}`,
-          selected: label === "PixelSlash" && i === 0,
-        })),
-      }))}
+      sidenav={suiteGroups}
       controls={<ColourSchemeToggle size="sm" />}
     >
       <FullBleedLayout>

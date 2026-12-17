@@ -15,7 +15,7 @@ export const framePages: ComponentPage[] = [
       "AppShellDocs/Anchor",
       "AppShellDocs/Sidenav",
     ],
-    stories: ["AppShell", "AppShellNav"],
+    stories: ["AppShell", "AppShellNav", "AdaptiveMatrix"],
     usage: {
       do: [
         "Fill the slots and write no wrapper: `brand`, `nav` (`Tabs` of links), `controls` (a picker, a `ColourSchemeToggle`), then an optional `subnav` row and `footer`. A suite of tools, each with its own pages, is one `sidenav` in place of `nav` and `subnav`: `AppShellNavGroup`s (a tool's `label`, `mark` and `items`, the tool the page belongs to `current`), a rail left of the page from `lg` with the current tool open, and in the Menu below `lg`; `sidenavLabel` names the rail (`Site` by default). Only a `sidenav` accepts `sidebarPreference` (`expanded` or `rail`). Give each `AppShellNavItem` with `iconOnly: true` an `icon` and a text `label` for its accessible name. From `lg`, `expanded` shows a 14rem sidebar, `rail` a 4rem strip of tool buttons and `overlay` a button in the header. Collapse and expand change the preference. Save it with `onSidebarPreferenceChange`. If expansion cannot fit, the panel opens over the page. Translate the controls with `sidebarExpandLabel`, `sidebarCollapseLabel` and `sidebarCloseLabel`. With a `sidenav`, the shell measures the row shared by the rail and main. It automatically combines the widest minimum requested by mounted layouts with `sidebarPreference` (default `expanded`). No route setup is needed.",

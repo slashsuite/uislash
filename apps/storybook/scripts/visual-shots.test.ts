@@ -143,8 +143,12 @@ describe("the sliced Overview captures", () => {
     },
   );
 
-  it("skips the two one-page Overviews, which still exist for people", () => {
-    expect(visualSkipped).toEqual(["overview--gallery", "overview--all-themes"]);
+  it("skips only the one-page Overviews and the broken adaptive fixture", () => {
+    expect(visualSkipped).toEqual([
+      "overview--gallery",
+      "overview--all-themes",
+      "fixtures-adaptive--broken",
+    ]);
     expect(read("overview.stories.tsx")).toMatch(/export const Gallery\b/);
     expect(read("overview.stories.tsx")).toMatch(/export const AllThemes\b/);
   });

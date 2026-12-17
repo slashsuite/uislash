@@ -34,7 +34,9 @@ test("the expanded navigation leaves room for a sticky side column", async ({ pa
 });
 
 for (const { id } of allStories.filter((story) =>
-  /^(layout-sidecolumn|page-layouts-(detail|fullbleed|threecolumn)layout)--/.test(story.id),
+  /^(layout-appshell--(adaptive-|routes$)|(layout-sidecolumn|page-layouts-(detail|fullbleed|threecolumn)layout)--)/.test(
+    story.id,
+  ),
 )) {
   test(`200% zoom at 1280 by 720 fits without horizontal scrolling: ${id}`, async ({ page }) => {
     await page.setViewportSize({ width: 640, height: 360 });

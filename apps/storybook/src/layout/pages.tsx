@@ -75,7 +75,7 @@ export function ListPage({ isEmpty = false }: { isEmpty?: boolean }) {
   );
 }
 
-export function DetailPage() {
+export function DetailPage({ children }: { children?: React.ReactNode }) {
   return (
     <DetailLayout
       breadcrumbs={<Breadcrumbs items={[{ label: "Quotes", href: "#quotes" }, "Q-1042"]} />}
@@ -98,6 +98,7 @@ export function DetailPage() {
         </Card>
       }
     >
+      {children}
       <Card title="Cover">
         <Text>Life cover of R 1 500 000 with a funeral benefit, to age 65.</Text>
       </Card>

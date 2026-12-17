@@ -249,3 +249,18 @@ it("keeps global navigation in overlay only while the three-column page is mount
   view.rerender(workspace(false));
   expect(shell.getAttribute("data-sidebar-mode")).toBe("expanded");
 });
+
+it("fits the rail on viewport resize before the next container observation", () => {
+  render(cappedPage(false));
+  measure(1400);
+  const { row } = shellLayout(screen.getByRole("main"));
+  assert.isNotNull(row);
+  Object.defineProperty(row, "clientWidth", { value: 1344 });
+  row.style.paddingLeft = "24px";
+  row.style.paddingRight = "24px";
+  act(() => {
+    window.dispatchEvent(new Event("resize"));
+  });
+  expect(screen.getByText("rail true")).toBeTruthy();
+  expect(callbacks).toBe(1);
+});
