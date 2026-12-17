@@ -17,7 +17,7 @@ export const widths = [1024, 1180, 1280, 1440, 1920];
 // The shell root carries the policy result and has no landmark of its own.
 export const shell = (page: Page) => page.getByTestId("shell");
 export const mode = (page: Page) => shell(page).getAttribute("data-sidebar-mode");
-export const draft = (page: Page) => page.getByRole("region", { name: "Draft" });
+const draft = (page: Page) => page.getByRole("region", { name: "Draft" });
 export const viewport = (page: Page, width: number) => page.setViewportSize({ width, height: 800 });
 export async function visit(page: Page, story: string, fault?: string) {
   await page.addInitScript(recordStoryErrors);
