@@ -7,6 +7,10 @@ const meta: Meta = {
   parameters: { layout: "fullscreen", bare: true },
 };
 export default meta;
+function brokenMode(fault: string | null, revision: number) {
+  if (fault === "mode" || (fault === "mode-flip" && revision === 1)) return "expanded";
+  return "rail";
+}
 function BrokenPage() {
   const fault = new URLSearchParams(location.search).get("fault");
   const [revision, change] = useState(0);
@@ -28,9 +32,7 @@ function BrokenPage() {
   return (
     <div
       data-testid="shell"
-      data-sidebar-mode={
-        fault === "mode" || (fault === "mode-flip" && revision === 1) ? "expanded" : "rail"
-      }
+      data-sidebar-mode={brokenMode(fault, revision)}
       style={{ display: "flex" }}
     >
       {fault !== "short" && (
