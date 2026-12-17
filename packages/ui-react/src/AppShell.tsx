@@ -16,7 +16,6 @@ import { DensityProvider } from "./density.js";
 import { renderLink } from "./link.js";
 import { useNavFold } from "./navFold.js";
 import type { Passthrough } from "./props.js";
-
 import type { Size } from "./size.js";
 
 /**

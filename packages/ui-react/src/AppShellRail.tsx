@@ -108,6 +108,7 @@ export type ShellSidenav = {
 
 type SidebarRequest = { opener: HTMLButtonElement; group?: string };
 export type SidebarControls = {
+  toggle: React.RefObject<HTMLButtonElement | null>;
   expandLabel: string;
   collapseLabel: string;
   closeLabel: string;
@@ -121,16 +122,15 @@ export type SidebarControls = {
 export function useShellSidebar(
   hasGroups: boolean,
   sidebarPreference: SidebarPreference,
-  onSidebarPreferenceChange: ((preference: SidebarPreference) => void) | undefined,
+  onSidebarPreferenceChange: ShellSidenav["onSidebarPreferenceChange"],
   {
     sidebarExpandLabel = "Expand navigation",
     sidebarCollapseLabel = "Collapse navigation",
     sidebarCloseLabel = "Close navigation",
-  }: {
-    sidebarExpandLabel: string | undefined;
-    sidebarCloseLabel: string | undefined;
-    sidebarCollapseLabel: string | undefined;
-  },
+  }: Record<
+    "sidebarExpandLabel" | "sidebarCloseLabel" | "sidebarCollapseLabel",
+    string | undefined
+  >,
 ) {
   const [initial, setInitial] = useState(sidebarPreference);
   const [preference, setPreference] = useState(sidebarPreference);
@@ -146,7 +146,9 @@ export function useShellSidebar(
     setPreference(next);
     onSidebarPreferenceChange?.(next);
   }
+  const toggle = useRef<HTMLButtonElement>(null);
   const sidebarControls: SidebarControls = {
+    toggle,
     expandLabel: sidebarExpandLabel,
     collapseLabel: sidebarCollapseLabel,
     closeLabel: sidebarCloseLabel,
@@ -160,8 +162,9 @@ export function useShellSidebar(
       setRequest({ opener });
     },
   };
-  const sidebarButton = sidebar === "overlay" && hasGroups && (
+  const sidebarButton = sidebar === "overlay" && (
     <SidebarButton
+      ref={toggle}
       label={sidebarExpandLabel}
       icon="chevron-right"
       action={(opener) => setRequest({ opener })}
@@ -174,17 +177,20 @@ const BUTTON =
   "size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-900 hover:bg-slate-100";
 
 function SidebarButton({
+  ref,
   label,
   icon,
   action,
 }: {
   label: string;
+  ref?: SidebarControls["toggle"];
   icon: "chevron-left" | "chevron-right" | "close";
   action: (opener: HTMLButtonElement) => void;
 }) {
   return (
     <button
       type="button"
+      ref={ref}
       className={cx("hidden lg:flex", BUTTON, focusRing)}
       aria-label={label}
       onClick={(event) => action(event.currentTarget)}
@@ -230,13 +236,9 @@ type RailProps = {
   controls: SidebarControls;
 };
 
-function SidebarOverlay({
-  groups,
-  label,
-  controls,
-  request,
-}: RailProps & { request: SidebarRequest }) {
-  const panel = useRef<HTMLElement>(null);
+function SidebarOverlay(props: RailProps & { request: SidebarRequest }) {
+  const { groups, label, controls, request } = props;
+  const panel = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const element = panel.current;
     if (!element) return;
@@ -248,13 +250,19 @@ function SidebarOverlay({
       element;
     target.focus();
   }, []);
+  function restoreFocus() {
+    // Resizing can replace a group button with the header toggle, or vice versa.
+    const trigger = request.opener.isConnected ? request.opener : controls.toggle.current;
+    trigger?.focus();
+  }
   function close() {
     panel.current?.hidePopover();
     controls.close();
-    request.opener.focus();
+    restoreFocus();
   }
   return (
-    <aside
+    <div
+      role="dialog"
       ref={panel}
       aria-label={label}
       popover="auto"
@@ -263,7 +271,9 @@ function SidebarOverlay({
       onToggle={(event) => {
         if (event.newState === "closed") {
           controls.close();
-          request.opener.focus();
+          const { activeElement, body } = event.currentTarget.ownerDocument;
+          // A light dismiss can already have moved focus to another control.
+          if (activeElement === body || event.currentTarget.contains(activeElement)) restoreFocus();
         }
       }}
       onClick={(event) => {
@@ -272,30 +282,26 @@ function SidebarOverlay({
     >
       <SidebarButton label={controls.closeLabel} icon="close" action={close} />
       {sidenavGroups(groups, label, request.group)}
-    </aside>
+    </div>
   );
 }
 
 function railContent({ groups, label, controls }: RailProps, measured: boolean, slim: boolean) {
   if (!measured) return sidenavGroups(groups, label);
-  if (slim)
-    return (
-      <div className="flex flex-col items-center gap-2">
-        <SidebarButton label={controls.expandLabel} icon="chevron-right" action={controls.expand} />
-        {groups.map((group) => (
-          <GroupButton key={group.label} group={group} open={controls.open} />
-        ))}
-      </div>
-    );
   return (
-    <>
+    <div className={slim ? "flex flex-col items-center gap-2" : undefined}>
       <SidebarButton
-        label={controls.collapseLabel}
-        icon="chevron-left"
-        action={controls.collapse}
+        ref={controls.toggle}
+        label={slim ? controls.expandLabel : controls.collapseLabel}
+        icon={slim ? "chevron-right" : "chevron-left"}
+        action={slim ? controls.expand : controls.collapse}
       />
-      {sidenavGroups(groups, label)}
-    </>
+      {slim
+        ? groups.map((group) => (
+            <GroupButton key={group.label} group={group} open={controls.open} />
+          ))
+        : sidenavGroups(groups, label)}
+    </div>
   );
 }
 
@@ -311,7 +317,6 @@ export function AppShellRail(props: RailProps): ReactElement | null {
   const overlay = controls.request && (
     <SidebarOverlay key={controls.request.group} {...props} request={controls.request} />
   );
-  if (measured && mode === "overlay") return overlay ?? null;
   const rail = (
     <aside
       id={`${id}-sidenav-rail`}
@@ -328,12 +333,11 @@ export function AppShellRail(props: RailProps): ReactElement | null {
       </div>
     </aside>
   );
-  return slim ? (
+  if (!measured) return rail;
+  return (
     <>
-      {rail}
+      {mode !== "overlay" && rail}
       {overlay}
     </>
-  ) : (
-    rail
   );
 }

@@ -138,12 +138,14 @@ it("keeps the form and preference across automatic mode changes and reports only
   expect(shellLayout(collapse).utilities).toContain("hidden lg:flex");
   expect(follows(collapse, screen.getByText("People", { selector: "aside span" }))).toBe(true);
   await u.click(collapse);
+  expect(document.activeElement).toBe(button("Expand navigation"));
   checkWidth(SLIM_RAIL_PX);
   measure(700);
   expect(screen.queryByRole("complementary")).toBeNull();
   measure(1000);
   checkWidth(64);
   await u.click(button("Expand navigation"));
+  expect(document.activeElement).toBe(button("Collapse navigation"));
   checkWidth(224);
   expect(screen.getByRole("textbox")).toBe(input);
   expect(input).toHaveProperty("value", "Hello");
@@ -172,10 +174,12 @@ it("opens the requested tool, focuses its selected or first link and restores fo
   await u.unhover(work);
   await u.click(button("Work"));
   expect(screen.getByRole("link", { name: "Inbox" })).toBe(document.activeElement);
-  const panel = screen.getAllByRole("complementary").find(popoverOpen);
-  assert.isDefined(panel);
+  const panel = screen.getByRole("dialog", { name: "Site" });
   const [first, second] = within(panel).getAllByRole("group");
   expect(first).toHaveProperty("open", true);
+  const summary = shellLayout(within(panel).getByText("Work")).row;
+  assert.isNotNull(summary);
+  expect(shellLayout(summary).utilities).toContain("grayscale");
   expect(second).toHaveProperty("open", false);
 
   await u.click(button("Close navigation"));
@@ -242,7 +246,7 @@ it("keeps one set of destinations and a stable main as the header opens a native
   const parent = shellLayout(main).row;
   const classes = shellLayout(main).utilities;
   await u.click(opener);
-  const panel = rail();
+  const panel = screen.getByRole("dialog", { name: "Site" });
   expect(panel.getAttribute("popover")).toBe("auto");
   expect(popoverOpen(panel)).toBe(true);
   expect(shellLayout(panel).utilities).not.toMatch(/(?<!motion-safe:)transition/);
@@ -255,6 +259,45 @@ it("keeps one set of destinations and a stable main as the header opens a native
   panel.hidePopover();
   fireEvent(panel, Object.assign(new Event("toggle"), { newState: "closed", oldState: "open" }));
   expect(document.activeElement).toBe(opener);
-  expect(screen.queryByRole("complementary", { hidden: true })).toBeNull();
+  expect(screen.queryByRole("dialog", { hidden: true })).toBeNull();
   pageLinks(0);
+});
+
+it("leaves focus on a field clicked outside the panel", async () => {
+  const u = user();
+  render(
+    <AppShell sidenav={tools}>
+      <Limit minContentWidth={640} />
+      <input aria-label="Draft" />
+    </AppShell>,
+  );
+  measure(700);
+  await u.click(button("Expand navigation"));
+  const panel = screen.getByRole("dialog", { name: "Site" });
+  const field = screen.getByRole("textbox");
+  await u.click(field);
+  // jsdom does not fire the browser's light-dismiss toggle.
+  panel.hidePopover();
+  fireEvent(panel, Object.assign(new Event("toggle"), { newState: "closed", oldState: "open" }));
+  expect(document.activeElement).toBe(field);
+});
+
+it("returns to the available control when the overlay outlives its opener", async () => {
+  const u = user();
+  render(
+    <AppShell sidenav={tools}>
+      <Limit minContentWidth={640} />
+    </AppShell>,
+  );
+  measure(800);
+  await u.click(button("Work"));
+  const panel = screen.getByRole("dialog");
+  measure(700);
+  expect(screen.getByRole("dialog")).toBe(panel);
+  await u.click(button("Close navigation"));
+  expect(document.activeElement).toBe(button("Expand navigation"));
+  await u.click(button("Expand navigation"));
+  measure(800);
+  await u.click(button("Close navigation"));
+  expect(document.activeElement).toBe(button("Expand navigation"));
 });
