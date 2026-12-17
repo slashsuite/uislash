@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import type { ThreeColumnWidth } from "./ThreeColumnLayout.js";
 import {
   createContext,
@@ -174,8 +175,21 @@ export function useShellConstraints(
     const observer = new ResizeObserver(([entry]) => {
       if (entry) setWidth(entry.contentRect.width);
     });
+    // A viewport resize runs before animation frames and ResizeObserver delivery.
+    // Commit the rail then, or the old rail can stack a split for one frame
+    // before the smaller rail gives it room again. Keep observing container changes.
+    const view = frame.ownerDocument.defaultView;
+    function resize() {
+      if (!view || !frame) return;
+      // The borderless Container uses border-box. Keep fractional CSS pixels at zoom.
+      const { width: rowWidth, paddingLeft, paddingRight } = view.getComputedStyle(frame);
+      const content = parseFloat(rowWidth) - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      flushSync(() => setWidth(content));
+    }
+    view?.addEventListener("resize", resize);
     observer.observe(frame);
     return () => {
+      view?.removeEventListener("resize", resize);
       observer.disconnect();
       setWidth(undefined);
     };

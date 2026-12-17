@@ -17,7 +17,7 @@ function stories(): Story[] {
 
 export const allStories = stories();
 
-/** The one-page Overviews and the All themes stories: axe leaves them out in every theme. */
+/** The broken adaptive fixture, one-page Overviews and All themes stories: axe leaves them out in every theme. */
 export const excludedStories = allStories
   .filter((story) => visualSkipped.includes(story.id) || story.tags.includes(ONCE_TAG))
   .map((story) => story.id);

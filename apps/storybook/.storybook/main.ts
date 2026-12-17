@@ -23,7 +23,8 @@ const config: StorybookConfig = {
     })
       .split("\n")
       .filter(Boolean)
-      .map((path) => `../${path.replace(/^apps\/storybook\//, "")}`),
+      .map((path) => `../${path.replace(/^apps\/storybook\//, "")}`)
+      .concat("../e2e/AdaptiveBroken.stories.tsx"),
   framework: { name: "@storybook/react-vite", options: {} },
   viteFinal: async (cfg) => {
     cfg.plugins = [...(cfg.plugins ?? []), tailwindcss()];

@@ -21,7 +21,7 @@ import { otherThemes, referenceTheme } from "./reference-theme.js";
  */
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-test("axe leaves out only the one-page Overviews and the All themes stories", () => {
+test("axe leaves out only the broken adaptive fixture, one-page Overviews and All themes stories", () => {
   expect(excluded.toSorted()).toEqual(
     [
       ...visualSkipped,
