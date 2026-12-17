@@ -82,6 +82,13 @@
         "native": false
       },
       {
+        "name": "onSidebarPreferenceChange",
+        "type": "((preference: SidebarPreference) => void)",
+        "required": false,
+        "description": "Called when the user changes the preferred inline sidebar.",
+        "native": false
+      },
+      {
         "name": "printChrome",
         "type": "boolean",
         "required": false,
@@ -90,9 +97,31 @@
         "native": false
       },
       {
+        "name": "sidebarCloseLabel",
+        "type": "string",
+        "required": false,
+        "description": "Overlay close button name. Defaults to \"Close navigation\".",
+        "native": false
+      },
+      {
+        "name": "sidebarCollapseLabel",
+        "type": "string",
+        "required": false,
+        "description": "Collapse button name. Defaults to \"Collapse navigation\".",
+        "native": false
+      },
+      {
+        "name": "sidebarExpandLabel",
+        "type": "string",
+        "required": false,
+        "description": "Expand button name. Defaults to \"Expand navigation\".",
+        "native": false
+      },
+      {
         "name": "sidebarPreference",
         "type": "\"expanded\" | \"rail\"",
         "required": false,
+        "default": "expanded",
         "description": "Preferred inline sidebar when space permits. Only valid with sidenav.",
         "native": false
       },

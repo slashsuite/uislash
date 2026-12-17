@@ -206,3 +206,8 @@ export function recordFollowed(): { followed: string[]; stop: () => void } {
   document.addEventListener("click", record);
   return { followed, stop: () => document.removeEventListener("click", record) };
 }
+
+/** jsdom has no layout. These are the inputs to the shell's width and breakpoint policy. */
+export function shellLayout(element: HTMLElement) {
+  return { row: element.parentElement, utilities: element.className };
+}

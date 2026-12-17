@@ -1,7 +1,14 @@
-import { LayoutConstraintProvider, useShellConstraints } from "./layoutConstraints.js";
+import { LayoutConstraintProvider } from "./layoutConstraints.js";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 import { AppShellHeader } from "./AppShellHeader.js";
-import { type AppShellNavGroup, AppShellRail, sidenavMenu } from "./AppShellRail.js";
+import {
+  type AppShellNavGroup,
+  type ShellSidenav,
+  AppShellRail,
+  sidenavMenu,
+  type SidebarControls,
+  useShellSidebar,
+} from "./AppShellRail.js";
 import { ContainerFrame } from "./Container.js";
 import { schemeClass, type ColourScheme, type ColourSchemeClasses } from "./colourScheme.js";
 import { cx, focusRing } from "./cx.js";
@@ -9,7 +16,7 @@ import { DensityProvider } from "./density.js";
 import { renderLink } from "./link.js";
 import { useNavFold } from "./navFold.js";
 import type { Passthrough } from "./props.js";
-import type { SidebarPreference } from "./sidebarPolicy.js";
+
 import type { Size } from "./size.js";
 
 /**
@@ -192,28 +199,13 @@ type ShellNavigation =
       subnavPlacement?: "below" | "row";
       sidenav?: undefined;
       sidenavLabel?: undefined;
+      sidebarExpandLabel?: undefined;
+      sidebarCollapseLabel?: undefined;
+      sidebarCloseLabel?: undefined;
+      onSidebarPreferenceChange?: undefined;
       sidebarPreference?: undefined;
     }
-  | {
-      /**
-       * A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an
-       * `<aside>` 14rem wide that sticks under the header and scrolls itself, below `lg` in the
-       * Menu (whose button then shows up to `lg`). Each group is a native `<details>`, its summary the
-       * tool's `mark` and `label`; the `current` group is open in the server's markup and its
-       * `selected` page is marked `aria-current`. The header keeps the brand and `controls`.
-       */
-      sidenav: AppShellNavGroup[];
-      /**
-       * The rail's landmark name.
-       * @default Site
-       */
-      sidenavLabel?: string;
-      /** Preferred inline sidebar when space permits. Only valid with sidenav. */
-      sidebarPreference?: SidebarPreference;
-      nav?: undefined;
-      subnav?: undefined;
-      subnavPlacement?: undefined;
-    };
+  | ShellSidenav;
 
 /**
  * Main, alone or beside the `sidenav` rail. With a rail one Container holds both side by side, so
@@ -221,6 +213,7 @@ type ShellNavigation =
  */
 function ShellBody({
   observe,
+  sidebarControls,
   mainId,
   sidenav,
   sidenavLabel,
@@ -228,6 +221,7 @@ function ShellBody({
   hideChromeInPrint,
   children,
 }: {
+  sidebarControls: SidebarControls;
   observe: (frame: HTMLElement | null) => (() => void) | undefined;
   mainId: string;
   sidenav: AppShellNavGroup[] | undefined;
@@ -249,7 +243,12 @@ function ShellBody({
       wide={bleed === "full"}
       className={cx("flex flex-1 lg:gap-10", hideChromeInPrint && "print:p-0")}
     >
-      <AppShellRail groups={sidenav} label={sidenavLabel} hideChromeInPrint={hideChromeInPrint} />
+      <AppShellRail
+        controls={sidebarControls}
+        groups={sidenav}
+        label={sidenavLabel}
+        hideChromeInPrint={hideChromeInPrint}
+      />
       <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint} inRow>
         {children}
       </ShellMain>
@@ -259,6 +258,66 @@ function ShellBody({
 
 /** The type step an app sets once on its `AppShell`: `compact` is one step down for the whole app. */
 export type AppShellDensity = "compact";
+
+type AppShellProps = {
+  /** The brand: a logo and a name, in the header's brand type, with the gap between them. `AppShellBrand` makes both one link. */
+  brand?: ReactNode;
+  /** The end of the row: a picker, a theme toggle. Gap-2, vertically centred; no child shrinks, and a full-width control (a `Select` at its default) sizes to its content. */
+  controls?: ReactNode;
+  /**
+   * Pickers and actions that do not fit a phone row, such as a project `Select` and a Sign out
+   * `Button`. From `md` they sit at the row's end, before `header` and `controls`, and fold into the
+   * Menu with the `nav`; below `md` they are at the foot of the Menu, after `nav` and `subnav`.
+   * Rendered once, so a field keeps its state and ids stay unique.
+   * `controls` stay in the row at every width, so keep those few.
+   */
+  menuControls?: ReactNode;
+  /**
+   * The escape hatch: a free node in the header row, after `brand` and `nav`.
+   *
+   * Only for a node no other slot covers: prefer `brand`, `nav` and `controls`.
+   */
+  header?: ReactNode;
+  /**
+   * The phone menu button's name, for an app in another language. Only drawn below `md` (below `lg`
+   * with a `sidenav`), and only when `nav`, `subnav`, `menuControls` or `sidenav` is given.
+   * @default Menu
+   */
+  menuLabel?: string;
+  /** The page footer: small muted text in a `Container`, under a hairline. Hidden in print with `printChrome={false}`. */
+  footer?: ReactNode;
+  /**
+   * Main without a Container, for a full-bleed layout. `"full"` also drops the width of the header
+   * and footer and keeps their side padding, so the brand and the footer line up with a
+   * `FullBleedLayout`'s `padded` content.
+   *
+   * For a layout that needs the whole width, such as `FullBleedLayout`; `SidebarLayout` needs no
+   * `bleed`.
+   * @default false
+   */
+  bleed?: boolean | "full";
+  /**
+   * Whether a print shows the header and footer. `false` prints only the page: the header and
+   * footer are hidden, and main's Container drops its padding (the page margin is then `@page`'s).
+   *
+   * The screen is unchanged.
+   * @default true
+   */
+  printChrome?: boolean;
+  /**
+   * The app's type step, set once here and nowhere else: `compact` sets text, headings and controls
+   * one step down everywhere inside, for an app's dense chrome. Left out, text is 16px, as a site's.
+   */
+  density?: AppShellDensity | undefined;
+  /**
+   * The skip link's words, for an app in another language. The link is the page's first tab stop,
+   * hidden until it has the focus, and moves the focus past the header to the main area.
+   * @default Skip to content
+   */
+  skipLabel?: string;
+  children: ReactNode;
+} & ShellNavigation &
+  Passthrough;
 
 /**
  * The page frame: it paints the page canvas and sets the type face, ink and font smoothing
@@ -325,7 +384,11 @@ export function AppShell({
   subnavPlacement = "below",
   sidenav,
   sidenavLabel = "Site",
-  sidebarPreference,
+  sidebarPreference = "expanded",
+  sidebarExpandLabel,
+  sidebarCollapseLabel,
+  sidebarCloseLabel,
+  onSidebarPreferenceChange,
   menuLabel = "Menu",
   footer,
   bleed = false,
@@ -334,70 +397,17 @@ export function AppShell({
   skipLabel = "Skip to content",
   children,
   ...rest
-}: {
-  /** The brand: a logo and a name, in the header's brand type, with the gap between them. `AppShellBrand` makes both one link. */
-  brand?: ReactNode;
-  /** The end of the row: a picker, a theme toggle. Gap-2, vertically centred; no child shrinks, and a full-width control (a `Select` at its default) sizes to its content. */
-  controls?: ReactNode;
-  /**
-   * Pickers and actions that do not fit a phone row, such as a project `Select` and a Sign out
-   * `Button`. From `md` they sit at the row's end, before `header` and `controls`, and fold into the
-   * Menu with the `nav`; below `md` they are at the foot of the Menu, after `nav` and `subnav`.
-   * Rendered once, so a field keeps its state and ids stay unique.
-   * `controls` stay in the row at every width, so keep those few.
-   */
-  menuControls?: ReactNode;
-  /**
-   * The escape hatch: a free node in the header row, after `brand` and `nav`.
-   *
-   * Only for a node no other slot covers: prefer `brand`, `nav` and `controls`.
-   */
-  header?: ReactNode;
-  /**
-   * The phone menu button's name, for an app in another language. Only drawn below `md` (below `lg`
-   * with a `sidenav`), and only when `nav`, `subnav`, `menuControls` or `sidenav` is given.
-   * @default Menu
-   */
-  menuLabel?: string;
-  /** The page footer: small muted text in a `Container`, under a hairline. Hidden in print with `printChrome={false}`. */
-  footer?: ReactNode;
-  /**
-   * Main without a Container, for a full-bleed layout. `"full"` also drops the width of the header
-   * and footer and keeps their side padding, so the brand and the footer line up with a
-   * `FullBleedLayout`'s `padded` content.
-   *
-   * For a layout that needs the whole width, such as `FullBleedLayout`; `SidebarLayout` needs no
-   * `bleed`.
-   * @default false
-   */
-  bleed?: boolean | "full";
-  /**
-   * Whether a print shows the header and footer. `false` prints only the page: the header and
-   * footer are hidden, and main's Container drops its padding (the page margin is then `@page`'s).
-   *
-   * The screen is unchanged.
-   * @default true
-   */
-  printChrome?: boolean;
-  /**
-   * The app's type step, set once here and nowhere else: `compact` sets text, headings and controls
-   * one step down everywhere inside, for an app's dense chrome. Left out, text is 16px, as a site's.
-   */
-  density?: AppShellDensity | undefined;
-  /**
-   * The skip link's words, for an app in another language. The link is the page's first tab stop,
-   * hidden until it has the focus, and moves the focus past the header to the main area.
-   * @default Skip to content
-   */
-  skipLabel?: string;
-  children: ReactNode;
-} & ShellNavigation &
-  Passthrough): ReactElement {
+}: AppShellProps): ReactElement {
   const hideChromeInPrint = !printChrome;
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
   const folded = useNavFold(row, !!nav);
-  const { register, observe, sidebar } = useShellConstraints(sidebarPreference);
+  const { register, observe, sidebar, sidebarControls, sidebarButton } = useShellSidebar(
+    Boolean(sidenav?.length),
+    sidebarPreference,
+    onSidebarPreferenceChange,
+    { sidebarExpandLabel, sidebarCollapseLabel, sidebarCloseLabel },
+  );
   return (
     <LayoutConstraintProvider register={register} sidebar={sidebar}>
       <DensityProvider type={density}>
@@ -409,6 +419,7 @@ export function AppShell({
           <SkipLink target={mainId} label={skipLabel} />
           <AppShellHeader
             brand={brand}
+            sidebarButton={sidebarButton}
             nav={nav}
             controls={controls}
             menuControls={menuControls}
@@ -425,6 +436,7 @@ export function AppShell({
           </AppShellHeader>
           <ShellBody
             observe={observe}
+            sidebarControls={sidebarControls}
             mainId={mainId}
             sidenav={sidenav}
             sidenavLabel={sidenavLabel}

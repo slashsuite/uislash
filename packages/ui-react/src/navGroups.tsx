@@ -16,6 +16,7 @@ export type NavGroup = {
   mark?: ReactNode;
   /** The group holding the current page: open in the server's markup, its mark in colour. */
   current?: boolean | undefined;
+  open?: boolean | undefined;
   items: SwitchLink[];
 };
 
@@ -27,12 +28,12 @@ const SUMMARY =
 /**
  * One group as a native `<details>`: its summary is the mark and the title, its body the group's
  * links. The current group is `open` in the markup the server sends, so it shows with no script.
- * Only a change of `current` writes `open`, so a group the user opened stays open across a re-render.
+ * Only a change of the requested group writes `open`, so a group the user opened stays open across a re-render.
  */
 function FoldGroup({ group, label }: { group: NavGroup; label: string }): ReactElement {
   const title = group.title ?? label;
   return (
-    <details open={group.current === true || undefined} className="group/fold">
+    <details open={(group.open ?? group.current) || undefined} className="group/fold">
       <summary className={cx(SUMMARY, focusRing, group.current !== true && QUIET_MARKS)}>
         {group.mark !== undefined && (
           <span

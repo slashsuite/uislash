@@ -17,8 +17,11 @@ import {
 import type { SideColumnWidth } from "./SideColumn.js";
 
 // CSS pixels at 16px/rem. Both shell widths include lg:gap-10.
-const EXPANDED_WIDTH = 264;
-const RAIL_WIDTH = 104;
+export const RAIL_GAP_PX = 40;
+export const EXPANDED_RAIL_PX = 224;
+export const SLIM_RAIL_PX = 64;
+export const EXPANDED_WIDTH = EXPANDED_RAIL_PX + RAIL_GAP_PX;
+export const RAIL_WIDTH = SLIM_RAIL_PX + RAIL_GAP_PX;
 const MAIN_MIN_WIDTH = 640;
 const asideWidths: Record<SideColumnWidth, number> = {
   xs: 192,
@@ -30,7 +33,7 @@ export function splitConstraint(width: SideColumnWidth): LayoutConstraint {
   return { minContentWidth: MAIN_MIN_WIDTH + asideWidths[width] + 24, localColumns: 2 };
 }
 export const sidebarConstraint: LayoutConstraint = {
-  minContentWidth: MAIN_MIN_WIDTH + 224 + 40,
+  minContentWidth: MAIN_MIN_WIDTH + EXPANDED_WIDTH,
   localColumns: 2,
 };
 
@@ -62,7 +65,10 @@ export function useLayoutConstraint({
   );
 }
 
-export function useShellConstraints(preference: SidebarPreference = "expanded") {
+export function useShellConstraints(
+  preference: SidebarPreference = "expanded",
+  temporaryOpen = false,
+) {
   const constraints = useRef(new Map<string, LayoutConstraint>());
   // Render from a snapshot so concurrent renders never read the mutable registry.
   const [active, setActive] = useState<LayoutConstraint[]>([]);
@@ -87,16 +93,17 @@ export function useShellConstraints(preference: SidebarPreference = "expanded") 
       setWidth(undefined);
     };
   }, []);
-  const { mode } = resolveSidebarPolicy({
+  const { mode, overlayOpen } = resolveSidebarPolicy({
     width,
     expandedWidth: EXPANDED_WIDTH,
     railWidth: RAIL_WIDTH,
     constraints: active,
     preference,
-    temporaryOpen: false,
+    temporaryOpen,
   });
   return {
     register,
+    overlayOpen,
     observe,
     sidebar: width === undefined ? undefined : mode,
   };
