@@ -1,0 +1,119 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  resolveSidebarPolicy,
+  type LayoutConstraint,
+  type SidebarMode,
+  type SidebarPreference,
+} from "./sidebarPolicy.js";
+import type { SideColumnWidth } from "./SideColumn.js";
+
+// CSS pixels at 16px/rem. Both shell widths include lg:gap-10.
+const EXPANDED_WIDTH = 264;
+const RAIL_WIDTH = 104;
+const MAIN_MIN_WIDTH = 640;
+const asideWidths: Record<SideColumnWidth, number> = {
+  xs: 192,
+  sm: 288,
+  md: 384,
+  third: MAIN_MIN_WIDTH / 2,
+};
+export function splitConstraint(width: SideColumnWidth): LayoutConstraint {
+  return { minContentWidth: MAIN_MIN_WIDTH + asideWidths[width] + 24, localColumns: 2 };
+}
+export const sidebarConstraint: LayoutConstraint = {
+  minContentWidth: MAIN_MIN_WIDTH + 224 + 40,
+  localColumns: 2,
+};
+
+type Register = (id: string, constraint: LayoutConstraint) => () => void;
+const Registration = createContext<Register | null>(null);
+const Mode = createContext<SidebarMode | undefined>(undefined);
+
+/** Read the nearest shell's sidebar mode. Keep CSS breakpoints until measured. */
+export function useSidebarMode(): { mode: SidebarMode; measured: boolean } {
+  const mode = useContext(Mode);
+  return { mode: mode ?? "overlay", measured: mode !== undefined };
+}
+
+export function useLayoutConstraint({
+  minContentWidth,
+  maxMode,
+  localColumns,
+}: LayoutConstraint): void {
+  const register = useContext(Registration);
+  const id = useId();
+  useLayoutEffect(
+    () =>
+      register?.(id, {
+        minContentWidth,
+        ...(maxMode && { maxMode }),
+        ...(localColumns && { localColumns }),
+      }),
+    [register, id, minContentWidth, maxMode, localColumns],
+  );
+}
+
+export function useShellConstraints(preference: SidebarPreference = "expanded") {
+  const constraints = useRef(new Map<string, LayoutConstraint>());
+  // Render from a snapshot so concurrent renders never read the mutable registry.
+  const [active, setActive] = useState<LayoutConstraint[]>([]);
+  const register = useCallback<Register>((id, constraint) => {
+    constraints.current.set(id, constraint);
+    setActive([...constraints.current.values()]);
+    return () => {
+      constraints.current.delete(id);
+      setActive([...constraints.current.values()]);
+    };
+  }, []);
+  const [width, setWidth] = useState<number>();
+  // Observe the shared row. Measuring main would feed rail changes back into the policy.
+  const observe = useCallback((frame: HTMLElement | null) => {
+    if (!frame || typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(entry.contentRect.width);
+    });
+    observer.observe(frame);
+    return () => {
+      observer.disconnect();
+      setWidth(undefined);
+    };
+  }, []);
+  const { mode } = resolveSidebarPolicy({
+    width,
+    expandedWidth: EXPANDED_WIDTH,
+    railWidth: RAIL_WIDTH,
+    constraints: active,
+    preference,
+    temporaryOpen: false,
+  });
+  return {
+    register,
+    observe,
+    sidebar: width === undefined ? undefined : mode,
+  };
+}
+
+export function LayoutConstraintProvider({
+  register,
+  sidebar,
+  children,
+}: {
+  register: Register;
+  sidebar: SidebarMode | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <Registration.Provider value={register}>
+      <Mode.Provider value={sidebar}>{children}</Mode.Provider>
+    </Registration.Provider>
+  );
+}

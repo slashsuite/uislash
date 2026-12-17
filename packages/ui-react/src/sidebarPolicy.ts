@@ -1,8 +1,10 @@
 /** The inline sidebar the user prefers when space permits. */
 export type SidebarPreference = "expanded" | "rail";
-type SidebarMode = SidebarPreference | "overlay";
+/** The sidebar that fits beside the page, or an overlay when neither inline width fits. */
+export type SidebarMode = SidebarPreference | "overlay";
 
-type LayoutConstraint = {
+/** The minimum content width in pixels, sidebar cap and column count a layout reports to its shell. */
+export type LayoutConstraint = {
   minContentWidth: number;
   maxMode?: SidebarMode;
   localColumns?: 1 | 2 | 3;

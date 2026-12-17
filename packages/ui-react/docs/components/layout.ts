@@ -197,6 +197,7 @@ export const layout: ComponentSection = {
       stories: ["SideColumn"],
       usage: {
         do: [
+          "`SideColumn` automatically reports the space for `asideWidth`, the gap and the main area to the nearest `AppShell`. `DetailLayout` reports its one-third split the same way.",
           "`children` are the main area and `aside` is the side column. From `lg` the aside is `asideWidth` wide on the right and the main area takes the room left; below `lg` the aside stacks under the main area.",
           '`side="start"` puts the aside on the left from `lg` and first in reading order, so below `lg` it stacks above the main area. Use it for a column the main area depends on, such as filters; `end`, the default, is for one that supports it.',
           "`asideWidth` is `xs` (12rem), `sm` (18rem), `md` (24rem, the default) or `third` (one third of the row, the main area two thirds). `xs`, `sm` and `md` are exact, whatever the aside holds; there is no other width.",

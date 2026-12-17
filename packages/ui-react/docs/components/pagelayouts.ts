@@ -159,7 +159,7 @@ export const pagelayouts: ComponentSection = {
         do: [
           'The `aside` is `Tabs` of links with `orientation="vertical"` (the pill rail), one link per section and the current one `selected`.',
           "The `children` are the section's page: its `PageHeader`, then the content.",
-          "From `md` the rail is a fixed width beside the page; below it, the rail stacks above the page.",
+          "From `md` the rail is a fixed width beside the page; below it, the rail stacks above the page. `SidebarLayout` automatically reports the space for the links, gap and page to the nearest `AppShell`, including inside `DocsLayout`.",
           "From `md` the rail stays in view under the shell's header as a long page scrolls, with or without `asideLabel`; it is always on, not an option. A rail taller than the screen scrolls inside itself, so its last link is reachable. Below `md` nothing sticks.",
           "The rail has no background or border: it is a list of links on the page.",
           'Once the page has loaded, a rail that scrolls shows its current link (the one with `aria-current`) in view, with its own themed scrollbar, and the folded disclosure reads `asideLabel` and the current link, such as "All components: Button". Nothing to set; in Astro, hydrate the layout (`client:load`).',

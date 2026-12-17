@@ -259,6 +259,11 @@
     "description": "Where a `KeyValueList`'s values sit: `end`, across from their labels, or `start`, under them.",
     "definition": "\"end\" | \"start\""
   },
+  "LayoutConstraint": {
+    "name": "LayoutConstraint",
+    "description": "The minimum content width in pixels, sidebar cap and column count a layout reports to its shell.",
+    "definition": "{ minContentWidth: number; maxMode?: SidebarMode; localColumns?: 1 | 2 | 3 }"
+  },
   "LegendItem": {
     "name": "LegendItem",
     "description": "One entry of a `Legend`: the `label` the colour stands for, its swatch, and an optional `detail` (a count, a share) after it.",
@@ -333,6 +338,11 @@
     "name": "SelectItem",
     "description": "One choice of a `Select`.",
     "definition": "{ value: string; label: string; disabled?: boolean }"
+  },
+  "SidebarMode": {
+    "name": "SidebarMode",
+    "description": "The sidebar that fits beside the page, or an overlay when neither inline width fits.",
+    "definition": "SidebarPreference | \"overlay\""
   },
   "SidebarPreference": {
     "name": "SidebarPreference",

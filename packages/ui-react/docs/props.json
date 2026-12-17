@@ -9233,6 +9233,12 @@
       }
     ]
   },
+  "useSidebarMode": {
+    "name": "useSidebarMode",
+    "description": "Read the nearest shell's sidebar mode. Keep CSS breakpoints until measured.",
+    "signature": "useSidebarMode(): { mode: SidebarMode; measured: boolean; }",
+    "props": []
+  },
   "Video": {
     "name": "Video",
     "description": "A `<video>` with controls, full width and rounded, in a fixed shape: `aspect` reserves its space\nbefore it loads, so the page does not jump, and the video fits inside it whole. It loads metadata\nonly, and lazily where the browser can, so the page does not pull the file until it is played.\n`src` is the app's own video; `captions` is a WebVTT file, offered as the default track.\n`children` is the fallback for a browser that cannot play it.",
