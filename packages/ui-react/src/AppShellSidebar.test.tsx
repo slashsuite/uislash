@@ -127,8 +127,12 @@ it("keeps the form and preference across automatic mode changes and reports only
     </AppShell>
   );
   const view = render(page("expanded"));
+  const work = within(rail()).getAllByRole("group")[0];
+  await u.click(within(rail()).getByText("Work"));
   measure(1000);
   checkWidth(EXPANDED_RAIL_PX);
+  expect(within(rail()).getAllByRole("group")[0]).toBe(work);
+  expect(work).toHaveProperty("open", true);
   const input = screen.getByRole("textbox");
   await u.type(input, "Hello");
   measure(700);
@@ -217,7 +221,7 @@ it("opens temporarily when expansion cannot fit and forgets the panel once expan
   expect(changed.mock.calls).toEqual([["expanded"]]);
   expect(button("Done")).toBeTruthy();
   measure(1000);
-  expect(button("Shrink")).toBeTruthy();
+  expect(document.activeElement).toBe(button("Shrink"));
   measure(800);
   expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
 });

@@ -58,13 +58,7 @@ function sidenavGroups(
 }
 
 /** The Menu's copy of the groups: named `label` like the rail, with an id of its own. */
-function SidenavMenu({
-  groups,
-  label,
-}: {
-  groups: AppShellNavGroup[];
-  label: string;
-}): ReactElement {
+function SidenavMenu({ groups, label }: Pick<RailProps, "groups" | "label">): ReactElement {
   return (
     <div role="group" id={`${useId()}-sidenav-menu`} aria-label={label}>
       {sidenavGroups(groups, label)}
@@ -147,6 +141,15 @@ export function useShellSidebar(
     onSidebarPreferenceChange?.(next);
   }
   const toggle = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  useLayoutEffect(() => {
+    // Automatic expansion removes the popover before it can emit a closing toggle.
+    const doc = toggle.current?.ownerDocument;
+    if (wasOpen.current && sidebar === "expanded" && doc?.activeElement === doc?.body) {
+      toggle.current?.focus();
+    }
+    wasOpen.current = overlayOpen;
+  }, [overlayOpen, sidebar]);
   const sidebarControls: SidebarControls = {
     toggle,
     expandLabel: sidebarExpandLabel,
@@ -176,17 +179,13 @@ export function useShellSidebar(
 const BUTTON =
   "size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-900 hover:bg-slate-100";
 
-function SidebarButton({
-  ref,
-  label,
-  icon,
-  action,
-}: {
+function SidebarButton(props: {
   label: string;
   ref?: SidebarControls["toggle"];
   icon: "chevron-left" | "chevron-right" | "close";
   action: (opener: HTMLButtonElement) => void;
 }) {
+  const { ref, label, icon, action } = props;
   return (
     <button
       type="button"
@@ -287,21 +286,22 @@ function SidebarOverlay(props: RailProps & { request: SidebarRequest }) {
 }
 
 function railContent({ groups, label, controls }: RailProps, measured: boolean, slim: boolean) {
-  if (!measured) return sidenavGroups(groups, label);
   return (
-    <div className={slim ? "flex flex-col items-center gap-2" : undefined}>
-      <SidebarButton
-        ref={controls.toggle}
-        label={slim ? controls.expandLabel : controls.collapseLabel}
-        icon={slim ? "chevron-right" : "chevron-left"}
-        action={slim ? controls.expand : controls.collapse}
-      />
+    <>
+      {measured && (
+        <SidebarButton
+          ref={controls.toggle}
+          label={slim ? controls.expandLabel : controls.collapseLabel}
+          icon={slim ? "chevron-right" : "chevron-left"}
+          action={slim ? controls.expand : controls.collapse}
+        />
+      )}
       {slim
         ? groups.map((group) => (
             <GroupButton key={group.label} group={group} open={controls.open} />
           ))
         : sidenavGroups(groups, label)}
-    </div>
+    </>
   );
 }
 
@@ -329,14 +329,16 @@ export function AppShellRail(props: RailProps): ReactElement | null {
       )}
     >
       <div ref={setScroller} className={cx(STICKY_SCROLL_LG, STICKY_BAR_LG, STICKY_FADE_LG)}>
-        <div className={cx("py-8", STICKY_INK_LG)}>{railContent(props, measured, slim)}</div>
+        <div className={cx("py-8", STICKY_INK_LG, slim && "flex flex-col items-center gap-2")}>
+          {railContent(props, measured, slim)}
+        </div>
       </div>
     </aside>
   );
-  if (!measured) return rail;
+
   return (
     <>
-      {mode !== "overlay" && rail}
+      {(!measured || mode !== "overlay") && rail}
       {overlay}
     </>
   );
