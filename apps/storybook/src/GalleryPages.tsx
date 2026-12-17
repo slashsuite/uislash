@@ -55,9 +55,6 @@ export function PageSequence() {
       <PageBox label="Detail">
         <DetailPage />
       </PageBox>
-      <PageBox label="ThreeColumnLayout">
-        <InboxPage />
-      </PageBox>
       <PageBox label="Form">
         <FormPage />
       </PageBox>
@@ -105,6 +102,9 @@ export function GalleryPages() {
   return (
     <div className="flex flex-col gap-6">
       <PageSequence />
+      <PageBox label="ThreeColumnLayout">
+        <InboxPage />
+      </PageBox>
       <PageBox label="ProseLayout">
         <ProsePage />
       </PageBox>

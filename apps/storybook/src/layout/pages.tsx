@@ -201,11 +201,19 @@ export function InboxPage() {
   return (
     <ThreeColumnLayout
       leftLabel="Inbox"
-      left={<Card title="Inbox">Quote request</Card>}
+      left={
+        <Card title="Inbox">
+          <Button variant="outline">New message</Button>
+        </Card>
+      }
       rightLabel="Client"
       right={<Card title="Client">Naledi Mokoena</Card>}
     >
-      <Card title="Quote request">Please send the updated quote.</Card>
+      <Card title="Quote request">
+        <Field label="Reply">
+          <Textarea />
+        </Field>
+      </Card>
     </ThreeColumnLayout>
   );
 }

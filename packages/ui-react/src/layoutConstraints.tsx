@@ -59,6 +59,16 @@ export type SplitWidth = (typeof splits)[SideColumnWidth]["minContentWidth"];
 export type SplitVariants<Key extends string> = {
   [N in SplitWidth]: Record<Key, `@[${N}px]:${string}`>;
 };
+export const twoColumnPlacement = {
+  856: { left: "@[856px]:row-span-2", right: "@[856px]:col-start-2" },
+  952: { left: "@[952px]:row-span-2", right: "@[952px]:col-start-2" },
+} satisfies {
+  [N in (typeof splits)[ThreeColumnWidth]["minContentWidth"]]: {
+    left: `@[${N}px]:row-span-2`;
+    right: `@[${N}px]:col-start-2`;
+  };
+};
+
 function threeSplit<const N extends number>(
   minContentWidth: N,
   grid: `@[${NoInfer<N>}px]:grid-cols-${string}`,

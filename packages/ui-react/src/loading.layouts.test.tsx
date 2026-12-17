@@ -45,6 +45,17 @@ const layouts: Record<string, (loading?: boolean) => ReactNode> = {
       {inside}
     </DetailLayout>
   ),
+  ThreeColumnLayout: (loading) => (
+    <ThreeColumnLayout
+      loading={loading}
+      leftLabel="List"
+      left={<Text>{null}</Text>}
+      rightLabel="Facts"
+      right={<Text>{null}</Text>}
+    >
+      {inside}
+    </ThreeColumnLayout>
+  ),
   FormLayout: (loading) => (
     <FormLayout title="Quotes" loading={loading}>
       {inside}
@@ -143,23 +154,4 @@ describe("loading beats empty in a layout", () => {
     // Three cards and the owner's hidden label, each an item of the list.
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
   });
-});
-
-it("shares one loading announcement across all three columns", () => {
-  const part = <Text>{null}</Text>;
-  render(
-    <ThreeColumnLayout
-      loading
-      loadingLabel="Loading inbox"
-      leftLabel="List"
-      left={part}
-      rightLabel="Facts"
-      right={part}
-    >
-      {part}
-    </ThreeColumnLayout>,
-  );
-  expect(bones()).toHaveLength(9);
-  expect(busyRoots()).toHaveLength(1);
-  expect(screen.getAllByText("Loading inbox")).toHaveLength(1);
 });

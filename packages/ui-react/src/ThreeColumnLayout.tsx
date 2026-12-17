@@ -5,6 +5,7 @@ import {
   splitContainer,
   splits,
   threeSplits,
+  twoColumnPlacement,
   threeColumnConstraint,
   useLayoutConstraint,
 } from "./layoutConstraints.js";
@@ -58,6 +59,7 @@ export function ThreeColumnLayout({
   const container = useRef<HTMLDivElement>(null);
   const wait = useWait(loading, loadingLabel);
   const split = splits[leftWidth];
+  const placement = twoColumnPlacement[split.minContentWidth];
   const pair = threeSplits[leftWidth][rightWidth];
   return (
     <div {...rest} {...wait.attrs} ref={container} className={splitContainer}>
@@ -67,10 +69,7 @@ export function ThreeColumnLayout({
             label={leftLabel}
             sticky={sticky}
             width={split.minContentWidth}
-            placement={cx(
-              leftWidth === "xs" ? "@[856px]:row-span-2" : "@[952px]:row-span-2",
-              pair.left,
-            )}
+            placement={cx(placement.left, pair.left)}
           >
             <FoldedColumn container={container} from={split.minContentWidth} label={leftLabel}>
               {left}
@@ -81,10 +80,7 @@ export function ThreeColumnLayout({
             label={rightLabel}
             sticky={sticky}
             width={pair.minContentWidth}
-            placement={cx(
-              leftWidth === "xs" ? "@[856px]:col-start-2" : "@[952px]:col-start-2",
-              pair.right,
-            )}
+            placement={cx(placement.right, pair.right)}
           >
             {right}
           </Aside>
