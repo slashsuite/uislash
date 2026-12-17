@@ -153,6 +153,7 @@ function headerClass(hideChromeInPrint: boolean): string {
  */
 export function AppShellHeader({
   brand,
+  sidebarButton,
   nav,
   controls,
   menuControls,
@@ -167,6 +168,7 @@ export function AppShellHeader({
   children,
 }: {
   brand: ReactNode;
+  sidebarButton: ReactNode;
   nav: ReactNode;
   controls: ReactNode;
   menuControls: ReactNode;
@@ -188,11 +190,7 @@ export function AppShellHeader({
   return (
     <header className={headerClass(hideChromeInPrint)}>
       <ScrollRow className="flex h-14" wide={wide} onRow={onRow}>
-        {brand && (
-          <div className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
-            {brand}
-          </div>
-        )}
+        {brandSlot(brand, sidebarButton)}
         {menu && (
           <AppShellMenuPanel
             id={panelId}
@@ -223,5 +221,15 @@ export function AppShellHeader({
       </ScrollRow>
       {placed.below}
     </header>
+  );
+}
+
+function brandSlot(brand: ReactNode, sidebarButton: ReactNode) {
+  if (!brand && !sidebarButton) return null;
+  return (
+    <div className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
+      {sidebarButton}
+      {brand}
+    </div>
   );
 }

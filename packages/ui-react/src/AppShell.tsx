@@ -1,7 +1,14 @@
-import { LayoutConstraintProvider, useShellConstraints } from "./layoutConstraints.js";
+import { LayoutConstraintProvider } from "./layoutConstraints.js";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 import { AppShellHeader } from "./AppShellHeader.js";
-import { type AppShellNavGroup, AppShellRail, sidenavMenu } from "./AppShellRail.js";
+import {
+  type AppShellNavGroup,
+  type ShellSidenav,
+  AppShellRail,
+  sidenavMenu,
+  type SidebarControls,
+  useShellSidebar,
+} from "./AppShellRail.js";
 import { ContainerFrame } from "./Container.js";
 import { schemeClass, type ColourScheme, type ColourSchemeClasses } from "./colourScheme.js";
 import { cx, focusRing } from "./cx.js";
@@ -9,7 +16,6 @@ import { DensityProvider } from "./density.js";
 import { renderLink } from "./link.js";
 import { useNavFold } from "./navFold.js";
 import type { Passthrough } from "./props.js";
-import type { SidebarPreference } from "./sidebarPolicy.js";
 import type { Size } from "./size.js";
 
 /**
@@ -192,28 +198,13 @@ type ShellNavigation =
       subnavPlacement?: "below" | "row";
       sidenav?: undefined;
       sidenavLabel?: undefined;
+      sidebarExpandLabel?: undefined;
+      sidebarCollapseLabel?: undefined;
+      sidebarCloseLabel?: undefined;
+      onSidebarPreferenceChange?: undefined;
       sidebarPreference?: undefined;
     }
-  | {
-      /**
-       * A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an
-       * `<aside>` 14rem wide that sticks under the header and scrolls itself, below `lg` in the
-       * Menu (whose button then shows up to `lg`). Each group is a native `<details>`, its summary the
-       * tool's `mark` and `label`; the `current` group is open in the server's markup and its
-       * `selected` page is marked `aria-current`. The header keeps the brand and `controls`.
-       */
-      sidenav: AppShellNavGroup[];
-      /**
-       * The rail's landmark name.
-       * @default Site
-       */
-      sidenavLabel?: string;
-      /** Preferred inline sidebar when space permits. Only valid with sidenav. */
-      sidebarPreference?: SidebarPreference;
-      nav?: undefined;
-      subnav?: undefined;
-      subnavPlacement?: undefined;
-    };
+  | ShellSidenav;
 
 /**
  * Main, alone or beside the `sidenav` rail. With a rail one Container holds both side by side, so
@@ -221,6 +212,7 @@ type ShellNavigation =
  */
 function ShellBody({
   observe,
+  sidebarControls,
   mainId,
   sidenav,
   sidenavLabel,
@@ -228,6 +220,7 @@ function ShellBody({
   hideChromeInPrint,
   children,
 }: {
+  sidebarControls: SidebarControls;
   observe: (frame: HTMLElement | null) => (() => void) | undefined;
   mainId: string;
   sidenav: AppShellNavGroup[] | undefined;
@@ -249,7 +242,12 @@ function ShellBody({
       wide={bleed === "full"}
       className={cx("flex flex-1 lg:gap-10", hideChromeInPrint && "print:p-0")}
     >
-      <AppShellRail groups={sidenav} label={sidenavLabel} hideChromeInPrint={hideChromeInPrint} />
+      <AppShellRail
+        controls={sidebarControls}
+        groups={sidenav}
+        label={sidenavLabel}
+        hideChromeInPrint={hideChromeInPrint}
+      />
       <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint} inRow>
         {children}
       </ShellMain>
@@ -260,81 +258,7 @@ function ShellBody({
 /** The type step an app sets once on its `AppShell`: `compact` is one step down for the whole app. */
 export type AppShellDensity = "compact";
 
-/**
- * The page frame: it paints the page canvas and sets the type face, ink and font smoothing
- * (`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps
- * the canvas and the font stacks). A sticky one-row header, an optional `subnav` (a second row, or
- * in the first from 1440px with `subnavPlacement="row"`), the main area and an optional footer. Header, main and footer each sit in a `Container`, so pages never set their own
- * width or padding. `bleed` drops main's Container (the header keeps its own), for a layout that
- * needs the whole width (`FullBleedLayout`); `bleed="full"` also drops the header's and footer's
- * width and keeps their side padding, so they line up with a `padded` one. Main is a flex column.
- * `SidebarLayout` needs no `bleed`: its rail and canvas share the header's Container.
- *
- * The header row is laid out by its slots, left to right: `brand`, `nav`, then `header` (anything
- * the slots do not cover), then `controls`, pushed to the end. An app writes no wrapper or
- * styling for any of them: an item that only fits a wide screen goes in a `Show from`. A bar
- * that sticks under the header as the page scrolls is a `StickyBar`.
- *
- * On a phone (below `md`) the header is one 56px row at every page: `brand`, `header`, `controls`
- * and a "Menu" button (`menuLabel`), and `nav` and `subnav` move into that menu, so every link is
- * reachable and nothing scrolls sideways. The menu is the browser's popover (`popovertarget`), so
- * it works with the keyboard, closes on Escape and a click outside, hands focus back to the button,
- * and opens on a page that never hydrates. From `md` the header is the
- * row, and the `subnav` row, as they are, except that a `nav` too wide for the row folds into the
- * Menu and comes back when the screen is wide enough (measured, with script; a `subnav` never
- * folds, it scrolls sideways with a fade).
- *
- * `subnavPlacement="row"` keeps the header one 56px row from 1440px (the row step): the `subnav`
- * sits in the row after `nav`, behind a divider, before `header` and `controls`. From `md` to
- * 1440px the header is laid out as with `below`: the subnav is the second row. The step is CSS
- * alone, so a page that never hydrates shows every control from `md` with no scrolling (no CSS
- * can measure the row). Once hydrated the measured fold still applies at every width from `md`,
- * whichever row the subnav is in: a first row too wide folds the `nav` (and `menuControls`, which
- * in the one row sit after the nav, before the divider) into the Menu while the subnav stays. The
- * subnav itself never folds: with no `nav` to fold, or a row still too wide once it has, the row
- * scrolls sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.
- *
- * `sidenav` is the other way to navigate, for a suite of tools each with its own pages, in place
- * of `nav` and `subnav`: the header keeps `brand`, `header` and `controls`, and the groups are a
- * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, 14rem wide, sticky under the
- * header and scrolling itself when taller than the screen). Each group is a native `<details>`, the
- * current one open in the server's markup, so the rail works with no script. Below `lg` the groups
- * are in the Menu, whose button then shows up to `lg`. Main shares the rail's Container and keeps its
- * vertical padding, `bleed` or not, so its content needs no padding of its own (a `FullBleedLayout`
- * there is not `padded`); an empty `sidenav` draws no rail and no Menu.
- *
- * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
- * safe-area insets at the sides, the header the top one and the shell the bottom one; and an
- * element with an `id` anywhere inside lands below the sticky header when a link or focus scrolls
- * to it.
- *
- * `controls` stay in the row at every width, so keep them few (a theme toggle, the viewer's avatar);
- * on a phone a crowded `controls` clips, and the Menu button is never the part cut off. Pickers and
- * actions that do not fit a phone row go in `menuControls`: rendered once, from `md` they sit at the
- * row's end, before `header` and `controls`, and fold into the Menu with a `nav` that does not fit;
- * below `md` they are at the foot of the Menu, after `nav` and `subnav`. The markup is in the order
- * the row shows, so the focus moves as the eye does.
- */
-export function AppShell({
-  brand,
-  nav,
-  controls,
-  menuControls,
-  header,
-  subnav,
-  subnavPlacement = "below",
-  sidenav,
-  sidenavLabel = "Site",
-  sidebarPreference,
-  menuLabel = "Menu",
-  footer,
-  bleed = false,
-  printChrome = true,
-  density,
-  skipLabel = "Skip to content",
-  children,
-  ...rest
-}: {
+type AppShellProps = {
   /** The brand: a logo and a name, in the header's brand type, with the gap between them. `AppShellBrand` makes both one link. */
   brand?: ReactNode;
   /** The end of the row: a picker, a theme toggle. Gap-2, vertically centred; no child shrinks, and a full-width control (a `Select` at its default) sizes to its content. */
@@ -392,12 +316,98 @@ export function AppShell({
   skipLabel?: string;
   children: ReactNode;
 } & ShellNavigation &
-  Passthrough): ReactElement {
+  Passthrough;
+
+/**
+ * The page frame: it paints the page canvas and sets the type face, ink and font smoothing
+ * (`antialiased`), so an app writes no page-background or font rule of its own (a theme remaps
+ * the canvas and the font stacks). A sticky one-row header, an optional `subnav` (a second row, or
+ * in the first from 1440px with `subnavPlacement="row"`), the main area and an optional footer. Header, main and footer each sit in a `Container`, so pages never set their own
+ * width or padding. `bleed` drops main's Container (the header keeps its own), for a layout that
+ * needs the whole width (`FullBleedLayout`); `bleed="full"` also drops the header's and footer's
+ * width and keeps their side padding, so they line up with a `padded` one. Main is a flex column.
+ * `SidebarLayout` needs no `bleed`: its rail and canvas share the header's Container.
+ *
+ * The header row is laid out by its slots, left to right: `brand`, `nav`, then `header` (anything
+ * the slots do not cover), then `controls`, pushed to the end. An app writes no wrapper or
+ * styling for any of them: an item that only fits a wide screen goes in a `Show from`. A bar
+ * that sticks under the header as the page scrolls is a `StickyBar`.
+ *
+ * On a phone (below `md`) the header is one 56px row at every page: `brand`, `header`, `controls`
+ * and a "Menu" button (`menuLabel`), and `nav` and `subnav` move into that menu, so every link is
+ * reachable and nothing scrolls sideways. The menu is the browser's popover (`popovertarget`), so
+ * it works with the keyboard, closes on Escape and a click outside, hands focus back to the button,
+ * and opens on a page that never hydrates. From `md` the header is the
+ * row, and the `subnav` row, as they are, except that a `nav` too wide for the row folds into the
+ * Menu and comes back when the screen is wide enough (measured, with script; a `subnav` never
+ * folds, it scrolls sideways with a fade).
+ *
+ * `subnavPlacement="row"` keeps the header one 56px row from 1440px (the row step): the `subnav`
+ * sits in the row after `nav`, behind a divider, before `header` and `controls`. From `md` to
+ * 1440px the header is laid out as with `below`: the subnav is the second row. The step is CSS
+ * alone, so a page that never hydrates shows every control from `md` with no scrolling (no CSS
+ * can measure the row). Once hydrated the measured fold still applies at every width from `md`,
+ * whichever row the subnav is in: a first row too wide folds the `nav` (and `menuControls`, which
+ * in the one row sit after the nav, before the divider) into the Menu while the subnav stays. The
+ * subnav itself never folds: with no `nav` to fold, or a row still too wide once it has, the row
+ * scrolls sideways with the fade. Below `md` nothing changes: the subnav is in the Menu.
+ *
+ * `sidenav` is the other way to navigate, for a suite of tools each with its own pages, in place
+ * of `nav` and `subnav`: the header keeps `brand`, `header` and `controls`, and the groups are a
+ * rail left of the page from `lg` (an `<aside>` named `sidenavLabel`, initially 14rem wide, sticky under the
+ * header and scrolling itself when taller than the screen). Once measured it can shrink to a 4rem
+ * rail or open over the page. Each group is a native `<details>`, the
+ * current one open in the server's markup, so the rail works with no script. Below `lg` the groups
+ * are in the Menu, whose button then shows up to `lg`. Main shares the rail's Container and keeps its
+ * vertical padding, `bleed` or not, so its content needs no padding of its own (a `FullBleedLayout`
+ * there is not `padded`); an empty `sidenav` draws no rail and no Menu.
+ *
+ * The edges need nothing from the app: with `viewport-fit=cover` every Container clears the
+ * safe-area insets at the sides, the header the top one and the shell the bottom one; and an
+ * element with an `id` anywhere inside lands below the sticky header when a link or focus scrolls
+ * to it.
+ *
+ * `controls` stay in the row at every width, so keep them few (a theme toggle, the viewer's avatar);
+ * on a phone a crowded `controls` clips, and the Menu button is never the part cut off. Pickers and
+ * actions that do not fit a phone row go in `menuControls`: rendered once, from `md` they sit at the
+ * row's end, before `header` and `controls`, and fold into the Menu with a `nav` that does not fit;
+ * below `md` they are at the foot of the Menu, after `nav` and `subnav`. The markup is in the order
+ * the row shows, so the focus moves as the eye does.
+ */
+export function AppShell({
+  brand,
+  nav,
+  controls,
+  menuControls,
+  header,
+  subnav,
+  subnavPlacement = "below",
+  sidenav,
+  sidenavLabel = "Site",
+  sidebarPreference = "expanded",
+  sidebarExpandLabel,
+  sidebarCollapseLabel,
+  sidebarCloseLabel,
+  onSidebarPreferenceChange,
+  menuLabel = "Menu",
+  footer,
+  bleed = false,
+  printChrome = true,
+  density,
+  skipLabel = "Skip to content",
+  children,
+  ...rest
+}: AppShellProps): ReactElement {
   const hideChromeInPrint = !printChrome;
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
   const folded = useNavFold(row, !!nav);
-  const { register, observe, sidebar } = useShellConstraints(sidebarPreference);
+  const { register, observe, sidebar, sidebarControls, sidebarButton } = useShellSidebar(
+    Boolean(sidenav?.length),
+    sidebarPreference,
+    onSidebarPreferenceChange,
+    { sidebarExpandLabel, sidebarCollapseLabel, sidebarCloseLabel },
+  );
   return (
     <LayoutConstraintProvider register={register} sidebar={sidebar}>
       <DensityProvider type={density}>
@@ -409,6 +419,7 @@ export function AppShell({
           <SkipLink target={mainId} label={skipLabel} />
           <AppShellHeader
             brand={brand}
+            sidebarButton={sidebarButton}
             nav={nav}
             controls={controls}
             menuControls={menuControls}
@@ -425,6 +436,7 @@ export function AppShell({
           </AppShellHeader>
           <ShellBody
             observe={observe}
+            sidebarControls={sidebarControls}
             mainId={mainId}
             sidenav={sidenav}
             sidenavLabel={sidenavLabel}

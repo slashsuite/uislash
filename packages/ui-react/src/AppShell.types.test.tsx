@@ -58,3 +58,5 @@ export const unnamed: AppShellNavItem = { href: "/", iconOnly: true, icon: <svg 
 export const markup: AppShellNavItem = { ...tools, label: <span /> };
 // @ts-expect-error icon-only links need an icon
 export const missingIcon: AppShellNavItem = { href: "/", iconOnly: true, label: "Home" };
+// @ts-expect-error sidebar controls require a sidenav
+export const noRail = <AppShell sidebarExpandLabel="Show">Page</AppShell>;
