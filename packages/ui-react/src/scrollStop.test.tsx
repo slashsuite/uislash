@@ -26,9 +26,11 @@ function overflowing(scrollHeight: number, clientHeight: number) {
   vi.stubGlobal(
     "ResizeObserver",
     class {
-      constructor(private readonly notify: () => void) {}
+      constructor(
+        private readonly notify: (entries: { contentRect: { width: number } }[]) => void,
+      ) {}
       observe() {
-        this.notify();
+        this.notify([{ contentRect: { width: 1280 } }]);
       }
       disconnect() {}
     },

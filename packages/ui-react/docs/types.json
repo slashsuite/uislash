@@ -351,12 +351,12 @@
   },
   "SideColumnSide": {
     "name": "SideColumnSide",
-    "description": "Which side of the main area a `SideColumn`'s aside sits on from `lg`: `end` (the right) or `start` (the left).",
+    "description": "Which side of the main area a `SideColumn`'s aside sits on when inline: `end` (the right) or `start` (the left).",
     "definition": "\"end\" | \"start\""
   },
   "SideColumnWidth": {
     "name": "SideColumnWidth",
-    "description": "How wide a `SideColumn`'s aside is from `lg`: `xs` 12rem, `sm` 18rem, `md` 24rem, or `third` a third of the row.",
+    "description": "How wide a `SideColumn`'s aside is when inline: `xs` 12rem, `sm` 18rem, `md` 24rem, or `third` a third of the row.",
     "definition": "\"sm\" | \"md\" | \"xs\" | \"third\""
   },
   "SiteFooterLink": {
