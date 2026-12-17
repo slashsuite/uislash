@@ -1,3 +1,4 @@
+import { inOrder } from "../scripts/inOrder.js";
 import { expect, type Page } from "@playwright/test";
 import { recordStoryErrors, storyFinished, storyErrors } from "./axe-story.js";
 import { referenceTheme } from "./reference-theme.js";
@@ -75,16 +76,9 @@ export async function readable(page: Page) {
   else expect(area.width, "main does not fill row").toBeCloseTo(row.width, 0);
 }
 
-// Each action depends on the preceding focus, route or viewport.
-export function sequence<T>(items: readonly T[], action: (item: T) => Promise<void>) {
-  return items.reduce<Promise<void>>(
-    (previous, item) => previous.then(() => action(item)),
-    Promise.resolve(),
-  );
-}
 export async function links(page: Page, open: boolean) {
   if (open) {
-    await sequence(suiteGroups, async ({ label, current }) => {
+    await inOrder(suiteGroups, async ({ label, current }) => {
       if (!current) await page.getByText(label, { exact: true }).filter({ visible: true }).click();
     });
   }

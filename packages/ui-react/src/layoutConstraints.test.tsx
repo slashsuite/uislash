@@ -255,7 +255,9 @@ it("fits the rail on viewport resize before the next container observation", () 
   measure(1400);
   const { row } = shellLayout(screen.getByRole("main"));
   assert.isNotNull(row);
-  Object.defineProperty(row, "clientWidth", { value: 1344 });
+  // 1311.5px of content is half a pixel short of the expanded threshold.
+  row.style.width = "1359.5px";
+  Object.defineProperty(row, "clientWidth", { value: 1360 });
   row.style.paddingLeft = "24px";
   row.style.paddingRight = "24px";
   act(() => {

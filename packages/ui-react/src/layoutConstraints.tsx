@@ -181,8 +181,9 @@ export function useShellConstraints(
     const view = frame.ownerDocument.defaultView;
     function resize() {
       if (!view || !frame) return;
-      const { paddingLeft, paddingRight } = view.getComputedStyle(frame);
-      const content = frame.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      // The borderless Container uses border-box. Keep fractional CSS pixels at zoom.
+      const { width: rowWidth, paddingLeft, paddingRight } = view.getComputedStyle(frame);
+      const content = parseFloat(rowWidth) - parseFloat(paddingLeft) - parseFloat(paddingRight);
       flushSync(() => setWidth(content));
     }
     view?.addEventListener("resize", resize);

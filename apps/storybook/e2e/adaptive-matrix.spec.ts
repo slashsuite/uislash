@@ -1,8 +1,8 @@
+import { inOrder } from "../scripts/inOrder.js";
 import { expect, test, type Page } from "@playwright/test";
 import { suiteGroups } from "../src/layout/suite.js";
 import {
   box,
-  sequence,
   drawnMode,
   fits,
   links,
@@ -70,7 +70,7 @@ for (const story of stories) {
     await visit(page, story);
     const initial = await mode(page);
     const preserved = await remember(page);
-    await sequence(
+    await inOrder(
       Array.from({ length: 112 }, (_, i) => i + 1),
       async (i) => {
         await step(page, 1024 + Math.abs(56 - i) * 16);
@@ -89,7 +89,7 @@ for (const width of widths) {
     await visit(page, "routes");
     await button(page, "Collapse navigation").click();
     await step(page, width);
-    await sequence(
+    await inOrder(
       ["Detail", "xs/xs", "Local", "sm/xs", "List", "xs/sm", "sm/sm", "Detail", "List"],
       async (name) => {
         const link = page
@@ -117,7 +117,7 @@ test("Tab visits each rail tool and Escape restores its opener without moving ma
   await page.keyboard.press("Tab");
   await expect(button(page, "Expand navigation")).toBeFocused();
   const main = page.getByRole("main");
-  await sequence(suiteGroups, async ({ label }) => {
+  await inOrder(suiteGroups, async ({ label }) => {
     await page.keyboard.press("Tab");
     const opener = button(page, label);
     await expect(opener).toBeFocused();
@@ -135,7 +135,7 @@ test("Tab visits each rail tool and Escape restores its opener without moving ma
 test("reload and temporary overlay restore both choices", async ({ page }) => {
   await viewport(page, 1440);
   await visit(page, "adaptive-list");
-  await sequence(
+  await inOrder(
     [
       ["Collapse", "rail"],
       ["Expand", "expanded"],
