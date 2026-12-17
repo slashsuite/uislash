@@ -29,7 +29,7 @@ const NEAR_LIMIT = 0.75;
 export const visualSkipped = [
   "overview--gallery",
   "overview--all-themes",
-  "fixtures-adaptive--broken",
+  "layout-adaptive-fixture--broken",
 ];
 
 /** The viewports every story is shot at, once each; the config passes them and the run counts them. */

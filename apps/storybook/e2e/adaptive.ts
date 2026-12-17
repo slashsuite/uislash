@@ -22,7 +22,7 @@ const draft = (page: Page) => page.getByRole("region", { name: "Draft" });
 export const viewport = (page: Page, width: number) => page.setViewportSize({ width, height: 800 });
 export async function visit(page: Page, story: string, fault?: string) {
   await page.addInitScript(recordStoryErrors);
-  const id = fault ? "fixtures-adaptive--broken" : "layout-appshell--" + story;
+  const id = fault ? "layout-adaptive-fixture--broken" : "layout-appshell--" + story;
   await page.goto(
     `/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}&fault=${fault ?? ""}`,
   );
@@ -82,6 +82,9 @@ export async function links(page: Page, open: boolean) {
       if (!current) await page.getByText(label, { exact: true }).filter({ visible: true }).click();
     });
   }
+  await checkLinks(page, open);
+}
+export async function checkLinks(page: Page, open: boolean) {
   const hrefs = await page
     .getByRole("link", { includeHidden: true })
     .evaluateAll((nodes) =>
@@ -99,7 +102,7 @@ export async function links(page: Page, open: boolean) {
     for (const { href } of group.items) {
       const count = hrefs.filter((h) => h === href).length;
       expect(count, "duplicate focus " + href).toBeLessThanOrEqual(1);
-      if (open) expect(count, href).toBe(1);
+      if (open) expect(count, "missing focus " + href).toBe(1);
     }
 }
 export async function remember(page: Page) {

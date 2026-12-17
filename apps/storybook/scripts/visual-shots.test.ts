@@ -147,7 +147,7 @@ describe("the sliced Overview captures", () => {
     expect(visualSkipped).toEqual([
       "overview--gallery",
       "overview--all-themes",
-      "fixtures-adaptive--broken",
+      "layout-adaptive-fixture--broken",
     ]);
     expect(read("overview.stories.tsx")).toMatch(/export const Gallery\b/);
     expect(read("overview.stories.tsx")).toMatch(/export const AllThemes\b/);

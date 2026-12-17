@@ -1,10 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
-import { drawnMode, fits, links, readable, remember, step, viewport, visit } from "./adaptive.js";
+import {
+  drawnMode,
+  fits,
+  checkLinks,
+  readable,
+  remember,
+  step,
+  viewport,
+  visit,
+} from "./adaptive.js";
 const faults: [string, string, (page: Page) => Promise<unknown>][] = [
   ["scroll", "horizontal scroll", fits],
   ["small", "undersized main", readable],
   ["mode", "rail disagrees", drawnMode],
-  ["duplicate", "duplicate focus", (page) => links(page, false)],
+  ["duplicate", "duplicate focus", (page) => checkLinks(page, false)],
+  ["short", "main does not fill row", readable],
+  ["missing", "missing focus", (page) => checkLinks(page, true)],
+  ["mode-flip", "oscillation", (page) => step(page, 768)],
   ["flip", "oscillation", (page) => step(page, 768)],
 ];
 for (const [fault, message, check] of faults) {
