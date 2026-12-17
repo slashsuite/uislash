@@ -2,6 +2,8 @@
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { shellLayout } from "./dom.harness.js";
 import { follows, render, screen, within, user } from "./render.harness.js";
+import { EXPANDED_WIDTH, sidebarConstraint, splitConstraint } from "./layoutConstraints.js";
+import { stickySplit } from "./stickyColumn.js";
 import { SideColumn } from "./SideColumn.js";
 
 describe("SideColumn", () => {
@@ -109,22 +111,31 @@ function renderFold(asideWidth: "xs" | "sm" | "md" | "third") {
 }
 
 it.each([
-  ["xs", 856],
-  ["sm", 952],
-  ["third", 984],
-  ["md", 1048],
-] as const)("opens the %s disclosure exactly when the grid fits", (width, threshold) => {
-  const resize = renderFold(width);
-  const details = screen.getByRole("group");
-  const grid = shellLayout(screen.getByRole("complementary")).row;
-  assert.isNotNull(grid);
-  expect(shellLayout(grid).utilities).toContain(`@[${threshold}px]:grid-cols-`);
-  expect(shellLayout(screen.getByText("Notes")).utilities).toContain(`@[${threshold}px]:hidden`);
-  resize(threshold);
-  expect(details).toHaveProperty("open", true);
-  resize(threshold - 1);
-  expect(details).toHaveProperty("open", false);
-});
+  ["xs", 856, 192],
+  ["sm", 952, 288],
+  ["third", 984, 320],
+  ["md", 1048, 384],
+] as const)(
+  "opens the %s disclosure exactly when the grid fits",
+  (width, threshold, asideWidth) => {
+    // Every inline layout must leave the same minimum as the sidebar layout.
+    const mainMinimum = sidebarConstraint.minContentWidth - EXPANDED_WIDTH;
+    expect(splitConstraint(width).minContentWidth).toBe(mainMinimum + asideWidth + 24);
+    for (const utility of Object.values(stickySplit[threshold]).join(" ").split(" ")) {
+      expect(utility.startsWith(`@[${threshold}px]:`)).toBe(true);
+    }
+    const resize = renderFold(width);
+    const details = screen.getByRole("group");
+    const grid = shellLayout(screen.getByRole("complementary")).row;
+    assert.isNotNull(grid);
+    expect(shellLayout(grid).utilities).toContain(`@[${threshold}px]:grid-cols-`);
+    expect(shellLayout(screen.getByText("Notes")).utilities).toContain(`@[${threshold}px]:hidden`);
+    resize(threshold);
+    expect(details).toHaveProperty("open", true);
+    resize(threshold - 1);
+    expect(details).toHaveProperty("open", false);
+  },
+);
 
 it("returns focus to the summary and retains both drafts across a fold", async () => {
   const u = user();
