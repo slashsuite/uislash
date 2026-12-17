@@ -17,6 +17,7 @@ type S = StoryObj;
 
 /** `highlighted` on a `FullBleedLayout` `aside`, a `bg-slate-50` surface: its fill is one step deeper, so it still shows. `selected` is the violet one. */
 export const ActiveOnPanel: S = {
+  parameters: { layout: "fullscreen" },
   render: () => (
     <FullBleedLayout
       padded
