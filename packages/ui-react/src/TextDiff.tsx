@@ -33,7 +33,6 @@ export function TextDiff({
 }: Props) {
   const captionId = useId();
   if (!lines.length) return null;
-  const labels = { removed: removedLabel, added: addedLabel, unchanged: null };
   return (
     <figure
       {...rest}
@@ -62,7 +61,11 @@ export function TextDiff({
               {rows[change].sign}
             </span>
             <span className="min-h-6 min-w-0 flex-1 break-words whitespace-pre-wrap">
-              {change !== "unchanged" && <span className="sr-only">{labels[change]}: </span>}
+              {change !== "unchanged" && (
+                <span className="sr-only">
+                  {change === "removed" ? removedLabel : addedLabel}:{" "}
+                </span>
+              )}
               {text}
             </span>
           </li>
