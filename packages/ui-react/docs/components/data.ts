@@ -135,19 +135,12 @@ export const data: ComponentSection = {
       pairs: ["Checklist/States"],
       usage: {
         do: [
-          "Give each item a unique `id`. Include it in `title` if readers need to see it.",
-          "Pass `onChange` to edit. Save the change and pass updated `items` back. Report failed Done or Open saves yourself, for example with a `Toast`. The N/A dialog shows a rejected save’s message.",
-          "Mark a failed or reopened check `open` and explain why in `note`. Give every N/A item a `reason`.",
+          "Include the unique `id` in `title` if readers need it. Mark failed or reopened checks `open` with a `note`. Give every N/A item a `reason`. To edit, save changes in `onChange` and pass updated `items` back. Report failed Done or Open saves yourself. The N/A dialog shows a rejected save’s message.",
         ],
-        dont: [
-          "Do not leave an inapplicable check open. Mark it N/A and say why.",
-          "Do not add a signature as another check. Keep sign-off on the whole list separate.",
-        ],
+        dont: ["Do not add a signature as a check. Keep sign-off separate."],
       },
       accessibility: [
-        "The heading and count name the region. Some voices read the slashes aloud. Use `countLabel` for words such as “8 of 11 done, 2 not applicable”.",
-        "Each state has a distinct mark and a visible word. The menu button names the check and its state. Arrow keys browse choices and Enter selects one.",
-        "The dialog requires a reason. Escape cancels without changing the check.",
+        "The heading and count name the region. Use `countLabel` to spell out slashes. Each state has a mark and a word. Menu buttons name the check and state. Arrows browse, Enter selects and Escape cancels the reason dialog.",
       ],
       api: ["Checklist"],
       types: ["ChecklistItem", "ChecklistChange", "ChecklistCount"],
