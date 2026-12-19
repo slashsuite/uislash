@@ -292,6 +292,7 @@ export const CASES: Record<string, () => ReactElement> = {
   Text: () => <ui.Text {...A}>x</ui.Text>,
   Timeline: () => <ui.Timeline {...labelled("L")}>{ITEMS}</ui.Timeline>,
   TimelineItem: () => <ui.TimelineItem title="T" {...A} />,
+  FieldChange: () => <ui.FieldChange field="F" from="a" to="b" {...A} />,
   Video: () => <ui.Video src="/x.mp4" {...A} />,
   Audio: () => <ui.Audio src="/x.mp3" label="L" {...A} />,
   EmbedFrame: () => (

@@ -3949,6 +3949,64 @@
       }
     ]
   },
+  "FieldChange": {
+    "name": "FieldChange",
+    "description": "One field's previous and current values in reading order.",
+    "props": [
+      {
+        "name": "field",
+        "type": "string",
+        "required": true,
+        "description": "Name of the field that changed.",
+        "native": false
+      },
+      {
+        "name": "from",
+        "type": "string",
+        "required": false,
+        "description": "Formatted previous value. Omit or leave empty for an unset field.",
+        "native": false
+      },
+      {
+        "name": "fromLabel",
+        "type": "string",
+        "required": false,
+        "default": "Was",
+        "description": "Spoken before the previous value.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "noneLabel",
+        "type": "string",
+        "required": false,
+        "default": "None",
+        "description": "Shown in place of a missing value.",
+        "native": false
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "required": false,
+        "description": "Formatted new value. Omit or leave empty for a cleared field.",
+        "native": false
+      },
+      {
+        "name": "toLabel",
+        "type": "string",
+        "required": false,
+        "default": "Now",
+        "description": "Spoken before the new value.",
+        "native": false
+      }
+    ]
+  },
   "FieldDialog": {
     "name": "FieldDialog",
     "description": "A `Dialog` with one text field and Cancel / submit buttons. Render it only while open.",

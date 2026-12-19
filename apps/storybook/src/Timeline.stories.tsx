@@ -1,5 +1,6 @@
+import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Pill, Timeline, TimelineItem, EmptyState } from "@slashsuite/ui-react";
+import { FieldChange, Pill, Timeline, TimelineItem, EmptyState } from "@slashsuite/ui-react";
 import * as examples from "../../../packages/ui-react/docs/examples/Timeline.examples.js";
 
 const meta: Meta = { title: "Content/Timeline" };
@@ -76,3 +77,63 @@ export const Loading: StoryObj<{ loading: boolean }> = {
     </Timeline>
   ),
 };
+
+export const Activity: S = {
+  render: () => (
+    <Timeline label="Activity">
+      <TimelineItem title="Alex Morgan" time="13 Oct 2026, 10:32">
+        Reassigned the review and moved the deadline.
+        <FieldChange field="Reviewer" from="Alex Morgan" to="Sam Lee" />
+        <FieldChange field="Review date" from="14 October 2026" to="21 October 2026" />
+      </TimelineItem>
+      <TimelineItem title="Intake agent for Alex Morgan" time="12 Oct 2026, 09:14">
+        Scheduled the review.
+        <FieldChange field="Review date" to="14 October 2026" />
+      </TimelineItem>
+      <TimelineItem title="Alex Morgan" time="11 Oct 2026, 15:40">
+        Created the request.
+      </TimelineItem>
+    </Timeline>
+  ),
+  play: async ({ canvasElement }) => {
+    const activity = within(within(canvasElement).getByRole("list", { name: "Activity" }));
+    await expect(activity.getAllByRole("listitem")).toHaveLength(3);
+    await expect(activity.getAllByRole("deletion").map((value) => value.textContent)).toEqual([
+      "Was Alex Morgan",
+      "Was 14 October 2026",
+      "Was None",
+    ]);
+    await expect(activity.getAllByRole("insertion").map((value) => value.textContent)).toEqual([
+      "Now Sam Lee",
+      "Now 21 October 2026",
+      "Now 14 October 2026",
+    ]);
+  },
+};
+
+export const FieldChangeLongValues: S = {
+  render: () => (
+    <div className="max-w-xs">
+      <FieldChange
+        field="Instructions"
+        from="Send a copy of the review to each team lead once the final figures have been approved."
+        to={"Check the totals.\nSend the report."}
+      />
+      <FieldChange
+        field="Reference"
+        from="https://docs.example.com/reviews/annualreviewinstructionsfortheentireoperationsdepartment"
+        fromLabel="Previously"
+        toLabel="Currently"
+        noneLabel="No link"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const lines = within(canvasElement).getAllByRole("paragraph");
+    await expect(lines).toHaveLength(2);
+    await expect(lines.filter((line) => line.scrollWidth > line.clientWidth)).toHaveLength(0);
+  },
+};
+
+export const DoFieldChange: S = { render: examples.DoFieldChange };
+export const DontFieldChange: S = { render: examples.DontFieldChange };
