@@ -7,6 +7,7 @@ import {
   Code,
   CodeBlock,
   CodeExample,
+  TextDiff,
   Divider,
   EmptyState,
   Mark,
@@ -123,7 +124,7 @@ function GalleryTones() {
   );
 }
 
-/** The text-level block of the Gallery: heading sizes, a ruled heading, preserved newlines, text tones with numeric, mono and lines, a list, an EmptyState with Steps, inline code, a CodeBlock, a CodeExample, a divider, a video and an OutlineRegion in a RegionFrame. */
+/** The text-level block of the Gallery: heading sizes, a ruled heading, preserved newlines, text tones with numeric, mono and lines, a list, an EmptyState with Steps, inline code, a CodeBlock, a CodeExample, a TextDiff, a divider, a video and an OutlineRegion in a RegionFrame. */
 export function GalleryText() {
   return (
     <div className="flex flex-col gap-3">
@@ -167,6 +168,16 @@ export function GalleryText() {
       <CodeExample copy code={"<Button>Save</Button>"}>
         <Button>Save</Button>
       </CodeExample>
+      <TextDiff
+        label="Scope, version 2 to 3"
+        lines={[
+          { change: "unchanged", text: "Export a monthly report as PDF." },
+          { change: "removed", text: "Email the report to team leads." },
+          { change: "removed", text: "Keep each report for six months." },
+          { change: "added", text: "Post the report to the shared reports page." },
+          { change: "added", text: "Keep each report for twelve months." },
+        ]}
+      />
       <Divider />
       <div className="max-w-sm">
         <Video src={sampleVideo} poster={samplePhoto} />

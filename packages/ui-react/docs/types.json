@@ -484,6 +484,16 @@
     "description": "Where a run of text sits across its block.",
     "definition": "\"end\" | \"start\" | \"center\""
   },
+  "TextDiffChange": {
+    "name": "TextDiffChange",
+    "description": "How a line changed between versions.",
+    "definition": "\"removed\" | \"added\" | \"unchanged\""
+  },
+  "TextDiffLine": {
+    "name": "TextDiffLine",
+    "description": "One line of prose and its change in reading order.",
+    "definition": "{ change: TextDiffChange; text: string }"
+  },
   "TextLines": {
     "name": "TextLines",
     "description": "How many lines a clamped run shows before it ends in an ellipsis.",

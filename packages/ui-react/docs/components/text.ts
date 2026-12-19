@@ -1,3 +1,4 @@
+import { codeExamplePage } from "./codeExample";
 import type { ComponentSection } from "./types";
 
 export const text: ComponentSection = {
@@ -135,28 +136,27 @@ export const text: ComponentSection = {
       api: ["Code", "CodeBlock"],
       types: ["CodeLanguage"],
     },
+    codeExamplePage,
     {
-      slug: "code-example",
-      name: "CodeExample",
-      summary: "A rendered example with the code that makes it, in one frame.",
-      whenToUse: "Documentation that shows a part and its source together.",
-      pairs: ["CodeExample/Preview"],
+      slug: "text-diff",
+      name: "TextDiff",
+      summary: "A short text with a minus sign for each removal and a plus sign for each addition.",
+      whenToUse: "Show what changed between two versions of a request or a set of instructions.",
+      pairs: ["TextDiff/Change"],
       usage: {
         do: [
-          "Put the rendered part in `children` and its source in `code`, a string with the newlines kept.",
-          "`caption` is one note on the example, the last band of the frame.",
-          "Side by side in a grid, each frame is its own height, so do not pad the previews to match.",
-          "A wide preview or a long line of code scrolls inside the frame under a themed scrollbar; it does not widen the page.",
-          "`copy` adds a button beside the code that copies the code, not the preview. It needs client JS; on a page rendered to static HTML, inline `copyScript` once (see CopyButton).",
-          "Inside a `Prose` the preview stays on the app scale, so the part looks as it does on an app screen; the caption is outside it.",
-          "Only for documentation. A command to copy is a `CopyLine`, and code alone is a `CodeBlock`.",
+          "Mark each entry in `lines` as `removed`, `added` or `unchanged`. Your app compares the texts and supplies the lines in reading order.",
+          "Give each line its own entry. Keep a few unchanged lines around the change for context.",
+          "Use `label` to name what changed and which versions you are comparing.",
+          "An empty list renders nothing. Show an `EmptyState` or a sentence when there are no changes.",
         ],
       },
       accessibility: [
-        "A `<figure>` holds the preview and the code in `<pre><code>`; `caption` is its `<figcaption>`.",
-        "`aria-*` and `data-*` go on the figure.",
+        "The caption `label` names the figure unless you supply `aria-label` or `aria-labelledby`. The figure takes `id`, `data-*` and `aria-*`.",
+        "Each line is one list item. The signs are `aria-hidden`. Visually hidden words introduce changed lines to screen readers. Translate “Removed” and “Added” with `removedLabel` and `addedLabel`.",
       ],
-      api: ["CodeExample"],
+      api: ["TextDiff"],
+      types: ["TextDiffChange", "TextDiffLine"],
     },
     {
       slug: "kbd",
