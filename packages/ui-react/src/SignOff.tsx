@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type RefObject,
-  type ReactElement,
-} from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Button } from "./Button.js";
 import { Card } from "./Card.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
@@ -126,35 +119,44 @@ function Facts({
 }
 
 type Action = "approve" | "refuse" | "sendBack";
+function useReview(decided: boolean) {
+  const [action, setAction] = useState<Action>();
+  if (decided && action) setAction(undefined);
+  const status = useRef<HTMLSpanElement>(null);
+  const submitted = useRef(false);
+  const open = (next: Action) => () => {
+    submitted.current = false;
+    setAction(next);
+  };
+  const save = async (run: () => void | Promise<unknown>) => {
+    submitted.current = true;
+    try {
+      await run();
+    } catch (error) {
+      submitted.current = false;
+      throw error;
+    }
+  };
+  // A refetch can remove the focused opener after the dialog has already closed.
+  useEffect(() => {
+    if (!decided) return;
+    if (submitted.current && document.activeElement === document.body) status.current?.focus();
+    submitted.current = false;
+  }, [decided]);
+  return { action, status, open, save, close: () => setAction(undefined) };
+}
+
+type Review = ReturnType<typeof useReview>;
+
 function Actions({
   props,
   labels,
-  status,
+  open,
 }: {
   props: Props;
   labels: SignOffLabels;
-  status: RefObject<HTMLSpanElement | null>;
+  open: Review["open"];
 }): ReactElement {
-  const [action, setAction] = useState<Action>();
-  const opener = useRef<HTMLButtonElement | null>(null);
-  const close = () => setAction(undefined);
-  const open = (next: Action) => (event: MouseEvent<HTMLButtonElement>) => {
-    opener.current = event.currentTarget;
-    setAction(next);
-  };
-  // A refetch can remove the focused opener after the dialog has already closed.
-  useEffect(
-    () => () => {
-      const button = opener.current;
-      if (
-        button &&
-        !button.isConnected &&
-        button.ownerDocument.activeElement === button.ownerDocument.body
-      )
-        status.current?.focus();
-    },
-    [status, opener],
-  );
   const { onApprove, onRefuse, onSendBack, approveDisabledReason } = props;
   return (
     <>
@@ -173,23 +175,21 @@ function Actions({
           {labels.sendBack}
         </Button>
       )}
-      <Dialogs props={props} action={action} close={close} labels={labels} />
     </>
   );
 }
 
 function Dialogs({
   props,
-  action,
-  close,
+  review,
   labels,
 }: {
   props: Props;
-  action: Action | undefined;
-  close: () => void;
+  review: Review;
   labels: SignOffLabels;
 }): ReactElement {
   const { onApprove, onRefuse, onSendBack, approveDisabledReason, role, subject, version } = props;
+  const { action, close, save } = review;
   const record = `${subject} ${version}`;
   const submit = action === "refuse" ? onRefuse : onSendBack;
   return (
@@ -202,7 +202,7 @@ function Dialogs({
           confirm={labels.approve}
           cancel={labels.cancel}
           busyLabel={labels.busy}
-          onConfirm={onApprove}
+          onConfirm={() => save(onApprove)}
           onClose={close}
         />
       )}
@@ -216,7 +216,7 @@ function Dialogs({
           submit={labels[action]}
           busyLabel={labels.busy}
           cancelLabel={labels.cancel}
-          onSubmit={async (reason) => submit(reason)}
+          onSubmit={(reason) => save(() => submit(reason))}
           onClose={close}
         />
       )}
@@ -226,6 +226,10 @@ function Dialogs({
 
 /** One role's decision on a record. Another version asks for a fresh decision. */
 export function SignOff(props: Props): ReactElement {
+  return <ReviewCard key={props.version} {...props} />;
+}
+
+function ReviewCard(props: Props): ReactElement {
   const {
     role,
     subject,
@@ -242,37 +246,38 @@ export function SignOff(props: Props): ReactElement {
   const labels = { ...defaults, ...overrides };
   const { loading } = useLoading(card.loading);
   const state = stateOf(version, decision);
-  const status = useRef<HTMLSpanElement>(null);
-  const available =
-    !loading &&
-    (state === "waiting" || state === "stale") &&
-    Boolean(onApprove || onRefuse || onSendBack);
+  const pending = state === "waiting" || state === "stale";
+  const review = useReview(!pending);
+  const available = !loading && pending && Boolean(onApprove || onRefuse || onSendBack);
   return (
-    <Card
-      {...card}
-      title={role}
-      titleStyle="name"
-      status={
-        <span ref={status} tabIndex={-1}>
-          <Pill dot tone={tones[state]}>
-            {loading && !decision ? undefined : labels[state]}
-          </Pill>
-        </span>
-      }
-      footer={available && <Actions props={props} labels={labels} key={version} status={status} />}
-    >
-      <Text>
-        <span className="wrap-anywhere">
-          {subject} {version}
-        </span>
-      </Text>
-      <Facts
-        decision={decision}
-        person={person}
-        loading={loading}
-        version={version}
-        labels={labels}
-      />
-    </Card>
+    <>
+      <Card
+        {...card}
+        title={role}
+        titleStyle="name"
+        status={
+          <span ref={review.status} tabIndex={-1}>
+            <Pill dot tone={tones[state]}>
+              {loading && !decision ? undefined : labels[state]}
+            </Pill>
+          </span>
+        }
+        footer={available && <Actions props={props} labels={labels} open={review.open} />}
+      >
+        <Text>
+          <span className="wrap-anywhere">
+            {subject} {version}
+          </span>
+        </Text>
+        <Facts
+          decision={decision}
+          person={person}
+          loading={loading}
+          version={version}
+          labels={labels}
+        />
+      </Card>
+      {pending && <Dialogs props={props} labels={labels} review={review} />}
+    </>
   );
 }

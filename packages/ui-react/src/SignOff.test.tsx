@@ -166,3 +166,35 @@ it("keeps a refusal draft when approval becomes available", async () => {
     "Include costs",
   );
 });
+
+it("leaves focus alone when someone else signs after cancellation", async () => {
+  const { rerender } = render(<SignOff {...plan} {...actions} />);
+  await user().click(button("Refuse"));
+  await user().click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+  await user().click(document.body);
+  rerender(<SignOff {...plan} decision={{ ...signed, outcome: "approved" }} />);
+  expect(document.activeElement).toBe(document.body);
+});
+
+function ReloadingHost() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <SignOff
+      {...plan}
+      loading={loading}
+      onApprove={() => {
+        setLoading(true);
+        return Promise.reject(new Error("Could not save"));
+      }}
+    />
+  );
+}
+
+it("keeps a rejected approval visible during a reload", async () => {
+  render(<ReloadingHost />);
+  await user().click(button("Approve"));
+  await user().click(
+    within(screen.getByRole("alertdialog")).getByRole("button", { name: "Approve" }),
+  );
+  expect(within(screen.getByRole("alertdialog")).getByText("Could not save")).toBeTruthy();
+});
