@@ -116,7 +116,11 @@ function Facts({
         )}
         {decision.version}
       </MetaList>
-      {decision.reason && <Text breakWords>{decision.reason}</Text>}
+      {decision.reason && (
+        <Text>
+          <span className="wrap-anywhere">{decision.reason}</span>
+        </Text>
+      )}
     </>
   );
 }
@@ -257,8 +261,10 @@ export function SignOff(props: Props): ReactElement {
       }
       footer={available && <Actions props={props} labels={labels} key={version} status={status} />}
     >
-      <Text breakWords>
-        {subject} {version}
+      <Text>
+        <span className="wrap-anywhere">
+          {subject} {version}
+        </span>
       </Text>
       <Facts
         decision={decision}
