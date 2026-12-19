@@ -15,7 +15,7 @@ export const mediaPages: ComponentPage[] = [
       { slug: "audio", when: "The recording is sound only: a voice note or a clip." },
       { slug: "embed-frame", when: "The video is a third party's player in an `<iframe>`." },
     ],
-    pairs: ["Video/Captions"],
+    pairs: ["Video/Captions", "Video/Chapters"],
     usage: {
       do: [
         "`src` is your own video file. It loads only the metadata until it is played, and lazily where the browser can, so the page does not pull the whole file.",
@@ -23,13 +23,17 @@ export const mediaPages: ComponentPage[] = [
         "Give a `captions` WebVTT file for any video with speech; it is offered as the default track.",
         "`poster` is the image shown before play; use a local one.",
         "The children are the text for a browser that cannot play the video.",
+        "Put `VideoChapters` under or beside a long video. Give `chapters` in order as `{ title, start }` entries with starts in seconds. Pass the position from `onTimeUpdate` as `time` to mark the current chapter. In `onSeek`, set `currentTime` through the video's `ref`, which reaches the `<video>`.",
       ],
     },
     accessibility: [
       "A native `<video controls>`: play, seek, volume and fullscreen work by keyboard through the browser's controls.",
+      "Each chapter button is named by its title and start time. The current one has `aria-current`, a leading bar and heavier text alongside the accent colour.",
+      "The visible label names the list and defaults to `Chapters`.",
       '`captions` adds a `<track kind="captions" default>`, so captions are on by default.',
     ],
-    api: ["Video"],
+    api: ["Video", "VideoChapters"],
+    types: ["VideoChapter"],
   },
   {
     slug: "audio",
