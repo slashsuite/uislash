@@ -3,6 +3,8 @@ import { cx } from "./cx.js";
 import { Icon } from "./Icon.js";
 import type { Passthrough } from "./props.js";
 
+type Gate = { state: "waiting" | "locked"; condition: string };
+
 type StepState = "done" | "current" | "upcoming";
 
 // The current step is told apart by more than colour: its marker is outlined in the accent and its
@@ -23,6 +25,31 @@ function stateOf(index: number, current: number): StepState {
   return index === current ? "current" : "upcoming";
 }
 
+function marker(state: StepState, gate: Gate | undefined, position: number): ReactElement | number {
+  if (state === "done") return <Icon name="check" size="sm" />;
+  if (gate?.state === "locked") return <Icon name="privacy" size="sm" />;
+  if (gate?.state === "waiting")
+    return (
+      <span className="size-4 rounded-full border-2">
+        <span className="mt-0.5 ml-1 block size-1 border-b-2 border-l-2" />
+      </span>
+    );
+  return position;
+}
+
+function Connector({ done, gated }: { done: boolean; gated: boolean }): ReactElement {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        "hidden h-0 min-w-4 flex-1 border-t-2 sm:block",
+        gated && "mt-3.5",
+        done ? "border-violet-600" : "border-slate-300",
+      )}
+    />
+  );
+}
+
 /**
  * Where the reader is in a fixed run of steps (checkout, a setup flow): each step done, current
  * or still to come. An ordered list named by `label`, across from `sm` and down on a phone.
@@ -33,6 +60,9 @@ export function Stepper({
   steps,
   current,
   label,
+  gates,
+  waitingLabel = "waiting",
+  lockedLabel = "locked",
   doneLabel = "done",
   ...rest
 }: {
@@ -47,21 +77,47 @@ export function Stepper({
    * @default done
    */
   doneLabel?: string | undefined;
+  /** Conditions by step name. Only the current step can wait and only upcoming steps can be locked. */
+  gates?: Readonly<Record<string, Gate>> | undefined;
+  /** Screen reader suffix for a waiting step.
+   * @default waiting
+   */
+  waitingLabel?: string | undefined;
+  /** Screen reader suffix for a locked step.
+   * @default locked
+   */
+  lockedLabel?: string | undefined;
 } & Passthrough): ReactElement {
+  const labels = { waiting: waitingLabel, locked: lockedLabel };
+  const items = steps.map((step, index) => {
+    const state = stateOf(index + 1, current);
+    const candidate = gates?.[step];
+    const gate =
+      (state === "current" && candidate?.state === "waiting") ||
+      (state === "upcoming" && candidate?.state === "locked")
+        ? candidate
+        : undefined;
+    const suffix = state === "done" ? doneLabel : gate && labels[gate.state];
+    return { step, state, gate, suffix };
+  });
+  const gated = items.some((item) => item.gate);
   const last = steps.length - 1;
   return (
     <ol
       {...rest}
       aria-label={label}
-      className="flex flex-col gap-3 text-sm sm:flex-row sm:items-center"
+      className={cx("flex flex-col gap-3 text-sm sm:flex-row", !gated && "sm:items-center")}
     >
-      {steps.map((step, index) => {
-        const state = stateOf(index + 1, current);
+      {items.map(({ step, state, gate, suffix }, index) => {
         return (
           <li
             key={step}
             aria-current={state === "current" ? "step" : undefined}
-            className={cx("flex min-w-0 items-center gap-2", index < last && "sm:flex-1")}
+            className={cx(
+              "flex min-w-0 gap-2",
+              gated ? "items-start" : "items-center",
+              (gated || index < last) && "sm:flex-1",
+            )}
           >
             <span
               aria-hidden="true"
@@ -70,21 +126,16 @@ export function Stepper({
                 MARKER[state],
               )}
             >
-              {state === "done" ? <Icon name="check" size="sm" /> : index + 1}
+              {marker(state, gate, index + 1)}
             </span>
-            <span className={LABEL[state]}>
+            <span className={cx(LABEL[state], gated && "min-w-0 pt-1 wrap-anywhere")}>
               {step}
-              {state === "done" && <span className="sr-only"> ({doneLabel})</span>}
+              {suffix !== undefined && <span className="sr-only"> ({suffix})</span>}
+              {gate && (
+                <span className="block text-sm font-normal text-slate-600"> {gate.condition}</span>
+              )}
             </span>
-            {index < last && (
-              <span
-                aria-hidden="true"
-                className={cx(
-                  "hidden h-0 min-w-4 flex-1 border-t-2 sm:block",
-                  state === "done" ? "border-violet-600" : "border-slate-300",
-                )}
-              />
-            )}
+            {index < last && <Connector done={state === "done"} gated={gated} />}
           </li>
         );
       })}

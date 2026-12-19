@@ -8051,6 +8051,13 @@
         "native": false
       },
       {
+        "name": "gates",
+        "type": "Readonly<Record<string, { state: \"waiting\" | \"locked\"; condition: string }>>",
+        "required": false,
+        "description": "Conditions by step name. Only the current step can wait and only upcoming steps can be locked.",
+        "native": false
+      },
+      {
         "name": "id",
         "type": "string",
         "required": false,
@@ -8065,10 +8072,26 @@
         "native": false
       },
       {
+        "name": "lockedLabel",
+        "type": "string",
+        "required": false,
+        "default": "locked",
+        "description": "Screen reader suffix for a locked step.",
+        "native": false
+      },
+      {
         "name": "steps",
         "type": "readonly string[]",
         "required": true,
         "description": "The steps' names, in order: \"Cart\", \"Shipping\", \"Payment\", \"Review\". Short, one or two words. Each name unique.",
+        "native": false
+      },
+      {
+        "name": "waitingLabel",
+        "type": "string",
+        "required": false,
+        "default": "waiting",
+        "description": "Screen reader suffix for a waiting step.",
         "native": false
       }
     ]

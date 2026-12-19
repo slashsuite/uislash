@@ -25,6 +25,7 @@ import {
   SubsectionHeading,
   Text,
 } from "@slashsuite/ui-react";
+import { rollout } from "../../../packages/ui-react/docs/examples/Stepper.examples.js";
 import { GalleryBars } from "./GalleryBars";
 import { GalleryMedia } from "./GalleryMedia";
 import { GalleryShop } from "./GalleryShop";
@@ -235,11 +236,7 @@ export const gallerySections: GallerySection[] = [
 
         <Pagination label="Pages" page={3} pageCount={10} pageHref={(page) => `#page-${page}`} />
 
-        <Stepper
-          label="Checkout progress"
-          steps={["Cart", "Shipping", "Payment", "Review"]}
-          current={2}
-        />
+        <Stepper {...rollout} />
 
         <SiteSearch
           label="Search components"
