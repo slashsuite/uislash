@@ -144,7 +144,7 @@ it("dismisses an open confirmation when the version changes", async () => {
 });
 
 it("focuses the status if the saved decision arrives after the dialog closes", async () => {
-  const save = () => Promise.resolve();
+  const save = vi.fn().mockResolvedValue(undefined);
   const { rerender } = render(<SignOff {...plan} onApprove={save} />);
   await user().click(button("Approve"));
   await user().click(

@@ -153,7 +153,7 @@ function Actions({
       )
         status.current?.focus();
     },
-    [status],
+    [status, opener],
   );
   const { onApprove, onRefuse, onSendBack, approveDisabledReason } = props;
   return (
@@ -236,7 +236,7 @@ export function SignOff(props: Props): ReactElement {
     onApprove,
     onRefuse,
     onSendBack,
-    approveDisabledReason,
+    approveDisabledReason: _approveDisabledReason,
     ...card
   } = props;
   const labels = { ...defaults, ...overrides };
