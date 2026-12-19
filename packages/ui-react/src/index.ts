@@ -166,6 +166,12 @@ export { SegmentedControl, type Segment } from "./SegmentedControl.js";
 export type { SwitchButton, SwitchLink } from "./switcher.js";
 export { Fieldset } from "./Fieldset.js";
 export { Checkbox } from "./Checkbox.js";
+export {
+  Checklist,
+  type ChecklistChange,
+  type ChecklistCount,
+  type ChecklistItem,
+} from "./Checklist.js";
 export { Switch } from "./Switch.js";
 export { Radio, RadioGroup } from "./RadioGroup.js";
 export { FileDrop } from "./FileDrop.js";

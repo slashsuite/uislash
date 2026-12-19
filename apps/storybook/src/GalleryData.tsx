@@ -116,7 +116,9 @@ export function GalleryData() {
   );
 }
 
-/** The Tables (a stretched row link and toned rows, a group row with cell tones, a truncated cell and a foot, the table options, a Table in a Card) and a Timeline: the second half of the data section, split off so its All themes shot stays under PixelSlash's limit. */
+import { GalleryChecklist } from "./GalleryChecklist.js";
+
+/** The Tables (a stretched row link and toned rows, a group row with cell tones, a truncated cell and a foot, the table options, a Table in a Card), a Timeline and a Checklist: the second half of the data section, split off so its All themes shot stays under PixelSlash's limit. */
 export function GalleryDataTables() {
   return (
     <div className="flex flex-col gap-4">
@@ -131,6 +133,7 @@ export function GalleryDataTables() {
         </TimelineItem>
         <TimelineItem title={<Pill tone="warn">sent</Pill>} time="10 Oct 2026, 16:02" />
       </Timeline>
+      <GalleryChecklist />
     </div>
   );
 }

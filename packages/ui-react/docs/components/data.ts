@@ -86,6 +86,10 @@ export const data: ComponentSection = {
       whenToUse:
         "A short list where each row opens something, toggles a section or holds its own buttons.",
       siblings: [
+        {
+          slug: "checklist",
+          when: "Each row is a check that is done, open or not applicable, with a count.",
+        },
         { slug: "table", when: "The records are read and compared across columns." },
         { slug: "key-value-list", when: "One record's fields, each label beside its value." },
         { slug: "meta-list", when: "A few facts inline on one line, not rows to open." },
@@ -118,6 +122,35 @@ export const data: ComponentSection = {
         "A `stripe` is drawn only, hidden from assistive tech: the row's words say the status.",
       ],
       api: ["ListRow"],
+    },
+    {
+      slug: "checklist",
+      name: "Checklist",
+      summary: "Independent checks with a count of completed and inapplicable items.",
+      whenToUse: "A review where each check is done, open or needs a reason to mark it N/A.",
+      siblings: [
+        { slug: "list-row", when: "Rows with no done, open or N/A state." },
+        { slug: "checkbox", when: "A yes or no the person ticks in a form." },
+      ],
+      pairs: ["Checklist/States"],
+      usage: {
+        do: [
+          "Give each item a unique `id`. Include it in `title` if readers need to see it.",
+          "Pass `onChange` to edit. Save the change and pass updated `items` back. Report failed Done or Open saves yourself, for example with a `Toast`. The N/A dialog shows a rejected save’s message.",
+          "Mark a failed or reopened check `open` and explain why in `note`. Give every N/A item a `reason`.",
+        ],
+        dont: [
+          "Do not leave an inapplicable check open. Mark it N/A and say why.",
+          "Do not add a signature as another check. Keep sign-off on the whole list separate.",
+        ],
+      },
+      accessibility: [
+        "The heading and count name the region. Some voices read the slashes aloud. Use `countLabel` for words such as “8 of 11 done, 2 not applicable”.",
+        "Each state has a distinct mark and a visible word. The menu button names the check and its state. Arrow keys browse choices and Enter selects one.",
+        "The dialog requires a reason. Escape cancels without changing the check.",
+      ],
+      api: ["Checklist"],
+      types: ["ChecklistItem", "ChecklistChange", "ChecklistCount"],
     },
     {
       slug: "sortable-list",

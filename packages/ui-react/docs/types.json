@@ -89,6 +89,21 @@
     "description": "The text of a cell: its weight and colour. `neutral` (the default), `strong` and `muted` are the\nplain ones; the rest are the shared tones, for an amount that carries a meaning (a gain, an\noverspend). Colour alone does not say it, so a signed figure or a word says it too.",
     "definition": "Tone | \"muted\" | \"strong\""
   },
+  "ChecklistChange": {
+    "name": "ChecklistChange",
+    "description": "The requested state, with a reason whenever the check does not apply.",
+    "definition": "{ state: \"done\" | \"open\"; } | { state: \"na\"; reason: string; }"
+  },
+  "ChecklistCount": {
+    "name": "ChecklistCount",
+    "description": "The total includes checks that do not apply.",
+    "definition": "{ done: number; open: number; na: number; total: number }"
+  },
+  "ChecklistItem": {
+    "name": "ChecklistItem",
+    "description": "One independent check. Give it a stable, unique id.",
+    "definition": "{ id: string; title: string; owner?: string; note?: ReactNode; } & ChecklistChange"
+  },
   "ClusterAlign": {
     "name": "ClusterAlign",
     "description": "Where a `Cluster`'s items sit across the row: `center`, `baseline` for mixed text sizes, `start` or `end`.",

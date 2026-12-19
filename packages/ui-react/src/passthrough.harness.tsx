@@ -48,6 +48,9 @@ export const CASES: Record<string, () => ReactElement> = {
     </ui.ChatThread>
   ),
   Checkbox: () => <ui.Checkbox {...A} />,
+  Checklist: () => (
+    <ui.Checklist title="Checks" items={[{ id: "one", title: "Ready", state: "open" }]} {...A} />
+  ),
   Cluster: () => <ui.Cluster {...A}>x</ui.Cluster>,
   ClusterGrow: () => <ui.ClusterGrow {...A}>x</ui.ClusterGrow>,
   Code: () => <ui.Code {...A}>x</ui.Code>,
