@@ -78,6 +78,12 @@ async function choose(label: string, trigger = "Load test, Open") {
 it.each([
   { outcome: "success", save: () => Promise.resolve() },
   { outcome: "failure", save: () => Promise.reject(new Error("Failed")) },
+  {
+    outcome: "synchronous failure",
+    save: () => {
+      throw new Error("Failed");
+    },
+  },
 ])("leaves Done to the host on $outcome", async ({ save }) => {
   const onChange = vi.fn(save);
   render(<Checklist {...props} onChange={onChange} />);

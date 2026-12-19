@@ -134,7 +134,9 @@ function menu(
     label: words[state],
     onClick: () => {
       // The host reports save failures for choices without a dialog.
-      void Promise.resolve(save(item.id, { state })).catch(() => undefined);
+      void Promise.resolve()
+        .then(() => save(item.id, { state }))
+        .catch(() => undefined);
     },
   });
   const choices: [MenuAction, ...MenuAction[]] = [action(item.state === "done" ? "open" : "done")];
