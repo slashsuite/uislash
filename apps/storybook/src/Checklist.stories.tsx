@@ -88,8 +88,8 @@ export const LongText: S = {
     />
   ),
   play: async ({ canvasElement }) => {
-    for (const row of within(canvasElement).getAllByRole("listitem"))
-      await expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth);
+    const rows = within(canvasElement).getAllByRole("listitem");
+    await expect(rows.filter((row) => row.scrollWidth > row.clientWidth)).toHaveLength(0);
   },
 };
 export const Loading: StoryObj<{ loading: boolean }> = {
