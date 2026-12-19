@@ -180,12 +180,13 @@ export const data: ComponentSection = {
       name: "ProgressBar",
       summary: "A thin bar with a filled share, for progress toward a total.",
       whenToUse: "How far something has got toward a whole: money saved, steps done.",
-      pairs: ["ProgressBar/Progress", "ProgressBar/Scale"],
+      pairs: ["ProgressBar/Progress", "ProgressBar/Scale", "ProgressBar/Goal"],
       usage: {
         do: [
           "`value` is on the scale of `max`, which is 100 unless you pass one: three of twelve is `value={3} max={12}`. A fraction such as `0.25` is read as a quarter of one percent. A value past `max` is held at full.",
           "`label` is required and names what the bar measures.",
-          "Say the figures in words beside the bar; the bar draws none.",
+          "Say the current value in words beside the bar.",
+          "Set `goal` (solid) and `baseline` (dashed) on the same scale as `value`. Give each marker its full label, including the figure.",
           "`tone` is `accent`, `positive`, `warn` or `danger`; `size` is `sm`, `md` (default) or `lg`.",
           "A share between two parties is a `SplitBar`; the parts of one whole are a `StackedBar`.",
         ],
@@ -193,10 +194,10 @@ export const data: ComponentSection = {
       accessibility: [
         'A ProgressBar has `role="progressbar"`, `aria-label` set to `label`, and `aria-valuemin`, `aria-valuemax` and `aria-valuenow` on a 0 to 100 scale.',
         "The announced percent is whole, and is never 0 or 100 unless the value truly is.",
-        "The bar draws no text, so the words beside it carry the figures for everyone.",
+        "The key below the bar shows the marker labels. They describe the progressbar to screen readers, baseline first.",
       ],
       api: ["ProgressBar"],
-      types: ["BarSize", "BarTone"],
+      types: ["BarMarker", "BarSize", "BarTone"],
     },
     {
       slug: "split-bar",

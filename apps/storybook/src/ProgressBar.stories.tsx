@@ -1,5 +1,6 @@
+import { expect, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type BarTone, ProgressBar } from "@slashsuite/ui-react";
+import { type BarTone, Caption, Cluster, Text, ProgressBar } from "@slashsuite/ui-react";
 import * as examples from "../../../packages/ui-react/docs/examples/ProgressBar.examples.js";
 
 const meta: Meta = { title: "Data/ProgressBar", parameters: { layout: "padded" } };
@@ -70,4 +71,74 @@ export const Loading: StoryObj<{ loading: boolean }> = {
       <ProgressBar loading={loading} value={60} label="Upload" />
     </div>
   ),
+};
+
+export const DoGoal: S = { render: examples.DoGoal };
+export const DontGoal: S = { render: examples.DontGoal };
+
+const rows = [
+  ["Orders through the new checkout", 60, 35, 80],
+  ["Sign-ups completed online", 85, 60, 75],
+  ["Requests answered in a day", 72, 50, 90],
+  ["Returns processed in a week", 50, 65, 85],
+] as const;
+
+function row(name: string, value: number, baseline?: number, goal?: number) {
+  return (
+    <li key={name}>
+      <Cluster justify="between">
+        <Text as="span">{name}</Text>
+        <Caption as="span">{value}%</Caption>
+      </Cluster>
+      <ProgressBar
+        label={name}
+        value={value}
+        {...(baseline !== undefined && {
+          baseline: { value: baseline, label: `Baseline ${baseline}%` },
+        })}
+        {...(goal !== undefined && { goal: { value: goal, label: `Goal ${goal}%` } })}
+      />
+    </li>
+  );
+}
+
+export const Markers: S = {
+  render: () => (
+    <ul className="flex max-w-sm flex-col gap-4">
+      {row("Orders filled", 55, undefined, 75)}
+      {row("Orders shipped", 65, 40)}
+      {row("Orders delivered", 60, 35, 80)}
+      {row("Ahead of goal", 90, 45, 85)}
+      {row("Goal beyond the scale", 70, 50, 110)}
+      {row("Starting from zero", 40, 0, 65)}
+      {row("Matching baseline and goal", 45, 70, 70)}
+    </ul>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getByText("Baseline 35%")).toBeVisible();
+    await expect(page.getByText("Goal 80%")).toBeVisible();
+    await expect(
+      page.getByRole("progressbar", { name: "Orders delivered" }),
+    ).toHaveAccessibleDescription("Baseline 35% Goal 80%");
+  },
+};
+
+export const MarkerList: S = {
+  render: () => (
+    <ul className="flex max-w-md flex-col gap-4">
+      {rows.map(([name, value, baseline, goal]) => row(name, value, baseline, goal))}
+    </ul>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    await expect(page.getAllByRole("progressbar")).toHaveLength(4);
+    await Promise.all(
+      rows.map(([name, , baseline, goal]) =>
+        expect(page.getByRole("progressbar", { name })).toHaveAccessibleDescription(
+          `Baseline ${baseline}% Goal ${goal}%`,
+        ),
+      ),
+    );
+  },
 };

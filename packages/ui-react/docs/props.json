@@ -6471,6 +6471,20 @@
     "description": "A thin horizontal bar with a filled share, for progress toward a total. `value` is held\nbetween 0 and `max`. `label` names what it measures, for a screen reader, which also hears the percentage.\nWhile `loading` it is one bone the bar's size, since 0 is a real value.",
     "props": [
       {
+        "name": "baseline",
+        "type": "BarMarker",
+        "required": false,
+        "description": "A dashed tick on the same scale as `value`. Give the full label, such as \"Baseline 35%\".",
+        "native": false
+      },
+      {
+        "name": "goal",
+        "type": "BarMarker",
+        "required": false,
+        "description": "A solid tick on the same scale as `value`. Give the full label, such as \"Goal 80%\".",
+        "native": false
+      },
+      {
         "name": "id",
         "type": "string",
         "required": false,

@@ -3,7 +3,7 @@ export { CardGridRow, CardGridSpan } from "./CardGrid.js";
 export { Pill, type PillTone } from "./Pill.js";
 export { Badge } from "./Badge.js";
 export { StatTile, type StatTileTone } from "./StatTile.js";
-export { ProgressBar, type BarSize, type BarTone } from "./ProgressBar.js";
+export { ProgressBar, type BarMarker, type BarSize, type BarTone } from "./ProgressBar.js";
 export { SplitBar } from "./SplitBar.js";
 export {
   Legend,
