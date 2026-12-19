@@ -198,3 +198,11 @@ it("keeps a rejected approval visible during a reload", async () => {
   );
   expect(within(screen.getByRole("alertdialog")).getByText("Could not save")).toBeTruthy();
 });
+
+it("keeps focus on an available action when the version changes", async () => {
+  const { rerender } = render(<SignOff {...plan} {...actions} />);
+  await user().tab();
+  expect(document.activeElement).toBe(button("Approve"));
+  rerender(<SignOff {...plan} {...actions} version="v4" />);
+  expect(document.activeElement).toBe(button("Approve"));
+});

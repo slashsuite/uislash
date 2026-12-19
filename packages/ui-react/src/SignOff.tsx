@@ -119,31 +119,32 @@ function Facts({
 }
 
 type Action = "approve" | "refuse" | "sendBack";
-function useReview(decided: boolean) {
-  const [action, setAction] = useState<Action>();
-  if (decided && action) setAction(undefined);
+function useReview(version: string, decided: boolean) {
+  const [dialog, setDialog] = useState<{ action: Action; version: string }>();
+  if (dialog && (decided || dialog.version !== version)) setDialog(undefined);
   const status = useRef<HTMLSpanElement>(null);
-  const submitted = useRef(false);
+  const submitted = useRef<typeof dialog>(undefined);
   const open = (next: Action) => () => {
-    submitted.current = false;
-    setAction(next);
+    submitted.current = undefined;
+    setDialog({ action: next, version });
   };
   const save = async (run: () => void | Promise<unknown>) => {
-    submitted.current = true;
+    submitted.current = dialog;
     try {
       await run();
     } catch (error) {
-      submitted.current = false;
+      if (submitted.current === dialog) submitted.current = undefined;
       throw error;
     }
   };
   // A refetch can remove the focused opener after the dialog has already closed.
   useEffect(() => {
     if (!decided) return;
-    if (submitted.current && document.activeElement === document.body) status.current?.focus();
-    submitted.current = false;
-  }, [decided]);
-  return { action, status, open, save, close: () => setAction(undefined) };
+    if (submitted.current?.version === version && document.activeElement === document.body)
+      status.current?.focus();
+    submitted.current = undefined;
+  }, [decided, version]);
+  return { action: dialog?.action, status, open, save, close: () => setDialog(undefined) };
 }
 
 type Review = ReturnType<typeof useReview>;
@@ -226,10 +227,6 @@ function Dialogs({
 
 /** One role's decision on a record. Another version asks for a fresh decision. */
 export function SignOff(props: Props): ReactElement {
-  return <ReviewCard key={props.version} {...props} />;
-}
-
-function ReviewCard(props: Props): ReactElement {
   const {
     role,
     subject,
@@ -247,7 +244,7 @@ function ReviewCard(props: Props): ReactElement {
   const { loading } = useLoading(card.loading);
   const state = stateOf(version, decision);
   const pending = state === "waiting" || state === "stale";
-  const review = useReview(!pending);
+  const review = useReview(version, !pending);
   const available = !loading && pending && Boolean(onApprove || onRefuse || onSendBack);
   return (
     <>
