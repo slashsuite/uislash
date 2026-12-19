@@ -379,6 +379,21 @@
     "description": "How wide a `SideColumn`'s aside is when inline: `xs` 12rem, `sm` 18rem, `md` 24rem, or `third` a third of the row.",
     "definition": "\"sm\" | \"md\" | \"xs\" | \"third\""
   },
+  "SignOffDecision": {
+    "name": "SignOffDecision",
+    "description": "Who signed which version and when. A refusal or return includes the author's next steps.",
+    "definition": "{ by: string; version: string; date: string; dateTime?: string; } & ({ outcome: \"approved\"; reason?: undefined; } | { outcome: \"refused\" | \"sentBack\"; reason: string; })"
+  },
+  "SignOffLabels": {
+    "name": "SignOffLabels",
+    "description": "Words for the status, actions and dialogs.",
+    "definition": "{ waiting: string; approved: string; refused: string; sentBack: string; stale: string; approve: string; refuse: string; sendBack: string; reason: string; reasonPlaceholder: string; reasonHint: string; emptyReason: string; busy: string; cancel: string }"
+  },
+  "SignOffOutcome": {
+    "name": "SignOffOutcome",
+    "description": "The recorded result of one review.",
+    "definition": "\"approved\" | \"refused\" | \"sentBack\""
+  },
   "SiteFooterLink": {
     "name": "SiteFooterLink",
     "description": "One link in a `SiteFooter`'s row: its words, where it goes, and whether it opens a new tab.",

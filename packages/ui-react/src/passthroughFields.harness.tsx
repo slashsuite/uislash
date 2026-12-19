@@ -2,7 +2,7 @@ import { CalendarDate, CalendarDateTime } from "@internationalized/date";
 import type { ReactElement } from "react";
 import * as ui from "./index.js";
 
-/** The date and number fields' cases of `CASES` (`passthrough.harness.tsx`), each given the probe attributes `a`. */
+/** The sign-off and fields' cases of `CASES` (`passthrough.harness.tsx`), each given the probe attributes `a`. */
 export function fieldCases(a: Record<string, string>): Record<string, () => ReactElement> {
   return {
     DateField: () => (
@@ -14,5 +14,6 @@ export function fieldCases(a: Record<string, string>): Record<string, () => Reac
     Combobox: () => <ui.Combobox label="Pick" items={[]} {...a} />,
     NumberField: () => <ui.NumberField label="Count" {...a} />,
     Slider: () => <ui.Slider aria-label="Level" {...a} />,
+    SignOff: () => <ui.SignOff role="Owner" subject="Plan" version="v3" {...a} />,
   };
 }

@@ -34,6 +34,7 @@ import { GalleryButtons } from "./GalleryButtons";
 import { GalleryBottomSheet } from "./GalleryBottomSheet";
 import { GalleryChat } from "./GalleryChat";
 import { GalleryChoice } from "./GalleryChoice";
+import { GallerySignOff } from "./GallerySignOff";
 import { GalleryData, GalleryDataTables } from "./GalleryData";
 import { GalleryKeyValues } from "./GalleryKeyValues";
 import { GalleryForm, GalleryNameField, GalleryNotes } from "./GalleryForm";
@@ -217,6 +218,7 @@ export const gallerySections: GallerySection[] = [
         <GalleryControls />
 
         <GalleryChoice />
+        <GallerySignOff />
       </>
     ),
   },

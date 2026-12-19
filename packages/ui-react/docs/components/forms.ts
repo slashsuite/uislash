@@ -1,6 +1,7 @@
 import { groupPages } from "./groups";
 import { datePages } from "./dates";
 import { errorSummaryPage } from "./errorSummary";
+import { signOffPage } from "./signOff";
 import { numberPages } from "./numbers";
 import type { ComponentSection } from "./types";
 
@@ -262,6 +263,7 @@ export const forms: ComponentSection = {
       types: ["FormRowSpan"],
     },
     errorSummaryPage,
+    signOffPage,
     ...datePages,
     ...groupPages,
     {
