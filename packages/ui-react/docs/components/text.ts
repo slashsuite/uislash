@@ -142,11 +142,11 @@ export const text: ComponentSection = {
       name: "TextDiff",
       summary: "A short text with a minus sign for each removal and a plus sign for each addition.",
       whenToUse: "Show what changed between two versions of a request or a set of instructions.",
+      siblings: [{ slug: "timeline", when: "One field’s old and new value in a history." }],
       pairs: ["TextDiff/Change"],
       usage: {
         do: [
-          "Mark each entry in `lines` as `removed`, `added` or `unchanged`. Your app compares the texts and supplies the lines in reading order.",
-          "Give each line its own entry. Keep a few unchanged lines around the change for context.",
+          "Mark each entry in `lines` as `removed`, `added` or `unchanged`. Your app compares the texts and supplies one entry per line in reading order. Keep a few unchanged lines around the change for context.",
           "Use `label` to name what changed and which versions you are comparing.",
           "An empty list renders nothing. Show an `EmptyState` or a sentence when there are no changes.",
         ],

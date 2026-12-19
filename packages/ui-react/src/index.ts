@@ -127,6 +127,7 @@ export { ErrorSummary, type ErrorSummaryItem } from "./ErrorSummary.js";
 export type { EmptySize } from "./emptySlot.js";
 export { Step, Steps, type StepsSize } from "./Steps.js";
 export { Timeline, TimelineItem } from "./Timeline.js";
+export { FieldChange } from "./FieldChange.js";
 export { ChatComposer } from "./ChatComposer.js";
 export { ChatMessage } from "./ChatMessage.js";
 export { ChatThread } from "./ChatThread.js";

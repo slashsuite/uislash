@@ -191,10 +191,11 @@ export const content: ComponentSection = {
       summary: "A vertical list of events on a rail.",
       whenToUse: "A history of what happened and when: status changes, a record's activity.",
       siblings: [
+        { slug: "text-diff", when: "A longer text changed, line by line." },
         { slug: "bullet-list", when: "The items have no order and no time." },
         { slug: "steps", when: "The items are a sequence the reader still has to follow." },
       ],
-      pairs: ["Timeline/Events", "Timeline/NoEvents"],
+      pairs: ["Timeline/Events", "Timeline/NoEvents", "Timeline/FieldChange"],
       usage: {
         do: [
           "Name the list with `label`, and order the `TimelineItem`s yourself, newest or oldest first.",
@@ -202,14 +203,19 @@ export const content: ComponentSection = {
           "`tone` colours the marker dot with the Callout's set (`neutral`, `info`, `positive`, `warn`, `danger`); `neutral` is a plain ring.",
           "Give the Timeline an `empty`, an `EmptyState`, to draw when there are no items (one muted line here); without one it draws nothing.",
           "Numbered instructions are `Steps`, not a Timeline.",
+          "Name who acted in `title`. For an agent acting for a person, write “<agent> for <person>”, as in “Intake agent for Alex Morgan”.",
+          "Put one `FieldChange` in the `TimelineItem` children for each field the event changed. Give it the field name in `field` and the formatted values in `from` and `to`.",
+          "Omit `from` or `to` or pass an empty string to show `noneLabel` in its place.",
         ],
+        dont: ["Do not mark old and new by colour alone."],
       },
       accessibility: [
         "`Timeline` is an `<ol>` named by `label` (`aria-label`), and each `TimelineItem` is an `<li>`.",
         "The marker dot is `aria-hidden`, so `tone` is colour only: say the outcome in the `title`.",
         "`time` is plain text, as you formatted it.",
+        "The old value is a `<del>` and the new value an `<ins>`. Each starts with a visually hidden label. The arrow is `aria-hidden`. Translate “Was”, “Now” and “None” with `fromLabel`, `toLabel` and `noneLabel`.",
       ],
-      api: ["Timeline", "TimelineItem"],
+      api: ["Timeline", "TimelineItem", "FieldChange"],
     },
     {
       slug: "disclosure",
