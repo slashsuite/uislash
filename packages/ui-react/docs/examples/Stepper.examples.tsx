@@ -24,24 +24,27 @@ export const DontProgress = () => (
   />
 );
 
-export const Gated = () => (
-  <Stepper
-    label="Rollout progress"
-    steps={["Staff on sample data", "Privacy approval", "Pilot", "All users", "Retire old flow"]}
-    current={2}
-    gates={{
-      "Privacy approval": {
-        state: "waiting",
-        condition: "Waits for the privacy officer’s approval.",
-      },
-      "All users": {
-        state: "locked",
-        condition: "Unlocks after two pilot weeks without a critical incident.",
-      },
-      "Retire old flow": { state: "locked", condition: "Unlocks when everyone uses the new flow." },
-    }}
-  />
-);
+export const rollout = {
+  label: "Rollout progress",
+  steps: ["0. Staff on isolated test data", "1. Pilot", "2. All users", "3. Retire old flow"],
+  current: 2,
+  gates: {
+    "1. Pilot": {
+      state: "waiting",
+      condition: "Waits for privacy clearance from the information officer.",
+    },
+    "2. All users": {
+      state: "locked",
+      condition: "Unlocks after two pilot weeks without a critical incident.",
+    },
+    "3. Retire old flow": {
+      state: "locked",
+      condition: "Unlocks when everyone uses the new flow.",
+    },
+  },
+} as const;
+
+export const Gated = () => <Stepper {...rollout} />;
 
 export const GatedWithStop = () => {
   const [open, setOpen] = useState(false);

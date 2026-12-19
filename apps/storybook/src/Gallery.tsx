@@ -25,6 +25,7 @@ import {
   SubsectionHeading,
   Text,
 } from "@slashsuite/ui-react";
+import { rollout } from "../../../packages/ui-react/docs/examples/Stepper.examples.js";
 import { GalleryBars } from "./GalleryBars";
 import { GalleryMedia } from "./GalleryMedia";
 import { GalleryShop } from "./GalleryShop";
@@ -235,15 +236,7 @@ export const gallerySections: GallerySection[] = [
 
         <Pagination label="Pages" page={3} pageCount={10} pageHref={(page) => `#page-${page}`} />
 
-        <Stepper
-          label="Rollout progress"
-          steps={["Staff", "Approval", "Pilot", "All users"]}
-          current={2}
-          gates={{
-            Approval: { state: "waiting", condition: "Waits for privacy approval." },
-            "All users": { state: "locked", condition: "Unlocks after a successful pilot." },
-          }}
-        />
+        <Stepper {...rollout} />
 
         <SiteSearch
           label="Search components"
