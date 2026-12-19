@@ -28,7 +28,7 @@
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@ui-sdk/core": "0.1.0-beta.24",
-    "storybook": "^10.6.8",
+    "storybook": "^11.0.3",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
