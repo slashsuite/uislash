@@ -23,6 +23,7 @@ import {
 } from "@slashsuite/ui-react";
 import { samplePhoto } from "./samplePhoto";
 import { InsetAndNested, PeerHues } from "./GalleryCardInset";
+import { GalleryChecklist } from "./GalleryChecklist";
 import { DenseRows } from "./GalleryDenseRows";
 import { GalleryBoard } from "./GalleryBoard";
 import { GallerySortableList } from "./GallerySortableList";
@@ -115,8 +116,6 @@ export function GalleryData() {
     </div>
   );
 }
-
-import { GalleryChecklist } from "./GalleryChecklist.js";
 
 /** The Tables (a stretched row link and toned rows, a group row with cell tones, a truncated cell and a foot, the table options, a Table in a Card), a Timeline and a Checklist: the second half of the data section, split off so its All themes shot stays under PixelSlash's limit. */
 export function GalleryDataTables() {
