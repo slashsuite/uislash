@@ -63,14 +63,19 @@ export function BoardColumn({
   const pending = wait.loading && !cards.length;
   const total = count ?? (pending ? undefined : cards.length);
   const placeholder = wait.loading && !title;
-  const naming = placeholder ? { "aria-hidden": true } : { "aria-labelledby": id };
+  const headingId = placeholder ? undefined : id;
   const Tag = placeholder ? "div" : "section";
   return (
     <LoadingScope loading={wait.loading}>
-      <Tag {...rest} {...wait.attrs} {...naming} className={column}>
+      <Tag
+        {...rest}
+        {...wait.attrs}
+        {...columnName(headingId, wait.owner, cards.length)}
+        className={column}
+      >
         {placeholder ? <BoneLines count={1} width="1/2" /> : columnHeading(level, id, title, total)}
         <HeadingLevelProvider level={level}>
-          {columnBody(cards, id, pending, empty)}
+          {columnBody(cards, headingId, pending, empty)}
         </HeadingLevelProvider>
         {wait.label}
       </Tag>
@@ -78,14 +83,22 @@ export function BoardColumn({
   );
 }
 
+// Only a wholly decorative placeholder can disappear from the accessibility tree.
+// A column can own its loading label or already contain links before its title arrives.
+function columnName(id: string | undefined, owner: boolean, cards: number) {
+  if (id) return { "aria-labelledby": id };
+  return owner || cards ? {} : { "aria-hidden": true };
+}
+
 function columnBody(
   cards: ReturnType<typeof Children.toArray>,
-  id: string,
+  id: string | undefined,
   pending: boolean,
   empty: ReactNode,
 ) {
   if (cards.length)
     return (
+      // As in CardGrid, allow a flex heading to shrink so an unbroken title wraps.
       <ul
         role="list"
         aria-labelledby={id}

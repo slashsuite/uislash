@@ -1,16 +1,11 @@
-import type { ReactElement } from "react";
+import { createElement, type ReactElement } from "react";
 import * as ui from "./index.js";
 import { fieldCases } from "./passthroughFields.harness.js";
 import { layoutCases } from "./passthroughLayouts.harness.js";
 import { overlayCases } from "./passthroughOverlays.harness.js";
 
 /** The two attributes every case passes, and every test looks for. */
-export const A = {
-  id: "probe-id",
-  "data-testid": "probe",
-  "aria-describedby": "described",
-} as const;
-const labelled = { label: "Stages", ...A };
+export const A = { id: "probe-id", "data-testid": "probe", "aria-describedby": "described" };
 const noop = () => undefined;
 const ITEMS = [<li key="x">x</li>];
 
@@ -206,13 +201,13 @@ export const CASES: Record<string, () => ReactElement> = {
     </ui.ProseLayout>
   ),
   SectionHeading: () => <ui.SectionHeading {...A}>x</ui.SectionHeading>,
-  Board: () => (
-    <ui.Board {...labelled}>
-      <ui.BoardColumn title="Idea" />
-    </ui.Board>
-  ),
+  Board: () => createElement(ui.Board, { label: "Stages", ...A }, <ui.BoardColumn title="Idea" />),
   BoardColumn: () => <ui.BoardColumn title="Idea" {...A} />,
-  ScrollStrip: () => <ui.ScrollStrip {...labelled}>x</ui.ScrollStrip>,
+  ScrollStrip: () => (
+    <ui.ScrollStrip label="Strip" {...A}>
+      x
+    </ui.ScrollStrip>
+  ),
   Section: () => <ui.Section {...A}>x</ui.Section>,
   SegmentedControl: () => (
     <ui.SegmentedControl
@@ -289,7 +284,11 @@ export const CASES: Record<string, () => ReactElement> = {
   Step: () => <ui.Step title="T" {...A} />,
   Steps: () => <ui.Steps {...A}>{ITEMS}</ui.Steps>,
   Text: () => <ui.Text {...A}>x</ui.Text>,
-  Timeline: () => <ui.Timeline {...labelled}>{ITEMS}</ui.Timeline>,
+  Timeline: () => (
+    <ui.Timeline label="L" {...A}>
+      {ITEMS}
+    </ui.Timeline>
+  ),
   TimelineItem: () => <ui.TimelineItem title="T" {...A} />,
   Video: () => <ui.Video src="/x.mp4" {...A} />,
   Audio: () => <ui.Audio src="/x.mp3" label="L" {...A} />,

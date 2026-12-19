@@ -1,11 +1,23 @@
 // @vitest-environment jsdom
-import { queryAllByAttribute } from "@testing-library/dom";
+import { isInaccessible, queryAllByAttribute } from "@testing-library/dom";
 import { describe, expect, it } from "vitest";
 import { Board, BoardColumn } from "./Board.js";
 import { Card } from "./Card.js";
 import { EmptyState } from "./EmptyState.js";
 import { render, screen, within } from "./render.harness.js";
 import { Section } from "./Section.js";
+
+function boneCount(root: HTMLElement) {
+  return queryAllByAttribute("data-skeleton", root, "").length;
+}
+
+function cardBones() {
+  const card = render(<Card loading>{null}</Card>);
+  const count = boneCount(card.container);
+  card.unmount();
+  expect(count).toBeGreaterThan(0);
+  return count;
+}
 
 describe("Board", () => {
   it("keeps the stage and card order in a focusable group", () => {
@@ -85,6 +97,7 @@ describe("Board", () => {
     expect(screen.getByRole("heading", { level: 4, name: "First" })).toBeTruthy();
   });
   it("owns one wait, preserves known totals and replaces empty states with two cards", () => {
+    const twoCards = 2 * cardBones();
     render(
       <Board loading label="Stages">
         <BoardColumn title="Idea" empty="Nothing" />
@@ -102,20 +115,25 @@ describe("Board", () => {
     for (const region of screen.getAllByRole("region")) {
       expect(region.hasAttribute("aria-busy")).toBe(false);
     }
-    // Each empty Card draws three bones. Only the unknown count adds another.
-    expect(
-      screen
-        .getAllByRole("region")
-        .map((region) => queryAllByAttribute("data-skeleton", region, "").length),
-    ).toEqual([7, 6]);
+    expect(screen.getAllByRole("region").map(boneCount)).toEqual([twoCards + 1, twoCards]);
   });
   it("draws three hidden columns only while waiting for stages", () => {
+    const columnBones = 1 + 2 * cardBones();
     const { rerender, container } = render(<Board label="Stages" loading />);
     expect(screen.queryByRole("region")).toBeNull();
-    // Three stages with a heading line and two three-line cards each.
-    expect(queryAllByAttribute("data-skeleton", screen.getByRole("group"), "")).toHaveLength(21);
+    expect(boneCount(screen.getByRole("group"))).toBe(3 * columnBones);
     rerender(<Board label="Stages" />);
     expect(container.childNodes).toHaveLength(0);
+  });
+  it("announces an independent wait even before the stage has a title", () => {
+    render(
+      <Board label="Stages">
+        <BoardColumn title="" loading />
+      </Board>,
+    );
+    const label = screen.getByText("Loading");
+    expect(isInaccessible(label)).toBe(false);
+    expect(screen.queryByRole("region")).toBeNull();
   });
   it("lets one stage own its wait", () => {
     render(
