@@ -151,6 +151,31 @@ export const data: ComponentSection = {
       ],
       api: ["SortableList", "SortableSection", "SortableItem"],
       types: ["SortableMove"],
+      siblings: [{ slug: "board", when: "Read-only columns side by side, each with a count." }],
+    },
+    {
+      slug: "board",
+      name: "Board",
+      summary: "Read-only columns of cards with a count beside each heading.",
+      whenToUse: "Show projects by stage so a reader can see how much work sits at each stage.",
+      pairs: ["Board/Stages"],
+      usage: {
+        do: [
+          "Give the `Board` a `label` and put one `BoardColumn` per stage in stage order. The board keeps that order and has no drag handles. Pass the cards in the order to read them. Each child is one item and can be any node. Use a `Card` with an `href` for an item the reader can open.",
+          "Pass the full `count` when you show only some cards. Otherwise the column counts its children.",
+          "Give a column an `EmptyState` in `empty` to explain why it has no cards. Without one it shows a dashed box.",
+        ],
+        dont: [
+          "Do not wrap a `Board` in your own scrolling box. The columns scroll sideways together.",
+          "Do not use a `Board` for a list the user reorders. Use a `SortableList`.",
+        ],
+      },
+      accessibility: [
+        "The board is a group named by `label`. Tab to it and use the arrow keys to scroll sideways. Tabbing to a link card brings it into view.",
+        'Each column is a region named by its heading, for example "Planned, 3". A titled card has a heading one level below it. The list takes the same name and has one item per card shown, even when the stage total is higher.',
+      ],
+      api: ["Board", "BoardColumn"],
+      siblings: [{ slug: "sortable-list", when: "Reorder items or move them between groups." }],
     },
     {
       slug: "stat-tile",

@@ -201,6 +201,7 @@ export { PromoBanner } from "./PromoBanner.js";
 export { CookieBanner, type CookieBannerPlacement } from "./CookieBanner.js";
 export { CookiePreferences, type CookieCategory } from "./CookiePreferences.js";
 export { CallToAction } from "./CallToAction.js";
+export { Board, BoardColumn } from "./Board.js";
 export { ScrollStrip } from "./ScrollStrip.js";
 export { TextLink, type TextLinkSize, type TextLinkTone } from "./TextLink.js";
 export { TableOfContents, type TableOfContentsItem } from "./TableOfContents.js";

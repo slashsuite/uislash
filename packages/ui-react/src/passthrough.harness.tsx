@@ -10,6 +10,7 @@ export const A = {
   "data-testid": "probe",
   "aria-describedby": "described",
 } as const;
+const labelled = (label: string) => ({ ...A, label });
 const noop = () => undefined;
 const ITEMS = [<li key="x">x</li>];
 
@@ -205,11 +206,13 @@ export const CASES: Record<string, () => ReactElement> = {
     </ui.ProseLayout>
   ),
   SectionHeading: () => <ui.SectionHeading {...A}>x</ui.SectionHeading>,
-  ScrollStrip: () => (
-    <ui.ScrollStrip label="Strip" {...A}>
-      x
-    </ui.ScrollStrip>
+  Board: () => (
+    <ui.Board {...labelled("Stages")}>
+      <ui.BoardColumn title="Idea" />
+    </ui.Board>
   ),
+  BoardColumn: () => <ui.BoardColumn title="Idea" {...A} />,
+  ScrollStrip: () => <ui.ScrollStrip {...labelled("Strip")}>x</ui.ScrollStrip>,
   Section: () => <ui.Section {...A}>x</ui.Section>,
   SegmentedControl: () => (
     <ui.SegmentedControl
@@ -286,11 +289,7 @@ export const CASES: Record<string, () => ReactElement> = {
   Step: () => <ui.Step title="T" {...A} />,
   Steps: () => <ui.Steps {...A}>{ITEMS}</ui.Steps>,
   Text: () => <ui.Text {...A}>x</ui.Text>,
-  Timeline: () => (
-    <ui.Timeline label="L" {...A}>
-      {ITEMS}
-    </ui.Timeline>
-  ),
+  Timeline: () => <ui.Timeline {...labelled("L")}>{ITEMS}</ui.Timeline>,
   TimelineItem: () => <ui.TimelineItem title="T" {...A} />,
   Video: () => <ui.Video src="/x.mp4" {...A} />,
   Audio: () => <ui.Audio src="/x.mp3" label="L" {...A} />,
