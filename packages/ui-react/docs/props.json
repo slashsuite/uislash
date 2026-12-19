@@ -9809,7 +9809,7 @@
   },
   "Video": {
     "name": "Video",
-    "description": "A `<video>` with controls, full width and rounded, in a fixed shape: `aspect` reserves its space\nbefore it loads, so the page does not jump, and the video fits inside it whole. It loads metadata\nonly, and lazily where the browser can, so the page does not pull the file until it is played.\n`src` is the app's own video; `captions` is a WebVTT file, offered as the default track.\n`children` is the fallback for a browser that cannot play it.",
+    "description": "A `<video>` with controls, full width and rounded, in a fixed shape: `aspect` reserves its space\nbefore it loads, so the page does not jump, and the video fits inside it whole. It loads metadata\nonly, and lazily where the browser can, so the page does not pull the file until it is played.\n`src` is the app's own video; `captions` is a WebVTT file, offered as the default track.\n`children` is the fallback for a browser that cannot play it.\nFor chapters, seek through `ref` and pass the position from `onTimeUpdate` to `VideoChapters`.",
     "props": [
       {
         "name": "aspect",
@@ -9834,10 +9834,59 @@
         "native": true
       },
       {
+        "name": "ref",
+        "type": "Ref<HTMLVideoElement>",
+        "required": false,
+        "description": "Reaches the `<video>` so the host can seek when a chapter is chosen.",
+        "native": false
+      },
+      {
         "name": "src",
         "type": "string",
         "required": true,
         "description": "The video file, the app's own.",
+        "native": false
+      }
+    ]
+  },
+  "VideoChapters": {
+    "name": "VideoChapters",
+    "description": "Chapter buttons under or beside a Video. The host controls playback and supplies its position.",
+    "props": [
+      {
+        "name": "chapters",
+        "type": "VideoChapter[]",
+        "required": true,
+        "description": "Chapters in start order, in seconds.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "default": "Chapters",
+        "description": "Visible name of the list.",
+        "native": false
+      },
+      {
+        "name": "onSeek",
+        "type": "(start: number) => void",
+        "required": true,
+        "description": "Receives the chosen start in seconds. Set the video's currentTime through its ref.",
+        "native": false
+      },
+      {
+        "name": "time",
+        "type": "number",
+        "required": false,
+        "description": "Playback position in seconds. Omit to leave every chapter unmarked.",
         "native": false
       }
     ]

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { render, screen } from "./render.harness.js";
@@ -12,6 +13,12 @@ const shape = (aspect: "16:9" | "4:3") =>
   renderToStaticMarkup(<Video src="/intro.mp4" aspect={aspect} />); // markup read as data
 
 describe("Video", () => {
+  it("passes the player to the ref", () => {
+    const ref = createRef<HTMLVideoElement>();
+    render(<Video ref={ref} src="/intro.mp4" aria-label="Intro" />);
+    expect(ref.current).toBe(video());
+  });
+
   it("shows the browser's controls and loads metadata only", () => {
     render(<Video src="/intro.mp4" aria-label="Intro" />);
     expect(video().controls).toBe(true);

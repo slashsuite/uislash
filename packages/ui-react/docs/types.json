@@ -569,6 +569,11 @@
     "description": "One series of a `TrendChart`: its `label` (the table's column, the Legend's entry), its colour,\nand one value per bucket in the buckets' order. A `null`, or a list shorter than the buckets, is\na missing value.",
     "definition": "{ label: string; tone: VizTone; values: readonly (number | null)[] }"
   },
+  "VideoChapter": {
+    "name": "VideoChapter",
+    "description": "A chapter's title and start in seconds from the beginning of the video.",
+    "definition": "{ title: string; start: number }"
+  },
   "VizTone": {
     "name": "VizTone",
     "description": "The colour of a `StackedBar` segment, a `Legend` swatch or a `TrendChart` series: the `TextTone`\nnames, painted as a fill, or a category colour, `cat1` to `cat8`. On a chart `neutral` is a grey\nof its own that sits apart from `muted` (for \"unmeasured\" next to \"same\"), and `accent` is the\ntheme's accent, apart from `info`. Categories with no meaning take `cat1` upwards in order; good\nand bad take the meaning tones; one chart never mixes the two.",

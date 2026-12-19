@@ -1,4 +1,4 @@
-import type { ReactElement, VideoHTMLAttributes } from "react";
+import type { ReactElement, Ref, VideoHTMLAttributes } from "react";
 import { cx } from "./cx.js";
 import { ASPECT, type ImageAspect } from "./Image.js";
 import type { Unstyled } from "./props.js";
@@ -16,6 +16,7 @@ export const LAZY_MEDIA: Record<string, string> = { loading: "lazy" };
  * only, and lazily where the browser can, so the page does not pull the file until it is played.
  * `src` is the app's own video; `captions` is a WebVTT file, offered as the default track.
  * `children` is the fallback for a browser that cannot play it.
+ * For chapters, seek through `ref` and pass the position from `onTimeUpdate` to `VideoChapters`.
  */
 export function Video({
   src,
@@ -26,6 +27,8 @@ export function Video({
 }: {
   /** The video file, the app's own. */
   src: string;
+  /** Reaches the `<video>` so the host can seek when a chapter is chosen. */
+  ref?: Ref<HTMLVideoElement> | undefined;
   /** A WebVTT file, offered as the default captions track. */
   captions?: string | undefined;
   /**
