@@ -202,6 +202,7 @@ export { NumberField } from "./NumberField.js";
 export { Slider } from "./Slider.js";
 export { Textarea } from "./Textarea.js";
 export { Video } from "./Video.js";
+export { VideoChapters, type VideoChapter } from "./VideoChapters.js";
 export { Audio } from "./Audio.js";
 export { EmbedFrame } from "./EmbedFrame.js";
 export { ColourSwatch } from "./ColourSwatch.js";

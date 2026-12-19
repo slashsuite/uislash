@@ -21,6 +21,7 @@ import {
   Overline,
   Text,
   Video,
+  VideoChapters,
 } from "@slashsuite/ui-react";
 import { ProseDoc } from "../../../packages/ui-react/docs/examples/ProseDoc.js";
 import { samplePhoto } from "./samplePhoto";
@@ -124,7 +125,13 @@ function GalleryTones() {
   );
 }
 
-/** The text-level block of the Gallery: heading sizes, a ruled heading, preserved newlines, text tones with numeric, mono and lines, a list, an EmptyState with Steps, inline code, a CodeBlock, a CodeExample, a TextDiff, a divider, a video and an OutlineRegion in a RegionFrame. */
+const chapters = [
+  { title: "Introduction", start: 0 },
+  { title: "Create a project", start: 40 },
+  { title: "Invite your team", start: 90 },
+];
+
+/** The text-level block of the Gallery: heading sizes, a ruled heading, preserved newlines, text tones with numeric, mono and lines, a list, an EmptyState with Steps, inline code, a CodeBlock, a CodeExample, a TextDiff, a divider, a video with its chapters and an OutlineRegion in a RegionFrame. */
 export function GalleryText() {
   return (
     <div className="flex flex-col gap-3">
@@ -179,8 +186,9 @@ export function GalleryText() {
         ]}
       />
       <Divider />
-      <div className="max-w-sm">
+      <div className="flex max-w-sm flex-col gap-4">
         <Video src={sampleVideo} poster={samplePhoto} />
+        <VideoChapters chapters={chapters} time={45} onSeek={() => undefined} />
       </div>
       <div className="max-w-sm">
         <RegionFrame src={sampleShot} alt="">

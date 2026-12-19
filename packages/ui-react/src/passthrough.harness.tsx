@@ -4,12 +4,8 @@ import { fieldCases } from "./passthroughFields.harness.js";
 import { layoutCases } from "./passthroughLayouts.harness.js";
 import { overlayCases } from "./passthroughOverlays.harness.js";
 
-/** The two attributes every case passes, and every test looks for. */
-export const A = {
-  id: "probe-id",
-  "data-testid": "probe",
-  "aria-describedby": "described",
-} as const;
+/** The attributes every case passes, and every test looks for. */
+export const A = { id: "probe-id", "data-testid": "probe", "aria-describedby": "described" };
 const labelled = (label: string) => ({ ...A, label });
 const noop = () => undefined;
 const ITEMS = [<li key="x">x</li>];
@@ -294,6 +290,9 @@ export const CASES: Record<string, () => ReactElement> = {
   TimelineItem: () => <ui.TimelineItem title="T" {...A} />,
   FieldChange: () => <ui.FieldChange field="F" from="a" to="b" {...A} />,
   Video: () => <ui.Video src="/x.mp4" {...A} />,
+  VideoChapters: () => (
+    <ui.VideoChapters chapters={[{ title: "T", start: 0 }]} onSeek={noop} {...A} />
+  ),
   Audio: () => <ui.Audio src="/x.mp3" label="L" {...A} />,
   EmbedFrame: () => (
     <ui.EmbedFrame label="L" {...A}>
