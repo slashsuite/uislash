@@ -236,9 +236,13 @@ export const gallerySections: GallerySection[] = [
         <Pagination label="Pages" page={3} pageCount={10} pageHref={(page) => `#page-${page}`} />
 
         <Stepper
-          label="Checkout progress"
-          steps={["Cart", "Shipping", "Payment", "Review"]}
+          label="Rollout progress"
+          steps={["Staff", "Approval", "Pilot", "All users"]}
           current={2}
+          gates={{
+            Approval: { state: "waiting", condition: "Waits for privacy approval." },
+            "All users": { state: "locked", condition: "Unlocks after a successful pilot." },
+          }}
         />
 
         <SiteSearch
