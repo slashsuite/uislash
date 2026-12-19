@@ -24,6 +24,7 @@ import {
 import { samplePhoto } from "./samplePhoto";
 import { InsetAndNested, PeerHues } from "./GalleryCardInset";
 import { DenseRows } from "./GalleryDenseRows";
+import { GalleryBoard } from "./GalleryBoard";
 import { GallerySortableList } from "./GallerySortableList";
 import { GalleryTableOptions } from "./GalleryTableOptions";
 
@@ -49,7 +50,7 @@ function GalleryCalloutActions() {
   );
 }
 
-/** The Card variants (flush, header bar, dense, toned), a standalone EmptyState, the Callout actions (info and danger), banner and link, the ListRow set (a dense row and a compact bordered list of `size="sm"` rows with no action, a row with leading, selected and hover actions), a SortableList with an empty section and a link Card. The tables and the Timeline are `GalleryDataTables`. */
+/** The Card variants (flush, header bar, dense, toned), a standalone EmptyState, the Callout actions (info and danger), banner and link, the ListRow set (a dense row and a compact bordered list of `size="sm"` rows with no action, a row with leading, selected and hover actions), a SortableList with an empty section, a Board and a link Card. The tables and the Timeline are `GalleryDataTables`. */
 export function GalleryData() {
   return (
     <div className="flex flex-col gap-4">
@@ -103,6 +104,7 @@ export function GalleryData() {
       <DenseRows />
       <GalleryStaticRows />
       <GallerySortableList />
+      <GalleryBoard />
       <EmptyState title="No statements yet" icon="page">
         <Text>Import a statement to get started.</Text>
       </EmptyState>

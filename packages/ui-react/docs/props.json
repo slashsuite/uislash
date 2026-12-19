@@ -534,6 +534,104 @@
       }
     ]
   },
+  "Board": {
+    "name": "Board",
+    "description": "Read-only columns in a row that scrolls sideways.",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "One BoardColumn per stage, in stage order.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Names the group, for example \"Projects by stage\".",
+        "native": false
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "The data is not here yet: an empty slot draws a bone of its shape, a filled one draws as usual.\nLeft out, the part takes the nearest loading layout's or part's; `false` opts it out inside one.",
+        "native": false
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": "What a screen reader hears while this part is loading, when its own `loading` is set.",
+        "native": false
+      }
+    ]
+  },
+  "BoardColumn": {
+    "name": "BoardColumn",
+    "description": "A stage on a Board, with its total beside its heading.",
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Each child is one list item.",
+        "native": false
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "required": false,
+        "description": "Total in the stage. Defaults to the number of cards shown.",
+        "native": false
+      },
+      {
+        "name": "empty",
+        "type": "ReactNode",
+        "required": false,
+        "description": "An EmptyState to show when there are no cards.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "The data is not here yet: an empty slot draws a bone of its shape, a filled one draws as usual.\nLeft out, the part takes the nearest loading layout's or part's; `false` opts it out inside one.",
+        "native": false
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": "What a screen reader hears while this part is loading, when its own `loading` is set.",
+        "native": false
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Stage name above the cards.",
+        "native": false
+      }
+    ]
+  },
   "BottomSheet": {
     "name": "BottomSheet",
     "description": "A non-modal panel docked to the bottom edge of its positioned parent, over a full-screen view (a\nmap, a canvas) that stays usable behind it. It rests at one of its `snaps`; the handle steps\nthrough them (Enter and Space; ArrowUp and ArrowDown one up or down), a drag of the handle moves\nit and releases to the nearest snap (a fling steps on), and Escape inside it returns it to the\nfirst. Nothing is made inert and focus never moves. Full width below `md`, a panel at the start\nedge from `md` up, or, with `inlineFrom`, plain content in the page from that width.",
