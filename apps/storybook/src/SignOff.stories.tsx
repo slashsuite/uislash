@@ -76,13 +76,9 @@ export const RefuseFlow: S = {
     await userEvent.click(canvas.getByRole("button", { name: "Refuse" }));
     const dialog = within(canvas.getByRole("dialog"));
     await userEvent.click(dialog.getByRole("button", { name: "Refuse" }));
-    await expect(
-      dialog.getByRole("textbox", { name: "Reason", description: /Give a reason\./ }),
-    ).toBeVisible();
-    await userEvent.type(
-      dialog.getByRole("textbox", { name: "Reason" }),
-      "Include delivery costs.",
-    );
+    const reason = dialog.getByRole("textbox", { name: "Reason" });
+    await expect(reason).toHaveAccessibleDescription(/Give a reason\./);
+    await userEvent.type(reason, "Include delivery costs.");
     await userEvent.click(dialog.getByRole("button", { name: "Refuse" }));
     await expect(await canvas.findByText("Refused")).toBeVisible();
     await expect(canvas.getByText("Include delivery costs.")).toBeVisible();
