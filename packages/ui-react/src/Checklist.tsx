@@ -1,4 +1,4 @@
-import { useId, useState, type ReactElement, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { EmptySlot } from "./emptySlot.js";
 import { FieldDialog } from "./FieldDialog.js";
 import { useHeadingLevel } from "./headingLevel.js";
@@ -94,6 +94,7 @@ export function Checklist({
   const { loading: waiting, owner } = useLoading(loading);
   const bones = waiting && !items.length;
   const [editing, setEditing] = useState<string | null>(null);
+  const editingRow = useRef<HTMLLIElement>(null);
   const current = items.find((item) => item.id === editing);
   const count = { done: 0, open: 0, na: 0, total: items.length };
   for (const item of items) count[item.state]++;
@@ -117,6 +118,7 @@ export function Checklist({
     });
     return (
       <Menu
+        data-checklist-trigger=""
         trigger="button"
         size="sm"
         label={word}
@@ -129,7 +131,7 @@ export function Checklist({
   function row(item: ChecklistItem) {
     const word = words[item.state];
     return (
-      <li key={item.id}>
+      <li key={item.id} ref={editing === item.id ? editingRow : null}>
         <ListRow
           leading={<Mark state={item.state} />}
           secondary={
@@ -198,7 +200,13 @@ export function Checklist({
           placeholder=""
           hint=""
           busyLabel=""
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            // The menu item that opened the dialog is gone when it closes.
+            editingRow.current
+              ?.querySelector<HTMLButtonElement>("[data-checklist-trigger]")
+              ?.focus();
+            setEditing(null);
+          }}
           onSubmit={async (reason) => onChange(current.id, { state: "na", reason })}
         />
       )}

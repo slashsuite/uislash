@@ -50,7 +50,10 @@ export const Editable: S = {
     ).toBeVisible();
     await userEvent.type(dialog.getByRole("textbox"), "Internal preview only");
     await userEvent.click(submit);
-    await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Load test at twice peak, N/A" })).toHaveFocus(),
+    );
+    await expect(page.queryByRole("dialog")).not.toBeInTheDocument();
     await expect(await canvas.findByText("N/A: Internal preview only")).toBeVisible();
     await expect(
       await canvas.findByRole("region", { name: "Launch readiness 2/4 done, 2 N/A" }),
