@@ -8986,6 +8986,49 @@
       }
     ]
   },
+  "TextDiff": {
+    "name": "TextDiff",
+    "description": "A read-only change to a short text, with a sign and tint on each changed line.",
+    "props": [
+      {
+        "name": "addedLabel",
+        "type": "string",
+        "required": false,
+        "default": "Added",
+        "description": "Spoken before an added line.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": "Caption naming what changed.",
+        "native": false
+      },
+      {
+        "name": "lines",
+        "type": "readonly TextDiffLine[]",
+        "required": true,
+        "description": "Lines in reading order, each marked by the caller.",
+        "native": false
+      },
+      {
+        "name": "removedLabel",
+        "type": "string",
+        "required": false,
+        "default": "Removed",
+        "description": "Spoken before a removed line.",
+        "native": false
+      }
+    ]
+  },
   "TextLink": {
     "name": "TextLink",
     "description": "An inline text link in the accent colour. Every anchor prop goes on the `<a>`; an in-app `href`\nis drawn by the app's router link through `LinkProvider`.\n`size` pins the type size (`sm`, `md` or `lg`), `tone` gives it a meaning's colour (or `quiet`,\nink that turns the accent on hover) and `mono` sets the monospace face. `icon` puts one of the\nlibrary's icons after the words, hidden from assistive tech: the words name the link.",

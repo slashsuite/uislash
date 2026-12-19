@@ -51,6 +51,7 @@ export const CASES: Record<string, () => ReactElement> = {
   ClusterGrow: () => <ui.ClusterGrow {...A}>x</ui.ClusterGrow>,
   Code: () => <ui.Code {...A}>x</ui.Code>,
   CodeBlock: () => <ui.CodeBlock {...A}>x</ui.CodeBlock>,
+  TextDiff: () => <ui.TextDiff lines={[{ change: "removed", text: "x" }]} {...A} />,
   CodeExample: () => (
     <ui.CodeExample code="x" {...A}>
       x
