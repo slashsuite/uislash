@@ -1,3 +1,4 @@
+import { DoGoal } from "../../../packages/ui-react/docs/examples/ProgressBar.examples.js";
 import {
   FlowDiagram,
   StateMachine,
@@ -67,6 +68,7 @@ export function GalleryBars() {
           <ProgressBar key={tone} value={25 * (i + 1)} tone={tone} label={`${tone} progress`} />
         ))}
         <ProgressBar value={45} size="lg" label="Thicker progress" />
+        <DoGoal />
       </div>
       <div className="flex flex-col gap-2">
         <SplitBar a={35} b={65} label="Pot split" />

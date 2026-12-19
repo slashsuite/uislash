@@ -19,3 +19,30 @@ export const DoScale = () => <ProgressBar value={3} max={12} label="Months saved
 
 /** A fraction such as `0.25` is read as a quarter of one percent, not a quarter of the bar. */
 export const DontScale = () => <ProgressBar value={0.25} label="Months saved" />;
+
+/** Include the figure in each marker label so readers can compare it with the current value. */
+export const DoGoal = () => (
+  <Stack gap="xs">
+    <Cluster justify="between">
+      <Text as="span">Orders filled</Text>
+      <Caption as="span">60%</Caption>
+    </Cluster>
+    <ProgressBar
+      value={60}
+      label="Orders filled"
+      goal={{ value: 80, label: "Goal 80%" }}
+      baseline={{ value: 35, label: "Baseline 35%" }}
+    />
+  </Stack>
+);
+
+/** A label of “Goal” leaves readers guessing what the target is. */
+export const DontGoal = () => (
+  <Stack gap="xs">
+    <Cluster justify="between">
+      <Text as="span">Orders filled</Text>
+      <Caption as="span">60%</Caption>
+    </Cluster>
+    <ProgressBar value={60} label="Orders filled" goal={{ value: 80, label: "Goal" }} />
+  </Stack>
+);

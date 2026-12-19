@@ -29,6 +29,11 @@
     "description": "One member of an `AvatarStack`: the same `name` and optional local `src` an `Avatar` takes.",
     "definition": "{ name: string; src?: string }"
   },
+  "BarMarker": {
+    "name": "BarMarker",
+    "description": "A position on the bar's scale and its full label, including the figure.",
+    "definition": "{ value: number; label: string }"
+  },
   "BarSize": {
     "name": "BarSize",
     "description": "6px, 8px or 12px tall.",
