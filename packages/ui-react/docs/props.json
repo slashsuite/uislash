@@ -7573,7 +7573,7 @@
   },
   "SignOff": {
     "name": "SignOff",
-    "description": "One role's decision on a record. A later version asks for a fresh decision.",
+    "description": "One role's decision on a record. Another version asks for a fresh decision.",
     "props": [
       {
         "name": "approveDisabledReason",

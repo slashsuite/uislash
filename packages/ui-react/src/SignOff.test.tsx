@@ -142,3 +142,27 @@ it("dismisses an open confirmation when the version changes", async () => {
   expect(screen.queryByRole("alertdialog")).toBeNull();
   expect(save).not.toHaveBeenCalled();
 });
+
+it("focuses the status if the saved decision arrives after the dialog closes", async () => {
+  const save = () => Promise.resolve();
+  const { rerender } = render(<SignOff {...plan} onApprove={save} />);
+  await user().click(button("Approve"));
+  await user().click(
+    within(screen.getByRole("alertdialog")).getByRole("button", { name: "Approve" }),
+  );
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  rerender(<SignOff {...plan} onApprove={save} decision={{ ...signed, outcome: "approved" }} />);
+  expect(document.activeElement?.textContent).toBe("Approved");
+});
+
+it("keeps a refusal draft when approval becomes available", async () => {
+  const { rerender } = render(
+    <SignOff {...plan} {...actions} approveDisabledReason="Run checks" />,
+  );
+  await user().click(button("Refuse"));
+  await user().type(screen.getByRole("textbox", { name: "Reason" }), "Include costs");
+  rerender(<SignOff {...plan} {...actions} />);
+  expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Reason" }).value).toBe(
+    "Include costs",
+  );
+});

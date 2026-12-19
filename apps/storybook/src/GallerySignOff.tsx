@@ -1,5 +1,6 @@
 import { CardGrid, SignOff } from "@slashsuite/ui-react";
-import { fn } from "storybook/test";
+
+const noop = () => undefined;
 
 export function GallerySignOff() {
   return (
@@ -16,18 +17,18 @@ export function GallerySignOff() {
           version: "v2",
           reason: "Add the costs.",
         }}
-        onApprove={fn()}
-        onRefuse={fn()}
-        onSendBack={fn()}
+        onApprove={noop}
+        onRefuse={noop}
+        onSendBack={noop}
       />
       <SignOff
         role="Privacy officer"
         subject="Privacy pack"
         version="v3"
         person="Ana Diaz"
-        onApprove={fn()}
-        onRefuse={fn()}
-        onSendBack={fn()}
+        onApprove={noop}
+        onRefuse={noop}
+        onSendBack={noop}
       />
     </CardGrid>
   );

@@ -131,16 +131,25 @@ function Actions({
   labels: SignOffLabels;
   status: RefObject<HTMLSpanElement | null>;
 }): ReactElement {
-  const [dialog, setDialog] = useState<{ action: Action; button: HTMLButtonElement } | null>(null);
-  const action = dialog?.action;
-  const close = () => setDialog(null);
-  const open = (next: Action) => (event: MouseEvent<HTMLButtonElement>) =>
-    setDialog({ action: next, button: event.currentTarget });
+  const [action, setAction] = useState<Action>();
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const close = () => setAction(undefined);
+  const open = (next: Action) => (event: MouseEvent<HTMLButtonElement>) => {
+    opener.current = event.currentTarget;
+    setAction(next);
+  };
+  // A refetch can remove the focused opener after the dialog has already closed.
   useEffect(
     () => () => {
-      if (dialog && !dialog.button.isConnected) status.current?.focus();
+      const button = opener.current;
+      if (
+        button &&
+        !button.isConnected &&
+        button.ownerDocument.activeElement === button.ownerDocument.body
+      )
+        status.current?.focus();
     },
-    [dialog, status],
+    [status],
   );
   const { onApprove, onRefuse, onSendBack, approveDisabledReason } = props;
   return (
@@ -211,7 +220,7 @@ function Dialogs({
   );
 }
 
-/** One role's decision on a record. A later version asks for a fresh decision. */
+/** One role's decision on a record. Another version asks for a fresh decision. */
 export function SignOff(props: Props): ReactElement {
   const {
     role,
@@ -234,15 +243,6 @@ export function SignOff(props: Props): ReactElement {
     !loading &&
     (state === "waiting" || state === "stale") &&
     Boolean(onApprove || onRefuse || onSendBack);
-  // A dialog opened for one version or set of permissions cannot carry over to another.
-  const reviewKey = JSON.stringify([
-    role,
-    subject,
-    version,
-    Boolean(onApprove && !approveDisabledReason),
-    Boolean(onRefuse),
-    Boolean(onSendBack),
-  ]);
   return (
     <Card
       {...card}
@@ -255,9 +255,7 @@ export function SignOff(props: Props): ReactElement {
           </Pill>
         </span>
       }
-      footer={
-        available && <Actions props={props} labels={labels} key={reviewKey} status={status} />
-      }
+      footer={available && <Actions props={props} labels={labels} key={version} status={status} />}
     >
       <Text breakWords>
         {subject} {version}
