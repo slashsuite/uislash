@@ -182,6 +182,12 @@ export { Field } from "./Field.js";
 export { FormGrid, FormRow, FormRowField, type FormRowSpan } from "./FormRow.js";
 export { FieldDialog } from "./FieldDialog.js";
 export { ConfirmDialog } from "./ConfirmDialog.js";
+export {
+  SignOff,
+  type SignOffDecision,
+  type SignOffLabels,
+  type SignOffOutcome,
+} from "./SignOff.js";
 export { Input } from "./Input.js";
 export type { ControlSize, ControlWidth } from "./control.js";
 export type { ResponsiveSize, Size } from "./size.js";

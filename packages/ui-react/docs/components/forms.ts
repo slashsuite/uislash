@@ -1,6 +1,7 @@
 import { groupPages } from "./groups";
 import { datePages } from "./dates";
 import { errorSummaryPage } from "./errorSummary";
+import { signOffPage } from "./signOff";
 import { numberPages } from "./numbers";
 import type { ComponentSection } from "./types";
 
@@ -119,12 +120,7 @@ export const forms: ComponentSection = {
       name: "Checkbox",
       summary: "A yes or no, with its label.",
       whenToUse: "An on/off option the person ticks: a setting, a filter, a row to select.",
-      siblings: [
-        {
-          slug: "checklist",
-          when: "Each row is a check that is done, open or not applicable, with a count.",
-        },
-      ],
+      siblings: [{ slug: "checklist", when: "Count checks marked done, open or not applicable." }],
       pairs: ["Checkbox/Label", "Checkbox/Row", "Checkbox/DisabledReason"],
       usage: {
         do: [
@@ -262,6 +258,7 @@ export const forms: ComponentSection = {
       types: ["FormRowSpan"],
     },
     errorSummaryPage,
+    signOffPage,
     ...datePages,
     ...groupPages,
     {

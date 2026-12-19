@@ -7571,6 +7571,104 @@
       }
     ]
   },
+  "SignOff": {
+    "name": "SignOff",
+    "description": "One role's decision on a record. Another version asks for a fresh decision.",
+    "props": [
+      {
+        "name": "approveDisabledReason",
+        "type": "string",
+        "required": false,
+        "description": "Keep approval unavailable and explain why.",
+        "native": false
+      },
+      {
+        "name": "decision",
+        "type": "SignOffDecision",
+        "required": false,
+        "description": "The saved decision. Leave out while waiting.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "labels",
+        "type": "Partial<{ waiting: string; approved: string; refused: string; sentBack: string; stale: string; approve: string; refuse: string; sendBack: string; reason: string; reasonPlaceholder: string; reasonHint: string; emptyReason: string; busy: string; cancel: string; }>",
+        "required": false,
+        "description": "Replace any of the English words.",
+        "native": false
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "required": false,
+        "description": "The data is not here yet: an empty slot draws a bone of its shape, a filled one draws as usual.\nLeft out, the part takes the nearest loading layout's or part's; `false` opts it out inside one.",
+        "native": false
+      },
+      {
+        "name": "loadingLabel",
+        "type": "string",
+        "required": false,
+        "default": "Loading",
+        "description": "What a screen reader hears while this part is loading, when its own `loading` is set.",
+        "native": false
+      },
+      {
+        "name": "onApprove",
+        "type": "(() => void | Promise<unknown>)",
+        "required": false,
+        "description": "Save an approval after confirmation.",
+        "native": false
+      },
+      {
+        "name": "onRefuse",
+        "type": "((reason: string) => void | Promise<unknown>)",
+        "required": false,
+        "description": "Save a refusal with the trimmed reason.",
+        "native": false
+      },
+      {
+        "name": "onSendBack",
+        "type": "((reason: string) => void | Promise<unknown>)",
+        "required": false,
+        "description": "Return the record to its author with the trimmed reason.",
+        "native": false
+      },
+      {
+        "name": "person",
+        "type": "string",
+        "required": false,
+        "description": "Who has been asked, shown until someone signs.",
+        "native": false
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "required": true,
+        "description": "The role responsible for the decision, used as the card title.",
+        "native": false
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "required": true,
+        "description": "The record being reviewed.",
+        "native": false
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "required": true,
+        "description": "The version on screen now.",
+        "native": false
+      }
+    ]
+  },
   "SiteFooter": {
     "name": "SiteFooter",
     "description": "The footer a site puts in `AppShell`'s `footer` slot: the site's mark linked home with a contact\nline beside it, a row of the site's own links (Privacy, Terms, GitHub), then lines of fine print.\nIt is not a `<footer>`: the shell draws the one `contentinfo` landmark around its slot. No link\ncolumns, newsletter form or social icons: a site footer is this and nothing else.",
