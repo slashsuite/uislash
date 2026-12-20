@@ -259,7 +259,7 @@ global rule; what is particular to uislash:
 6. **Releases go only through the Action, and stay pre-release.** `.github/workflows/publish.yml`
    (which runs `nx release`) is the only way a package reaches npm: nothing is published from a
    laptop, a first publish included. Never run `nx release publish`, a bare `npm publish` or
-   `npm login`. Jacobus or the uislash architect dispatches it whenever a release is needed, with no
+   `npm login`. Jacobus or the uislash sentinel dispatches it whenever a release is needed (the sentinel after a batch lands), with no
    sign-off; the `npm-publish` environment has no approval step and accepts runs from `main` only.
    Every release is a pre-release: versions stay `0.x`, and moving a package to `1.0.0` is
    Jacobus's decision. A new package's first version is staged by the workflow's `NPM_TOKEN` step
