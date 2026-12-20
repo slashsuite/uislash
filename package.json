@@ -21,13 +21,13 @@
     "audit": "bun audit"
   },
   "devDependencies": {
-    "@moonrepo/cli": "2.6.8",
+    "@moonrepo/cli": "2.6.10",
     "@nx/js": "24.1.1",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@types/bun": "catalog:",
-    "knip": "6.51.1",
+    "knip": "6.56.2",
     "nx": "24.1.1",
-    "oxfmt": "0.81.0",
+    "oxfmt": "0.83.0",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2"
@@ -46,15 +46,15 @@
   "catalog": {
     "@testing-library/react": "16.3.3",
     "@types/bun": "1.4.5",
-    "jsdom": "^31.0.1",
-    "oxlint": "1.96.0",
+    "jsdom": "^31.3.0",
+    "oxlint": "1.98.0",
     "tailwindcss": "^4.3.5",
-    "vite": "^8.4.1",
+    "vite": "^8.4.4",
     "vitest": "5.1.2"
   },
   "catalogs": {
     "react": {
-      "@types/react": "^19.3.1",
+      "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
       "react": "^19.3.1",
       "react-dom": "^19.3.1"
