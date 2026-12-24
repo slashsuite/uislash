@@ -14,7 +14,7 @@ const tools = ["OmniSlash", "UISlash", "TaskSlash", "FlakeSlash", "PixelSlash", 
 const pixelPages = ["Overview", "How it works", "Compare", "Pricing", "Docs"];
 
 /** The story's markup as the server renders it. */
-async function capture(page: Page): Promise<string> {
+async function capture(page: Page, url = story): Promise<string> {
   // Storybook itself needs a ResizeObserver, so it gets one that never reports.
   await page.addInitScript(() => {
     Object.assign(window, {
@@ -25,7 +25,7 @@ async function capture(page: Page): Promise<string> {
       },
     });
   });
-  await page.goto(story);
+  await page.goto(url);
   await page.getByRole("banner").waitFor();
   return page.content();
 }
@@ -217,4 +217,87 @@ test("with script on a rail taller than a short screen scrolls itself to its las
     await page.mouse.wheel(0, 2000);
     await expect(last).toBeInViewport({ ratio: 1 });
   });
+});
+
+const sharedRail = story.replace("suite-sidebar", "shared-rail");
+
+test("without script the shared rail opens every tool and still lets the reader close one", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const html = await capture(page, sharedRail);
+  const { context, page: still } = await neverHydrated(browser, html, 1024, baseURL ?? "");
+  const rail = still.getByRole("complementary", { name: "Site" });
+  await expect(rail.getByRole("navigation")).toHaveCount(tools.length);
+  await summary(rail, "UISlash").click();
+  await expect(rail.getByRole("navigation", { name: "UISlash" })).toBeHidden();
+  await context.close();
+});
+
+// The divider consumes part of the width budget used by the sidebar fit policy.
+const borderWidth = (main: Locator) => main.evaluate((element) => element.clientLeft);
+const heightOf = (area: Locator) => area.evaluate((element) => element.clientHeight);
+const widthOf = (area: Locator) => area.evaluate((element) => element.clientWidth);
+const contentInset = (main: Locator) =>
+  main.evaluate(
+    (element) =>
+      new Promise<number>((resolve) => {
+        const observer = new ResizeObserver((entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          observer.disconnect();
+          resolve(entry.contentRect.x);
+        });
+        observer.observe(element);
+      }),
+  );
+
+for (const width of [1024, 1440]) {
+  test(`shared rail divider spans short and scrolled pages at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(sharedRail);
+    const main = page.getByRole("main");
+    const rail = page.getByRole("complementary", { name: "Site" });
+    const header = page.getByRole("banner");
+    const footer = page.getByRole("contentinfo");
+    await rail.getByRole("button", { name: "Collapse navigation" }).waitFor();
+    expect(await borderWidth(main)).toBe(1);
+    expect(await heightOf(main)).toBeGreaterThanOrEqual(900 - (await heightOf(header)) - 1);
+    expect(await contentInset(main)).toBe(32);
+    expect(await widthOf(rail)).toBe(240);
+    await expect(footer).not.toBeInViewport();
+    await rail.getByRole("button", { name: "Collapse navigation" }).click();
+    await rail.getByRole("button", { name: "Expand navigation" }).waitFor();
+    expect(await borderWidth(main)).toBe(1);
+    expect(await widthOf(rail)).toBe(80);
+    await main.getByRole("button", { name: "Build history" }).click();
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    expect(await heightOf(main)).toBeGreaterThan(900);
+    expect(await main.evaluate((el) => el.scrollHeight)).toBe(await heightOf(main));
+    expect(await borderWidth(main)).toBe(1);
+    await page.emulateMedia({ media: "print" });
+    expect(await borderWidth(main)).toBe(0);
+    await page.emulateMedia({ media: "screen" });
+    await main.getByRole("button", { name: "Compare builds" }).click();
+    await header.getByRole("button", { name: "Expand navigation" }).click();
+    await expect(page.getByRole("dialog", { name: "Site" })).toBeVisible();
+    expect(await borderWidth(main)).toBe(0);
+  });
+}
+
+test("the phone Menu keeps the shared slots and current group without a divider", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(sharedRail);
+  const banner = page.getByRole("banner");
+  await banner.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(banner.getByText("Workspace")).toBeVisible();
+  await expect(banner.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(banner.getByRole("navigation", { name: "PixelSlash" })).toBeVisible();
+  await expect(banner.getByRole("navigation", { name: "UISlash" })).toBeHidden();
+  expect(await borderWidth(page.getByRole("main"))).toBe(0);
 });

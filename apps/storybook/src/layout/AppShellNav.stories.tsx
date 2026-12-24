@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { suiteGroups, suiteTools, mark } from "./suite.js";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
@@ -12,6 +13,7 @@ import {
   Show,
   Stack,
   Tabs,
+  ThreeColumnLayout,
 } from "@slashsuite/ui-react";
 import { layoutPage } from "../../../../packages/ui-react/docs/examples/DemoShell.js";
 
@@ -277,3 +279,50 @@ export const SuiteSidebar: S = {
     </AppShell>
   ),
 };
+
+function SharedRailPage() {
+  const [view, setView] = useState<"overview" | "history" | "compare">("overview");
+  return (
+    <AppShell
+      bleed="full"
+      brand={<AppShellBrand href="#" logo={mark("#0f172a")} label="slashslash.build" />}
+      sidenav={suiteGroups}
+      sidenavOpen="all"
+      sidenavHeader={<strong>Workspace</strong>}
+      sidenavFooter={<Button href="#settings">Settings</Button>}
+      sidenavDivider
+      printChrome={false}
+      footer="All systems operational"
+    >
+      <Stack gap="lg">
+        <PageHeader
+          title="PixelSlash"
+          actions={
+            <Cluster>
+              <Button onClick={() => setView("history")}>Build history</Button>
+              <Button onClick={() => setView("compare")}>Compare builds</Button>
+            </Cluster>
+          }
+        />
+        {view === "history" &&
+          builds.map((build) => (
+            <Card key={build} title={build}>
+              Compared with the baseline on main.
+            </Card>
+          ))}
+        {view === "compare" && (
+          <ThreeColumnLayout
+            left="Baseline"
+            right="Changes"
+            leftLabel="Previous build"
+            rightLabel="New build"
+          >
+            Comparison
+          </ThreeColumnLayout>
+        )}
+      </Stack>
+    </AppShell>
+  );
+}
+
+export const SharedRail: S = { render: () => <SharedRailPage /> };

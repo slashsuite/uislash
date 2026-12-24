@@ -1,14 +1,9 @@
+import { sidenavMenu } from "./AppShellGroups.js";
+import { ShellBody } from "./AppShellBody.js";
 import { LayoutConstraintProvider } from "./layoutConstraints.js";
 import { type ReactElement, type ReactNode, useId, useState } from "react";
 import { AppShellHeader } from "./AppShellHeader.js";
-import {
-  type AppShellNavGroup,
-  type ShellSidenav,
-  AppShellRail,
-  sidenavMenu,
-  type SidebarControls,
-  useShellSidebar,
-} from "./AppShellRail.js";
+import { type ShellSidenav, useShellSidebar } from "./AppShellRail.js";
 import { ContainerFrame } from "./Container.js";
 import { schemeClass, type ColourScheme, type ColourSchemeClasses } from "./colourScheme.js";
 import { cx, focusRing } from "./cx.js";
@@ -133,51 +128,6 @@ function SkipLink({ target, label }: { target: string; label: string }): ReactEl
 }
 
 /**
- * The main area, the skip link's target: focusable from script only, so it takes the focus with no
- * ring of its own. In a Container unless `bleed`; beside a rail (`inRow`) the row is the Container,
- * so main only grows and keeps the vertical padding, `bleed` or not.
- */
-function ShellMain({
-  id,
-  bleed,
-  hideChromeInPrint,
-  inRow = false,
-  children,
-}: {
-  id: string;
-  bleed: boolean;
-  hideChromeInPrint: boolean;
-  inRow?: boolean;
-  children: ReactNode;
-}): ReactElement {
-  if (inRow) {
-    return (
-      <main
-        id={id}
-        tabIndex={-1}
-        className={cx(
-          "flex min-w-0 flex-1 flex-col py-8 outline-none",
-          hideChromeInPrint && "print:p-0",
-        )}
-      >
-        {children}
-      </main>
-    );
-  }
-  return (
-    <main id={id} tabIndex={-1} className="flex flex-1 flex-col outline-none">
-      {bleed ? (
-        children
-      ) : (
-        <ContainerFrame className={cx("py-8", hideChromeInPrint && "print:p-0")}>
-          {children}
-        </ContainerFrame>
-      )}
-    </main>
-  );
-}
-
-/**
  * How the shell navigates: the header's `nav` and `subnav`, or a `sidenav` rail. A `sidenav` is the
  * whole navigation, so it takes none of the others.
  */
@@ -198,6 +148,11 @@ type ShellNavigation =
       subnavPlacement?: "below" | "row";
       sidenav?: undefined;
       sidenavLabel?: undefined;
+      sidenavOpen?: never;
+      sidenavHeader?: never;
+      sidenavFooter?: never;
+      sidenavDivider?: never;
+
       sidebarExpandLabel?: undefined;
       sidebarCollapseLabel?: undefined;
       sidebarCloseLabel?: undefined;
@@ -205,55 +160,6 @@ type ShellNavigation =
       sidebarPreference?: undefined;
     }
   | ShellSidenav;
-
-/**
- * Main, alone or beside the `sidenav` rail. With a rail one Container holds both side by side, so
- * the rail starts at the brand's x and main gets no Container of its own.
- */
-function ShellBody({
-  observe,
-  sidebarControls,
-  mainId,
-  sidenav,
-  sidenavLabel,
-  bleed,
-  hideChromeInPrint,
-  children,
-}: {
-  sidebarControls: SidebarControls;
-  observe: (frame: HTMLElement | null) => (() => void) | undefined;
-  mainId: string;
-  sidenav: AppShellNavGroup[] | undefined;
-  sidenavLabel: string;
-  bleed: boolean | "full";
-  hideChromeInPrint: boolean;
-  children: ReactNode;
-}): ReactElement {
-  if (!sidenav?.length) {
-    return (
-      <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint}>
-        {children}
-      </ShellMain>
-    );
-  }
-  return (
-    <ContainerFrame
-      ref={observe}
-      wide={bleed === "full"}
-      className={cx("flex flex-1 lg:gap-10", hideChromeInPrint && "print:p-0")}
-    >
-      <AppShellRail
-        controls={sidebarControls}
-        groups={sidenav}
-        label={sidenavLabel}
-        hideChromeInPrint={hideChromeInPrint}
-      />
-      <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint} inRow>
-        {children}
-      </ShellMain>
-    </ContainerFrame>
-  );
-}
 
 /** The type step an app sets once on its `AppShell`: `compact` is one step down for the whole app. */
 export type AppShellDensity = "compact";
@@ -384,6 +290,10 @@ export function AppShell({
   subnavPlacement = "below",
   sidenav,
   sidenavLabel = "Site",
+  sidenavOpen,
+  sidenavHeader,
+  sidenavFooter,
+  sidenavDivider,
   sidebarPreference = "expanded",
   sidebarExpandLabel,
   sidebarCollapseLabel,
@@ -398,6 +308,7 @@ export function AppShell({
   children,
   ...rest
 }: AppShellProps): ReactElement {
+  const railOptions = { sidenavOpen, sidenavHeader, sidenavFooter, sidenavDivider };
   const hideChromeInPrint = !printChrome;
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
@@ -406,8 +317,9 @@ export function AppShell({
     Boolean(sidenav?.length),
     sidebarPreference,
     onSidebarPreferenceChange,
-    { sidebarExpandLabel, sidebarCollapseLabel, sidebarCloseLabel },
+    { sidebarExpandLabel, sidebarCollapseLabel, sidebarCloseLabel, sidenavDivider },
   );
+  const body = { observe, sidebarControls, mainId, sidenav, sidenavLabel, railOptions };
   return (
     <LayoutConstraintProvider register={register} sidebar={sidebar}>
       <DensityProvider type={density}>
@@ -425,7 +337,7 @@ export function AppShell({
             menuControls={menuControls}
             subnav={subnav}
             subnavInRow={subnavPlacement === "row"}
-            sidenav={sidenavMenu(sidenav, sidenavLabel)}
+            sidenav={sidenavMenu(sidenav, sidenavLabel, railOptions)}
             menuLabel={menuLabel}
             folded={folded}
             onRow={setRow}
@@ -434,15 +346,7 @@ export function AppShell({
           >
             {header}
           </AppShellHeader>
-          <ShellBody
-            observe={observe}
-            sidebarControls={sidebarControls}
-            mainId={mainId}
-            sidenav={sidenav}
-            sidenavLabel={sidenavLabel}
-            bleed={bleed}
-            hideChromeInPrint={hideChromeInPrint}
-          >
+          <ShellBody {...body} bleed={bleed} hideChromeInPrint={hideChromeInPrint}>
             {children}
           </ShellBody>
           {shellFooter(footer, bleed === "full", hideChromeInPrint)}

@@ -156,6 +156,7 @@ export function useLayoutConstraint({
 export function useShellConstraints(
   preference: SidebarPreference = "expanded",
   temporaryOpen = false,
+  divider = false,
 ) {
   const constraints = useRef(new Map<string, LayoutConstraint>());
   // Render from a snapshot so concurrent renders never read the mutable registry.
@@ -194,10 +195,11 @@ export function useShellConstraints(
       setWidth(undefined);
     };
   }, []);
+  const gap = divider ? 16 + 1 + 32 : RAIL_GAP_PX;
   const { mode, overlayOpen } = resolveSidebarPolicy({
     width,
-    expandedWidth: EXPANDED_WIDTH,
-    railWidth: RAIL_WIDTH,
+    expandedWidth: EXPANDED_RAIL_PX + gap,
+    railWidth: SLIM_RAIL_PX + gap,
     constraints: active,
     preference,
     temporaryOpen,

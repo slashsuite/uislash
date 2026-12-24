@@ -9,7 +9,7 @@ import {
   useSidebarMode,
 } from "./layoutConstraints.js";
 import { cx, focusRing } from "./cx.js";
-import { type NavGroup, NavGroups } from "./navGroups.js";
+import { sidenavGroups } from "./AppShellGroups.js";
 import { useScrollEdges } from "./scrollEdges.js";
 import {
   STICKY_ASIDE_LG,
@@ -41,36 +41,6 @@ export type AppShellNavGroup = {
   items: AppShellNavItem[];
 };
 
-/** The groups, collapsible, the current one open: drawn in the rail from `lg` and in the Menu below it. */
-function sidenavGroups(
-  groups: AppShellNavGroup[],
-  label: string,
-  openGroup?: string,
-): ReactElement {
-  const navGroups: NavGroup[] = groups.map(({ label: title, mark, current, items }) => ({
-    title,
-    open: openGroup === undefined ? current : title === openGroup,
-    mark,
-    current,
-    items,
-  }));
-  return <NavGroups collapsible groups={navGroups} label={label} />;
-}
-
-/** The Menu's copy of the groups: named `label` like the rail, with an id of its own. */
-function SidenavMenu({ groups, label }: Pick<RailProps, "groups" | "label">): ReactElement {
-  return (
-    <div role="group" id={`${useId()}-sidenav-menu`} aria-label={label}>
-      {sidenavGroups(groups, label)}
-    </div>
-  );
-}
-
-/** The Menu's copy of the groups (none without a `sidenav`, or with an empty one). */
-export function sidenavMenu(groups: AppShellNavGroup[] | undefined, label: string): ReactNode {
-  return groups?.length ? <SidenavMenu groups={groups} label={label} /> : undefined;
-}
-
 export type ShellSidenav = {
   /**
    * A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an
@@ -85,6 +55,18 @@ export type ShellSidenav = {
    * @default Site
    */
   sidenavLabel?: string;
+  /** Start every group open with `all` in the expanded desktop rail, including server markup. Menu and overlay keep their own defaults.
+   * @default current
+   */
+  sidenavOpen?: "current" | "all";
+  /** Above the groups in the expanded rail, overlay and Menu. Multiple copies render, so avoid fixed ids and share state. */
+  sidenavHeader?: ReactNode;
+  /** Below the groups and before menuControls in the Menu. Like sidenavHeader, omitted in the slim rail and rendered in multiple copies. */
+  sidenavFooter?: ReactNode;
+  /** Separate either inline rail from main with a vertical rule. Main fills at least the viewport below the header, so the page footer may fall below the fold.
+   * @default false
+   */
+  sidenavDivider?: boolean;
   /** Preferred inline sidebar when space permits. Only valid with sidenav. */
   sidebarPreference?: SidebarPreference;
   /** Expand button name. Defaults to "Expand navigation". */
@@ -118,10 +100,11 @@ export function useShellSidebar(
   sidebarPreference: SidebarPreference,
   onSidebarPreferenceChange: ShellSidenav["onSidebarPreferenceChange"],
   {
+    sidenavDivider,
     sidebarExpandLabel = "Expand navigation",
     sidebarCollapseLabel = "Collapse navigation",
     sidebarCloseLabel = "Close navigation",
-  }: Record<
+  }: { sidenavDivider: boolean | undefined } & Record<
     "sidebarExpandLabel" | "sidebarCloseLabel" | "sidebarCollapseLabel",
     string | undefined
   >,
@@ -133,7 +116,11 @@ export function useShellSidebar(
     setInitial(sidebarPreference);
     setPreference(sidebarPreference);
   }
-  const { register, observe, sidebar, overlayOpen } = useShellConstraints(preference, !!request);
+  const { register, observe, sidebar, overlayOpen } = useShellConstraints(
+    preference,
+    !!request,
+    sidenavDivider,
+  );
   if (request && (!overlayOpen || !hasGroups)) setRequest(undefined);
   function prefer(next: SidebarPreference) {
     if (next === preference) return;
@@ -228,7 +215,10 @@ function GroupButton({ group, open }: { group: AppShellNavGroup; open: SidebarCo
   );
 }
 
-type RailProps = {
+export type RailSlots = Pick<ShellSidenav, "sidenavHeader" | "sidenavFooter">;
+type RailProps = RailSlots & {
+  sidenavOpen: ShellSidenav["sidenavOpen"];
+  sidenavDivider: boolean | undefined;
   groups: AppShellNavGroup[];
   label: string;
   hideChromeInPrint: boolean;
@@ -242,7 +232,7 @@ function SidebarOverlay(props: RailProps & { request: SidebarRequest }) {
     const element = panel.current;
     if (!element) return;
     element.showPopover();
-    const group = element.querySelector("details[open]");
+    const group = element.querySelector("details[open]:not([data-sidenav-slot] *)");
     const target =
       group?.querySelector<HTMLElement>("a[aria-current]") ??
       group?.querySelector<HTMLElement>("a[href]") ??
@@ -280,12 +270,13 @@ function SidebarOverlay(props: RailProps & { request: SidebarRequest }) {
       }}
     >
       <SidebarButton label={controls.closeLabel} icon="close" action={close} />
-      {sidenavGroups(groups, label, request.group)}
+      {sidenavGroups(groups, label, props, { openGroup: request.group })}
     </div>
   );
 }
 
-function railContent({ groups, label, controls }: RailProps, measured: boolean, slim: boolean) {
+function railContent(props: RailProps, measured: boolean, slim: boolean) {
+  const { groups, label, controls, sidenavOpen } = props;
   return (
     <>
       {measured && (
@@ -300,7 +291,7 @@ function railContent({ groups, label, controls }: RailProps, measured: boolean, 
         ? groups.map((group) => (
             <GroupButton key={group.label} group={group} open={controls.open} />
           ))
-        : sidenavGroups(groups, label)}
+        : sidenavGroups(groups, label, props, { openAll: sidenavOpen === "all" })}
     </>
   );
 }
@@ -324,6 +315,7 @@ export function AppShellRail(props: RailProps): ReactElement | null {
       className={cx(
         "hidden shrink-0 lg:block",
         railWidths[slim ? RAIL_WIDTH : EXPANDED_WIDTH],
+        props.sidenavDivider && "lg:box-content lg:pe-4",
         STICKY_ASIDE_LG,
         hideChromeInPrint && "print:hidden!",
       )}

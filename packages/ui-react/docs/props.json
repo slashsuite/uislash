@@ -133,11 +133,41 @@
         "native": false
       },
       {
+        "name": "sidenavDivider",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Separate either inline rail from main with a vertical rule. Main fills at least the viewport below the header, so the page footer may fall below the fold.",
+        "native": false
+      },
+      {
+        "name": "sidenavFooter",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Below the groups and before menuControls in the Menu. Like sidenavHeader, omitted in the slim rail and rendered in multiple copies.",
+        "native": false
+      },
+      {
+        "name": "sidenavHeader",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Above the groups in the expanded rail, overlay and Menu. Multiple copies render, so avoid fixed ids and share state.",
+        "native": false
+      },
+      {
         "name": "sidenavLabel",
         "type": "string",
         "required": false,
         "default": "Site",
         "description": "The rail's landmark name.",
+        "native": false
+      },
+      {
+        "name": "sidenavOpen",
+        "type": "\"all\" | \"current\"",
+        "required": false,
+        "default": "current",
+        "description": "Start every group open with `all` in the expanded desktop rail, including server markup. Menu and overlay keep their own defaults.",
         "native": false
       },
       {
