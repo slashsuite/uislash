@@ -390,6 +390,10 @@ import {
   fine print, one paragraph each. It is not a `<footer>`: the shell draws the one `contentinfo`
   landmark. No link columns, newsletter form or social icons.
 
+### Shared navigation in AppShell
+
+Pass groups to `sidenav` instead of `nav` and `subnav`. Use `bleed="full"` for full width. Set `sidenavOpen="all"` to start every group open in the expanded desktop rail, even without script. The Menu and overlay keep their usual opening behaviour. Place `sidenavHeader` above the groups and `sidenavFooter` below them, before `menuControls` in the Menu. The expanded rail, overlay and Menu render separate copies, so avoid fixed ids and keep state in their parent. The slim rail hides both slots. Add `sidenavDivider` for a vertical rule beside either inline rail. Main then fills at least the viewport below the header, which can push the page footer below the fold.
+
 ### Page layouts
 
 Small compositions of the above: they take slots, own no data, and set no page width or outer

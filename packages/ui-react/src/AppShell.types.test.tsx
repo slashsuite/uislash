@@ -60,3 +60,11 @@ export const markup: AppShellNavItem = { ...tools, label: <span /> };
 export const missingIcon: AppShellNavItem = { href: "/", iconOnly: true, label: "Home" };
 // @ts-expect-error sidebar controls require a sidenav
 export const noRail = <AppShell sidebarExpandLabel="Show">Page</AppShell>;
+// @ts-expect-error sidenavOpen requires a sidenav
+export const noRailOpen = <AppShell sidenavOpen="all">Page</AppShell>;
+// @ts-expect-error sidenavHeader requires a sidenav
+export const noRailHeader = <AppShell sidenavHeader="Workspace">Page</AppShell>;
+// @ts-expect-error sidenavFooter requires a sidenav
+export const noRailFooter = <AppShell sidenavFooter="Settings">Page</AppShell>;
+// @ts-expect-error sidenavDivider requires a sidenav
+export const noRailDivider = <AppShell sidenavDivider={true}>Page</AppShell>;
