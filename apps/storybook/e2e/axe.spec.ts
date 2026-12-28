@@ -1,12 +1,32 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { toHex } from "@slashsuite/themes-shared/colour";
+import { colourOf, highContrastCss } from "@slashsuite/themes-shared/contrast";
+import { utilitiesOf } from "@slashsuite/themes-shared/utilities";
 import { themeScope } from "@slashsuite/themes-shared/scope";
 import { themes } from "./reference-theme.js";
+
+// Check the actual colours axe measured. Browser defaults can pass contrast without a stylesheet.
+function expectThemeColours(
+  result: Awaited<ReturnType<AxeBuilder["analyze"]>>,
+  rule: string,
+  css: string,
+) {
+  const utilities = utilitiesOf(css);
+  const nodes = result.passes.find((pass) => pass.id === rule)?.nodes;
+  const button = nodes?.find((node) => node.target[0] === "button");
+  expect(button?.any[0]?.data).toMatchObject({
+    fgColor: toHex(colourOf(utilities, "text-violet-50").rgb),
+    bgColor: toHex(colourOf(utilities, "bg-violet-600").rgb),
+  });
+}
 
 // Isolate one stylesheet so neither Tailwind defaults nor another theme can supply the colours.
 for (const { id, css } of themes) {
   const scope = themeScope(css);
   if (!scope) throw new Error(`${id}.css has no scope`);
+  const more = highContrastCss(css);
+  if (!more) throw new Error(`${id}.css has no high contrast block`);
   test(`accessibility of ${id}.css`, async ({ page }) => {
     await page.route("**/specimen", (route) =>
       route.fulfill({
@@ -25,9 +45,6 @@ for (const { id, css } of themes) {
     await page.addStyleTag({ content: css });
     const main = page.getByRole("main");
     await expect(main).toBeVisible();
-    expect(await page.evaluate((name) => document.documentElement.matches(`.${name}`), scope)).toBe(
-      true,
-    );
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
 
     const standard = await new AxeBuilder({ page })
@@ -35,7 +52,7 @@ for (const { id, css } of themes) {
       .analyze();
     expect(standard.violations).toEqual([]);
     expect(standard.incomplete.filter((rule) => rule.id === "color-contrast")).toEqual([]);
-    expect(standard.passes.map((rule) => rule.id)).toContain("color-contrast");
+    expectThemeColours(standard, "color-contrast", css);
 
     await page.emulateMedia({ contrast: "more" });
     expect(await page.evaluate(() => matchMedia("(prefers-contrast: more)").matches)).toBe(true);
@@ -44,6 +61,6 @@ for (const { id, css } of themes) {
       .analyze();
     expect(enhanced.violations).toEqual([]);
     expect(enhanced.incomplete).toEqual([]);
-    expect(enhanced.passes.map((rule) => rule.id)).toContain("color-contrast-enhanced");
+    expectThemeColours(enhanced, "color-contrast-enhanced", more);
   });
 }

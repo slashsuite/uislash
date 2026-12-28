@@ -3,6 +3,7 @@ import { highContrastCss } from "./contrastBlock.js";
 import { EXEMPTIONS, MORE_BARS, rulesFor, type Palette, type Rule } from "./contrastRules.js";
 import { utilitiesOf, type Declarations } from "./utilities.js";
 
+export { highContrastCss };
 export { EXEMPTIONS, TEXT_BAR, UI_BAR, type Palette } from "./contrastRules.js";
 
 const PROPERTIES: readonly (readonly [RegExp, string])[] = [
