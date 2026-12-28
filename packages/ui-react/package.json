@@ -53,7 +53,7 @@
     "prepack": "bun run build && bun run agent-docs"
   },
   "dependencies": {
-    "@dagrejs/dagre": "^3.1.4",
+    "@dagrejs/dagre": "^3.1.5",
     "@internationalized/date": "^3.12.4",
     "react-aria-components": "^1.23.0"
   },
@@ -61,11 +61,11 @@
     "@slashsuite/core": "0.0.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.14",
-    "@types/bun": "1.4.5",
-    "@types/react": "^19.3.1",
+    "@testing-library/user-event": "14.6.15",
+    "@types/bun": "1.5.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vitest": "5.1.2"

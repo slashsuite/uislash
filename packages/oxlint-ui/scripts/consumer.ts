@@ -65,6 +65,11 @@ mkdirSync(join(app, "src"), { recursive: true });
 
 function run(cmd: string[], cwd: string): { code: number; out: string; err: string } {
   const result = Bun.spawnSync(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
+  if (result.exitCode === null || result.signalCode) {
+    throw new Error(
+      `${cmd.join(" ")} terminated without an exit code (${result.signalCode ?? "unknown signal"})`,
+    );
+  }
   return { code: result.exitCode, out: result.stdout.toString(), err: result.stderr.toString() };
 }
 

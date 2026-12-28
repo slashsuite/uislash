@@ -224,7 +224,7 @@ function codeStep(scan: JsScan): void {
   if (c === "}") return closeBrace(scan);
   const token = match(JS_RULES, scan.code, scan.at);
   if (token !== undefined) return take(scan, token);
-  takeChar(scan);
+  return takeChar(scan);
 }
 
 function tagStep(scan: JsScan): void {
@@ -235,14 +235,14 @@ function tagStep(scan: JsScan): void {
   if (quoted !== undefined) return take(scan, { kind: "string", end: quoted });
   const token = match([ATTR_RULE], scan.code, scan.at);
   if (token !== undefined) return take(scan, token);
-  takeChar(scan);
+  return takeChar(scan);
 }
 
 function childrenStep(scan: JsScan): void {
   const c = scan.code.charAt(scan.at);
   if (c === "{") return openBrace(scan, "children");
   if (c === "<" && opensElement(scan.code, scan.at)) return openElement(scan);
-  takeChar(scan);
+  return takeChar(scan);
 }
 
 /**

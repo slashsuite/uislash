@@ -270,6 +270,7 @@ export function fieldPair(tag: Tag, component: string, context: Context): void {
   if (pair.declaration !== undefined) {
     report(context, pair.declaration, `${pair.declaration.text} is unused now: remove it`);
   }
+  return undefined;
 }
 
 export const tagRules: readonly TagRule[] = [filterGroup, inputAlign, fieldPair];
