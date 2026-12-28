@@ -1,5 +1,6 @@
 import { type ReactElement, type ReactNode, useCallback, useId, useState } from "react";
 import {
+  FixedMenu,
   AppShellMenuButton,
   AppShellMenuPanel,
   type MenuStep,
@@ -159,6 +160,8 @@ export function AppShellHeader({
   menuControls,
   subnav,
   subnavInRow,
+  fixed,
+  closeLabel,
   sidenav,
   menuLabel,
   folded,
@@ -175,6 +178,8 @@ export function AppShellHeader({
   subnav: ReactNode;
   subnavInRow: boolean;
   /** The `sidenav` groups' Menu copy, drawn below `lg`; with it the Menu shows up to `lg`. */
+  fixed: boolean;
+  closeLabel: string | undefined;
   sidenav: ReactNode;
   menuLabel: string;
   folded: boolean;
@@ -193,14 +198,9 @@ export function AppShellHeader({
         {brandSlot(brand, sidebarButton)}
         {menu && (
           <AppShellMenuPanel
+            {...{ fixed, nav, subnav, folded, subnavInRow, sidenav, step }}
             id={panelId}
             controls={menuControls}
-            nav={nav}
-            subnav={subnav}
-            folded={folded}
-            subnavInRow={subnavInRow}
-            sidenav={sidenav}
-            step={step}
           />
         )}
         {placed.row}
@@ -213,9 +213,19 @@ export function AppShellHeader({
             subnavInRow={subnavInRow}
             step={step}
           >
-            {menu && (
-              <AppShellMenuButton label={menuLabel} panelId={panelId} folded={folded} step={step} />
-            )}
+            {menu &&
+              (fixed ? (
+                <FixedMenu label={menuLabel} closeLabel={closeLabel} controls={menuControls}>
+                  {sidenav}
+                </FixedMenu>
+              ) : (
+                <AppShellMenuButton
+                  label={menuLabel}
+                  panelId={panelId}
+                  folded={folded}
+                  step={step}
+                />
+              ))}
           </HeaderEnd>
         )}
       </ScrollRow>
