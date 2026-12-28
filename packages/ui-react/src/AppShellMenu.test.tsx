@@ -120,6 +120,16 @@ describe("AppShell menuControls", () => {
     expect(link.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("keeps menu controls in the regular panel when fixed groups are empty", () => {
+    render(
+      <AppShell sidenavMode="fixed" sidenav={[]} menuControls={signOut}>
+        x
+      </AppShell>,
+    );
+    openMenu();
+    expect(within(panel()).getByRole("button", { name: "Sign out" })).toBeTruthy();
+  });
+
   it("gives the Menu with menuControls and no nav or subnav", () => {
     render(<AppShell menuControls={signOut}>x</AppShell>);
     openMenu();

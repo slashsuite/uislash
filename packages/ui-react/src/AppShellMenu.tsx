@@ -200,7 +200,7 @@ export function AppShellMenuPanel({
   folded,
   subnavInRow,
   sidenav,
-  step = "md",
+  step,
 }: {
   fixed: boolean;
   id: string;
@@ -219,13 +219,13 @@ export function AppShellMenuPanel({
   /** AppShell's `sidenav` groups, the Menu's copy: shown below `lg`, where the rail is not. */
   sidenav?: ReactNode;
   /** Where the panel leaves menu mode (`lg` with a `sidenav`). */
-  step?: MenuStep;
-}): ReactElement {
+  step: MenuStep;
+}): ReactElement | null {
   const panel = useRef<HTMLDivElement>(null);
   const rowMode = !folded;
   const { contents } = STEP[step];
   useCloseInRowMode(panel, rowMode, step);
-  if (fixed) return <FixedControls controls={controls} />;
+  if (fixed) return controls ? <FixedControls controls={controls} /> : null;
 
   return (
     <div
@@ -354,7 +354,5 @@ function FixedControls({ controls }: { controls: ReactNode }) {
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
-  return wide && controls ? (
-    <div className="ms-auto hidden items-center gap-2 lg:flex">{controls}</div>
-  ) : null;
+  return wide ? <div className="ms-auto hidden items-center gap-2 lg:flex">{controls}</div> : null;
 }

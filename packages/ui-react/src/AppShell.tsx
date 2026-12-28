@@ -310,14 +310,14 @@ export function AppShell({
   children,
   ...rest
 }: AppShellProps): ReactElement {
-  const fixed = sidenavMode === "fixed";
+  const { hasRail, fixed } = railMode(sidenav, sidenavMode);
   const railOptions = { fixed, sidenavOpen, sidenavHeader, sidenavFooter, sidenavDivider };
   const hideChromeInPrint = !printChrome;
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
   const folded = useNavFold(row, !!nav);
   const { register, observe, sidebar, sidebarControls, sidebarButton } = useShellSidebar(
-    Boolean(sidenav?.length),
+    hasRail,
     sidebarPreference,
     onSidebarPreferenceChange,
     { sidebarExpandLabel, sidebarCollapseLabel, sidebarCloseLabel, sidenavDivider },
@@ -370,4 +370,9 @@ function shellFooter(footer: ReactNode, wide: boolean, hideChromeInPrint: boolea
       </footer>
     )
   );
+}
+
+function railMode(groups: ShellSidenav["sidenav"] | undefined, mode: ShellSidenav["sidenavMode"]) {
+  const hasRail = Boolean(groups?.length);
+  return { hasRail, fixed: hasRail && mode === "fixed" };
 }
