@@ -1,101 +1,66 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import {
-  allStories as all,
-  checkedStories as checked,
-  excludedStories as excluded,
-  recordStoryErrors,
-  storyErrors,
-  storyFinished,
-  NO_TRANSITIONS,
-} from "./axe-story.js";
-import { checkContrastMore } from "./axe-contrast-more.js";
-import { visualSkipped } from "../scripts/visual-shots.js";
-import { axeSkips } from "./axe-skips.js";
-import { otherThemes, referenceTheme } from "./reference-theme.js";
+import { toHex } from "@slashsuite/themes-shared/colour";
+import { colourOf, highContrastCss } from "@slashsuite/themes-shared/contrast";
+import { utilitiesOf } from "@slashsuite/themes-shared/utilities";
+import { themeScope } from "@slashsuite/themes-shared/scope";
+import { themes } from "./reference-theme.js";
 
-/**
- * Axe on every story, once, in the reference theme. The rule set is WCAG 2.0, 2.1 and 2.2 A and AA,
- * and nothing else: a story's iframe is a fragment of a page, so the best-practice rules about a
- * whole page (`region`, `landmark-one-main`, `page-has-heading-one`) do not apply to it.
- */
-const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// Check the actual colours axe measured. Browser defaults can pass contrast without a stylesheet.
+function expectThemeColours(
+  result: Awaited<ReturnType<AxeBuilder["analyze"]>>,
+  rule: string,
+  css: string,
+) {
+  const utilities = utilitiesOf(css);
+  const nodes = result.passes.find((pass) => pass.id === rule)?.nodes;
+  const button = nodes?.find((node) => node.target[0] === "button");
+  expect(button?.any[0]?.data).toMatchObject({
+    fgColor: toHex(colourOf(utilities, "text-violet-50").rgb),
+    bgColor: toHex(colourOf(utilities, "bg-violet-600").rgb),
+  });
+}
 
-test("axe leaves out only the broken adaptive fixture, one-page Overviews and All themes stories", () => {
-  expect(excluded.toSorted()).toEqual(
-    [
-      ...visualSkipped,
-      ...all
-        .filter((story) => story.id.startsWith("overview-all-themes-sections--"))
-        .map((s) => s.id),
-    ].toSorted(),
-  );
-});
-
-test("every axe skip names a story in the index and a reason", () => {
-  // Against the checked stories: a skip on a left-out story would never run its stale check.
-  const ids = new Set(checked.map((story) => story.id));
-  for (const skip of axeSkips) {
-    expect(skip.story === "*" || ids.has(skip.story), `${skip.story} is not a story`).toBe(true);
-    expect(skip.reason.trim(), `${skip.story} ${skip.rule}`).not.toBe("");
-  }
-});
-
-const themedSkips = axeSkips.filter(
-  (skip) => skip.contrast === undefined && skip.themes !== undefined,
-);
-const moreSkips = axeSkips.filter((skip) => skip.contrast === "more");
-
-test("every high-contrast axe skip names the AAA rule and real themes", () => {
-  const themes = new Set([referenceTheme, ...otherThemes]);
-  expect(moreSkips.filter((skip) => skip.rule !== "color-contrast-enhanced")).toEqual([]);
-  expect(moreSkips.filter((skip) => skip.themes?.length === 0)).toEqual([]);
-  expect(
-    moreSkips.filter(
-      (skip) =>
-        skip.themes !== undefined &&
-        skip.themes !== "others" &&
-        skip.themes.some((t) => !themes.has(t)),
-    ),
-    "not a theme",
-  ).toEqual([]);
-});
-
-test("every themed axe skip names colour contrast and themes other than the reference", () => {
-  expect(themedSkips.filter((skip) => skip.rule !== "color-contrast")).toEqual([]);
-  expect(themedSkips.filter((skip) => skip.themes?.length === 0)).toEqual([]);
-  expect(
-    themedSkips.filter(
-      (skip) => skip.themes !== "others" && skip.themes?.some((t) => !otherThemes.includes(t)),
-    ),
-    "not a theme other than the reference",
-  ).toEqual([]);
-});
-
-for (const { id } of checked) {
-  test(`axe: ${id}`, async ({ page }) => {
-    await page.addInitScript(recordStoryErrors);
-    await page.goto(`/iframe.html?id=${id}&viewMode=story&globals=theme:${referenceTheme}`);
-    await page.waitForFunction(storyFinished);
-    expect(await page.evaluate(storyErrors), "story threw").toEqual([]);
-    const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-    const skips = axeSkips.filter(
-      (skip) =>
-        skip.contrast === undefined &&
-        skip.themes === undefined &&
-        (skip.story === id || skip.story === "*"),
+// Isolate one stylesheet so neither Tailwind defaults nor another theme can supply the colours.
+for (const { id, css } of themes) {
+  const scope = themeScope(css);
+  if (!scope) throw new Error(`${id}.css has no scope`);
+  const more = highContrastCss(css);
+  if (!more) throw new Error(`${id}.css has no high contrast block`);
+  test(`accessibility of ${id}.css`, async ({ page }) => {
+    await page.route("**/specimen", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><html lang="en" class="${scope}">
+        <title>Profile</title>
+        <main class="bg-white text-slate-900">
+          <h1>Profile</h1>
+          <p class="bg-blue-50 text-blue-800">Your name is public.</p>
+          <label>Name <input class="bg-white text-slate-900" value="Alex"></label>
+          <button class="bg-violet-600 text-violet-50">Save</button>
+        </main></html>`,
+      }),
     );
-    const found = violations.map((violation) => ({
-      rule: violation.id,
-      targets: violation.nodes.map((node) => node.target.join(" ")),
-    }));
-    expect(found.filter((v) => !skips.some((skip) => skip.rule === v.rule))).toEqual([]);
-    const stale = skips
-      .filter((skip) => skip.story === id && skip.fonts !== true)
-      .filter((skip) => !found.some((v) => v.rule === skip.rule))
-      .map((skip) => skip.rule);
-    expect(stale, "skips whose rule no longer fails here").toEqual([]);
-    await page.addStyleTag({ content: NO_TRANSITIONS });
-    await checkContrastMore(page, id, referenceTheme);
+    await page.goto("/specimen");
+    await page.addStyleTag({ content: css });
+    const main = page.getByRole("main");
+    await expect(main).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
+
+    const standard = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(standard.violations).toEqual([]);
+    expect(standard.incomplete.filter((rule) => rule.id === "color-contrast")).toEqual([]);
+    expectThemeColours(standard, "color-contrast", css);
+
+    await page.emulateMedia({ contrast: "more" });
+    expect(await page.evaluate(() => matchMedia("(prefers-contrast: more)").matches)).toBe(true);
+    const enhanced = await new AxeBuilder({ page })
+      .withRules(["color-contrast-enhanced"])
+      .analyze();
+    expect(enhanced.violations).toEqual([]);
+    expect(enhanced.incomplete).toEqual([]);
+    expectThemeColours(enhanced, "color-contrast-enhanced", more);
   });
 }

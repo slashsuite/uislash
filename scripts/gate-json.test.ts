@@ -18,6 +18,8 @@ function parseJob(value: unknown) {
   if (!Array.isArray(job.steps)) throw new Error("Expected job steps");
   return {
     steps: job.steps.map(record),
+    strategy: job.strategy,
+    needs: job.needs,
     if: job.if,
     "continue-on-error": job["continue-on-error"],
   };
@@ -88,4 +90,17 @@ test("daily and manual audit on main reports failures", () => {
   expect(run(audit.job, {})).toBe(0);
   expect(run(audit.job, { [install]: 2 })).toBe(2);
   expect(run(audit.job, { [report]: 1 })).toBe(1);
+});
+
+test("one independent e2e job runs the full suite and propagates failures", () => {
+  const { job } = workflow("ci", "e2e");
+  const command = "bunx moon run storybook:e2e";
+  expect(job.strategy).toBeUndefined();
+  expect(job.needs).toBeUndefined();
+  expect(job.if).toBeUndefined();
+  expect(commands(job).filter((step) => step.run.includes("storybook:e2e"))).toEqual([
+    { run: command },
+  ]);
+  expect(run(job, { [install]: 2 })).toBe(2);
+  expect(run(job, { [command]: 3 })).toBe(3);
 });
