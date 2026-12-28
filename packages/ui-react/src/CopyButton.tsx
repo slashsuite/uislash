@@ -85,6 +85,7 @@ export function CopyButton({
             () => flash(target, "done"),
             () => flash(target, "failed"),
           );
+          return undefined;
         }}
       >
         <span className="grid justify-items-center">

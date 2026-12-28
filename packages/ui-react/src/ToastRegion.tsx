@@ -76,6 +76,7 @@ function focusAfter(toast: Element, back: RefObject<HTMLElement | null>): void {
   if (next) return next.focus();
   if (back.current?.isConnected) back.current.focus();
   back.current = null;
+  return undefined;
 }
 
 function ToastItem({

@@ -1,11 +1,5 @@
-import {
-  Children,
-  createContext,
-  type ElementType,
-  type ReactElement,
-  type ReactNode,
-  useContext,
-} from "react";
+import { Children, createContext, useContext } from "react";
+import type { ElementType, ReactElement, ReactNode } from "react";
 import { balanced, cx, pretty } from "./cx.js";
 import type { StackGap } from "./Stack.js";
 import { useStackGap } from "./stackGap.js";
