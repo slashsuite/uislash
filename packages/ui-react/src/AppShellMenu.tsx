@@ -1,4 +1,12 @@
-import { type ReactElement, type ReactNode, type RefObject, useEffect, useRef } from "react";
+import {
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useState,
+  useRef,
+} from "react";
+import { useBackdropClose, useModal } from "./modal.js";
 import { ContainerFrame } from "./Container.js";
 import { cx, focusRing } from "./cx.js";
 import { TOUCH_TARGET } from "./target.js";
@@ -184,15 +192,17 @@ function PanelControls({
  * and when the header leaves menu mode while it is open.
  */
 export function AppShellMenuPanel({
+  fixed,
   id,
   controls,
   nav,
   subnav,
   folded,
-  subnavInRow = false,
+  subnavInRow,
   sidenav,
   step = "md",
 }: {
+  fixed: boolean;
   id: string;
   /** AppShell's `menuControls`: last in the panel in menu mode, at the row's end otherwise. */
   controls: ReactNode;
@@ -205,7 +215,7 @@ export function AppShellMenuPanel({
    * In row mode `controls` take the push to the row's end. With the subnav in the row they push
    * only up to the row step (90rem = 1440px): from it they follow the nav, and the subnav them.
    */
-  subnavInRow?: boolean;
+  subnavInRow: boolean;
   /** AppShell's `sidenav` groups, the Menu's copy: shown below `lg`, where the rail is not. */
   sidenav?: ReactNode;
   /** Where the panel leaves menu mode (`lg` with a `sidenav`). */
@@ -215,6 +225,7 @@ export function AppShellMenuPanel({
   const rowMode = !folded;
   const { contents } = STEP[step];
   useCloseInRowMode(panel, rowMode, step);
+  if (fixed) return <FixedControls controls={controls} />;
 
   return (
     <div
@@ -253,4 +264,98 @@ export function AppShellMenuPanel({
       </ContainerFrame>
     </div>
   );
+}
+
+type FixedMenuProps = {
+  label: string;
+  closeLabel: string | undefined;
+  controls: ReactNode;
+  children: ReactNode;
+};
+export function FixedMenu(props: FixedMenuProps) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className={cx(
+          "min-h-11 min-w-11 cursor-pointer rounded-lg px-2 text-sm font-medium text-slate-900 lg:hidden",
+          focusRing,
+        )}
+        onClick={() => setOpen(true)}
+      >
+        {props.label}
+      </button>
+      {open && <MenuDialog {...props} dismiss={() => setOpen(false)} />}
+    </>
+  );
+}
+function MenuDialog({
+  label,
+  closeLabel,
+  children,
+  controls,
+  dismiss,
+}: FixedMenuProps & { dismiss: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const onClose = useModal(dialog, dismiss);
+  const backdrop = useBackdropClose(dialog);
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const wide = window.matchMedia(STEP.lg.wide);
+    const close = () => {
+      if (wide.matches) dialog.current?.close();
+    };
+    close();
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      {...backdrop}
+      onClose={onClose}
+      aria-label={label}
+      className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-[92vw] overflow-hidden border-l border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/35 print:hidden!"
+    >
+      <div
+        className="flex h-full flex-col gap-2 overflow-y-auto pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] whitespace-normal [&_button]:min-h-11 [&_select]:min-h-11"
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest("a[href]"))
+            dialog.current?.close();
+        }}
+      >
+        <button
+          type="button"
+          className={cx(
+            "min-w-11 cursor-pointer self-end rounded-lg px-2 text-sm font-semibold",
+            focusRing,
+          )}
+          onClick={() => dialog.current?.close()}
+        >
+          {closeLabel ?? "Close"}
+        </button>
+        {children}
+        {controls}
+      </div>
+    </dialog>
+  );
+}
+
+// Only mount the header copy above the breakpoint. The dialog owns these controls below it.
+function FixedControls({ controls }: { controls: ReactNode }) {
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const media = window.matchMedia(STEP.lg.wide);
+    const sync = () => setWide(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  return wide && controls ? (
+    <div className="ms-auto hidden items-center gap-2 lg:flex">{controls}</div>
+  ) : null;
 }

@@ -2,7 +2,8 @@ import type { ReactElement, ReactNode } from "react";
 import { cx, focusRing } from "./cx.js";
 import { QUIET_MARKS } from "./quietMarks.js";
 import { Stack } from "./Stack.js";
-import type { SwitchLink } from "./switcher.js";
+import type { AppShellNavGroup } from "./AppShellRail.js";
+import { Switcher, type SwitchLink } from "./switcher.js";
 import { Tabs } from "./Tabs.js";
 import { Overline } from "./typography.js";
 
@@ -100,5 +101,54 @@ export function NavGroups({
         </Stack>
       ))}
     </Stack>
+  );
+}
+
+/** Static dashboard sections. Only the first end group absorbs spare space. */
+export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
+  const end = groups.findIndex((group) => group.placement === "end");
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      {groups.map(({ label, items, control, mark }, index) => (
+        <div key={label} className={cx("flex flex-col gap-1", index === end && "mt-auto")}>
+          <div className="flex items-center gap-2 px-3 text-sm font-semibold text-slate-500">
+            {mark}
+            {label}
+          </div>
+          {control}
+          <Switcher
+            label={label}
+            items={items.map((item) =>
+              item.selected
+                ? {
+                    ...item,
+                    label: (
+                      <>
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-s-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-violet-600"
+                        />
+                        {item.label}
+                      </>
+                    ),
+                  }
+                : item,
+            )}
+            parts={{
+              group: "tablist",
+              item: "tab",
+              vertical: true,
+              root: "flex flex-col",
+              option: (active) =>
+                cx(
+                  "relative flex min-h-11 items-center rounded-lg px-3 text-base leading-6 text-slate-900 lg:min-h-8",
+                  focusRing,
+                  active ? "bg-slate-100 font-semibold" : "hover:bg-slate-50",
+                ),
+            }}
+          />
+        </div>
+      ))}
+    </div>
   );
 }

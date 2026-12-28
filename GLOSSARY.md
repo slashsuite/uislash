@@ -44,3 +44,6 @@ The reusable check that reads a consumer's pull request against the system's rul
 One kind of cookie a person turns on or off as a whole in `CookiePreferences` ("Analytics"). A
 required category is always on.
 _Avoid_: cookie group, purpose (for the same idea)
+
+**Fixed sidenav**:
+An AppShell navigation rail that stays expanded from `lg` and shows the same open groups in a modal Menu below `lg`.

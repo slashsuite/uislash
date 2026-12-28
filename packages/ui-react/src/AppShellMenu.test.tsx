@@ -6,6 +6,7 @@ import {
   popovers,
   popoverTargetOf,
   stubPopover,
+  stubDialog,
   unstubPopover,
 } from "./dom.harness.js";
 import { act, render, screen, user, within } from "./render.harness.js";
@@ -125,4 +126,23 @@ describe("AppShell menuControls", () => {
     expect(menuButton()).not.toBeNull();
     expect(within(panel()).getByRole("button", { name: "Sign out" })).not.toBeNull();
   });
+});
+
+it("opens fixed navigation as a labelled dialog with an explicit close action", async () => {
+  stubDialog();
+  const u = user();
+  render(
+    <AppShell
+      sidenavMode="fixed"
+      sidebarCloseLabel="Dismiss"
+      sidenav={[{ label: "Work", items: [{ label: "Home", href: "#home" }] }]}
+    >
+      Page
+    </AppShell>,
+  );
+  await u.click(menuButton());
+  const drawer = within(screen.getByRole("dialog", { name: "Menu" }));
+  expect(drawer.getByRole("link", { name: "Home" })).toBeTruthy();
+  await u.click(drawer.getByRole("button", { name: "Dismiss" }));
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
