@@ -138,10 +138,9 @@ What CI proves:
 
 - `themes.test.ts` measures every palette pair of each theme with the block on top of the base
   rules, against the 7:1 and 4.5:1 bars.
-- The Storybook e2e runs axe's AAA colour contrast rule (`color-contrast-enhanced`) on every story
-  in every theme with `prefers-contrast: more` set in the page. A story not yet at 7:1 is listed,
-  with its themes, in `apps/storybook/e2e/axe-contrast-more-skips.ts`; an entry that no longer
-  fails in a theme it names fails the run.
+- Storybook e2e loads each CSS file alone on a specimen of text, a notice and controls.
+  Axe checks WCAG A and AA, then AAA text contrast under `prefers-contrast: more`.
+  This checks the specimen only. Individual stories can still have accessibility defects.
 
 The native maps (`<id>.native.json`) and brand themes leave the block out.
 

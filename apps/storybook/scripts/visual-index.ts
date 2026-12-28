@@ -5,7 +5,7 @@ import { visualSkipped } from "./visual-shots.js";
 
 // PixelSlash shoots a story with this tag once, at the globals' defaults, not once per theme: the
 // All themes stories, which draw every theme on one page.
-export const ONCE_TAG = "pixelslash-once";
+const ONCE_TAG = "pixelslash-once";
 
 export type StoryIndex = Map<string, { stories: number; once: number }>;
 
