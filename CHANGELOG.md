@@ -1,3 +1,23 @@
+## 0.8.4 (2026-12-28)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.19.4
+
+## 0.19.4 (2026-12-28)
+
+### 🚀 Features
+
+- **ui-react:** keep dashboard navigation expanded across pages ([#367](https://github.com/slashsuite/uislash/pull/367))
+
+### 🩹 Fixes
+
+- **ui-react:** keep notification counts against the IconButton glyph ([#366](https://github.com/slashsuite/uislash/pull/366))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.8.1 (2026-12-17)
 
 ### 🚀 Features
