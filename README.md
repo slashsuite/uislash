@@ -131,6 +131,33 @@ footer are hidden on paper and main drops its padding, so the page margin is the
 the scrollbar class together.
 Stories: `Layout/AppShell › HeaderSlots`, `LinkedBrand`, `RouterBrand` and `HiddenInPrint`.
 
+### Dashboard navigation
+
+Copy [Layout/AppShell › Dashboard Navigation](apps/storybook/src/layout/DashboardNavigation.stories.tsx)
+for a working dashboard. Keep the selected page and both controls in the parent.
+
+```tsx
+<AppShell
+  sidenavMode="fixed"
+  sidenavHeader={<Select aria-label="Team" width="full" size="md" items={teams} value={team}
+    onChange={event => setTeam(event.target.value)} />}
+  sidenav={[
+    work,
+    { ...projects, control: <SegmentedControl fill label="Environment" items={environments}
+      value={environment} onChange={setEnvironment} /> },
+    { ...settings, placement: "end" },
+  ]}
+  sidenavFooter={account}
+>
+  {page}
+</AppShell>
+```
+
+Each group has a `label` and `items` with `href`, `label` and `selected` for the current page.
+From `lg`, the 14rem rail keeps the groups open and scrolls above the pinned account.
+Below `lg`, Menu opens the same groups in a modal drawer. Escape or Close returns focus to Menu.
+The default adaptive rail still responds to available space and the user's preference.
+
 ## Dates
 
 `DateField` is a segmented date field in the browser's locale (`locale` overrides it); `calendar` adds a calendar popover. `DateTimeField` adds the time. Values are `CalendarDate`s; `toISODate` and `fromISODate` convert to and from `"1990-05-17"`.

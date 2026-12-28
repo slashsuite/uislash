@@ -1,9 +1,12 @@
+import { sidenavGroups } from "./AppShellGroups.js";
+import { STICKY_ASIDE_LG } from "./stickyColumn.js";
 import type { ReactElement, ReactNode } from "react";
 import { ContainerFrame } from "./Container.js";
 import { cx } from "./cx.js";
 import { useSidebarMode } from "./layoutConstraints.js";
 import {
   AppShellRail,
+  type RailProps,
   type AppShellNavGroup,
   type SidebarControls,
   type ShellSidenav,
@@ -79,6 +82,7 @@ export function ShellBody({
   sidenav: AppShellNavGroup[] | undefined;
   sidenavLabel: string;
   railOptions: {
+    fixed: boolean;
     sidenavOpen: ShellSidenav["sidenavOpen"];
     sidenavDivider: boolean | undefined;
     sidenavHeader: ReactNode;
@@ -89,7 +93,9 @@ export function ShellBody({
   children: ReactNode;
 }): ReactElement {
   const { mode, measured } = useSidebarMode();
-  const divider = !!railOptions.sidenavDivider && (!measured || mode !== "overlay");
+  const Rail = railOptions.fixed ? FixedRail : AppShellRail;
+  const divider =
+    (railOptions.sidenavDivider ?? railOptions.fixed) && (!measured || mode !== "overlay");
   if (!sidenav?.length) {
     return (
       <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint}>
@@ -99,12 +105,13 @@ export function ShellBody({
   }
   return (
     <ContainerFrame
-      ref={observe}
+      ref={railOptions.fixed ? undefined : observe}
       wide={bleed === "full"}
       className={cx("flex flex-1", !divider && "lg:gap-10", hideChromeInPrint && "print:p-0")}
     >
-      <AppShellRail
+      <Rail
         {...railOptions}
+        sidenavDivider={divider}
         controls={sidebarControls}
         groups={sidenav}
         label={sidenavLabel}
@@ -120,5 +127,21 @@ export function ShellBody({
         {children}
       </ShellMain>
     </ContainerFrame>
+  );
+}
+
+function FixedRail(props: RailProps) {
+  return (
+    <aside
+      aria-label={props.label}
+      className={cx(
+        "hidden shrink-0 lg:flex lg:h-[calc(100dvh-var(--app-header))] lg:w-56 lg:flex-col lg:pt-4 lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] print:h-auto",
+        STICKY_ASIDE_LG,
+        props.sidenavDivider && "lg:pe-4",
+        props.hideChromeInPrint && "print:hidden!",
+      )}
+    >
+      {sidenavGroups(props.groups, props.label, props)}
+    </aside>
   );
 }

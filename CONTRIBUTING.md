@@ -58,7 +58,7 @@ bun install
 bunx moon run :typecheck :lint :test :build      # tsc strict · oxlint + check-slop · Vitest · dist + Storybook build
 bun run format:check                             # oxfmt --check (`bun run format` fixes)
 bunx moon run :pack-check                        # npm pack --dry-run for every package; ui-react also typechecks its tarball in a consumer app and checks its bundle size
-bunx moon run storybook:e2e                      # Playwright, in Chromium: builds Storybook, flips every theme
+bunx moon run storybook:e2e                      # Playwright, in Chromium: one runner locally and in CI
 ```
 
 **Dependency advisories.** Run `bun run audit` locally or dispatch Audit on `main`. It also runs
@@ -77,6 +77,11 @@ project and per rule, what it finds in the tests, and always exits 0. Each proje
 `lint` once its count is 0 (`packages/oxlint-testing/README.md`).
 
 **Nothing is time dependent.** Jacobus, 2026-11-14: "The architecture of the test is wrong if it relies on timings for displaying it. We should be able to pass it in a value and then render that. It should not be time dependent. The component itself should not be time dependent." A component renders from the value it is given, and a test passes that value and asserts what renders. No fake timers, no waiting on a delay, no story driven by a timer, no `waitForTimeout` in an e2e spec. A visual delay, a fade or a label that reverts is CSS (an animation and its delay), as `CopyButton` and `NavigationProgress` do; a pending state is a value the story holds (a promise that never settles, or a button that lands it). The lint (`scripts/slopRules.ts`) fails a test, story or e2e file that uses a fake or real timer, and a `@slashsuite/ui-react` component that calls `setTimeout` or `setInterval`; a line with `// time-dependent: <why>` on it or above it is exempt, and needs a reason a reviewer accepts.
+
+**Axe checks one specimen per theme CSS file.** Run `bunx moon run storybook:e2e` for the full suite
+or `bunx moon run storybook:e2e -- axe.spec.ts` for the theme checks. Each specimen runs WCAG A and AA
+and enhanced contrast under `prefers-contrast: more`. This no longer checks every story for accessibility.
+Keep focused interaction and keyboard tests for components.
 
 **Widget patterns are checked in the e2e.** `apps/storybook/e2e/check-pattern.spec.ts` runs UI SDK's `checkPattern` (`@ui-sdk/core/testing`, a devDependency of `apps/storybook` only) on each widget that has a WAI-ARIA pattern (menu, combobox, tabs, checkbox, switch, radio group, disclosure, slider) and fails on every keyboard or ARIA rule it breaks. A new widget with one of its patterns adds a case there.
 

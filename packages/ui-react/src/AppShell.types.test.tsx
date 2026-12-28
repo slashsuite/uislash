@@ -68,3 +68,7 @@ export const noRailHeader = <AppShell sidenavHeader="Workspace">Page</AppShell>;
 export const noRailFooter = <AppShell sidenavFooter="Settings">Page</AppShell>;
 // @ts-expect-error sidenavDivider requires a sidenav
 export const noRailDivider = <AppShell sidenavDivider={true}>Page</AppShell>;
+// @ts-expect-error fixed navigation requires grouped links
+export const noFixedRail = <AppShell sidenavMode="fixed">Page</AppShell>;
+// @ts-expect-error only the end placement is supported
+export const badPlacement: AppShellNavGroup = { label: "Tools", placement: "bottom", items: [] };

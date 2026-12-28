@@ -100,7 +100,7 @@
         "name": "sidebarCloseLabel",
         "type": "string",
         "required": false,
-        "description": "Overlay close button name. Defaults to \"Close navigation\".",
+        "description": "Overlay close button name. Defaults to \"Close navigation\" or \"Close\" in the fixed Menu.",
         "native": false
       },
       {
@@ -129,15 +129,14 @@
         "name": "sidenav",
         "type": "AppShellNavGroup[]",
         "required": false,
-        "description": "A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an\n`<aside>` that fits beside the page or opens over it, below `lg` in the\nMenu (whose button then shows up to `lg`). Each group is a native `<details>`, its summary the\ntool's `mark` and `label`; the `current` group is open in the server's markup and its\n`selected` page is marked `aria-current`. The header keeps the brand and `controls`.",
+        "description": "A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an\n`<aside>` that fits beside the page or opens over it, below `lg` in the\nMenu (whose button then shows up to `lg`). Each adaptive group is a native `<details>`, its summary the\ntool's `mark` and `label`; the `current` group is open in the server's markup and its\n`selected` page is marked `aria-current`. The header keeps the brand and `controls`.",
         "native": false
       },
       {
         "name": "sidenavDivider",
         "type": "boolean",
         "required": false,
-        "default": "false",
-        "description": "Separate either inline rail from main with a vertical rule. Main fills at least the viewport below the header, so the page footer may fall below the fold.",
+        "description": "Separate the inline rail from main with a vertical rule. Defaults to true in fixed mode and false in adaptive mode. Main fills at least the viewport below the header, so the page footer may fall below the fold.",
         "native": false
       },
       {
@@ -160,6 +159,14 @@
         "required": false,
         "default": "Site",
         "description": "The rail's landmark name.",
+        "native": false
+      },
+      {
+        "name": "sidenavMode",
+        "type": "\"adaptive\" | \"fixed\"",
+        "required": false,
+        "default": "adaptive",
+        "description": "Keep groups open with `fixed`. From `lg` the rail stays 14rem wide. Below it, Menu opens a modal drawer with script.",
         "native": false
       },
       {

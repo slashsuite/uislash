@@ -31,6 +31,10 @@ export type AppShellNavItem = SwitchLink &
  * page is `current`, and that page is the item marked `selected`.
  */
 export type AppShellNavGroup = {
+  /** Control below a fixed group label. Share its state with the Menu. */
+  control?: ReactNode;
+  /** Push this fixed group and the groups after it towards the footer. */
+  placement?: "end" | undefined;
   /** The tool's name: the group's summary, and the name of its list of links. */
   label: string;
   /** A small logo before the name (an `<img>` or `<svg>`), grey and faded unless the group is `current`. */
@@ -42,10 +46,14 @@ export type AppShellNavGroup = {
 };
 
 export type ShellSidenav = {
+  /** Keep groups open with `fixed`. From `lg` the rail stays 14rem wide. Below it, Menu opens a modal drawer with script.
+   * @default adaptive
+   */
+  sidenavMode?: "adaptive" | "fixed";
   /**
    * A suite's tools and their pages, one group per tool, as a rail left of main: from `lg` an
    * `<aside>` that fits beside the page or opens over it, below `lg` in the
-   * Menu (whose button then shows up to `lg`). Each group is a native `<details>`, its summary the
+   * Menu (whose button then shows up to `lg`). Each adaptive group is a native `<details>`, its summary the
    * tool's `mark` and `label`; the `current` group is open in the server's markup and its
    * `selected` page is marked `aria-current`. The header keeps the brand and `controls`.
    */
@@ -63,8 +71,7 @@ export type ShellSidenav = {
   sidenavHeader?: ReactNode;
   /** Below the groups and before menuControls in the Menu. Like sidenavHeader, omitted in the slim rail and rendered in multiple copies. */
   sidenavFooter?: ReactNode;
-  /** Separate either inline rail from main with a vertical rule. Main fills at least the viewport below the header, so the page footer may fall below the fold.
-   * @default false
+  /** Separate the inline rail from main with a vertical rule. Defaults to true in fixed mode and false in adaptive mode. Main fills at least the viewport below the header, so the page footer may fall below the fold.
    */
   sidenavDivider?: boolean;
   /** Preferred inline sidebar when space permits. Only valid with sidenav. */
@@ -73,7 +80,7 @@ export type ShellSidenav = {
   sidebarExpandLabel?: string;
   /** Collapse button name. Defaults to "Collapse navigation". */
   sidebarCollapseLabel?: string;
-  /** Overlay close button name. Defaults to "Close navigation". */
+  /** Overlay close button name. Defaults to "Close navigation" or "Close" in the fixed Menu. */
   sidebarCloseLabel?: string;
   /** Called when the user changes the preferred inline sidebar. */
   onSidebarPreferenceChange?: (preference: SidebarPreference) => void;
@@ -215,8 +222,8 @@ function GroupButton({ group, open }: { group: AppShellNavGroup; open: SidebarCo
   );
 }
 
-export type RailSlots = Pick<ShellSidenav, "sidenavHeader" | "sidenavFooter">;
-type RailProps = RailSlots & {
+export type RailSlots = { fixed: boolean } & Pick<ShellSidenav, "sidenavHeader" | "sidenavFooter">;
+export type RailProps = RailSlots & {
   sidenavOpen: ShellSidenav["sidenavOpen"];
   sidenavDivider: boolean | undefined;
   groups: AppShellNavGroup[];

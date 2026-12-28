@@ -61,10 +61,38 @@ export const AsLink: S = {
 /** `count` pins a red count to the corner, on a button or a link; `label` names the count for a screen reader. Not shown at 0. */
 export const Badged: S = {
   render: () => (
-    <div className="flex items-center gap-4">
-      <IconButton label="Alerts" count={3} icon="theme" />
-      <IconButton href="#alerts" label="Alerts" variant="ghost" count={120} icon="theme" />
-      <IconButton href="#alerts" label="Alerts" count={0} icon="theme" />
+    <div className="flex flex-col gap-2">
+      {(["sm", "md", "lg", { base: "sm", md: "lg" }] as const).map((size) => {
+        const name = typeof size === "string" ? size : "responsive";
+        return (
+          <nav
+            key={name}
+            aria-label={name}
+            className="flex h-14 items-center justify-end gap-2 px-2"
+          >
+            <IconButton size={size} label="Settings" icon="settings" />
+            <IconButton size={size} label="Alerts" icon="bell" count={0} />
+            <IconButton
+              size={size}
+              label="Alerts"
+              icon="bell"
+              count={8}
+              variant="ghost"
+              href="#alerts"
+            />
+            <IconButton size={size} label="Alerts" icon="bell" count={99} />
+            <IconButton
+              size={size}
+              label="Alerts"
+              icon="bell"
+              count={120}
+              variant="ghost"
+              href="#alerts"
+            />
+            <IconButton size={size} label="Theme" icon="theme" />
+          </nav>
+        );
+      })}
     </div>
   ),
 };

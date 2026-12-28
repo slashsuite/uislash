@@ -148,6 +148,7 @@ type ShellNavigation =
       subnavPlacement?: "below" | "row";
       sidenav?: undefined;
       sidenavLabel?: undefined;
+      sidenavMode?: never;
       sidenavOpen?: never;
       sidenavHeader?: never;
       sidenavFooter?: never;
@@ -290,6 +291,7 @@ export function AppShell({
   subnavPlacement = "below",
   sidenav,
   sidenavLabel = "Site",
+  sidenavMode,
   sidenavOpen,
   sidenavHeader,
   sidenavFooter,
@@ -308,13 +310,14 @@ export function AppShell({
   children,
   ...rest
 }: AppShellProps): ReactElement {
-  const railOptions = { sidenavOpen, sidenavHeader, sidenavFooter, sidenavDivider };
+  const { hasRail, fixed } = railMode(sidenav, sidenavMode);
+  const railOptions = { fixed, sidenavOpen, sidenavHeader, sidenavFooter, sidenavDivider };
   const hideChromeInPrint = !printChrome;
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
   const folded = useNavFold(row, !!nav);
   const { register, observe, sidebar, sidebarControls, sidebarButton } = useShellSidebar(
-    Boolean(sidenav?.length),
+    hasRail,
     sidebarPreference,
     onSidebarPreferenceChange,
     { sidebarExpandLabel, sidebarCollapseLabel, sidebarCloseLabel, sidenavDivider },
@@ -331,6 +334,7 @@ export function AppShell({
           <SkipLink target={mainId} label={skipLabel} />
           <AppShellHeader
             brand={brand}
+            {...{ fixed, closeLabel: sidebarCloseLabel }}
             sidebarButton={sidebarButton}
             nav={nav}
             controls={controls}
@@ -366,4 +370,9 @@ function shellFooter(footer: ReactNode, wide: boolean, hideChromeInPrint: boolea
       </footer>
     )
   );
+}
+
+function railMode(groups: ShellSidenav["sidenav"] | undefined, mode: ShellSidenav["sidenavMode"]) {
+  const hasRail = Boolean(groups?.length);
+  return { hasRail, fixed: hasRail && mode === "fixed" };
 }

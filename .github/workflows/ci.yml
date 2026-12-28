@@ -23,15 +23,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The gate runs beside the e2e. `gate` runs typecheck, lint, test, build, pack-check, the
-# props check, format and knip. The e2e (Playwright over the built Storybook: the specs, axe on every
-# story in the reference theme, colour contrast on every story in every other theme, and AAA colour
-# contrast on every story in every theme under prefers-contrast: more) runs in shards,
-# `e2e shard 1/N` to `e2e shard N/N`, and the `e2e` job waits on them and fails unless every one
-# passed.
-# Each shard builds what it needs itself (moon's deps), or takes it from the remote cache, so it does
-# not wait on the gate. The shards reuse the gate's remote cache setup and setup steps through YAML
-# anchors, so the token rule is written once. The "protect main" ruleset requires the checks `gate`
-# and `e2e` by name: renaming either job, or giving a shard the name `e2e`, breaks it.
+# props check, format and knip. One e2e runner builds Storybook and runs Chromium,
+# including one accessibility check per theme. Both jobs share the cache policy through
+# YAML anchors. Branch protection requires the names gate and e2e.
 # The gate job's run lines are mirrored in gate.json, and scripts/gate-json.test.ts keeps them in sync.
 jobs:
   gate:
@@ -95,48 +89,10 @@ jobs:
       # an unused file, export, type or dependency, or an unlisted one, fails it.
       - run: bunx knip
 
-  e2e-shard:
-    name: e2e shard ${{ matrix.shard }}/${{ strategy.job-total }}
+  e2e:
     runs-on: ubuntu-latest
-    # Playwright shards by test (`fullyParallel`), so each test runs in exactly one shard. The shard
-    # count is the length of the matrix list and is written nowhere else: the name and `--shard` read
-    # it from `strategy.job-total`. moon passes `--shard` through to `playwright test` and hashes
-    # it, so each shard caches on its own. The count keeps every shard's e2e step under eight minutes:
-    # when one goes over, add shards here.
-    strategy:
-      fail-fast: false
-      matrix:
-        shard:
-          [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20,
-            21,
-            22,
-            23,
-            24,
-            25,
-            26,
-          ]
     # Playwright's own image, pinned to the repo's @playwright/test version, holds Chromium and every
-    # system package it needs, so no shard installs them. Installing them on the runner went through
+    # system package it needs, so the job need not install them. Installing them on the runner went through
     # apt, which once stalled for over seven minutes. The image is pinned by digest, like the actions by
     # commit. Bump its tag and digest with @playwright/test: a mismatched image has no browser build
     # for the new version, and Playwright then fails, naming the one it wants.
@@ -158,20 +114,4 @@ jobs:
       - run: npm install --global "bun@$(cat .bun-version)"
       - *install
 
-      - run: bunx moon run storybook:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
-
-  # The required `e2e` check. `if: always()` keeps it from being skipped when a shard fails: GitHub
-  # counts a skipped required check as passing.
-  e2e:
-    needs: e2e-shard
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Every e2e shard passed
-        run: |
-          if [ "$SHARDS" != "success" ]; then
-            echo "::error::An e2e shard did not pass (result: $SHARDS)."
-            exit 1
-          fi
-        env:
-          SHARDS: ${{ needs.e2e-shard.result }}
+      - run: bunx moon run storybook:e2e

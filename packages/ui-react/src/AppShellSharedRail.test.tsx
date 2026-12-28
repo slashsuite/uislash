@@ -79,3 +79,30 @@ it.each([40, 49])("fits the expanded and slim rail with a %ipx gap before overla
   measure(640 + 64 + gap - 1);
   expect(screen.queryByRole("complementary")).toBeNull();
 });
+
+it("keeps fixed sections open even when the page asks for more room", () => {
+  render(
+    <AppShell
+      sidenavMode="fixed"
+      sidenav={[
+        ...tools,
+        {
+          label: "Settings",
+          control: "Scope",
+          placement: "end",
+          items: [{ label: "Tokens", href: "#tokens" }],
+        },
+      ]}
+      sidenavFooter="Account"
+    >
+      <Limit />
+    </AppShell>,
+  );
+  const site = within(rail());
+  expect(site.getAllByRole("link")).toHaveLength(4);
+  expect(site.queryByRole("button")).toBeNull();
+  expect(site.queryByRole("group")).toBeNull();
+  expect(follows(site.getByText("Scope"), site.getByText("Tokens"))).toBe(true);
+  expect(follows(site.getByText("Tokens"), site.getByText("Account"))).toBe(true);
+  expect(site.getByRole("link", { name: "Profile" }).getAttribute("aria-current")).toBe("page");
+});
