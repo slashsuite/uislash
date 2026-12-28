@@ -156,6 +156,7 @@ export type Counts = {
   new: number;
   removed: number;
   againstMain?: { changed: number; new: number };
+  unmeasured?: number;
   toReview?: number;
 };
 
@@ -191,6 +192,7 @@ function readCounts(counts: unknown): Counts | undefined {
   )
     return undefined;
   const againstMain = readAgainstMain(counts["against_main"]);
+  const unmeasured = counts["unmeasured"];
   const toReview = counts["to_review"];
   return {
     changed,
@@ -198,6 +200,7 @@ function readCounts(counts: unknown): Counts | undefined {
     new: added,
     removed,
     ...(againstMain === undefined ? {} : { againstMain }),
+    ...(typeof unmeasured === "number" ? { unmeasured } : {}),
     ...(typeof toReview === "number" ? { toReview } : {}),
   };
 }
@@ -246,26 +249,61 @@ export type PollDeps = {
   intervalMs: number;
 };
 
-/**
- * Reads the build until the server has finished diffing it, then returns it. Not `status --wait`,
- * which waits for a human to review. While the server measures a big build in several runs, the
- * build reads `errored` (diff ceiling) between two of them, so an errored build is read once more,
- * one interval later, and throws only when that read has the same error. A build not done at the
- * timeout throws too. Both name the build.
- */
+const isCeiling = (build: BuildState) =>
+  build.status === "errored" && build.error.startsWith("diff ceiling:");
+const STALL_MS = 120_000;
+
+function remaining(build: BuildState): number | undefined {
+  if (build.counts.unmeasured !== undefined) return build.counts.unmeasured;
+  const left = /\((\d+) left\)/.exec(build.error);
+  return left ? Number(left[1]) : undefined;
+}
+
+/** A diff ceiling pauses measurement between batches. Only a new low proves progress. */
 export async function settle(id: string, deps: PollDeps): Promise<BuildState> {
   const deadline = deps.now() + deps.timeoutMs;
+  let stallDeadline: number | undefined;
+  let lowest: number | undefined;
+  function recordProgress(left: number | undefined, now: number) {
+    if (left !== undefined) {
+      if (lowest !== undefined && left < lowest) stallDeadline = now + STALL_MS;
+      lowest = Math.min(lowest ?? left, left);
+    }
+  }
+  function checkStall(build: BuildState, now: number): number {
+    if (!isCeiling(build)) {
+      if (stallDeadline !== undefined && now < stallDeadline && build.status === "processing")
+        recordProgress(build.counts.unmeasured, now);
+      return deadline;
+    }
+    const left = remaining(build);
+    stallDeadline ??= now + STALL_MS;
+    if (now >= stallDeadline)
+      throw new Error(
+        `build ${id} stalled for ${STALL_MS / 1000}s (${left ?? lowest ?? "unknown"} left): ${build.error}`,
+      );
+    recordProgress(left, now);
+    return Math.min(stallDeadline, deadline);
+  }
   const poll = async (last?: BuildState): Promise<BuildState> => {
     const build = await deps.read();
     const why = build.error ? `: ${build.error}` : "";
-    if (build.status === "errored" && last?.status === "errored" && last.error === build.error)
+    const ceiling = isCeiling(build);
+    if (
+      !ceiling &&
+      build.status === "errored" &&
+      last?.status === "errored" &&
+      last.error === build.error
+    )
       throw new Error(`build ${id} errored on the server${why}`);
     if (isSettled(build)) return build;
-    if (deps.now() >= deadline)
+    const now = deps.now();
+    if (now >= deadline)
       throw new Error(
         `build ${id} was still ${build.status} after ${Math.round(deps.timeoutMs / 1000)}s${why}`,
       );
-    await deps.sleep(deps.intervalMs);
+    const wake = checkStall(build, now);
+    await deps.sleep(Math.min(deps.intervalMs, wake - now));
     return poll(build);
   };
   return poll();

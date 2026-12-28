@@ -77,6 +77,14 @@ describe("shasOf", () => {
   });
 });
 
+const expectedCounts = {
+  changed: 2,
+  unchanged: 40,
+  new: 1,
+  removed: 3,
+  againstMain: { changed: 0, new: 6 },
+  toReview: 3,
+};
 const reply = (over: Record<string, unknown> = {}, counts: Record<string, unknown> = {}) => ({
   api_version: 1,
   build: {
@@ -90,7 +98,6 @@ const reply = (over: Record<string, unknown> = {}, counts: Record<string, unknow
       removed: 3,
       unchanged: 40,
       rebaseline: 0,
-      unmeasured: 0,
       pending: 0,
       accepted: 0,
       rejected: 0,
@@ -110,14 +117,7 @@ describe("readBuild", () => {
       status: "changes",
       error: "",
       url: "http://pixelslash.test/projects/p/builds/22daf058",
-      counts: {
-        changed: 2,
-        unchanged: 40,
-        new: 1,
-        removed: 3,
-        againstMain: { changed: 0, new: 6 },
-        toReview: 3,
-      },
+      counts: expectedCounts,
     });
   });
 
@@ -138,8 +138,8 @@ describe("readBuild", () => {
   });
 });
 
-const build = (status: string, pending: number, error = ""): BuildState => {
-  const read = readBuild(reply({ status, error: error || null }, { pending }));
+const build = (status: string, pending: number, error = "", unmeasured?: number): BuildState => {
+  const read = readBuild(reply({ status, error: error || null }, { pending, unmeasured }));
   if (read === undefined) throw new Error("fixture is not a build");
   return read;
 };
@@ -167,20 +167,56 @@ describe("buildIn", () => {
   it("finds the build by id in a builds listing", () => {
     const unrelated = reply({ id: "other" }).build;
     const listing = { builds: [unrelated, reply().build] };
-    expect(buildIn(listing, "22daf058")?.counts).toEqual({
-      changed: 2,
-      unchanged: 40,
-      new: 1,
-      removed: 3,
-      againstMain: { changed: 0, new: 6 },
-      toReview: 3,
-    });
+    expect(buildIn(listing, "22daf058")?.counts).toEqual(expectedCounts);
     expect(buildIn(listing, "missing")).toBeUndefined();
     expect(buildIn({}, "22daf058")).toBeUndefined();
   });
 });
 
+const ceiling = (left?: number, reason = "batch ended") =>
+  build("errored", 0, `diff ceiling: ${reason}`, left);
+
 describe("settle", () => {
+  it("retains a zero unmeasured count when supplied", () => {
+    expect(ceiling(0).counts).toHaveProperty("unmeasured", 0);
+    expect(ceiling().counts).not.toHaveProperty("unmeasured");
+  });
+
+  it.each([
+    ["passed", ceiling],
+    ["changes", (n: number) => ceiling(undefined, `batch (${n} left)`)],
+  ] as const)("resumes repeated ceilings until %s", async (status, batch) => {
+    const done = build(status, 0);
+    const steps = [2, 1].flatMap((left) => Array.from({ length: 30 }, () => batch(left)));
+    const active = Array.from({ length: 15 }, () => build("processing", 0, "", 0));
+    const result = await run([...steps, ...active, batch(0), done]);
+    expect(result).toEqual({ result: done, reads: 77 });
+  });
+
+  it("stalls at 120s despite oscillation and changing reasons", async () => {
+    const steps = Array.from({ length: 42 }, (_, i) =>
+      ceiling(4 + (i % 2), `batch ${i} (${100 - i} left)`),
+    );
+    await expect(run(steps)).rejects.toThrow(
+      /build 22daf058.*stall.*120s.*4 left.*diff ceiling: batch 40 /,
+    );
+  });
+
+  it("rejects progress first seen at the stall deadline", async () => {
+    const steps = Array.from({ length: 40 }, () => ceiling(5));
+    await expect(run([...steps, ceiling(4), build("passed", 0)])).rejects.toThrow(/4 left/);
+  });
+
+  it("bounds identical ceilings even without a remaining count", async () => {
+    await expect(run([ceiling()])).rejects.toThrow(/stall.*unknown.*diff ceiling: batch ended/);
+  });
+
+  it("keeps the absolute deadline even with progress", async () => {
+    await expect(run([ceiling(3), ceiling(2), ceiling(1)], 6000)).rejects.toThrow(
+      /still errored after 6s: diff ceiling:/,
+    );
+  });
+
   it("polls until the build leaves processing", async () => {
     const { result, reads } = await run([
       build("uploading", 0),
@@ -188,14 +224,7 @@ describe("settle", () => {
       build("changes", 0),
     ]);
     expect(reads).toBe(3);
-    expect(result.counts).toEqual({
-      changed: 2,
-      unchanged: 40,
-      new: 1,
-      removed: 3,
-      againstMain: { changed: 0, new: 6 },
-      toReview: 3,
-    });
+    expect(result.counts).toEqual(expectedCounts);
   });
 
   it("does not wait for a human: shots pending review do not hold a finished build", async () => {
@@ -214,8 +243,8 @@ describe("settle", () => {
   });
 
   it("fails naming the build when two reads in a row give the same error", async () => {
-    const error = build("errored", 0, "shot too large");
-    await expect(run([error, error, build("changes", 0)])).rejects.toThrow(
+    const error = build("errored", 0, "shot too large after diff ceiling:");
+    await expect(run([ceiling(5), error, error, build("changes", 0)])).rejects.toThrow(
       /build 22daf058 errored.*shot too large/,
     );
   });
