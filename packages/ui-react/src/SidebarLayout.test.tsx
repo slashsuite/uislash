@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { follows, render, screen, within } from "./render.harness.js";
 import { SidebarLayout } from "./SidebarLayout.js";
 
@@ -27,6 +27,12 @@ describe("SidebarLayout", () => {
   });
 
   it("folds the rail behind a closed disclosure with asideLabel, summary first", () => {
+    // The narrow viewport matches neither wide breakpoint.
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const narrow = window.matchMedia("not all");
+    vi.stubGlobal("matchMedia", () => narrow);
     render(
       <SidebarLayout aside={<p>RAIL</p>} asideLabel="All sections">
         <p>CANVAS</p>

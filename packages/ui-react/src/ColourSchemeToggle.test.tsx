@@ -28,6 +28,7 @@ afterEach(() => {
 
 describe("ColourSchemeToggle", () => {
   it("offers dark on a light page and flips the class, color-scheme and stored key on click", async () => {
+    vi.stubGlobal("matchMedia", undefined);
     const onChange = vi.fn<(scheme: ColourScheme, followsSystem: boolean) => void>();
     render(<ColourSchemeToggle onChange={onChange} />);
     expect(title()).toBe("Switch to dark theme");

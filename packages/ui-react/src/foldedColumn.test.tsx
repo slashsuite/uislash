@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FoldedColumn } from "./foldedColumn.js";
 import { act, render, screen } from "./render.harness.js";
 
-/** A `matchMedia` jsdom lacks: `width` is the viewport, and `resize` tells every query it changed. */
+/** A resizable viewport. `width` is the viewport, and `resize` tells every query it changed. */
 function stubViewport(initial: number) {
   let width = initial;
   const listeners = new Set<{ query: string; notify: () => void }>();
@@ -77,7 +77,8 @@ describe("FoldedColumn", () => {
     expect(details.open).toBe(true);
   });
 
-  it("renders closed without matchMedia, as on the server and in a consumer's jsdom test", () => {
+  it("renders closed without matchMedia, as on the server", () => {
+    vi.stubGlobal("matchMedia", undefined);
     render(column("md"));
     expect(isOpen()).toBe(false);
     expect(screen.getByText("All sections")).toBeTruthy();

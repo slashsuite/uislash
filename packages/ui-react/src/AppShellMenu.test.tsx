@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { AppShell } from "./AppShell.js";
 import {
   popoverOpen,
@@ -139,6 +139,12 @@ describe("AppShell menuControls", () => {
 });
 
 it("opens fixed navigation as a labelled dialog with an explicit close action", async () => {
+  // The narrow viewport matches neither wide breakpoint.
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const narrow = window.matchMedia("not all");
+  vi.stubGlobal("matchMedia", () => narrow);
   stubDialog();
   const u = user();
   render(
