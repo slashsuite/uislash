@@ -92,7 +92,9 @@ function Dashboard() {
       sidenavFooter={
         <Stack gap="xs" align="start">
           <Text strong>Alex Morgan</Text>
-          <Caption tone="muted">alex.morgan@observatory.example</Caption>
+          <Caption tone="muted" breakWords>
+            alex.morgan@research-studio.example
+          </Caption>
           <Button size="sm" variant="ghost" onClick={() => setSignedIn(false)}>
             Sign out
           </Button>

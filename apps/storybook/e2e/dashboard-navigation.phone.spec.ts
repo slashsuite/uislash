@@ -27,6 +27,12 @@ test("dashboard Menu traps focus, closes on Escape and follows links", async ({ 
   await expect(menu).toBeFocused();
   await expect(page.getByRole("heading", { name: "Schedules", exact: true })).toBeVisible();
   await menu.click();
+  await expect(close).toBeFocused();
+  const current = drawer.getByRole("link", { name: "Schedules" });
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(current).toBeInViewport({ ratio: 1 });
+  await expect(drawer.getByRole("combobox", { name: "Team" })).toBeInViewport({ ratio: 1 });
+  await expect(account).toBeInViewport({ ratio: 1 });
   await expect(drawer.getByRole("radio", { name: "Test" })).toBeChecked();
   await close.click();
   await expect(menu).toBeFocused();

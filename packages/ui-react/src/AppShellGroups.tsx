@@ -1,5 +1,5 @@
 import { useScrollEdges } from "./scrollEdges.js";
-import { useState, useId, type ReactElement, type ReactNode } from "react";
+import { useLayoutEffect, useState, useId, type ReactElement, type ReactNode } from "react";
 import { FixedGroups, type NavGroup, NavGroups } from "./navGroups.js";
 import type { AppShellNavGroup, RailSlots } from "./AppShellRail.js";
 /** The groups, collapsible, the current one open: drawn in the rail from `lg` and in the Menu below it. */
@@ -77,6 +77,17 @@ export function sidenavMenu(
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   useScrollEdges(box, "y");
+  // The dialog opens with focus on Close. Reveal the page without moving focus,
+  // the surrounding document or the desktop rail on subsequent route changes.
+  useLayoutEffect(() => {
+    if (!box?.closest("dialog[open]")) return;
+    const current = box.querySelector('nav [aria-current="page"]');
+    if (!current) return;
+    const edge = box.getBoundingClientRect().bottom;
+    const bottom = current.getBoundingClientRect().bottom;
+    const inset = parseFloat(getComputedStyle(box).scrollPaddingBottom);
+    if (bottom > edge - inset) box.scrollBy(0, bottom - edge + inset);
+  }, [box]);
   return (
     <div
       ref={setBox}
