@@ -27,7 +27,6 @@ describe("SidebarLayout", () => {
   });
 
   it("folds the rail behind a closed disclosure with asideLabel, summary first", () => {
-    // The narrow viewport matches neither wide breakpoint.
     onTestFinished(() => {
       vi.unstubAllGlobals();
     });

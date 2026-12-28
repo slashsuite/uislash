@@ -139,7 +139,6 @@ describe("AppShell menuControls", () => {
 });
 
 it("opens fixed navigation as a labelled dialog with an explicit close action", async () => {
-  // The narrow viewport matches neither wide breakpoint.
   onTestFinished(() => {
     vi.unstubAllGlobals();
   });
