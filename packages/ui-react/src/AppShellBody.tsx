@@ -95,7 +95,8 @@ export function ShellBody({
 }): ReactElement {
   const { mode, measured } = useSidebarMode();
   const Rail = railOptions.fixed ? FixedRail : AppShellRail;
-  const divider = !!railOptions.sidenavDivider && (!measured || mode !== "overlay");
+  const divider =
+    (railOptions.sidenavDivider ?? railOptions.fixed) && (!measured || mode !== "overlay");
   if (!sidenav?.length) {
     return (
       <ShellMain id={mainId} bleed={bleed !== false} hideChromeInPrint={hideChromeInPrint}>
@@ -111,6 +112,7 @@ export function ShellBody({
     >
       <Rail
         {...railOptions}
+        sidenavDivider={divider}
         controls={sidebarControls}
         groups={sidenav}
         label={sidenavLabel}

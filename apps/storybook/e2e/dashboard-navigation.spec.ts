@@ -16,10 +16,11 @@ test("fixed links keep their positions and scope across pages at lg", async ({ p
   await rail.getByRole("radio", { name: "Test" }).click();
   await inOrder(["My work", "Tokens", "Home"], async (name) => {
     const link = rail.getByRole("link", { name, exact: true });
-    await link.click();
+    await link.click({ position: { x: 20, y: 1 } });
     await expect(link).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
     await expect(page.getByText("Design · Test")).toBeVisible();
+    expect(await link.evaluate((node) => node.matches(":hover"))).toBe(true);
     await expect(links).toHaveText(names);
     await expect(links.first()).toBeInViewport();
     await expect(links.last()).toBeInViewport();
@@ -32,7 +33,10 @@ test("short desktop rail scrolls to Settings without moving the account", async 
   await expect(account).toBeInViewport();
   const last = page.getByRole("link", { name: "Schedules" });
   await expect(last).not.toBeInViewport();
-  await last.click();
+  await account.hover({ position: { x: 16, y: 2 } });
+  await last.press("Enter");
+  await expect(last).toHaveAttribute("aria-current", "page");
   await expect(last).toBeInViewport();
+  expect(await account.evaluate((node) => node.matches(":hover"))).toBe(true);
   await expect(account).toBeInViewport();
 });

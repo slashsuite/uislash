@@ -344,7 +344,6 @@ function MenuDialog({
   );
 }
 
-// Only mount the header copy above the breakpoint. The dialog owns these controls below it.
 function FixedControls({ controls }: { controls: ReactNode }) {
   const [wide, setWide] = useState(true);
   useEffect(() => {

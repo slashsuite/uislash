@@ -1,3 +1,4 @@
+import { inOrder } from "../scripts/inOrder.js";
 import { expect, test } from "@playwright/test";
 import { referenceTheme } from "./reference-theme.js";
 
@@ -7,6 +8,7 @@ test("dashboard Menu traps focus, closes on Escape and follows links", async ({ 
     `/iframe.html?id=layout-appshell--dashboard-navigation&viewMode=story&globals=theme:${referenceTheme}`,
   );
   const menu = page.getByRole("button", { name: "Menu" });
+  await menu.tap({ trial: true, position: { x: 22, y: 43 } });
   await menu.press("Enter");
   const drawer = page.getByRole("dialog", { name: "Menu" });
   const close = drawer.getByRole("button", { name: "Close" });
@@ -14,6 +16,14 @@ test("dashboard Menu traps focus, closes on Escape and follows links", async ({ 
   await expect(drawer.getByRole("link")).toHaveCount(13);
   const account = drawer.getByRole("button", { name: "Sign out" });
   await expect(account).toBeInViewport();
+  const targets = drawer.getByRole("link").or(close).or(drawer.getByRole("radio"));
+  await expect(targets).toHaveCount(16);
+  await inOrder(await targets.all(), (target) =>
+    target.tap({ trial: true, position: { x: 22, y: 43 } }),
+  );
+  // Playwright counts from inside the one-pixel borders on Button and Select.
+  await account.tap({ trial: true, position: { x: 22, y: 42 } });
+  await drawer.getByRole("combobox").tap({ trial: true, position: { x: 22, y: 42 } });
   await page.keyboard.press("Shift+Tab");
   await expect(account).toBeFocused();
   await page.keyboard.press("Tab");

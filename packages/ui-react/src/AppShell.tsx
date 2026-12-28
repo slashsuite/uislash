@@ -311,8 +311,7 @@ export function AppShell({
   ...rest
 }: AppShellProps): ReactElement {
   const fixed = sidenavMode === "fixed";
-  const slots = { fixed, sidenavOpen, sidenavHeader, sidenavFooter };
-  const railOptions = { ...slots, sidenavDivider: dividerFor(fixed, sidenavDivider) };
+  const railOptions = { fixed, sidenavOpen, sidenavHeader, sidenavFooter, sidenavDivider };
   const hideChromeInPrint = !printChrome;
   const mainId = `${useId()}-main`;
   const [row, setRow] = useState<HTMLElement | null>(null);
@@ -371,8 +370,4 @@ function shellFooter(footer: ReactNode, wide: boolean, hideChromeInPrint: boolea
       </footer>
     )
   );
-}
-
-function dividerFor(fixed: boolean, divider: boolean | undefined) {
-  return divider ?? fixed;
 }
