@@ -1,7 +1,6 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { referenceTheme } from "./reference-theme.js";
 
-// Observe the visible intersection as well as the full box so a clipping ancestor fails the test.
 function observe(locator: Locator) {
   return locator.evaluate(
     (element) =>
@@ -87,7 +86,15 @@ for (const dir of ["ltr", "rtl"]) {
       const capped = small.getByRole("link", { name: "Alerts, 120" });
       await pair.press("Tab");
       await expect(capped).toBeFocused();
-      expect(await capped.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+      const outline = await capped.evaluate((element) => {
+        const style = element.computedStyleMap();
+        return {
+          width: style.get("outline-width")?.toString(),
+          offset: style.get("outline-offset")?.toString(),
+          line: style.get("outline-style")?.toString(),
+        };
+      });
+      expect(outline).toEqual({ width: "2px", offset: "2px", line: "solid" });
     });
   }
 }
