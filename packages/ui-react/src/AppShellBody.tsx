@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { sidenavGroups } from "./AppShellGroups.js";
 import { STICKY_ASIDE_LG } from "./stickyColumn.js";
 import type { ReactElement, ReactNode } from "react";
@@ -132,10 +131,8 @@ export function ShellBody({
 }
 
 function FixedRail(props: RailProps) {
-  const id = useId();
   return (
     <aside
-      id={`${id}-sidenav-rail`}
       aria-label={props.label}
       className={cx(
         "hidden shrink-0 lg:flex lg:h-[calc(100dvh-var(--app-header))] lg:w-56 lg:flex-col lg:pt-4 lg:pb-[max(0.75rem,env(safe-area-inset-bottom))] print:h-auto",

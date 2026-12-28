@@ -73,12 +73,9 @@ export function sidenavMenu(
   return groups?.length ? <SidenavMenu {...slots} groups={groups} label={label} /> : undefined;
 }
 
-/** Fade only the edges with more links. Keep keyboard focus outlines clear of both edges. */
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   useScrollEdges(box, "y");
-  // The dialog opens with focus on Close. Reveal the page without moving focus,
-  // the surrounding document or the desktop rail on subsequent route changes.
   useLayoutEffect(() => {
     if (!box?.closest("dialog[open]")) return;
     const current = box.querySelector('nav [aria-current="page"]');

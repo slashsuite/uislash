@@ -104,7 +104,6 @@ export function NavGroups({
   );
 }
 
-/** Static dashboard sections. Only the first end group absorbs spare space. */
 export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const end = groups.findIndex((group) => group.placement === "end");
   return (
