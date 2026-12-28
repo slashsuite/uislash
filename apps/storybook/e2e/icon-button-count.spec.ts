@@ -84,6 +84,7 @@ for (const dir of ["ltr", "rtl"]) {
       const small = page.getByRole("navigation", { name: "sm" });
       const pair = small.getByRole("button", { name: "Alerts, 99" });
       const capped = small.getByRole("link", { name: "Alerts, 120" });
+      await page.addStyleTag({ content: "* { transition: none !important; }" });
       await pair.press("Tab");
       await expect(capped).toBeFocused();
       const outline = await capped.evaluate((element) => {
@@ -92,9 +93,11 @@ for (const dir of ["ltr", "rtl"]) {
           width: style.get("outline-width")?.toString(),
           offset: style.get("outline-offset")?.toString(),
           line: style.get("outline-style")?.toString(),
+          color: style.get("outline-color")?.toString(),
         };
       });
-      expect(outline).toEqual({ width: "2px", offset: "2px", line: "solid" });
+      expect(outline).toMatchObject({ width: "2px", offset: "2px", line: "solid" });
+      expect(outline.color).not.toMatch(/transparent|^rgba\(.*?, 0\)$|\/ 0\)$/);
     });
   }
 }
