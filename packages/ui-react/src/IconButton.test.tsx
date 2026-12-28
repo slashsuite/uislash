@@ -10,6 +10,15 @@ describe("IconButton", () => {
     expect(button.getAttribute("title")).toBe("Switch to dark theme");
   });
 
+  it("clears the capped count and restores the link name when alerts are read", () => {
+    const { rerender } = render(
+      <IconButton href="#alerts" label="Alerts" icon="bell" count={120} />,
+    );
+    expect(screen.getByRole("link", { name: "Alerts, 120" }).textContent).toBe("99+");
+    rerender(<IconButton href="#alerts" label="Alerts" icon="bell" count={0} />);
+    expect(screen.getByRole("link", { name: "Alerts" }).textContent).toBe("");
+  });
+
   it("is type button by default", () => {
     render(<IconButton label="a" icon="close" />);
     expect(screen.getByRole("button", { name: "a" }).getAttribute("type")).toBe("button");

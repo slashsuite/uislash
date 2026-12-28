@@ -130,12 +130,21 @@ function Drawn({
   area?: string;
 }): ReactElement {
   const drawn = useResponsiveDensity(props.size);
-  const inside = (count: number | undefined, icon: IconName) => (
-    <>
+  const inside = (count: number | undefined, icon: IconName) =>
+    count ? (
+      <span className="relative inline-flex">
+        <Icon name={icon} size={drawn} data-testid="counted-icon" />
+        {/* Overlap only the top two pixels. Wider counts grow inward, clear of the next target. */}
+        <span
+          className="pointer-events-none absolute -end-2 bottom-full translate-y-0.5 inline-flex *:[direction:ltr] whitespace-nowrap *:min-h-4 *:min-w-4 *:px-0.5 *:leading-4"
+          aria-hidden="true"
+        >
+          <Badge count={count} />
+        </span>
+      </span>
+    ) : (
       <Icon name={icon} size={drawn} />
-      {count ? <Badge count={count} corner aria-hidden="true" /> : null}
-    </>
-  );
+    );
   if (isLink(props)) {
     const { label, variant, tone, size: _size, count, icon, disabledReason: _r, ...link } = props;
     return (
