@@ -1,5 +1,5 @@
 /**
- * What the tarball must hold of the `uislash` skill: `skills/uislash/SKILL.md`, and every
+ * What the tarball must hold of the `uislash` skill: `skills/uislash/SKILL.md`, its mockup guide and helper, and every
  * `agent-docs/...` file the skill names, so an agent that follows it never opens a file the
  * package lacks. A path with a `<placeholder>` in it is a pattern, not a file, and is skipped.
  */
@@ -9,7 +9,13 @@ export function packedSkillProblems(files: string[], skill: string | undefined):
   if (skill === undefined) return [`${skillFile} is missing from the tarball`];
   const packed = new Set(files);
   const named = new Set(skill.match(/agent-docs\/[\w./-]*\w(?![\w/<-]|\.\w)/g) ?? []);
-  return [...named]
+  const required = ["skills/uislash/mockups.md", "skills/uislash/mockup.mjs"];
+  return required
     .filter((path) => !packed.has(path))
-    .map((path) => `${skillFile} names ${path}, which the tarball lacks`);
+    .map((path) => `${path} is missing from the tarball`)
+    .concat(
+      [...named]
+        .filter((path) => !packed.has(path))
+        .map((path) => `${skillFile} names ${path}, which the tarball lacks`),
+    );
 }

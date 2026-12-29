@@ -27,7 +27,7 @@
       "project": ["src/**/*.{ts,tsx}", "scripts/*.ts", "test/**/*.{ts,tsx}"]
     },
     "packages/ui-react": {
-      "entry": ["src/index.ts", "scripts/*.ts"]
+      "entry": ["src/index.ts", "scripts/*.ts", "skills/uislash/mockup.mjs"]
     },
     "tools/codemod": {
       "entry": ["src/run.ts"]
