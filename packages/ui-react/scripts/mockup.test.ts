@@ -6,6 +6,7 @@ import { expect, test, onTestFinished } from "vitest";
 
 const css = ".h-\\[50dvh\\]{min-height:calc(50dvh - 1rem);width:10vw}";
 const script = 'document.getElementById("root").textContent = "50dvh";';
+const escapedSelector = '.x\\[a\\=\\"b\\"\\]{color:red}';
 
 function fixture() {
   const cwd = mkdtempSync(join(tmpdir(), "mockup-"));
@@ -44,9 +45,11 @@ test("preserves quoted text and comments while converting signed height terms", 
   const f = fixture();
   onTestFinished(f.cleanup);
   const literal = 'a:after{content:"url(example.png); height:50vh"}/* @import {height:50vh} */';
-  f.put("screen.css", literal + "b{height:calc(100vh / 2 + -5vh)}");
+  f.put("screen.css", escapedSelector + literal + "b{height:calc(100vh / 2 + -5vh)}");
   expect(f.run("800").status).toBe(0);
-  expect(f.html("inline")).toContain(literal + "b{height:calc(800px / 2 + -40px)}");
+  expect(f.html("inline")).toContain(
+    escapedSelector + literal + "b{height:calc(800px / 2 + -40px)}",
+  );
 });
 
 test("leaves both copies identical without a height", () => {
@@ -62,6 +65,8 @@ test.each([
   ["chunk.js", "code", "Unexpected chunk"],
   ["screen.js", "import('./chunk.js')", "dynamic imports"],
   ["screen.js", "'</script>'", "end tags"],
+  ["screen.js", 'const a="<!--", b="<script>";', "comment openers"],
+  ["screen.css", escapedSelector + 'body{background:url("/leak.png")}', "Inline CSS"],
   ["screen.css", "body{background:url('/image.png')}", "Inline CSS"],
   ["screen.css", "@import 'other.css';", "Inline CSS"],
   ["screen.js", "//# sourceMappingURL=screen.js.map", "source maps"],

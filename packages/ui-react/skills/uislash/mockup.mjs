@@ -28,16 +28,19 @@ const read = (name) => {
 const script = read("screen.js");
 const css = read("screen.css");
 const notices = read("notices.txt").replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-if (/<\/script/i.test(script) || /<\/style/i.test(css)) {
-  throw new Error("Configure the bundler to escape HTML end tags in JS and CSS.");
+if (/<\/script|<!--/i.test(script) || /<\/style/i.test(css)) {
+  throw new Error(
+    "Configure the bundler to escape HTML end tags and comment openers in JS and CSS.",
+  );
 }
 if (/sourceMappingURL/i.test(css + script) || /\bimport\s*\(/.test(script)) {
   throw new Error("Disable source maps and bundle dynamic imports into one classic script.");
 }
 // Mask CSS strings and comments without moving the offsets into the original.
 // A quoted URL argument still needs checking, but URL-like text in content does not.
-const syntax = css.replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (token) =>
-  " ".repeat(token.length),
+const syntax = css.replace(
+  /\\[\s\S]|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'/g,
+  (token) => " ".repeat(token.length),
 );
 if (/\bimage-set\(/i.test(syntax)) {
   throw new Error("Replace image-set with a single permitted data URL for this mockup.");
