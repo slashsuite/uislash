@@ -34,6 +34,9 @@ if (/<\/script/i.test(script) || /<\/style/i.test(css)) {
 if (/sourceMappingURL/i.test(css + script) || /\bimport\s*\(/.test(script)) {
   throw new Error("Disable source maps and bundle dynamic imports into one classic script.");
 }
+if (/\bimage-set\(/i.test(css)) {
+  throw new Error("Replace image-set with a single permitted data URL for this mockup.");
+}
 for (const match of css.matchAll(/@import\b|\burl\(\s*["']?([^"')\s]*)/gi)) {
   if (!match[1]?.toLowerCase().startsWith("data:") && !match[1]?.startsWith("#")) {
     throw new Error(`Inline CSS imports and permitted assets first: ${match[0].slice(0, 80)}`);
@@ -57,13 +60,14 @@ const inline =
   height === undefined
     ? css
     : css.replace(
-        /([;{]\s*(?:min-|max-)?height\s*:\s*)([^;{}"']+)/gi,
-        (_match, property, value) =>
-          property +
-          String(value).replace(/(?<![\w.-])(\d*\.?\d+)[dsl]?vh\b/gi, (_, amount) => {
+        /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[;{]\s*(?:min-|max-)?height\s*:\s*[^;{}"'/]+/gi,
+        (token) => {
+          if (!token.startsWith("{") && !token.startsWith(";")) return token;
+          return token.replace(/(?<![\w.-])([+-]?\d*\.?\d+)[dsl]?vh\b/gi, (_, amount) => {
             changes++;
             return `${(Number(amount) * Number(height)) / 100}px`;
-          }),
+          });
+        },
       );
 mkdirSync(output);
 writeFileSync(join(output, "reference.html"), page(css));

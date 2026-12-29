@@ -40,6 +40,15 @@ test("changes only the height value in the inline copy", () => {
   expect(f.html("inline")).toBe(reference.replace("calc(50dvh", "calc(422px"));
 });
 
+test("preserves quoted text and comments while converting signed height terms", () => {
+  const f = fixture();
+  onTestFinished(f.cleanup);
+  const literal = 'a:after{content:"height; height:50vh"}/* {height:50vh} */';
+  f.put("screen.css", literal + "b{height:calc(100vh + -5vh)}");
+  expect(f.run("800").status).toBe(0);
+  expect(f.html("inline")).toContain(literal + "b{height:calc(800px + -40px)}");
+});
+
 test("leaves both copies identical without a height", () => {
   const f = fixture();
   onTestFinished(f.cleanup);
@@ -48,6 +57,7 @@ test("leaves both copies identical without a height", () => {
 });
 
 test.each([
+  ["screen.css", 'a{background:image-set("a.png" 1x)}', "Replace image-set"],
   ["notices.txt", "", "Empty notices"],
   ["chunk.js", "code", "Unexpected chunk"],
   ["screen.js", "import('./chunk.js')", "dynamic imports"],
