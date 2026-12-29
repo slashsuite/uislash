@@ -16,6 +16,10 @@ The docs for the installed version ship in the package, as Markdown, under `node
 - `agent-docs/schema.json` lists every component's props (type, default as source text, allowed values) and every helper's signature, as JSON. Read it to check a prop or a value.
 - Don't read `README.md` or the compiled JavaScript in `dist/`. The docs pages and the `.d.ts` types are the API.
 
+## Mockups for existing apps
+
+For an interactive design or mockup in T3, follow [Mockups](mockups.md). Only a proposed control that installed parts cannot express may use custom markup or styling in a disposable mockup. Put a visible UISlash Pill reading `Stand-in` beside it. Production rules above still apply to every shipped screen.
+
 ## When you're done
 
 Typecheck the way the project does: its `typecheck` script if `package.json` has one. Without one, run `npx tsc -b` when the root `tsconfig.json` only lists `references` (as a Vite app's does: plain `tsc --noEmit` checks no files there), and `npx tsc --noEmit` otherwise. Fix what it reports.
