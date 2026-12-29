@@ -1,3 +1,13 @@
+## 0.19.5 (2026-12-29)
+
+### 🚀 Features
+
+- **ui-react:** build interactive T3 mockups from an app's installed components ([#371](https://github.com/slashsuite/uislash/pull/371))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.8.4 (2026-12-28)
 
 ### 🧱 Updated Dependencies
