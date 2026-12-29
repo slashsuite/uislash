@@ -18,7 +18,7 @@ Work in scratch space with resolution anchored to the app. Keep product routes, 
 
 Compose installed components first. Only if installed parts cannot express a proposed control, place a visible UISlash Pill reading `Stand-in` immediately beside the approximation. Keep both together when the layout wraps and in every captured state. Custom markup or styling for that approximation stays in the disposable mockup. A missing font, theme or broken import is a verification gap. Report it separately.
 
-Typecheck the mockup entry explicitly with the app's compiler settings. Confirm the checked file list includes the scratch entry. Build it once with the app's browser toolchain and CSS pipeline. Include the installed library in Tailwind scanning. Inline the resulting scripts, CSS and permitted assets in a self-contained HTML file. Preserve dependency licences, attribution and theme notices. Check embedding rights for fonts, images and icons. Omit anything whose permission is unclear and name the resulting difference. Check for external imports, lazy chunks, fonts, URLs and source maps that could expose local content.
+Typecheck the mockup entry explicitly with the app's compiler settings. Confirm the checked file list includes the scratch entry. Build it once with the app's browser toolchain and CSS pipeline. Inline the resulting scripts, CSS and permitted assets in a self-contained HTML file. Preserve dependency licences, attribution and theme notices. Check embedding rights for fonts, images and icons. Omit anything whose permission is unclear and name the resulting difference. Check for external imports, lazy chunks, fonts, URLs and source maps that could expose local content.
 
 ### Package the build
 
@@ -28,7 +28,21 @@ Use [mockup.mjs](mockup.mjs) from this guide's directory. It packages trusted, r
 - `screen.css` is the compiled app stylesheet. Resolve CSS imports and inline approved assets as data URLs.
 - `notices.txt` holds the full required notices from the actual module list (including bundler runtime helpers), styles, theme and permitted assets. Inspect what shipped before sharing.
 
-For example, with Vite use a scratch entry importing the app CSS and your TSX. Point scratch `node_modules` at the app's installed dependencies. Run the app's installed compiler with `tsc -p scratch/tsconfig.json --noEmit --listFiles` using a config extending the app's and including the entry. Use Vite's JS `build` with the app root, browser resolution and CSS plugins, `publicDir: false`, `envDir: false`, `build.write: false` and `build.lib: { entry, name: "Screen", formats: ["iife"] }`. Set `process.env.NODE_ENV` to the string literal `"production"` in the bundle. Leave server and routing plugins out. Check the output module paths, write the one chunk's `code` and one CSS asset's `source` under the names above and investigate any other outputs.
+### Example with Vite and Tailwind v4
+
+Point scratch `node_modules` at the app's installed dependencies. In the scratch entry import `./mockup.css` and `./screen.tsx`. Make `mockup.css` a temporary wrapper around the app stylesheet. Keep its theme and existing sources. Include the app sources and installed UISlash distribution if the app does not already scan them. Add the scratch TSX and any stand-in sources explicitly. Paths are relative to the wrapper, so adjust this example to the actual files:
+
+```css
+@import "../app/src/styles.css";
+@source "./screen.tsx";
+@source "./stand-ins";
+```
+
+Run the app's installed compiler with `tsc -p scratch/tsconfig.json --noEmit --listFiles` using a config extending the app's and including the entry. Call the installed Vite's JS `build` with `root` set to the app and `configFile: false`. Otherwise Vite can load the app's server and router plugins even if you supply a plugin list. Explicitly supply the app's browser `resolve` settings (aliases, conditions and path resolution), CSS settings and browser plugins such as `@tailwindcss/vite` and `@vitejs/plugin-react`. Leave server and router plugins out.
+
+Set `publicDir: false` and disable environment file loading. Check the installed Vite `InlineConfig` types. Use `envDir: false` where supported, or `envFile: false` on older versions that support only that option. Inspect the resolved config and plugin names. Avoid passing through process environment values. Define `process.env.NODE_ENV` as the string literal `"production"` in the bundle.
+
+Use `build.write: false` and `build.lib: { entry, name: "Screen", formats: ["iife"] }`. Check the output module paths and confirm the generated CSS includes utilities used only by the fixture or stand-in. Write the one chunk's `code` and one CSS asset's `source` under the names above and investigate any other outputs.
 
 From scratch, with `SKILL` set to the absolute directory containing this guide, run:
 
