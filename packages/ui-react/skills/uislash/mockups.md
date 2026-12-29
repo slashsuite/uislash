@@ -38,7 +38,9 @@ Point scratch `node_modules` at the app's installed dependencies. In the scratch
 @source "./stand-ins";
 ```
 
-Run the app's installed compiler with `tsc -p scratch/tsconfig.json --noEmit --listFiles` using a config extending the app's and including the entry. Call the installed Vite's JS `build` with `root` set to the app and `configFile: false`. Otherwise Vite can load the app's server and router plugins even if you supply a plugin list. Explicitly supply the app's browser `resolve` settings (aliases, conditions and path resolution), CSS settings and browser plugins such as `@tailwindcss/vite` and `@vitejs/plugin-react`. Leave server and router plugins out.
+Extend the app's **browser compiler config** (often `tsconfig.app.json`) in `scratch/tsconfig.json`. If the root config only lists project references, follow the one that compiles the browser entry. Include the scratch entry, TSX, stand-ins and any required ambient declarations (such as `vite-env.d.ts`). Preserve the app's browser types. Run the installed compiler with `tsc -p scratch/tsconfig.json --noEmit --listFiles` and confirm those files and the installed component declarations appear in the output.
+
+Call the installed Vite's JS `build` with `root` set to the app and `configFile: false`. Otherwise Vite can load the app's server and router plugins even if you supply a plugin list. Explicitly supply the app's browser `resolve` settings (aliases, conditions and path resolution), CSS settings and browser plugins such as `@tailwindcss/vite` and `@vitejs/plugin-react`. Leave server and router plugins out.
 
 Set `publicDir: false` and disable environment file loading. Check the installed Vite `InlineConfig` types. Use `envDir: false` where supported, or `envFile: false` on older versions that support only that option. Inspect the resolved config and plugin names. Avoid passing through process environment values. Define `process.env.NODE_ENV` as the string literal `"production"` in the bundle.
 
