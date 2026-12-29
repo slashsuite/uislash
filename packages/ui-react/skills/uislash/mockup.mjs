@@ -68,7 +68,7 @@ let changes = 0;
 let offset = 0;
 let inline = "";
 if (height !== undefined) {
-  for (const declaration of syntax.matchAll(/[;{]\s*(?:min-|max-)?height\s*:[^;{}]*/gi)) {
+  for (const declaration of syntax.matchAll(/[;{}]\s*(?:min-|max-)?height\s*:[^;{}]*/gi)) {
     for (const unit of declaration[0].matchAll(/(?<![\w.-])([+-]?\d*\.?\d+)[dsl]?vh\b/gi)) {
       const start = declaration.index + unit.index;
       inline += css.slice(offset, start) + String((Number(unit[1]) * Number(height)) / 100) + "px";

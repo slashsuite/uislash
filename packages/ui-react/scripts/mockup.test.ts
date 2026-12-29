@@ -45,10 +45,13 @@ test("preserves quoted text and comments while converting signed height terms", 
   const f = fixture();
   onTestFinished(f.cleanup);
   const literal = 'a:after{content:"url(example.png); height:50vh"}/* @import {height:50vh} */';
-  f.put("screen.css", escapedSelector + literal + "b{height:calc(100vh / 2 + -5vh)}");
+  f.put(
+    "screen.css",
+    escapedSelector + literal + "b{&:hover{color:red}height:calc(100vh / 2 + -5vh)}",
+  );
   expect(f.run("800").status).toBe(0);
   expect(f.html("inline")).toContain(
-    escapedSelector + literal + "b{height:calc(800px / 2 + -40px)}",
+    escapedSelector + literal + "b{&:hover{color:red}height:calc(800px / 2 + -40px)}",
   );
 });
 
