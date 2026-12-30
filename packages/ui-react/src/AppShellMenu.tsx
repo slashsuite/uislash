@@ -285,7 +285,7 @@ export function FixedMenu(props: FixedMenuProps) {
         aria-haspopup="dialog"
         aria-expanded={open}
         className={cx(
-          "flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-medium text-slate-900 lg:hidden",
+          "flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 max-[22rem]:px-2 max-[22rem]:[&>svg]:hidden text-sm font-medium text-slate-900 lg:hidden",
           focusRing,
         )}
         onClick={() => setOpen(true)}

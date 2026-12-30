@@ -107,9 +107,19 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
     const box = scroller.current;
-    const area = box?.parentElement;
-    if (!box || !area) return undefined;
-    const current = selected === undefined ? null : box.querySelector('nav [aria-current="page"]');
+    if (!box) return undefined;
+    const area = box.parentElement;
+    if (!area) return undefined;
+    const current =
+      selected === undefined
+        ? null
+        : box.querySelector<HTMLElement>('[data-fixed-pages] [aria-current="page"]');
+    // History can select a different page while focus is still on the previous page link.
+    if (
+      box.contains(box.ownerDocument.activeElement) &&
+      box.ownerDocument.activeElement?.closest("[data-fixed-pages]")
+    )
+      current?.focus({ preventScroll: true });
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
     const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
@@ -132,7 +142,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   function jump() {
     const box = scroller.current;
     if (!box) return;
-    const links = box.querySelectorAll<HTMLElement>("nav a[href]");
+    const links = box.querySelectorAll<HTMLElement>("[data-fixed-pages] a[href]");
     const target = links[back ? 0 : links.length - 1];
     if (!target) return;
     box.scrollTo(0, back ? 0 : box.scrollHeight);
@@ -142,7 +152,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const linked = groups.filter((group) => group.items.length);
   const destination = back ? linked[0] : linked.at(-1);
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-23 flex-1 flex-col [&:has(+div_[data-account-panel]:popover-open)]:blur-[2px]">
       <div
         ref={scroller}
         className="flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain print:overflow-visible"
@@ -154,7 +164,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
           type="button"
           onClick={jump}
           className={cx(
-            "flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-100 px-2 text-sm font-medium wrap-anywhere text-slate-700 hover:text-violet-700 lg:min-h-9 print:hidden!",
+            "mt-1 flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-100 px-2 text-sm font-medium wrap-anywhere text-slate-700 hover:text-violet-700 lg:min-h-9 print:hidden!",
             insetFocusRing,
           )}
         >

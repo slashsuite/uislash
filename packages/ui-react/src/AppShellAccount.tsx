@@ -74,6 +74,7 @@ export function AppShellAccount({
         id={id}
         role="dialog"
         aria-label={label}
+        data-account-panel=""
         popover="auto"
         tabIndex={-1}
         onToggle={(event) => {
@@ -90,7 +91,7 @@ export function AppShellAccount({
           )
             event.currentTarget.hidePopover();
         }}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 text-start text-sm whitespace-normal text-slate-900 shadow-xl focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 text-start text-sm whitespace-normal text-slate-900 shadow-xl focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 supports-[width:anchor-size(width)]:w-[anchor-size(width)] [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
       >
         <div className="flex flex-col gap-1 wrap-anywhere">
           <strong>{name}</strong>

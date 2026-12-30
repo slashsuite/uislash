@@ -7,6 +7,7 @@ import {
   Icon,
   type IconName,
   Cluster,
+  ClusterGrow,
   Button,
   Card,
   Caption,
@@ -16,6 +17,7 @@ import {
   SegmentedControl,
   Select,
   Stack,
+  Show,
   Text,
 } from "@slashsuite/ui-react";
 import { layoutPage } from "../../../../packages/ui-react/docs/examples/DemoShell.js";
@@ -28,7 +30,7 @@ export default {
 
 const scrollLabels: Record<string, string> = {
   Work: "Back to Work",
-  Settings: "Scroll to Settings",
+  Settings: "New request & Settings",
 };
 const sections = [
   {
@@ -36,7 +38,7 @@ const sections = [
     pages: {
       Home: "grid",
       "Today’s Focus": "capture",
-      Queue: "table",
+      Queue: "page",
       Timeline: "branch",
       Alerts: "bell",
       Overview: "window",
@@ -46,19 +48,24 @@ const sections = [
     label: "Projects",
     pages: {
       "All projects": "briefcase",
-      "My work": "review",
+      "My work": "check",
       Steering: "compass",
       "New request": "plus",
     },
   },
   {
     label: "Settings",
-    pages: { Tokens: "privacy", Models: "ci", Machine: "self-host", Schedules: "refresh" },
+    pages: { Tokens: "privacy", Models: "ci", Machine: "self-host", Schedules: "table" },
   },
 ] satisfies { label: string; pages: Record<string, IconName> }[];
 const choices = (labels: string[]) => labels.map((label) => ({ label, value: label }));
 const teams = choices(["All teams", "Design", "Engineering"]);
 const environments = choices(["Live", "Test"]);
+const online = (
+  <Pill dot tone="positive">
+    Online
+  </Pill>
+);
 const href = (page: string) => "#" + page.toLowerCase().replace("’", "").replaceAll(" ", "-");
 const pages = sections.flatMap((section) => Object.keys(section.pages));
 function subscribe(change: () => void) {
@@ -126,36 +133,45 @@ function Dashboard({ account }: { account: Account }) {
       brand={<AppShellBrand href="#home" label="Orbit" />}
       controls={
         <>
-          {environment === "Test" && <Pill tone="accent">Test</Pill>}
-          <IconButton icon="bell" variant="ghost" count={3} label="Alerts" href="#alerts" />
-          <Pill dot tone="positive">
-            Online
-          </Pill>
+          <SegmentedControl
+            size="sm"
+            label="Application environment"
+            items={environments}
+            value={environment}
+            onChange={setEnvironment}
+          />
+          <IconButton
+            size="lg"
+            icon="bell"
+            variant="ghost"
+            count={3}
+            label="Alerts"
+            href="#alerts"
+          />
+          <Show from="sm">{online}</Show>
         </>
       }
       sidenavHeader={
-        <Select
-          aria-label="Team"
-          width="full"
-          size="md"
-          items={teams}
-          value={team}
-          onChange={(event) => setTeam(event.target.value)}
-        />
+        <Cluster wrap={false}>
+          <ClusterGrow>
+            <Select
+              aria-label="Team"
+              width="full"
+              size="md"
+              items={teams}
+              value={team}
+              onChange={(event) => setTeam(event.target.value)}
+            />
+          </ClusterGrow>
+          <Show below="lg">
+            <Pill tone={environment === "Test" ? "warn" : "neutral"}>{environment}</Pill>
+          </Show>
+        </Cluster>
       }
       sidenav={sections.map(({ label, pages: links }) => ({
         label,
         scrollLabel: scrollLabels[label],
         placement: label === "Settings" ? "end" : undefined,
-        control: label === "Projects" && (
-          <SegmentedControl
-            size="sm"
-            label="Projects environment"
-            items={environments}
-            value={environment}
-            onChange={setEnvironment}
-          />
-        ),
         items: Object.entries(links).map(([name, icon]) => ({
           label: name,
           icon: <Icon name={icon} size="lg" />,
@@ -166,7 +182,17 @@ function Dashboard({ account }: { account: Account }) {
       sidenavFooter={footer}
     >
       <Stack gap="lg">
-        <PageHeader title={page} description={team + " · " + environment} />
+        <PageHeader
+          title={page}
+          description={
+            <Cluster as="span" gap="xs">
+              {team + " · " + environment}
+              <Show as="span" below="sm">
+                {online}
+              </Show>
+            </Cluster>
+          }
+        />
         <DashboardCards page={page} team={team} environment={environment} />
       </Stack>
     </AppShell>

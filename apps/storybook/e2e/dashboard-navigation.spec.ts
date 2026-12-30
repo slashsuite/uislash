@@ -4,13 +4,16 @@ import { referenceTheme } from "./reference-theme.js";
 
 const url = `/iframe.html?id=layout-appshell--dashboard-navigation&viewMode=story&globals=theme:${referenceTheme}`;
 
-test("every dashboard destination keeps the team and project environment", async ({ page }) => {
+test("every dashboard destination keeps the team and global environment", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto(url);
   const rail = page.getByRole("complementary");
   await rail.getByRole("combobox", { name: "Team" }).selectOption("Design");
-  await rail.getByRole("radio", { name: "Live" }).press("ArrowRight");
-  await expect(page.getByRole("banner").getByText("Test")).toBeVisible();
+  const environment = page
+    .getByRole("banner")
+    .getByRole("radiogroup", { name: "Application environment" });
+  await environment.getByRole("radio", { name: "Live" }).press("ArrowRight");
+  await expect(environment.getByRole("radio", { name: "Test" })).toBeChecked();
   await inOrder(
     [
       "Today’s Focus",
@@ -36,8 +39,8 @@ test("every dashboard destination keeps the team and project environment", async
       await expect(page.getByText("Design · Test")).toBeVisible();
     },
   );
-  await rail.getByRole("radio", { name: "Live" }).click();
-  await expect(page.getByRole("banner").getByText("Test")).toHaveCount(0);
+  await environment.getByRole("radio", { name: "Live" }).click();
+  await expect(environment.getByRole("radio", { name: "Live" })).toBeChecked();
   await expect(page.getByText("Design · Live")).toBeVisible();
 });
 
@@ -45,7 +48,7 @@ test("a short rail jumps to Settings and back to Work without changing page", as
   await page.setViewportSize({ width: 1024, height: 600 });
   await page.goto(url);
   const rail = page.getByRole("complementary");
-  await rail.getByRole("button", { name: "Scroll to Settings" }).press("Enter");
+  await rail.getByRole("button", { name: "New request & Settings" }).press("Enter");
   const last = rail.getByRole("link", { name: "Schedules" });
   await expect(last).toBeFocused();
   await last.press("Enter");
@@ -53,6 +56,9 @@ test("a short rail jumps to Settings and back to Work without changing page", as
   await rail.getByRole("button", { name: "Back to Work" }).click();
   await expect(rail.getByRole("link", { name: "Home" })).toBeFocused();
   await expect(page.getByRole("heading", { name: "Schedules", level: 1 })).toBeVisible();
+  await page.getByRole("radio", { name: "Test" }).click();
+  await expect(page.getByText("Test workspace")).toBeVisible();
+  await expect(last).toHaveAttribute("aria-current", "page");
 });
 
 test("a long identity opens on demand and signing back in keeps the current page", async ({

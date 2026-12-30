@@ -156,12 +156,13 @@ const account = viewer ? (
 
 <AppShell
   sidenavMode="fixed"
+  controls={<SegmentedControl size="sm" label="Application environment"
+    items={environments} value={environment} onChange={setEnvironment} />}
   sidenavHeader={<Select aria-label="Team" width="full" size="md" items={teams} value={team}
     onChange={event => setTeam(event.target.value)} />}
   sidenav={[
     work,
-    { ...projects, control: <SegmentedControl size="sm" label="Projects environment" items={environments}
-      value={environment} onChange={setEnvironment} /> },
+    projects,
     { ...settings, placement: "end" },
   ]}
   sidenavFooter={account}
@@ -183,7 +184,8 @@ the account, replace the footer with a status message. If the check fails, show 
 The story’s Account control demonstrates each state and a long identity.
 
 For a property dashboard, use a portfolio selector, groups for Properties, Leases and Settings,
-and a page for each route. Keep the same account footer and omit the project environment control.
+and a page for each route. Keep the same account footer. The Live/Test switch stays in the app header
+across every route, independent of the portfolio selector.
 The default adaptive rail still responds to available space and the user's preference.
 
 ## Dates

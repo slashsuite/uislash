@@ -31,7 +31,7 @@ export type AppShellNavItem = SwitchLink &
  * page is `current`, and that page is the item marked `selected`.
  */
 export type AppShellNavGroup = {
-  /** Control beside a fixed group label, wrapping below it when needed. Share its state with the Menu. */
+  /** Control below a fixed group label. Share its state with the Menu. */
   control?: ReactNode;
   /** Text for the scroll button when this group is first or last in a short fixed rail. Defaults to its label. */
   scrollLabel?: string | undefined;

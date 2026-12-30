@@ -130,6 +130,14 @@ function subnavParts(
   };
 }
 
+// Give fixed navigation's brand and environment choices full touch targets alongside Menu.
+function headerRow(fixed: boolean) {
+  return cx(
+    "flex h-14",
+    fixed && "max-sm:gap-1! max-lg:[&_[role=radio]]:min-h-11 max-lg:[&_[role=radio]]:min-w-11",
+  );
+}
+
 /** The sticky header's box. */
 function headerClass(hideChromeInPrint: boolean): string {
   return cx(
@@ -194,8 +202,8 @@ export function AppShellHeader({
   const placed = subnavParts(subnav, subnavInRow, !!nav, wide);
   return (
     <header className={headerClass(hideChromeInPrint)}>
-      <ScrollRow className="flex h-14" wide={wide} onRow={onRow}>
-        {brandSlot(brand, sidebarButton)}
+      <ScrollRow className={headerRow(fixed)} wide={wide} onRow={onRow}>
+        {brandSlot(brand, sidebarButton, fixed)}
         {menu && (
           <AppShellMenuPanel
             {...{ fixed, nav, subnav, folded, subnavInRow, sidenav, step }}
@@ -234,10 +242,15 @@ export function AppShellHeader({
   );
 }
 
-function brandSlot(brand: ReactNode, sidebarButton: ReactNode) {
+function brandSlot(brand: ReactNode, sidebarButton: ReactNode, fixed: boolean) {
   if (!brand && !sidebarButton) return null;
   return (
-    <div className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900">
+    <div
+      className={cx(
+        "flex items-center gap-2 text-base font-bold tracking-tight text-slate-900",
+        fixed && "max-lg:[&_a]:min-h-11 max-lg:[&_a]:min-w-11",
+      )}
+    >
       {sidebarButton}
       {brand}
     </div>

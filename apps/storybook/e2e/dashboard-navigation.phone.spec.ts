@@ -7,10 +7,13 @@ test("Menu wraps focus, then Escape dismisses the account before Menu", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(url);
   const menu = page.getByRole("button", { name: "Menu" });
+  await page.getByRole("radio", { name: "Live" }).press("ArrowRight");
+  await expect(page.getByText("All teams · Test")).toBeVisible();
   await menu.press("Enter");
   const drawer = page.getByRole("dialog", { name: "Menu" });
   const close = drawer.getByRole("button", { name: "Close" });
   await expect(close).toBeFocused();
+  await expect(drawer.getByText("Test", { exact: true })).toBeVisible();
   await page.keyboard.press("Shift+Tab");
   await expect(drawer.getByRole("combobox", { name: "Team" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
@@ -35,7 +38,9 @@ test("a touch user changes scope, follows a Settings link and signs back in", as
   const drawer = page.getByRole("dialog", { name: "Menu" });
   await menu.tap();
   await drawer.getByRole("combobox", { name: "Team" }).selectOption("Engineering");
-  await drawer.getByRole("radio", { name: "Test" }).tap();
+  await drawer.getByRole("button", { name: "Close" }).tap();
+  await page.getByRole("radio", { name: "Test" }).tap();
+  await menu.tap();
   await drawer.getByRole("link", { name: "Schedules" }).tap();
   await expect(menu).toBeFocused();
   await expect(page.getByText("Engineering · Test")).toBeVisible();
@@ -46,14 +51,34 @@ test("a touch user changes scope, follows a Settings link and signs back in", as
   );
   const account = drawer.getByRole("button", { name: /Account Alex/ });
   await account.tap();
-  await drawer.getByRole("radio", { name: "Test" }).tap();
+  await drawer.getByText("Work", { exact: true }).tap();
   await expect(account).toHaveAttribute("aria-expanded", "false");
   await account.tap();
   await drawer.getByRole("button", { name: "Sign out" }).tap();
   await expect(account).toHaveCount(0);
   await drawer.getByRole("button", { name: "Sign in" }).tap();
   await expect(account).toBeFocused();
-  await expect(drawer.getByRole("radio", { name: "Test" })).toBeChecked();
+
   await drawer.getByRole("button", { name: "Close" }).tap();
   await expect(menu).toBeFocused();
+  await expect(page.getByRole("radio", { name: "Test" })).toBeChecked();
+});
+
+test("the compact header changes environment on Settings and keeps alerts reachable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(url);
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.tap();
+  await page.getByRole("button", { name: "New request & Settings" }).tap();
+  await page.getByRole("link", { name: "Machine" }).tap();
+  await page.getByRole("radio", { name: "Test" }).tap();
+  await expect(page.getByText("Test workspace")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Machine" })).toBeVisible();
+  await page.getByRole("radio", { name: "Live" }).tap();
+  await expect(page.getByText("Live workspace")).toBeVisible();
+  await page.getByRole("link", { name: /Alerts/ }).tap();
+  await expect(page.getByRole("heading", { level: 1, name: "Alerts" })).toBeVisible();
+  await expect(page.getByRole("main").getByText("Online")).toBeVisible();
 });

@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { cx } from "./cx.js";
 import { controlText, useTypeStep } from "./density.js";
 import { type ResponsiveSize, type Size, sizeClass } from "./size.js";
@@ -6,9 +6,6 @@ import { Switcher, type SwitchItem, type SwitchProps } from "./switcher.js";
 
 /** One option of a SegmentedControl: a button with a `value`, or a link with an `href`; never both kinds in one group. */
 export type Segment = SwitchItem;
-
-/** Only the control alongside a fixed navigation heading takes the quiet treatment. */
-export const FixedGroupControl = createContext(false);
 
 // The focus ring sits inside the option, since the group's rounded edge would clip an outer one.
 const RING = "focus-visible:outline-2 focus-visible:outline-violet-600";
@@ -40,9 +37,7 @@ const OFF_LIVE = "hover:bg-violet-50 hover:text-violet-700";
 const DISABLED_ON = "bg-slate-200 font-medium text-slate-600";
 
 /** An option's fill and label, by whether it is current and whether it is disabled. */
-function colours(active: boolean, disabled: boolean, fixed: boolean): string {
-  if (fixed && !disabled)
-    return active ? "bg-slate-100 font-semibold text-slate-900" : cx(OFF, OFF_LIVE, "font-normal");
+function colours(active: boolean, disabled: boolean): string {
   if (active) return disabled ? DISABLED_ON : ON;
   return disabled ? cx(OFF, "opacity-50") : cx(OFF, OFF_LIVE);
 }
@@ -131,7 +126,6 @@ export function SegmentedControl({
   wrap?: boolean | "narrow";
 }): ReactElement {
   const text = controlText(size, useTypeStep(), false);
-  const fixed = useContext(FixedGroupControl);
   const shape = layout(fill, wrap);
   const group = (
     <Switcher
@@ -142,7 +136,7 @@ export function SegmentedControl({
         vertical: true,
         root: ROOT[shape],
         option: (active, disabled) =>
-          cx(OPTION[shape], sizeClass(SIZE, SIZE_MD, size), text, colours(active, disabled, fixed)),
+          cx(OPTION[shape], sizeClass(SIZE, SIZE_MD, size), text, colours(active, disabled)),
       }}
     />
   );
