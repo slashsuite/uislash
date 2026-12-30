@@ -163,7 +163,9 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const first = linked[0];
   const last = linked.at(-1);
   return (
-    <div className="flex flex-1 flex-col [&:has(+div_[data-account-panel]:popover-open)]:opacity-60">
+    // Reserve one link and a shortcut. A longer translation can scroll inside this
+    // space at high zoom without changing the height used to decide overflow.
+    <div className="flex min-h-23 flex-1 flex-col overflow-y-auto print:overflow-visible [&:has(+div_[data-account-panel]:popover-open)]:opacity-60">
       <div
         // Only the links scroll. Reserve the shortcut and footer before sizing the list.
         ref={scroller}

@@ -112,8 +112,8 @@ export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
         <div
           key={label}
           className={cx(
-            "shrink-0 max-lg:[@media(max-height:44rem)]:last:not-first:mt-2",
-            index === end && "mt-auto",
+            "shrink-0",
+            index === end ? "mt-auto" : "max-lg:[@media(max-height:44rem)]:last:not-first:mt-2",
           )}
         >
           <div className="flex min-h-6 max-lg:[@media(max-height:44rem)]:min-h-4 max-lg:[@media(max-height:44rem)]:leading-4 items-center gap-2 px-2 text-sm font-semibold text-slate-500">
