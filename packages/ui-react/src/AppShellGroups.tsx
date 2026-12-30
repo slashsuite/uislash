@@ -138,7 +138,9 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
       current?.focus({ preventScroll: true });
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
-    const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
+    // Translated labels may wrap differently. Measure both directions against the same
+    // area so switching labels cannot move the threshold and switch it straight back.
+    const direction = () => setBack(box.scrollTop > (box.scrollHeight - area.clientHeight) / 2);
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
