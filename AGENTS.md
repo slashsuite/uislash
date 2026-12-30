@@ -29,7 +29,7 @@ Follow [visual setup](CONTRIBUTING.md#the-visual-check). Run `bunx moon run stor
 3. Use only [approved dependencies](CONTRIBUTING.md#rules-of-the-repo). Get maintainer approval before adding dependencies. Core stays dependency-free and vendored into the web build.
 4. Use `.js` import specifiers in `packages/ui-react`. Public components must exclude `className` and `style`, including spread props via `Unstyled`.
 5. Build native components without react-native-web. Share renderer values through core and add native twins to `packages/core/parity.json`, the size test oracle. Update both twins in one PR or include `Parity: follow-up <ref>` in its body.
-6. Keep MIT licences. Never commit secrets or switch workflows that check untrusted PR code to `pull_request_target`.
+6. Keep an MIT `LICENSE` at the root and in every package. Never commit secrets or switch workflows that check untrusted PR code to `pull_request_target`.
 
 ## Landing and releases
 
