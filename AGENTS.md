@@ -60,13 +60,14 @@ Run the Chromium suite separately, as CI's `e2e` job does.
 bunx moon run storybook:e2e
 ```
 
-When adding task inputs or troubleshooting formatting or cache results, read
+When adding a cross-project read, changing task inputs, or troubleshooting formatting or cache
+results, read
 [task configuration and local setup](docs/contributor-reference.md#task-configuration-and-local-setup).
 For a first local browser run or trouble stopping Storybook, read
 [Chromium and Storybook setup](docs/contributor-reference.md#chromium-and-storybook-setup).
 
 For a component or theme CSS change, run `bunx moon run storybook:storybook`, flip the theme
-switcher and read the stories. Each export in `packages/ui-react/src/index.ts` has a story and
+switcher and read the stories. Each component exported from `packages/ui-react/src/index.ts` has a story and
 appears in `apps/storybook/src/Gallery.tsx`. Add both with a new component. Add it to the docs
 `componentSections` in `packages/ui-react/docs/components/` first, then use the page's
 `<Section>/<Page name>` as the story title. Each story file must be named by a docs page
@@ -194,8 +195,8 @@ the merge of their own changes to a maintainer.
 6. **Releases go only through the Action, and stay pre-release.** `.github/workflows/publish.yml`
    (which runs `nx release`) is the only way a package reaches npm: nothing is published from a
    laptop, a first publish included. Never run `nx release publish`, a bare `npm publish` or
-   `npm login` or `npm stage publish` locally. Maintainers dispatch the workflow when a release
-   is needed. The `npm-publish` environment accepts runs from `main` only and has no approval
+   `npm login` or `npm stage publish` locally. Only authorized release operators dispatch the
+   workflow. The `npm-publish` environment accepts runs from `main` only and has no approval
    step. Packages stay at `0.x` until the project owner decides to release `1.0.0`. The workflow's
    `NPM_TOKEN` step stages the first release of a new package. The owner manages the token,
    approves the staged release with npm 2FA and adds the trusted publisher. See

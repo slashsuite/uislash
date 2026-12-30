@@ -43,7 +43,8 @@ one there.
 `bun run format:check` checks every file git does not ignore, so on a clean tree rebased on
 origin/main, after `bun install`, its "on N files" count equals CI's. A different count means an
 unrebased branch, a stale `node_modules` or an untracked file. CI's pull request run checks the
-merge of the branch into main, so its count also holds the files main added since the fork.
+merge of the branch into main, so its count also holds the files main added since the fork. Run
+`bun run format` to fix formatting.
 
 An unchanged project is a cache hit; `--force` on `moon run` forces a rerun.
 
@@ -52,7 +53,7 @@ An unchanged project is a cache hit; `--force` on `moon run` forces a rerun.
 Install Chromium once per machine with `bunx playwright install chromium`. On Linux add
 `--with-deps`. CI uses Playwright's container image.
 
-Stop a process by the PID you started or by its port. Avoid `pkill -f` and `killall` for shared
+Stop a process by the PID you started or by its port. Never use `pkill -f` or `killall` for shared
 process names such as storybook, moon, bun or vite.
 
 ## Visual capture and grouping
