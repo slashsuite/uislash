@@ -107,8 +107,10 @@ export function NavGroups({
 export function FixedGroups({
   groups,
   shortcut,
+  sticky,
 }: {
   groups: AppShellNavGroup[];
+  sticky: boolean;
   shortcut?: ((index: number) => ReactNode) | undefined;
 }) {
   const end = groups.findIndex((group) => group.placement === "end");
@@ -116,7 +118,13 @@ export function FixedGroups({
     <div className="flex flex-auto flex-col gap-2 py-1 lg:gap-3 lg:py-2">
       {groups.map(({ label, items, control, mark }, index) => (
         <div key={label} className={cx("group/section shrink-0", index === end && "mt-auto")}>
-          <div className="sticky top-0 z-1 isolate flex min-h-6 items-center gap-2 bg-white px-2 text-sm font-semibold text-slate-500 group-focus-within/section:relative [@media(max-height:24rem)]:relative">
+          <div
+            data-section-heading=""
+            className={cx(
+              "top-0 z-1 isolate flex min-h-6 items-center gap-2 bg-white px-2 text-sm font-semibold text-slate-500",
+              sticky ? "sticky group-focus-within/section:relative" : "relative",
+            )}
+          >
             <span
               aria-hidden="true"
               className="absolute inset-0 -z-1 hidden bg-neutral-50 lg:block"

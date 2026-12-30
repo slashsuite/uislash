@@ -138,6 +138,18 @@ function syncHistoryFocus(box: HTMLElement, current: HTMLElement | null) {
     current?.focus({ preventScroll: true });
 }
 
+// A tall selector or footer can leave only one row, even on a tall screen.
+function headingsFit(box: HTMLElement) {
+  const height = (selector: string) =>
+    Array.from(box.querySelectorAll<HTMLElement>(selector)).reduce(
+      (max, item) => Math.max(max, item.offsetHeight),
+      0,
+    );
+  return (
+    height("[data-section-heading]") + height("[data-fixed-pages] a[href]") <= box.clientHeight
+  );
+}
+
 function observeSizes(observer: ResizeObserver, ...elements: (Element | null)[]) {
   for (const element of elements) if (element) observer.observe(element);
 }
@@ -145,6 +157,7 @@ function observeSizes(observer: ResizeObserver, ...elements: (Element | null)[])
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
+  const [sticky, setSticky] = useState(false);
   const [back, setBack] = useState(false);
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
@@ -162,6 +175,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
       setOverflow(needsJump(box));
+      setSticky(headingsFit(box));
       direction();
       const focus = box.ownerDocument.activeElement;
       reveal(box, box.contains(focus) ? focus : current);
@@ -182,11 +196,13 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
       ref={scroller}
       tabIndex={-1}
       className={cx(
-        "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain scroll-pt-11 [contain:size] print:overflow-visible print:[contain:none]",
+        "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none]",
+        sticky && "scroll-pt-11",
         insetFocusRing,
       )}
     >
       <FixedGroups
+        sticky={sticky}
         groups={groups}
         shortcut={overflow ? (index) => sectionJump(groups, index, back, jump) : undefined}
       />
