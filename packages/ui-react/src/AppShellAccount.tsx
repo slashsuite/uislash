@@ -63,7 +63,7 @@ export function AppShellAccount({
           <span {...dataAttributes(nameProps ?? {})} className="block truncate font-semibold">
             {name}
           </span>
-          {compactIdentity(identity)}
+          <span className="block truncate text-sm/4 text-slate-500">{identity}</span>
         </span>
         <span className={cx("flex", !open && "rotate-180")}>
           <Icon name="chevron-down" />
@@ -74,7 +74,6 @@ export function AppShellAccount({
         id={id}
         role="dialog"
         aria-label={label}
-        data-account-panel=""
         popover="auto"
         tabIndex={-1}
         onToggle={(event) => {
@@ -91,7 +90,7 @@ export function AppShellAccount({
           )
             event.currentTarget.hidePopover();
         }}
-        className="m-auto w-70 max-w-[calc(100vw-2rem)] overflow-visible rounded-xl bg-transparent text-start text-sm whitespace-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 lg:w-50 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
+        className="m-auto w-70 max-w-[calc(100vw-2rem)] overflow-visible rounded-xl bg-transparent backdrop:bg-slate-900/35 text-start text-sm whitespace-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 lg:w-50 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
       >
         {panelContents(name, identity, roles, action)}
       </div>
@@ -117,19 +116,6 @@ function useAccountPanel() {
   return { panel, open, setOpen };
 }
 
-// Preserve the domain at the end of a long address. Isolate the text so the
-// direction of the ellipsis does not rearrange the address itself.
-function compactIdentity(identity: string) {
-  return (
-    <span
-      className="block truncate text-left text-sm/4 text-slate-500"
-      dir={identity.includes("@") ? "rtl" : undefined}
-    >
-      <bdi>{identity}</bdi>
-    </span>
-  );
-}
-
 function panelContents(
   name: string,
   identity: string,
@@ -137,25 +123,17 @@ function panelContents(
   action: ReactElement,
 ) {
   return (
-    <>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-full h-8 bg-neutral-50 [mask-image:linear-gradient(transparent,black_85%)]"
-      >
-        <span className="block h-full bg-white lg:hidden" />
-      </span>
-      <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 shadow-xl lg:p-3">
-        <div className="flex flex-col gap-1 wrap-anywhere">
-          <strong>{name}</strong>
-          <span className="text-slate-600">{identity}</span>
-          {roles?.map((role) => (
-            <span key={role} className="text-slate-500">
-              {role}
-            </span>
-          ))}
-        </div>
-        <div className="mt-3 border-t border-slate-200 pt-3">{action}</div>
+    <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 shadow-xl lg:p-3">
+      <div className="flex flex-col gap-1 wrap-anywhere">
+        <strong>{name}</strong>
+        <span className="text-slate-600">{identity}</span>
+        {roles?.map((role) => (
+          <span key={role} className="text-slate-500">
+            {role}
+          </span>
+        ))}
       </div>
-    </>
+      <div className="mt-3 border-t border-slate-200 pt-3">{action}</div>
+    </div>
   );
 }

@@ -22,12 +22,13 @@ export function sidenavGroups(
   if (fixed)
     return (
       <>
-        {sidenavHeader && (
-          <div className="mb-2 shrink-0 [&:has(~div_[data-account-panel]:popover-open)]:opacity-60">
-            {sidenavHeader}
+        {sidenavHeader && <div className="shrink-0">{sidenavHeader}</div>}
+        <ScrollingGroups groups={groups} />
+        {sidenavFooter && (
+          <div className="grid min-h-14 max-h-[40%] shrink-0 grid-cols-1 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none">
+            {sidenavFooter}
           </div>
         )}
-        <ScrollingGroups groups={groups} footer={sidenavFooter} />
       </>
     );
   const navGroups: NavGroup[] = groups.map(({ label: title, mark, current, items }) => ({
@@ -95,8 +96,15 @@ function reveal(box: HTMLElement, target: Element | null) {
   if (!target || !box.clientHeight) return;
   const { top, bottom } = target.getBoundingClientRect();
   const bounds = box.getBoundingClientRect();
-  if (top < bounds.top) box.scrollBy(0, top - bounds.top);
-  else if (bottom > bounds.bottom) box.scrollBy(0, bottom - bounds.bottom);
+  const heading = target.closest("[data-fixed-pages]")?.parentElement?.firstElementChild;
+  const inset = heading?.getBoundingClientRect().height ?? 0;
+  const start = bounds.top + (inset + bottom - top <= box.clientHeight ? inset : 0);
+  if (top < start) box.scrollBy(0, top - start);
+  else if (bottom > bounds.bottom)
+    box.scrollBy(
+      0,
+      bottom - bounds.bottom + Math.min(8, Math.max(0, bounds.bottom - start - (bottom - top))),
+    );
 }
 
 // Scroll to the physical edge even when a tall group control fills the whole viewport.
@@ -111,15 +119,14 @@ function jumpToEdge(box: HTMLElement, back: boolean) {
   (visible && target ? target : box).focus({ preventScroll: true });
 }
 
-// A responsive footer can get shorter beside the shortcut. Measure its full-width
-// height before deciding whether to show the shortcut, then restore the row before paint.
-function footerHeight(slot: HTMLDivElement | null) {
-  if (!slot) return 0;
-  if (!slot.previousElementSibling) return slot.offsetHeight;
-  slot.style.flexBasis = "100%";
-  const height = slot.offsetHeight;
-  slot.style.removeProperty("flex-basis");
-  return height;
+// Exclude the extra height of the jump buttons when deciding if the links fit.
+function needsJump(box: HTMLElement) {
+  let height = box.scrollHeight;
+  for (const button of box.querySelectorAll<HTMLElement>("[data-section-jump]")) {
+    const label = button.previousElementSibling;
+    if (label) height -= Math.max(0, button.offsetHeight - label.clientHeight);
+  }
+  return height > box.clientHeight + 1;
 }
 
 function syncHistoryFocus(box: HTMLElement, current: HTMLElement | null) {
@@ -135,17 +142,14 @@ function observeSizes(observer: ResizeObserver, ...elements: (Element | null)[])
   for (const element of elements) if (element) observer.observe(element);
 }
 
-function ScrollingGroups({ groups, footer }: { groups: AppShellNavGroup[]; footer: ReactNode }) {
-  const slot = useRef<HTMLDivElement>(null);
+function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
   const [back, setBack] = useState(false);
-  const hasFooter = !!footer;
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
     const box = scroller.current;
-    const area = box?.parentElement;
-    if (!box || !area) return undefined;
+    if (!box) return undefined;
     const current =
       selected === undefined
         ? null
@@ -157,91 +161,65 @@ function ScrollingGroups({ groups, footer }: { groups: AppShellNavGroup[]; foote
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
-      setOverflow(box.scrollHeight > area.clientHeight - footerHeight(slot.current) + 1);
+      setOverflow(needsJump(box));
       direction();
       const focus = box.ownerDocument.activeElement;
       reveal(box, box.contains(focus) ? focus : current);
     });
-    observeSizes(resize, area, box, hasFooter ? slot.current : null, box.firstElementChild);
+    observeSizes(resize, box, box.firstElementChild);
 
     return () => {
       resize.disconnect();
       box.removeEventListener("scroll", direction);
     };
-  }, [selected, hasFooter]);
-  function jump() {
+  }, [selected]);
+  function jump(up: boolean) {
     const box = scroller.current;
-    if (box) jumpToEdge(box, back);
+    if (box) jumpToEdge(box, up);
   }
   return (
-    <div className="flex min-h-37 flex-1 flex-col overflow-y-auto print:overflow-visible">
-      <div
-        ref={scroller}
-        tabIndex={-1}
-        className={cx(
-          "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none] [&:has(~div_[data-account-panel]:popover-open)]:opacity-60",
-          insetFocusRing,
-        )}
-      >
-        <FixedGroups groups={groups} />
-      </div>
-      <div className="flex shrink-0 flex-wrap items-center empty:hidden">
-        {overflow && <ScrollShortcut groups={groups} back={back} jump={jump} />}
-        {footer && (
-          <div
-            ref={slot}
-            className="grid min-h-14 min-w-0 min-[22rem]:max-lg:[button+&]:justify-items-end max-h-[40dvh] flex-[1_1_12rem] grid-cols-1 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none"
-          >
-            {footer}
-          </div>
-        )}
-      </div>
+    <div
+      ref={scroller}
+      tabIndex={-1}
+      className={cx(
+        "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain scroll-pt-11 [contain:size] print:overflow-visible print:[contain:none]",
+        insetFocusRing,
+      )}
+    >
+      <FixedGroups
+        groups={groups}
+        shortcut={overflow ? (index) => sectionJump(groups, index, back, jump) : undefined}
+      />
     </div>
   );
 }
 
-function ScrollShortcut({
-  groups,
-  back,
-  jump,
-}: {
-  groups: AppShellNavGroup[];
-  back: boolean;
-  jump: () => void;
-}) {
-  const linked = groups.filter((group) => group.items.length);
-  const first = linked[0];
-  const last = linked.at(-1);
-  if (!first || !last) return null;
-  const destination = back ? first : last;
+function sectionJump(
+  groups: AppShellNavGroup[],
+  index: number,
+  back: boolean,
+  jump: (up: boolean) => void,
+) {
+  const up = groups.length === 1 ? back : index === groups.length - 1;
+  if (!up && index !== 0) return null;
+  const destination = up ? groups[0] : groups.at(-1);
+  if (!destination) return null;
   return (
     <button
+      data-section-jump=""
       aria-label={destination.scrollLabel}
       type="button"
-      onClick={jump}
+      onClick={() => jump(up)}
       className={cx(
-        "flex min-h-11 max-w-full flex-auto cursor-pointer items-center justify-start gap-1 self-stretch border-t border-slate-200 px-2 text-sm font-semibold wrap-anywhere text-slate-600 hover:bg-slate-100 hover:text-violet-700 lg:min-h-9 print:hidden!",
+        "ms-auto flex min-h-11 min-w-11 max-w-[60%] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-sm font-medium wrap-anywhere text-violet-700 hover:bg-violet-50 lg:min-h-8 print:hidden!",
+        groups.length > 1 && back !== up && "invisible focus:visible",
         insetFocusRing,
       )}
     >
-      <span className={cx("flex", back && "rotate-180")}>
+      {destination.label}
+      <span className={cx("flex", up && "rotate-180")}>
         <Icon name="chevron-down" />
       </span>
-      {scrollLabels(first, last, back)}
     </button>
-  );
-}
-
-// Both translations size the same cell so a direction change never resizes the list.
-function scrollLabels(first: AppShellNavGroup, last: AppShellNavGroup, back: boolean) {
-  return (
-    <span className="grid">
-      <span className={cx("col-start-1 row-start-1 self-center", !back && "invisible")}>
-        {first.label}
-      </span>
-      <span className={cx("col-start-1 row-start-1 self-center", back && "invisible")}>
-        {last.label}
-      </span>
-    </span>
   );
 }

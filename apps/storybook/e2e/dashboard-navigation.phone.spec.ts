@@ -64,6 +64,20 @@ test("a touch user changes scope, follows a Settings link and signs back in", as
   await expect(page.getByRole("radio", { name: "Test" })).toBeChecked();
 });
 
+test("a short drawer jumps between sections without leaving the current page", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(url + "#queue");
+  await page.getByRole("button", { name: "Menu" }).tap();
+  const drawer = page.getByRole("dialog", { name: "Menu" });
+  await drawer.getByRole("button", { name: "Scroll down to Settings" }).tap();
+  await expect(drawer.getByRole("link", { name: "Schedules" })).toBeFocused();
+  await drawer.getByRole("button", { name: "Scroll up to Work" }).press("Enter");
+  await expect(drawer.getByRole("link", { name: "Home" })).toBeFocused();
+  await expect(drawer.getByRole("link", { name: "Queue" })).toHaveAttribute("aria-current", "page");
+  await drawer.getByRole("link", { name: "New request" }).tap();
+  await expect(page.getByRole("heading", { name: "New request", exact: true })).toBeVisible();
+});
+
 test("the compact header changes environment on Settings and keeps alerts reachable", async ({
   page,
 }) => {
