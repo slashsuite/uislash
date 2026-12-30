@@ -76,8 +76,8 @@ appears in `apps/storybook/src/Gallery.tsx`. Add both with a new component. Add 
 in every theme.
 
 **Nothing is time dependent.** Components render from their inputs and tests pass those inputs
-directly. Tests and stories use neither fake nor real timers, and e2e specs avoid
-`waitForTimeout`. Use CSS animations and delays for fades or labels that revert, as in
+directly. Tests and stories must not use fake or real timers or wait for a delay. Never use
+`waitForTimeout` in e2e specs. Use CSS animations and delays for fades or labels that revert, as in
 `CopyButton` and `NavigationProgress`. A story can hold a pending state with an unsettled promise
 or a button that resolves it. `scripts/slopRules.ts` also checks component calls to
 `setTimeout` and `setInterval`. An exemption needs `// time-dependent: <why>` on or above the
