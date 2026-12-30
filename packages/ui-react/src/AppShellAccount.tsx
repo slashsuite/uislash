@@ -142,6 +142,16 @@ function useAccountPanel() {
     observer.observe(trigger);
     return () => observer.disconnect();
   }, [open]);
+  // Tabbing past the last control can take focus into the browser toolbar.
+  // That blur has no related target, just like a click on text inside the panel.
+  useLayoutEffect(() => {
+    const element = panel.current;
+    const view = element?.ownerDocument.defaultView;
+    if (!open || !element || !view) return undefined;
+    const dismiss = () => element.hidePopover();
+    view.addEventListener("blur", dismiss);
+    return () => view.removeEventListener("blur", dismiss);
+  }, [open]);
   // Reverse tabbing crosses the trigger on the way out. A pointer click on that
   // same trigger must still reach the browser's native popover toggle.
   function closeOnExit({ relatedTarget: next }: FocusEvent) {

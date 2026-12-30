@@ -141,3 +141,12 @@ test("tabbing back through the account trigger uncovers the previous link", asyn
   await trigger.click();
   await expect(panel).toBeHidden();
 });
+
+test("tabbing past the final account action dismisses the panel", async ({ page }) => {
+  await page.goto(url);
+  await page.getByRole("button", { name: /Account Alex/ }).press("Enter");
+  const panel = page.getByRole("dialog", { name: "Account" });
+  await expect(panel).toBeFocused();
+  await panel.getByRole("button", { name: "Sign out" }).press("Tab");
+  await expect(panel).toBeHidden();
+});
