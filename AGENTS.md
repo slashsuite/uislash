@@ -63,7 +63,7 @@ bunx moon run storybook:e2e
 When adding a cross-project read, changing task inputs, or troubleshooting formatting or cache
 results, read
 [task configuration and local setup](docs/contributor-reference.md#task-configuration-and-local-setup).
-For a first local browser run or trouble stopping Storybook, read
+Before a first local browser run or before stopping a local tool process, read
 [Chromium and Storybook setup](docs/contributor-reference.md#chromium-and-storybook-setup).
 
 For a component or theme CSS change, run `bunx moon run storybook:storybook`, flip the theme
