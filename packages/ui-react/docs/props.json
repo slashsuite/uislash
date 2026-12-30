@@ -271,9 +271,9 @@
       },
       {
         "name": "settings",
-        "type": "Pick<AppShellNavGroup, \"label\" | \"items\">",
+        "type": "{ label: string; items: (AppShellNavItem & { label: string; })[]; }",
         "required": false,
-        "description": "Settings links available to this viewer, with the current page selected.",
+        "description": "Permitted settings links. Use text labels so the trigger can announce the selected page.",
         "native": false
       },
       {

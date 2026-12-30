@@ -7,7 +7,7 @@ import {
   type ReactElement,
   type Ref,
 } from "react";
-import type { AppShellNavGroup } from "./AppShellRail.js";
+import type { AppShellNavItem } from "./AppShellRail.js";
 import { FixedLinks } from "./navGroups.js";
 import { passthroughOf } from "./skeleton.js";
 import { Avatar } from "./Avatar.js";
@@ -40,8 +40,8 @@ type Visitor = {
 };
 type AccountProps = Passthrough &
   (Member | Visitor) & {
-    /** Settings links available to this viewer, with the current page selected. */
-    settings?: Pick<AppShellNavGroup, "label" | "items">;
+    /** Permitted settings links. Use text labels so the trigger can announce the selected page. */
+    settings?: { label: string; items: (AppShellNavItem & { label: string })[] };
     /** The app's sign-out form, sign-in button, retry button or status. */
     action: ReactElement;
     /** Accessible name of the panel, also announced before the trigger's identity. */
@@ -128,7 +128,7 @@ function AccountRow({ account, open }: { account: AccountProps; open: boolean })
 
 function accountLabel({ label = "Account", status, name, identity, settings }: AccountProps) {
   const selected = settings?.items.find((item) => item.selected)?.label;
-  const context = typeof selected === "string" ? `, ${settings?.label}, ${selected}` : "";
+  const context = settings && selected ? `, ${settings.label}, ${selected}` : "";
   return `${label} ${status ?? `${name} ${identity}`}${context}`;
 }
 
