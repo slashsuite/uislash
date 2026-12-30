@@ -111,6 +111,26 @@ function jumpToEdge(box: HTMLElement, back: boolean) {
   (visible && target ? target : box).focus({ preventScroll: true });
 }
 
+// A responsive footer can get shorter beside the shortcut. Measure its full-width
+// height before deciding whether to show the shortcut, then restore the row before paint.
+function footerHeight(slot: HTMLDivElement | null) {
+  if (!slot) return 0;
+  if (!slot.previousElementSibling) return slot.offsetHeight;
+  slot.style.flexBasis = "100%";
+  const height = slot.offsetHeight;
+  slot.style.removeProperty("flex-basis");
+  return height;
+}
+
+function syncHistoryFocus(box: HTMLElement, current: HTMLElement | null) {
+  // History can select a different page while focus is still on the previous page link.
+  if (
+    box.contains(box.ownerDocument.activeElement) &&
+    box.ownerDocument.activeElement?.closest("[data-fixed-pages]")
+  )
+    current?.focus({ preventScroll: true });
+}
+
 function observeSizes(observer: ResizeObserver, ...elements: (Element | null)[]) {
   for (const element of elements) if (element) observer.observe(element);
 }
@@ -120,6 +140,7 @@ function ScrollingGroups({ groups, footer }: { groups: AppShellNavGroup[]; foote
   const scroller = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
   const [back, setBack] = useState(false);
+  const hasFooter = !!footer;
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
     const box = scroller.current;
@@ -129,30 +150,25 @@ function ScrollingGroups({ groups, footer }: { groups: AppShellNavGroup[]; foote
       selected === undefined
         ? null
         : box.querySelector<HTMLElement>('[data-fixed-pages] [aria-current="page"]');
-    // History can select a different page while focus is still on the previous page link.
-    if (
-      box.contains(box.ownerDocument.activeElement) &&
-      box.ownerDocument.activeElement?.closest("[data-fixed-pages]")
-    )
-      current?.focus({ preventScroll: true });
+    syncHistoryFocus(box, current);
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
     const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
-      setOverflow(box.scrollHeight > area.clientHeight - (slot.current?.offsetHeight ?? 0) + 1);
+      setOverflow(box.scrollHeight > area.clientHeight - footerHeight(slot.current) + 1);
       direction();
       const focus = box.ownerDocument.activeElement;
       reveal(box, box.contains(focus) ? focus : current);
     });
-    observeSizes(resize, area, box, slot.current, box.firstElementChild);
+    observeSizes(resize, area, box, hasFooter ? slot.current : null, box.firstElementChild);
 
     return () => {
       resize.disconnect();
       box.removeEventListener("scroll", direction);
     };
-  }, [selected]);
+  }, [selected, hasFooter]);
   function jump() {
     const box = scroller.current;
     if (box) jumpToEdge(box, back);
