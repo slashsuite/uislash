@@ -4,46 +4,94 @@ import { referenceTheme } from "./reference-theme.js";
 
 const url = `/iframe.html?id=layout-appshell--dashboard-navigation&viewMode=story&globals=theme:${referenceTheme}`;
 
-for (const [edge, linkY, accountY] of [
-  ["top", 1, 1],
-  ["bottom", 31, 23],
-] as const) {
-  test(`fixed links keep their ${edge} edge and scope across pages at lg`, async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 1000 });
-    await page.goto(url);
-    const rail = page.getByRole("complementary");
-    const links = rail.getByRole("link");
-    await expect(links).toHaveCount(13);
-    await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
-    const names = await links.allTextContents();
-    await rail.getByRole("combobox").selectOption("Design");
-    await rail.getByRole("radio", { name: "Test" }).click();
-    await inOrder(["My work", "Tokens", "Home"], async (name) => {
+test("every dashboard destination keeps the team and project environment", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto(url);
+  const rail = page.getByRole("complementary");
+  await rail.getByRole("combobox", { name: "Team" }).selectOption("Design");
+  await rail.getByRole("radio", { name: "Live" }).press("ArrowRight");
+  await expect(page.getByRole("banner").getByText("Test")).toBeVisible();
+  await inOrder(
+    [
+      "Today’s Focus",
+      "Queue",
+      "Timeline",
+      "Alerts",
+      "Overview",
+      "All projects",
+      "My work",
+      "Steering",
+      "New request",
+      "Tokens",
+      "Models",
+      "Machine",
+      "Schedules",
+      "Home",
+    ],
+    async (name) => {
       const link = rail.getByRole("link", { name, exact: true });
-      await link.click({ position: { x: 20, y: linkY } });
-      await expect(link).toHaveAttribute("aria-current", "page");
+      await link.click();
       await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+      await expect(link).toHaveAttribute("aria-current", "page");
       await expect(page.getByText("Design · Test")).toBeVisible();
-      expect(await link.evaluate((node) => node.matches(":hover"))).toBe(true);
-      await expect(links).toHaveText(names);
-      await expect(links.first()).toBeInViewport();
-      await expect(links.last()).toBeInViewport();
-    });
-  });
-  test(`short desktop rail scrolls to Settings without moving the account’s ${edge} edge`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1366, height: 500 });
-    await page.goto(url);
-    const account = page.getByRole("button", { name: "Sign out" });
-    await expect(account).toBeInViewport();
-    const last = page.getByRole("link", { name: "Schedules" });
-    await expect(last).not.toBeInViewport();
-    await account.hover({ position: { x: 16, y: accountY } });
-    await last.press("Enter");
-    await expect(last).toHaveAttribute("aria-current", "page");
-    await expect(last).toBeInViewport();
-    expect(await account.evaluate((node) => node.matches(":hover"))).toBe(true);
-    await expect(account).toBeInViewport();
-  });
-}
+    },
+  );
+  await rail.getByRole("radio", { name: "Live" }).click();
+  await expect(page.getByRole("banner").getByText("Test")).toHaveCount(0);
+  await expect(page.getByText("Design · Live")).toBeVisible();
+});
+
+test("a short rail jumps to Settings and back to Work without changing page", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto(url);
+  const rail = page.getByRole("complementary");
+  await rail.getByRole("button", { name: "Settings" }).press("Enter");
+  const last = rail.getByRole("link", { name: "Schedules" });
+  await expect(last).toBeFocused();
+  await last.press("Enter");
+  await expect(last).toHaveAttribute("aria-current", "page");
+  await rail.getByRole("button", { name: "Work" }).click();
+  await expect(rail.getByRole("link", { name: "Home" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Schedules", level: 1 })).toBeVisible();
+});
+
+test("a long identity opens on demand and signing back in keeps the current page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto(url + "&args=account:long#models");
+  const trigger = page.getByRole("button", { name: /Account Alexandra/ });
+  const panel = page.getByRole("dialog", { name: "Account" });
+  await trigger.click();
+  await expect(panel.getByText("Alexandra Morgan-Santiago van der Westhuizen")).toBeVisible();
+  await expect(panel.getByText("alexandra.morgan-santiago@research-studio.example")).toBeVisible();
+  await page.getByRole("heading", { level: 1, name: "Models" }).click();
+  await expect(panel).toBeHidden();
+  await trigger.press("Enter");
+  await expect(panel).toBeFocused();
+  await page.keyboard.press("Tab");
+  const signOut = panel.getByRole("button", { name: "Sign out" });
+  await expect(signOut).toBeFocused();
+  await signOut.press("Enter");
+  await expect(trigger).toHaveCount(0);
+  const signIn = page.getByRole("button", { name: "Sign in" });
+  await expect(signIn).toBeFocused();
+  await signIn.press("Enter");
+  await expect(page.getByRole("button", { name: /Account Alex Morgan/ })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Models" })).toHaveAttribute("aria-current", "page");
+});
+
+test("retry replaces the unavailable account in the same shell", async ({ page }) => {
+  await page.goto(url + "&args=account:unavailable");
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByRole("button", { name: /Account Alex Morgan/ })).toBeFocused();
+  await expect(page.getByText("Account unavailable")).toHaveCount(0);
+});
+
+test("navigation works while the account is being checked", async ({ page }) => {
+  await page.goto(url + "&args=account:checking");
+  await page.getByRole("link", { name: "Queue" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Queue" })).toBeVisible();
+  await expect(page.getByText("Checking account…")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Alex Morgan/ })).toHaveCount(0);
+});

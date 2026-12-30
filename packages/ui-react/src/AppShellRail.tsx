@@ -31,7 +31,7 @@ export type AppShellNavItem = SwitchLink &
  * page is `current`, and that page is the item marked `selected`.
  */
 export type AppShellNavGroup = {
-  /** Control below a fixed group label. Share its state with the Menu. */
+  /** Control beside a fixed group label, wrapping below it when needed. Share its state with the Menu. */
   control?: ReactNode;
   /** Push this fixed group and the groups after it towards the footer. */
   placement?: "end" | undefined;

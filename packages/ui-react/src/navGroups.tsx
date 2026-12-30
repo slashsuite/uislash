@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
-import { cx, focusRing } from "./cx.js";
+import { cx, focusRing, insetFocusRing } from "./cx.js";
 import { QUIET_MARKS } from "./quietMarks.js";
 import { Stack } from "./Stack.js";
 import type { AppShellNavGroup } from "./AppShellRail.js";
@@ -107,32 +107,43 @@ export function NavGroups({
 export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const end = groups.findIndex((group) => group.placement === "end");
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-auto flex-col gap-1.5 lg:gap-3 lg:[@media(min-height:50rem)]:gap-5">
       {groups.map(({ label, items, control, mark }, index) => (
-        <div key={label} className={cx("flex flex-col gap-1", index === end && "mt-auto")}>
-          <div className="flex items-center gap-2 px-3 text-sm font-semibold text-slate-500">
-            {mark}
-            {label}
+        <div key={label} className={cx("shrink-0", index === end && "mt-auto")}>
+          <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-2 px-2 text-xs font-semibold text-slate-500 lg:min-h-6">
+            <span className="flex items-center gap-2">
+              {mark}
+              {label}
+            </span>
+            {control}
           </div>
-          {control}
           <Switcher
             label={label}
-            items={items.map((item) =>
-              item.selected
-                ? {
-                    ...item,
-                    label: (
-                      <>
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-s-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-violet-600"
-                        />
-                        {item.label}
-                      </>
-                    ),
-                  }
-                : item,
-            )}
+            items={items.map((item) => ({
+              ...item,
+              label: (
+                <>
+                  {item.selected && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-s-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-full bg-violet-600"
+                    />
+                  )}
+                  {item.icon && (
+                    <span
+                      aria-hidden="true"
+                      className={cx(
+                        "flex shrink-0",
+                        item.selected ? "text-violet-700" : "text-slate-500",
+                      )}
+                    >
+                      {item.icon}
+                    </span>
+                  )}
+                  {item.label}
+                </>
+              ),
+            }))}
             parts={{
               group: "tablist",
               item: "tab",
@@ -140,9 +151,11 @@ export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
               root: "flex flex-col",
               option: (active) =>
                 cx(
-                  "relative flex min-h-11 items-center rounded-lg px-3 text-base leading-6 text-slate-900 lg:min-h-8",
-                  focusRing,
-                  active ? "bg-slate-100 font-semibold" : "hover:bg-slate-50",
+                  "relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-base wrap-anywhere lg:min-h-7.5 lg:text-sm lg:[@media(min-height:50rem)]:min-h-9",
+                  insetFocusRing,
+                  active
+                    ? "bg-violet-50 font-semibold text-violet-700"
+                    : "text-slate-700 hover:bg-slate-100",
                 ),
             }}
           />

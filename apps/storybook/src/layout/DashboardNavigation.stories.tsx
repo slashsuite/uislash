@@ -1,8 +1,12 @@
-import { useSyncExternalStore, useState } from "react";
+import { useSyncExternalStore, useState, useRef } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AppShell,
   AppShellBrand,
+  AppShellAccount,
+  Icon,
+  type IconName,
+  Cluster,
   Button,
   Card,
   Caption,
@@ -23,15 +27,36 @@ export default {
 } satisfies Meta;
 
 const sections = [
-  { label: "Work", pages: ["Home", "Queue", "Timeline", "Alerts", "Overview"] },
-  { label: "Projects", pages: ["All projects", "My work", "Steering", "New request"] },
-  { label: "Settings", pages: ["Tokens", "Models", "Machine", "Schedules"] },
-];
+  {
+    label: "Work",
+    pages: {
+      Home: "grid",
+      "Today’s Focus": "capture",
+      Queue: "table",
+      Timeline: "branch",
+      Alerts: "bell",
+      Overview: "window",
+    },
+  },
+  {
+    label: "Projects",
+    pages: {
+      "All projects": "briefcase",
+      "My work": "review",
+      Steering: "compass",
+      "New request": "plus",
+    },
+  },
+  {
+    label: "Settings",
+    pages: { Tokens: "privacy", Models: "ci", Machine: "self-host", Schedules: "refresh" },
+  },
+] satisfies { label: string; pages: Record<string, IconName> }[];
 const choices = (labels: string[]) => labels.map((label) => ({ label, value: label }));
 const teams = choices(["All teams", "Design", "Engineering"]);
 const environments = choices(["Live", "Test"]);
-const href = (page: string) => "#" + page.toLowerCase().replaceAll(" ", "-");
-const pages = sections.flatMap((section) => section.pages);
+const href = (page: string) => "#" + page.toLowerCase().replace("’", "").replaceAll(" ", "-");
+const pages = sections.flatMap((section) => Object.keys(section.pages));
 function subscribe(change: () => void) {
   window.addEventListener("hashchange", change);
   return () => window.removeEventListener("hashchange", change);
@@ -39,18 +64,57 @@ function subscribe(change: () => void) {
 function currentPage() {
   return pages.find((name) => href(name) === window.location.hash) ?? "Home";
 }
-function Dashboard() {
+type Account = "member" | "long" | "guest" | "checking" | "unavailable";
+function useAccountFooter(account: Account) {
+  const [session, setSession] = useState(account);
+  const restore = useRef(false);
+  function change(next: Account) {
+    restore.current = true;
+    setSession(next);
+  }
+  function returnFocus(button: HTMLButtonElement | null) {
+    if (restore.current && button?.checkVisibility()) {
+      button.focus();
+      restore.current = false;
+    }
+  }
+  const long = session === "long";
+  if (session === "checking") return <Text aria-live="polite">Checking account…</Text>;
+  if (session === "unavailable")
+    return (
+      <Cluster gap="xs">
+        <Caption>Account unavailable</Caption>
+        <Button variant="outline" size="sm" onClick={() => change("member")}>
+          Retry
+        </Button>
+      </Cluster>
+    );
+  if (session === "guest")
+    return (
+      <Button ref={returnFocus} variant="outline" onClick={() => change("member")}>
+        Sign in
+      </Button>
+    );
+  return (
+    <AppShellAccount
+      ref={returnFocus}
+      nameProps={{ "data-account-name": "" }}
+      name={long ? "Alexandra Morgan-Santiago van der Westhuizen" : "Alex Morgan"}
+      identity={long ? "alexandra.morgan-santiago@research-studio.example" : "alex@orbit.test"}
+      roles={["Workspace admin"]}
+      action={
+        <Button variant="outline" onClick={() => change("guest")}>
+          Sign out
+        </Button>
+      }
+    />
+  );
+}
+function Dashboard({ account }: { account: Account }) {
   const page = useSyncExternalStore(subscribe, currentPage, () => "Home");
   const [team, setTeam] = useState("All teams");
   const [environment, setEnvironment] = useState("Live");
-  const [signedIn, setSignedIn] = useState(true);
-  if (!signedIn)
-    return (
-      <AppShell brand="Orbit">
-        <PageHeader title="Signed out" />
-        <Button onClick={() => setSignedIn(true)}>Return to dashboard</Button>
-      </AppShell>
-    );
+  const footer = useAccountFooter(account);
   return (
     <AppShell
       bleed="full"
@@ -80,26 +144,21 @@ function Dashboard() {
         placement: label === "Settings" ? "end" : undefined,
         control: label === "Projects" && (
           <SegmentedControl
-            fill
-            label="Environment"
+            size="sm"
+            label="Projects environment"
             items={environments}
             value={environment}
             onChange={setEnvironment}
           />
         ),
-        items: links.map((name) => ({ label: name, href: href(name), selected: name === page })),
+        items: Object.entries(links).map(([name, icon]) => ({
+          label: name,
+          icon: <Icon name={icon} />,
+          href: href(name),
+          selected: name === page,
+        })),
       }))}
-      sidenavFooter={
-        <Stack gap="xs" align="start">
-          <Text strong>Alex Morgan</Text>
-          <Caption tone="muted" breakWords>
-            alex.morgan@research-studio.example
-          </Caption>
-          <Button size="sm" variant="ghost" onClick={() => setSignedIn(false)}>
-            Sign out
-          </Button>
-        </Stack>
-      }
+      sidenavFooter={footer}
     >
       <Stack gap="lg">
         <PageHeader title={page} description={team + " · " + environment} />
@@ -108,7 +167,13 @@ function Dashboard() {
     </AppShell>
   );
 }
-export const DashboardNavigation: StoryObj = { render: () => <Dashboard /> };
+export const DashboardNavigation: StoryObj<{ account: Account }> = {
+  args: { account: "member" },
+  argTypes: {
+    account: { control: "select", options: ["member", "long", "guest", "checking", "unavailable"] },
+  },
+  render: ({ account }) => <Dashboard key={account} account={account} />,
+};
 
 function DashboardCards({
   page,

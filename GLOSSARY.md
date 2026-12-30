@@ -45,5 +45,8 @@ One kind of cookie a person turns on or off as a whole in `CookiePreferences` ("
 required category is always on.
 _Avoid_: cookie group, purpose (for the same idea)
 
+**Account panel**:
+The panel that opens from `AppShellAccount` in the sidenav footer. It shows the full identity, optional roles and the app’s sign-out action.
+
 **Fixed sidenav**:
 An AppShell navigation rail that stays expanded from `lg` and shows the same open groups in a modal Menu below `lg`.

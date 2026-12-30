@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import {
   AppShell,
+  AppShellAccount,
+  Button,
   type AppShellNavGroup,
   type AppShellNavItem,
   type SidebarPreference,
@@ -72,3 +74,24 @@ export const noRailDivider = <AppShell sidenavDivider={true}>Page</AppShell>;
 export const noFixedRail = <AppShell sidenavMode="fixed">Page</AppShell>;
 // @ts-expect-error only the end placement is supported
 export const badPlacement: AppShellNavGroup = { label: "Tools", placement: "bottom", items: [] };
+
+it("accepts a footer with an app-owned form and a marker on the name", () => {
+  const account = (
+    <AppShellAccount
+      name="Alex"
+      identity="alex@orbit.test"
+      data-viewer=""
+      action={
+        <form method="post">
+          <Button type="submit">Sign out</Button>
+        </form>
+      }
+    />
+  );
+  const shell = (
+    <AppShell sidenav={sidenav} sidenavFooter={account}>
+      Home
+    </AppShell>
+  );
+  expect(shell).toMatchObject({ props: { sidenavFooter: account } });
+});

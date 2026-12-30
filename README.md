@@ -134,16 +134,33 @@ Stories: `Layout/AppShell › HeaderSlots`, `LinkedBrand`, `RouterBrand` and `Hi
 ### Dashboard navigation
 
 Copy [Layout/AppShell › Dashboard Navigation](apps/storybook/src/layout/DashboardNavigation.stories.tsx)
-for a working dashboard. Keep the selected page and both controls in the parent.
+for a working dashboard. Keep the route, team, environment and account state in the parent.
+Use the same footer in the rail and Menu. The app owns sign-in and the sign-out endpoint.
 
 ```tsx
+const account = viewer ? (
+  <AppShellAccount
+    name={viewer.name}
+    identity={viewer.email}
+    roles={viewer.roles}
+    nameProps={{ "data-account-name": "" }}
+    action={
+      <form method="post" action="/sign-out">
+        <Button type="submit" variant="outline">Sign out</Button>
+      </form>
+    }
+  />
+) : (
+  <Button href="/sign-in" variant="outline">Sign in</Button>
+);
+
 <AppShell
   sidenavMode="fixed"
   sidenavHeader={<Select aria-label="Team" width="full" size="md" items={teams} value={team}
     onChange={event => setTeam(event.target.value)} />}
   sidenav={[
     work,
-    { ...projects, control: <SegmentedControl fill label="Environment" items={environments}
+    { ...projects, control: <SegmentedControl size="sm" label="Projects environment" items={environments}
       value={environment} onChange={setEnvironment} /> },
     { ...settings, placement: "end" },
   ]}
@@ -154,8 +171,19 @@ for a working dashboard. Keep the selected page and both controls in the parent.
 ```
 
 Each group has a `label` and `items` with `href`, `label` and `selected` for the current page.
-From `lg`, the 14rem rail keeps the groups open and scrolls above the pinned account.
-Below `lg`, Menu opens the same groups in a modal drawer. Escape or Close returns focus to Menu.
+Add a decorative `icon: <Icon name="briefcase" />` beside the label. From `lg`, the 14rem rail
+keeps groups open and scrolls between the selector and account. Shortcuts to the first and last
+groups appear when the links overflow. Below `lg`, Menu opens the same groups in a modal drawer.
+Escape closes the account panel first, then the drawer.
+
+`AppShellAccount` shows initials or a local photo (`src`). The panel shows the full name, secondary
+identity, optional roles and the supplied action. Translate the panel with `label`. Use `nameProps`
+to mark the visible name. Avoid fixed IDs because both copies can mount together. While checking
+the account, replace the footer with a status message. If the check fails, show a Retry button there.
+The story’s Account control demonstrates each state and a long identity.
+
+For a property dashboard, use a portfolio selector, groups for Properties, Leases and Settings,
+and a page for each route. Keep the same account footer and omit the project environment control.
 The default adaptive rail still responds to available space and the user's preference.
 
 ## Dates

@@ -90,7 +90,7 @@ it("keeps fixed sections open even when the page asks for more room", () => {
           label: "Settings",
           control: "Scope",
           placement: "end",
-          items: [{ label: "Tokens", href: "#tokens" }],
+          items: [{ label: "Tokens", href: "#tokens", icon: <span>Key</span>, count: 2 }],
         },
       ]}
       sidenavFooter="Account"
@@ -100,9 +100,10 @@ it("keeps fixed sections open even when the page asks for more room", () => {
   );
   const site = within(rail());
   expect(site.getAllByRole("link")).toHaveLength(4);
-  expect(site.queryByRole("button")).toBeNull();
+  const token = site.getByRole("link", { name: "Tokens 2" });
+  expect(within(token).getByText("Key")).toBeTruthy();
   expect(site.queryByRole("group")).toBeNull();
-  expect(follows(site.getByText("Scope"), site.getByText("Tokens"))).toBe(true);
-  expect(follows(site.getByText("Tokens"), site.getByText("Account"))).toBe(true);
+  expect(follows(site.getByText("Scope"), token)).toBe(true);
+  expect(follows(token, site.getByText("Account"))).toBe(true);
   expect(site.getByRole("link", { name: "Profile" }).getAttribute("aria-current")).toBe("page");
 });

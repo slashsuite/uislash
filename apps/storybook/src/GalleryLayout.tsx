@@ -1,6 +1,7 @@
 import {
   AppShell,
   AppShellBrand,
+  AppShellAccount,
   Avatar,
   Button,
   Card,
@@ -161,6 +162,13 @@ export function GalleryLayout() {
           actions={<Button>Action</Button>}
         />
         <Stack width="narrow">
+          <Cluster>
+            <AppShellAccount
+              name="Alex Morgan"
+              identity="alex@orbit.test"
+              action={<Button variant="outline">Sign out</Button>}
+            />
+          </Cluster>
           <SectionOptions />
           <Stack gap="xs">
             <SubsectionHeading>Text block</SubsectionHeading>
