@@ -22,7 +22,11 @@ export function sidenavGroups(
   if (fixed)
     return (
       <>
-        {sidenavHeader && <div className="mb-2 shrink-0">{sidenavHeader}</div>}
+        {sidenavHeader && (
+          <div className="mb-2 shrink-0 [&:has(~div_[data-account-panel]:popover-open)]:opacity-60">
+            {sidenavHeader}
+          </div>
+        )}
         <ScrollingGroups groups={groups} />
         {sidenavFooter && (
           <div className="mt-1 grid min-h-14 grid-cols-1 max-h-[40%] shrink-0 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none">
@@ -100,13 +104,16 @@ function reveal(box: HTMLElement, target: Element | null) {
   else if (bottom > bounds.bottom) box.scrollBy(0, bottom - bounds.bottom);
 }
 
-// A tall first-group control can put even the first link past the scroll midpoint.
-function pointsUp(box: HTMLElement) {
-  const end = box.scrollHeight - box.clientHeight;
-  if (box.scrollTop <= end / 2) return false;
-  if (box.scrollTop >= end - 1) return true;
-  const first = box.querySelector("[data-fixed-pages] a[href]");
-  return !!first && first.getBoundingClientRect().top < box.getBoundingClientRect().top - 1;
+// Scroll to the physical edge even when a tall group control fills the whole viewport.
+// Focus the list itself when the endpoint link would scroll the control away again.
+function jumpToEdge(box: HTMLElement, back: boolean) {
+  const links = box.querySelectorAll<HTMLElement>("[data-fixed-pages] a[href]");
+  const target = links[back ? 0 : links.length - 1];
+  box.scrollTo(0, back ? 0 : box.scrollHeight);
+  const bounds = box.getBoundingClientRect();
+  const row = target?.getBoundingClientRect();
+  const visible = row && row.top >= bounds.top - 1 && row.bottom <= bounds.bottom + 1;
+  (visible && target ? target : box).focus({ preventScroll: true });
 }
 
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
@@ -131,7 +138,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
       current?.focus({ preventScroll: true });
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
-    const direction = () => setBack(pointsUp(box));
+    const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
@@ -150,22 +157,20 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   }, [selected]);
   function jump() {
     const box = scroller.current;
-    if (!box) return;
-    const links = box.querySelectorAll<HTMLElement>("[data-fixed-pages] a[href]");
-    const target = links[back ? 0 : links.length - 1];
-    if (!target) return;
-    box.scrollTo(0, back ? 0 : box.scrollHeight);
-    target.focus({ preventScroll: true });
-    reveal(box, target);
+    if (box) jumpToEdge(box, back);
   }
   const linked = groups.filter((group) => group.items.length);
   const destination = back ? linked[0] : linked.at(-1);
   return (
-    <div className="flex flex-1 flex-col [&:has(+div_[data-account-panel]:popover-open)]:opacity-40">
+    <div className="flex flex-1 flex-col [&:has(+div_[data-account-panel]:popover-open)]:opacity-60">
       <div
         // Only the links scroll. Reserve the shortcut and footer before sizing the list.
         ref={scroller}
-        className="flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none]"
+        tabIndex={-1}
+        className={cx(
+          "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none]",
+          insetFocusRing,
+        )}
       >
         <FixedGroups groups={groups} />
       </div>
@@ -174,7 +179,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
           type="button"
           onClick={jump}
           className={cx(
-            "mt-1 flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-100 px-2 text-sm font-medium wrap-anywhere text-slate-700 hover:text-violet-700 lg:min-h-9 print:hidden!",
+            "mt-1 flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium wrap-anywhere text-slate-600 hover:bg-slate-100 hover:text-violet-700 lg:min-h-9 print:hidden!",
             insetFocusRing,
           )}
         >

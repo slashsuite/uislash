@@ -48,12 +48,12 @@ test("a short rail jumps to Settings and back to Work without changing page", as
   await page.setViewportSize({ width: 1024, height: 600 });
   await page.goto(url);
   const rail = page.getByRole("complementary");
-  await rail.getByRole("button", { name: "Scroll down" }).press("Enter");
+  await rail.getByRole("button", { name: "Scroll down to Settings" }).press("Enter");
   const last = rail.getByRole("link", { name: "Schedules" });
   await expect(last).toBeFocused();
   await last.press("Enter");
   await expect(last).toHaveAttribute("aria-current", "page");
-  await rail.getByRole("button", { name: "Scroll up" }).click();
+  await rail.getByRole("button", { name: "Scroll up to Work" }).click();
   await expect(rail.getByRole("link", { name: "Home" })).toBeFocused();
   await expect(page.getByRole("heading", { name: "Schedules", level: 1 })).toBeVisible();
   await page.getByRole("radio", { name: "Test" }).click();

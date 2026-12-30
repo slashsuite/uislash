@@ -56,6 +56,7 @@ function ScrollRow({
  * button stays on screen; from `md` it keeps its width and the row scrolls.
  */
 function HeaderEnd({
+  fixed,
   controls,
   folded,
   menuControls,
@@ -63,6 +64,7 @@ function HeaderEnd({
   step,
   children,
 }: {
+  fixed: boolean;
   controls: ReactNode;
   folded: boolean;
   /** Whether `menuControls` are given: from `md` they take the push to the end, and this follows them. */
@@ -85,9 +87,7 @@ function HeaderEnd({
     >
       {controls && (
         // Clips below `md` only, with 4px of room each side so a focus outline is not cut.
-        <div className="flex min-w-0 items-center gap-2 *:shrink-0 max-md:-mx-1 max-md:overflow-x-clip max-md:px-1 [&>.w-full]:w-auto">
-          {controls}
-        </div>
+        <div className={controlsClass(fixed)}>{controls}</div>
       )}
       {children}
     </div>
@@ -130,11 +130,17 @@ function subnavParts(
   };
 }
 
-// Give fixed navigation's brand and environment choices full touch targets alongside Menu.
 function headerRow(fixed: boolean) {
+  return cx("flex h-14", fixed && "max-sm:gap-1!");
+}
+
+// Keep a compact switch face while the transparent edges of each button remain tappable.
+function controlsClass(fixed: boolean) {
   return cx(
-    "flex h-14",
-    fixed && "max-sm:gap-1! max-lg:[&_[role=radio]]:min-h-11 max-lg:[&_[role=radio]]:min-w-11",
+    "flex min-w-0 items-center gap-2 *:shrink-0 max-md:-mx-1 max-md:overflow-x-clip max-md:px-1 [&>.w-full]:w-auto",
+    fixed &&
+      "max-lg:[&>[role=radiogroup]>[role=radio]]:min-h-11 max-lg:[&>[role=radiogroup]>[role=radio]]:min-w-11 max-lg:[&>[role=radiogroup]>[role=radio]]:-my-1.5 max-lg:[&>[role=radiogroup]>[role=radio]]:border-y-6 max-lg:[&>[role=radiogroup]>[role=radio]]:border-y-transparent! max-lg:[&>[role=radiogroup]>[role=radio]]:bg-clip-padding max-lg:[&>[role=radiogroup]>[role=radio]]:border-l-0",
+    fixed && "[&>a>span>.bottom-full]:translate-y-1.5",
   );
 }
 
@@ -215,8 +221,7 @@ export function AppShellHeader({
         {children}
         {(controls || menu) && (
           <HeaderEnd
-            controls={controls}
-            folded={folded}
+            {...{ fixed, controls, folded }}
             menuControls={!!menuControls}
             subnavInRow={subnavInRow}
             step={step}
