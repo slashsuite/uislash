@@ -107,7 +107,7 @@ export function NavGroups({
 export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const end = groups.findIndex((group) => group.placement === "end");
   return (
-    <div className="flex flex-auto flex-col gap-3 lg:[@media(min-height:50rem)]:gap-5">
+    <div className="flex flex-auto flex-col gap-3">
       {groups.map(({ label, items, control, mark }, index) => (
         <div key={label} className={cx("shrink-0", index === end && "mt-auto")}>
           <div className="flex min-h-6 items-center gap-2 px-2 text-sm font-semibold text-slate-500">
@@ -150,7 +150,7 @@ export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
               root: "flex flex-col",
               option: (active) =>
                 cx(
-                  "relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-base wrap-anywhere lg:min-h-7.5 lg:text-sm lg:[@media(min-height:50rem)]:min-h-9.5 lg:[@media(min-height:55rem)]:min-h-10.5",
+                  "relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-base wrap-anywhere lg:min-h-7.5 lg:text-sm lg:[@media(min-height:50rem)]:min-h-9",
                   insetFocusRing,
                   active
                     ? "bg-violet-50 font-semibold text-violet-700"

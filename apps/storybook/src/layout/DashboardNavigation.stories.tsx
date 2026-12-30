@@ -29,8 +29,8 @@ export default {
 } satisfies Meta;
 
 const scrollLabels: Record<string, string> = {
-  Work: "Back to Work",
-  Settings: "New request & Settings",
+  Work: "Scroll up",
+  Settings: "Scroll down",
 };
 const sections = [
   {
@@ -41,7 +41,7 @@ const sections = [
       Queue: "page",
       Timeline: "branch",
       Alerts: "bell",
-      Overview: "window",
+      Overview: "review",
     },
   },
   {
@@ -55,12 +55,26 @@ const sections = [
   },
   {
     label: "Settings",
-    pages: { Tokens: "privacy", Models: "ci", Machine: "self-host", Schedules: "table" },
+    pages: { Tokens: "privacy", Models: "settings", Machine: "self-host", Schedules: "table" },
   },
 ] satisfies { label: string; pages: Record<string, IconName> }[];
 const choices = (labels: string[]) => labels.map((label) => ({ label, value: label }));
 const teams = choices(["All teams", "Design", "Engineering"]);
-const environments = choices(["Live", "Test"]);
+const environments = [
+  { value: "Live", label: "Live" },
+  {
+    value: "Test",
+    label: (
+      <Cluster as="span" gap="xs" wrap={false}>
+        <Icon name="alert" size="sm" />
+        Test
+      </Cluster>
+    ),
+  },
+];
+const alerts = (
+  <IconButton size="lg" icon="bell" variant="ghost" count={3} label="Alerts" href="#alerts" />
+);
 const online = (
   <Pill dot tone="positive">
     Online
@@ -140,14 +154,7 @@ function Dashboard({ account }: { account: Account }) {
             value={environment}
             onChange={setEnvironment}
           />
-          <IconButton
-            size="lg"
-            icon="bell"
-            variant="ghost"
-            count={3}
-            label="Alerts"
-            href="#alerts"
-          />
+          {alerts}
           <Show from="sm">{online}</Show>
         </>
       }
@@ -164,14 +171,18 @@ function Dashboard({ account }: { account: Account }) {
             />
           </ClusterGrow>
           <Show below="lg">
-            <Pill tone={environment === "Test" ? "warn" : "neutral"}>{environment}</Pill>
+            <Pill
+              icon={environment === "Test" ? "alert" : undefined}
+              tone={environment === "Test" ? "warn" : "neutral"}
+            >
+              {environment}
+            </Pill>
           </Show>
         </Cluster>
       }
       sidenav={sections.map(({ label, pages: links }) => ({
         label,
         scrollLabel: scrollLabels[label],
-        placement: label === "Settings" ? "end" : undefined,
         items: Object.entries(links).map(([name, icon]) => ({
           label: name,
           icon: <Icon name={icon} size="lg" />,

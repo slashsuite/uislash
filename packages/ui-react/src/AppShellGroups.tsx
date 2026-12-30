@@ -73,7 +73,7 @@ function SidenavMenu({
   );
   return (
     <div
-      className={slots.fixed ? "flex min-h-0 flex-1 flex-col" : undefined}
+      className={slots.fixed ? "flex flex-1 flex-col" : undefined}
       role="group"
       id={`${useId()}-sidenav-menu`}
       aria-label={label}
@@ -100,6 +100,16 @@ function reveal(box: HTMLElement, target: Element | null) {
   else if (bottom > bounds.bottom) box.scrollBy(0, bottom - bounds.bottom);
 }
 
+// A tall first-group control can put even the first link past the scroll midpoint.
+function pointsUp(box: HTMLElement) {
+  const first = box.querySelector("[data-fixed-pages] a[href]");
+  return (
+    !!first &&
+    first.getBoundingClientRect().top < box.getBoundingClientRect().top - 1 &&
+    box.scrollTop > (box.scrollHeight - box.clientHeight) / 2
+  );
+}
+
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
@@ -122,7 +132,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
       current?.focus({ preventScroll: true });
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
-    const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
+    const direction = () => setBack(pointsUp(box));
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
@@ -152,10 +162,11 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const linked = groups.filter((group) => group.items.length);
   const destination = back ? linked[0] : linked.at(-1);
   return (
-    <div className="flex min-h-23 flex-1 flex-col [&:has(+div_[data-account-panel]:popover-open)]:blur-[2px]">
+    <div className="flex flex-1 flex-col [&:has(+div_[data-account-panel]:popover-open)]:opacity-40">
       <div
+        // Only the links scroll. Reserve the shortcut and footer before sizing the list.
         ref={scroller}
-        className="flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain print:overflow-visible"
+        className="flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none]"
       >
         <FixedGroups groups={groups} />
       </div>

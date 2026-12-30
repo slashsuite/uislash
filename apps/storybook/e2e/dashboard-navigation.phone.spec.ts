@@ -71,7 +71,7 @@ test("the compact header changes environment on Settings and keeps alerts reacha
   await page.goto(url);
   const menu = page.getByRole("button", { name: "Menu" });
   await menu.tap();
-  await page.getByRole("button", { name: "New request & Settings" }).tap();
+  await page.getByRole("button", { name: "Scroll down" }).tap();
   await page.getByRole("link", { name: "Machine" }).tap();
   await page.getByRole("radio", { name: "Test" }).tap();
   await expect(page.getByText("Test workspace")).toBeVisible();
