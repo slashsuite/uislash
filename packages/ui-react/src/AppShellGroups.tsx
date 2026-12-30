@@ -150,6 +150,14 @@ function headingsFit(box: HTMLElement) {
   );
 }
 
+// Keep the last heading with its first link. The jump in the first heading
+// already names that section when none of its links have entered the viewport.
+function lastSectionBelow(box: HTMLElement) {
+  const pages = box.querySelectorAll<HTMLElement>("[data-fixed-pages]");
+  const link = pages[pages.length - 1]?.querySelector("a[href]");
+  return !!link && link.getBoundingClientRect().top >= box.getBoundingClientRect().bottom;
+}
+
 function observeSizes(observer: ResizeObserver, ...elements: (Element | null)[]) {
   for (const element of elements) if (element) observer.observe(element);
 }
@@ -158,6 +166,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
   const [sticky, setSticky] = useState(false);
+  const [below, setBelow] = useState(false);
   const [back, setBack] = useState(false);
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
@@ -170,7 +179,10 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
     syncHistoryFocus(box, current);
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
-    const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
+    const direction = () => {
+      setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
+      setBelow(lastSectionBelow(box));
+    };
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
@@ -202,6 +214,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
       )}
     >
       <FixedGroups
+        hideLastHeading={overflow && below && !back && groups.length > 1}
         sticky={sticky}
         groups={groups}
         shortcut={overflow ? (index) => sectionJump(groups, index, back, jump) : undefined}
@@ -220,22 +233,28 @@ function sectionJump(
   if (!up && index !== 0) return null;
   const destination = up ? groups[0] : groups.at(-1);
   if (!destination) return null;
+  const action = jumpAction(groups, destination);
   return (
     <button
       data-section-jump=""
-      aria-label={destination.scrollLabel}
+      aria-label={action}
       type="button"
       onClick={() => jump(up)}
       className={cx(
         "ms-auto flex min-h-11 min-w-11 max-w-[60%] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-sm font-medium wrap-anywhere text-violet-700 hover:bg-violet-50 lg:min-h-8 print:hidden!",
-        groups.length > 1 && back !== up && "invisible focus:visible",
+        back !== up && "invisible focus:visible",
         insetFocusRing,
       )}
     >
-      {destination.label}
+      {up && action ? action : destination.label}
       <span className={cx("flex", up && "rotate-180")}>
         <Icon name="chevron-down" />
       </span>
     </button>
   );
+}
+
+// A single group uses the same button for both directions.
+function jumpAction(groups: AppShellNavGroup[], destination: AppShellNavGroup) {
+  return groups.length > 1 ? destination.scrollLabel : undefined;
 }

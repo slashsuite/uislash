@@ -108,9 +108,11 @@ export function FixedGroups({
   groups,
   shortcut,
   sticky,
+  hideLastHeading,
 }: {
   groups: AppShellNavGroup[];
   sticky: boolean;
+  hideLastHeading: boolean;
   shortcut?: ((index: number) => ReactNode) | undefined;
 }) {
   const end = groups.findIndex((group) => group.placement === "end");
@@ -118,23 +120,12 @@ export function FixedGroups({
     <div className="flex flex-auto flex-col gap-2 py-1 lg:gap-3 lg:py-2">
       {groups.map(({ label, items, control, mark }, index) => (
         <div key={label} className={cx("group/section shrink-0", index === end && "mt-auto")}>
-          <div
-            data-section-heading=""
-            className={cx(
-              "top-0 z-1 isolate flex min-h-6 items-center gap-2 bg-white px-2 text-sm font-semibold text-slate-500",
-              sticky ? "sticky group-focus-within/section:relative" : "relative",
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 -z-1 hidden bg-neutral-50 lg:block"
-            />
-            <span className="flex min-h-6 min-w-0 items-center gap-2 wrap-anywhere">
-              {mark}
-              {label}
-            </span>
-            {shortcut?.(index)}
-          </div>
+          {sectionHeading(
+            { label, mark },
+            shortcut?.(index),
+            sticky,
+            hideLastHeading && index === groups.length - 1,
+          )}
           {control}
           <Switcher
             data-fixed-pages=""
@@ -181,6 +172,31 @@ export function FixedGroups({
           />
         </div>
       ))}
+    </div>
+  );
+}
+
+function sectionHeading(
+  { label, mark }: Pick<AppShellNavGroup, "label" | "mark">,
+  shortcut: ReactNode,
+  sticky: boolean,
+  hidden: boolean,
+) {
+  return (
+    <div
+      data-section-heading=""
+      className={cx(
+        "top-0 z-1 isolate flex min-h-6 items-center gap-2 bg-white px-2 text-sm font-semibold text-slate-500",
+        hidden && "invisible",
+        sticky ? "sticky group-focus-within/section:relative" : "relative",
+      )}
+    >
+      <span aria-hidden="true" className="absolute inset-0 -z-1 hidden bg-neutral-50 lg:block" />
+      <span className="flex min-h-6 min-w-0 items-center gap-2 wrap-anywhere">
+        {mark}
+        {label}
+      </span>
+      {shortcut}
     </div>
   );
 }

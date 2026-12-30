@@ -71,7 +71,7 @@ test("a short drawer jumps between sections without leaving the current page", a
   const drawer = page.getByRole("dialog", { name: "Menu" });
   await drawer.getByRole("button", { name: "Scroll down to Settings" }).tap();
   await expect(drawer.getByRole("link", { name: "Schedules" })).toBeFocused();
-  await drawer.getByRole("button", { name: "Scroll up to Work" }).press("Enter");
+  await drawer.getByRole("button", { name: "Back to Work" }).press("Enter");
   await expect(drawer.getByRole("link", { name: "Home" })).toBeFocused();
   await expect(drawer.getByRole("link", { name: "Queue" })).toHaveAttribute("aria-current", "page");
   await drawer.getByRole("link", { name: "New request" }).tap();

@@ -29,7 +29,7 @@ export default {
 } satisfies Meta;
 
 const scrollLabels: Record<string, string> = {
-  Work: "Scroll up to Work",
+  Work: "Back to Work",
   Settings: "Scroll down to Settings",
 };
 const sections = [
