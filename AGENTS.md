@@ -7,9 +7,6 @@ here only for `nx release` (`docs/releasing.md`).
 `CONTRIBUTING.md` is the guide for contributors.
 `GLOSSARY.md` holds the domain words, one per idea; use them, and add a new or changed term there.
 
-This file is the operating agreement for agents working here. Maintainers' tooling may load extra,
-private agent rules on top of it.
-
 ## Purpose
 
 UISlash is an opinionated, strict UI library that is fully integrated with its theming. The
@@ -31,128 +28,83 @@ of options.
 
 ## Layout
 
-| Project | Path | What it is |
-| --- | --- | --- |
-| `ui-react` | `packages/ui-react` | `@slashsuite/ui-react`: the components. Builds to `dist/` (ESM + `.d.ts`). Peers: react, react-dom, tailwindcss v4, and optional `@types/react` + `@types/react-dom` (types reach consumers under isolated linkers); two runtime dependencies, react-aria-components (the date picker) and @dagrejs/dagre (`FlowDiagram`'s layout). No theme CSS. |
-| `themes` | `themes` | `@slashsuite/themes`: every theme, one CSS file each, shipped as-is: `catppuccin-mocha.css` (dark; scope `.dark`), `catppuccin-latte.css` (light; scope `.latte`), `thrifty-paper.css` (light; scope `.thrifty-paper`), `thriftloop.css` (light; scope `.thriftloop`), `thriftloop-dark.css` (dark; scope `.thriftloop-dark`), `slash-suite.css` (light; scope `.slash-suite`) and `slash-suite-dark.css` (dark; scope `.slash-suite-dark`), each with its generated `<id>.native.json` beside it. |
-| `oxlint-testing` | `packages/oxlint-testing` | `@slashsuite/oxlint-testing`: the shared oxlint config (`.oxlintrc.json`, overrides by glob) and plugin (`plugin.js`, plain ESM loaded through `jsPlugins`) for UI tests. Peers: oxlint, eslint-plugin-playwright and eslint-plugin-testing-library at exact versions. Its `test` runs the fixtures; `ui-react`'s, `storybook`'s and `docs`'s `lint` enforce it through each project's `.oxlintrc.json`, and `bun run lint:testing` reports the counts for the projects that do not yet. |
-| `oxlint-ui` | `packages/oxlint-ui` | `@slashsuite/oxlint-ui`: the oxlint config (`.oxlintrc.json`) and plugin (`plugin.js`, rules `uislash/*`) that hold an app to building its UI from `@slashsuite/ui-react`: the hard rules of `ui-review`'s layer 1 (all but `new-css`), on every file an app lints. Its `scripts/data.ts` writes `ui-react.json` (ui-react's exports and palette, through `tools/ui-review`'s own code) before its tests, its pack check and `prepack`; never committed. Its parity test runs `tools/ui-review/test/cases.ts` through both and asserts the same verdict. Peer: oxlint. |
-| `core` | `packages/core` | `@slashsuite/core`: what the renderers share, pure TypeScript with no runtime dependencies: each component's token tables and prop types (`src/button.ts`), story fixtures (`src/fixtures/`, a story as data under the story id both renderers use), the parity manifest (`parity.json`, written by its `parity` script from the tables; its test fails on a stale copy) and the native theme generator (`src/themeNative.ts`). Its `development` and `bun` export conditions point at `src`, so tsc, Vitest and Storybook read the source with no build; ui-react's build reads its `dist` and vendors it, so core is private and not in `nx release`; ui-react's devDependency names it by its version on disk (`0.0.0`), never `workspace:*`, which Nx's npm publish refuses (`themes-shared`'s `releaseManifests.test.ts`). Its lint holds the tables to `palette.json`, and a ui-react component that imports core may not write a colour or spacing utility of its own (`scripts/slopRules.ts`). |
-| `ui-react-native` | `packages/ui-react-native` | `@slashsuite/ui-react-native`: the components for React Native, built natively (no react-native-web) from core's tables and each theme's `<id>.native.json`. `src/theme/` resolves a table's class string to styles per slot (idle, pressed, focused, disabled) and throws on a class it cannot place; `src/foundation/` holds what every component stands on (text inheritance, layout, links, overlays, icons, accessibility, events, hit areas); `src/components/` the components, Button first. Its tests run under jsdom with `react-native` aliased to `test/react-native.tsx`. Its lint adds `scripts/native-lint.ts` (bare text in a View, a class that does not resolve in every theme, a colour literal, `StyleSheet.create`), each rule proved by `scripts/fixtures/bad.tsx`. Peers: react and react-native. Private for now; not in `nx release`. |
-| `storybook` | `apps/storybook` | Storybook for the components; a toolbar switcher lists every theme CSS file in `themes/`. Its `e2e/` is the Playwright layer (`test:e2e`). Private. |
-| `themes-shared` | `packages/themes-shared` | `@slashsuite/themes-shared`: how Storybook and the docs find themes (the `themes/*.css` glob, the theme ids and each theme's scope class). Private; not in `nx release`. |
-| `docs` | `tools/docs` | `@slashsuite/docs`: the component docs' tooling. Its `props` task writes `packages/ui-react/docs/props.json` and `types.json` from ui-react's source (committed; CI fails on a stale copy), its `scripts/agent-docs.ts` renders the docs `@slashsuite/ui-react` ships (`packages/ui-react/agent-docs/`, built by ui-react's `agent-docs` task and `prepack`, never committed), and its `llms` task writes `dist/llms.txt`, the whole reference in one file. Its tests hold the docs data to its rules (every export on one page, a Do and Don't per lead pair, the usage-rule wording). The docs site (hack-cove.com/ui/) is built outside this repo from `packages/ui-react/docs`, whose `ui.ts` holds the getting started words. Dev tooling; private; not in `nx release`. |
-| `ui-review` | `tools/ui-review` | `@slashsuite/ui-review`: the engine behind the `ui-review.yml` reusable workflow (consumer pull requests are checked for building their UI the UISlash way by a deterministic check of their added lines). Dev tooling; private; not in `nx release`. |
-| `codemod` | `tools/codemod` | `@slashsuite/codemod`: the 0.10 to 0.11 codemod (`packages/ui-react/MIGRATING.md`, "Running the codemod"). It parses with `typescript` (pinned exact), edits JSX attributes by text range on elements imported from `@hackcove/ui-react`, and prints a `file:line` for each by-hand row; one fixture under `test/fixtures` per row. Dev tooling; private; not in `nx release`. |
-| `theme-builder` | `tools/theme-builder` | `@slashsuite/theme-builder`: makes a brand theme from a spec (`specs/<brand>.json`: a base theme in `themes/` plus an accent of six colours) with `bun tools/theme-builder/src/cli.ts <spec.json>`. It rewrites only the accent and the id, scope and header, runs the contrast, distinction, colour vision, coverage and selection contracts from `themes-shared`, and writes `themes/<id>.css` only when all pass; it reports the accent's OKLab distance from the status colours, and each chart colour pair that collapses under a colour vision simulation, as warnings. `themes/README.md`, "Make a brand theme", has the spec. Dev tooling; private; not in `nx release`. |
-| `scripts` | `scripts` | The repo's own scripts: `check-slop.ts` and its rules `slopRules.ts` (every project's `lint` runs it), `releasePick.ts` (the publish workflow's Pick step), `testing-lint-report.ts` (`bun run lint:testing`) and `release-version-actions.cjs` (the `nx release` hook in `nx.json`). Its `typecheck` and `lint` run them through tsc and oxlint, and its `lint` runs the slop check from the repo root, so it scans `scripts/`, the root `docs/` and the root `*.md` (`slopRules.ts` excluded: it holds its own patterns). The slopRules, releasePick and parityLine tests are in `themes-shared`; only `gate-json.test.ts` lives in `scripts`. Not a workspace; private; not in `nx release`. |
+When locating a package, generated file, test, or tool, read the
+[project map](docs/contributor-reference.md#project-map).
 
-**One package, one CSS file per theme.** Adding a theme is adding a file (`README.md`, "How to add a
-theme"); nothing else registers it: the package's `exports` and `files` are globs. A theme's id is its
-file name without `.css` (`catppuccin-latte`); it names the switcher entry and the visual shots, so an
-id never changes once it has baselines. **Each theme names its own scope class**: the class of the
-first top-level `.<class> { … }` rule in its CSS file (Mocha's is `.dark`, Latte's `.latte`,
-thrifty-paper's `.thrifty-paper`, Thriftloop Dark's `.thriftloop-dark`). Storybook and the e2e read
-it from there. With no theme the components render in Tailwind's own default colours, a plain light
-look; that is only what a theme remaps, not a look the repo designs or checks, so Storybook, its
-Overview and the visual matrix list `themes/*.css` and nothing else.
+A theme is one CSS file. Keep its id once it has visual baselines. The id comes from the filename,
+and the scope class comes from the first top-level class rule. Storybook and e2e discover themes
+from the CSS.
 
 **React Native is `packages/ui-react-native`, built natively rather than through react-native-web.** The two renderers stay in step through core: a value both draw lives in core's tables, never in one renderer's file, and the parity manifest (`packages/core/parity.json`) is the native test oracle for sizes. A component in the manifest has a twin on each side; a pull request that changes one twin changes the other too, or carries a `Parity: follow-up <ref>` line in its body (`scripts/parityLine.ts`, the `Parity` workflow, which reruns when the body is edited and exits 8 naming the component). A new native component adds itself to the manifest. Its gallery, device lanes and visual upload come later.
 
 ## The gate
 
-Everything runs through moon 2.6.8 (Bun, strict tsconfig, oxlint + oxfmt, Vitest). Tasks are
-declared in `.moon/workspace.yml`, `.moon/tasks/all.yml` and each project's `moon.yml`, and each
-runs the `package.json` script of its name. moon hashes no dependency's files on its own, so a task
-that reads another project lists that project's files in its inputs; a new cross-project read adds
-one there. A change is green when
-all of these pass **from the checkout**:
+Run every check from the checkout with Bun and moon. CI's `gate` job uses the commands in
+[`gate.json`](gate.json). `scripts/gate-json.test.ts` checks that the workflow and list agree.
 
 ```bash
-bun install                                        # a fresh checkout has no node_modules
-bunx moon run --concurrency 3 :typecheck :lint :test :build   # tsc strict · oxlint --type-aware --deny-warnings + check-slop · Vitest · dist + Storybook build
-bun run format:check                               # oxfmt --check  (`bun run format` fixes)
-bunx moon run --concurrency 3 :pack-check        # npm pack --dry-run for every package; ui-react also typechecks its tarball in a consumer app and checks its bundle size
-bunx moon run storybook:e2e                      # Chromium on one runner, including one axe case per theme
+bun install --frozen-lockfile
+bunx moon run --concurrency 3 :typecheck :lint :test :build :pack-check
+git diff --exit-code packages/ui-react/docs
+bun run format:check
+bunx knip
 ```
 
-`gate.json` at the root lists the run steps of CI's `gate` job in the same order (the e2e is its own `e2e` job and is not in it), and `scripts/gate-json.test.ts` fails when the two differ.
+The props diff checks that the committed generated data is current. Pack checks run
+`npm pack --dry-run` for each package. The web package also typechecks its tarball in a consumer app and
+checks its bundle size. Lint rules are errors. Fix the code and keep the rules enabled.
 
-`bun run format:check` checks every file git does not ignore, so on a clean tree rebased on
-origin/main, after `bun install`, its "on N files" count equals CI's. A different count means an
-unrebased branch, a stale `node_modules` or an untracked file. CI's pull request run checks the
-merge of the branch into main, so its count also holds the files main added since the fork.
+Run the Chromium suite separately, as CI's `e2e` job does.
 
-An unchanged project is a cache hit; `--force` on `moon run` forces a rerun. Lint rules are
-all errors; fix the code, do not disable a rule. Stop a process by the pid you started or by its port. Never `pkill -f` or `killall` a word such as storybook, moon, bun or vite: a shared machine can be running someone else's capture or upload. A change to a component or a theme's CSS file also gets
-a look: `bunx moon run storybook:storybook`, flip the theme switcher, and read the stories. Every component exported from `packages/ui-react/src/index.ts` has its own story and appears in `apps/storybook/src/Gallery.tsx`. A new component adds both in the same change. **A story's title is `<Section>/<Page name>`, taken from the docs' `componentSections` (`packages/ui-react/docs/components/`), never written from memory:** add the component to a page there first, then give its story file that page's section and name. The Storybook sidebar is built from the same list, in the site's rail order (`apps/storybook/scripts/visual-plan.ts`, `sidebarOrder`), so there is no sort list to edit; `visual-plan.test.ts` fails on a title that is not the site's, or a story file no page names. **Overview / All themes** is the one-page check of every component in every theme.
+```bash
+bunx moon run storybook:e2e
+```
 
-**Nothing is time dependent.** Jacobus, 2026-11-14: "The architecture of the test is wrong if it relies on timings for displaying it. We should be able to pass it in a value and then render that. It should not be time dependent. The component itself should not be time dependent." A component renders from the value it is given, and a test passes that value and asserts what renders. No fake timers, no waiting on a delay, no story driven by a timer, no `waitForTimeout` in an e2e spec. A visual delay, a fade or a label that reverts is CSS (an animation and its delay), as `CopyButton` and `NavigationProgress` do; a pending state is a value the story holds (a promise that never settles, or a button that lands it). The lint (`scripts/slopRules.ts`) fails a test, story or e2e file that uses a fake or real timer, and a `@slashsuite/ui-react` component that calls `setTimeout` or `setInterval`; a line with `// time-dependent: <why>` on it or above it is exempt, and needs a reason a reviewer accepts.
+When adding a cross-project read, changing task inputs, or troubleshooting formatting or cache
+results, read
+[task configuration and local setup](docs/contributor-reference.md#task-configuration-and-local-setup).
+Before a first local browser run or before stopping a local tool process, read
+[Chromium and Storybook setup](docs/contributor-reference.md#chromium-and-storybook-setup).
 
-The e2e runs every spec in Chromium and nothing else (`apps/storybook/playwright.config.ts`; Jacobus, 2026-11-15: "We only test on Chrome. Nothing else."). It needs Chromium once per machine: `bunx playwright install chromium` (on Linux, `--with-deps`; CI runs the e2e in Playwright's container image instead). Each app's `playwright.config.test.ts` fails on a project in any other engine; a phone project keeps its phone device and sets `browserName: "chromium"` beside it. A spec that cannot pass in Chromium is fixed, not skipped. A spec that checks behaviour in one theme opens its story in the reference theme (`e2e/reference-theme.ts`, the first theme file in sorted order) or in `theme:default`, so a new theme needs no test edit; how each theme looks is the visual check's.
+For a component or theme CSS change, run `bunx moon run storybook:storybook`, flip the theme
+switcher and read the stories. Each component exported from `packages/ui-react/src/index.ts` has a story and
+appears in `apps/storybook/src/Gallery.tsx`. Add both with a new component. Add it to the docs
+`componentSections` in `packages/ui-react/docs/components/` first, then use the page's
+`<Section>/<Page name>` as the story title. Each story file must be named by a docs page
+(`pairs`, `fullPage` or `stories`). The sidebar follows that list in the site's rail order, and
+`visual-plan.test.ts` checks titles and coverage. **Overview / All themes** shows every component
+in every theme.
+
+**Nothing is time dependent.** Components render from their inputs and tests pass those inputs
+directly. Tests and stories must not use fake or real timers or wait for a delay. Never use
+`waitForTimeout` in e2e specs. Use CSS animations and delays for fades or labels that revert, as in
+`CopyButton` and `NavigationProgress`. A story can hold a pending state with an unsettled promise
+or a button that resolves it. `scripts/slopRules.ts` also checks component calls to
+`setTimeout` and `setInterval`. An exemption needs `// time-dependent: <why>` on or above the
+line and a reason a reviewer accepts.
+
+**Chromium only.** Keep phone devices and set `browserName: "chromium"`. Each app's
+`playwright.config.test.ts` enforces the engine. Fix a spec that fails in Chromium. A behaviour
+spec that needs one theme uses the reference theme (the first sorted theme file, read by
+`e2e/reference-theme.ts`) or `theme:default`.
 
 **Axe checks themes.** The desktop spec in `apps/storybook/e2e/axe.spec.ts` renders one isolated
 specimen per `themes/*.css` file under its scope class. It checks WCAG A and AA at normal contrast
 and AAA text contrast with `prefers-contrast: more`. The theme tests measure the full palette contract.
 These checks do not establish accessibility of every story. Keep focused keyboard and behaviour tests.
 
-**The visual check** (PixelSlash, `CONTRIBUTING.md`, "The visual check") is split into one group
-per section of the site's component docs, read from `componentSections`: one `.pixelslash/<section>/` folder
-and one PixelSlash subproject `<section>` each, under the one project `uislash`, plus Overview,
-which a local compare always captures and a pull request's upload only when the change reaches it
-(one of its stories, or any theme). Every story is shot in the reference theme, the first theme file
-in sorted order (`themeFiles`), read from `themes/`, never named in code. Every other theme is shot
-in **Overview / Gallery sections** only, which must render every component `index.ts` exports
-(`visual-shots.test.ts`), so a theme added costs one Gallery, not every story. A theme whose file
-sorts first becomes the reference and moves the full set to it. `bunx moon run storybook:visual` captures only the
-stories and themes the change reaches against the merge-base, and its report says what it picked
-and why. `bunx moon run storybook:visual -- --all` (or `VISUAL_ALL=1 bunx moon run storybook:visual`)
-captures everything. A gate run is `--all`. Every story file is
-named by a docs page (`pairs`, `fullPage` or `stories`); the storybook tests fail on one that is not.
-
-**A full run splits into one run per group.** `-- --all --plan-only` writes the plan and builds the
-base (no browser); `-- --all --group <slug>` (repeatable) runs those groups of the saved plan, one
-browser run each; `-- --summary-only` totals them and fails naming any group with no result. A group
-run takes the plan's own `--all` and `--upload`, and refuses a missing plan, a plan made with other
-flags, a `HEAD` that moved since the plan, and an unknown slug. A bare `--run` still does all three in one process
-(`CONTRIBUTING.md`, "The visual check").
-
-**CI uploads, and the server renders.** `.github/workflows/visual.yml` runs `storybook:visual-upload` on every
-pull request's head commit and on every push to `main`, against the maintainers' PixelSlash server
-(its address is the `PIXELSLASH_SERVER` secret). The upload sends the Storybook build
-(`pixelslash upload --bundle`) and the server renders each group into one subproject of `uislash`
-per section, so the runner installs no browser. A render takes one set of stories in one set of
-themes, so Overview is two subprojects: `overview` (its stories in the reference theme) and
-`overview-themes` (the Gallery sections in every other theme). It posts one GitHub status for the whole project (`PixelSlash / uislash`) on the head
-commit; each section's build is read on the server.
-A local `storybook:visual` is the contributor's own check and needs no server. A manual
-`visual-upload` to that server (with `PIXELSLASH_SERVER` and `PIXELSLASH_TOKEN`) is only for re-seeding `main`, and never mixes a local capture into a
-pull request's build.
-
-**An upload sends every group at once; the local compare runs them one at a time.**
-`scripts/visual.ts --run` plans, runs each group and totals them in one process. A server-rendered
-upload sends every group at once and the server takes them in turn. `visual` stays serial, since it
-builds and captures the base under the baseline lock. `VISUAL_RENDER=client` is the fallback upload:
-it captures here (Chromium from the PixelSlash checkout's `packages/engine`), Overview whole to
-`overview`, `VISUAL_PARALLEL` groups at once (default 1), each with
-`max(1, min(10, floor(cpus / VISUAL_PARALLEL)))` capture workers, so never set `VISUAL_PARALLEL`
-above the CPUs. The server reads the two renders as different environments and refuses a branch
-build against `main` baselines made the other way, so a switch either way starts with a `main`
-re-seed made the new way. `CONTRIBUTING.md`, "The visual check", has the rest.
-
-**A shot may not pass PixelSlash's 24.5 Mpx limit** (19140px tall at 1280 wide; PS-323 ends a build
-at errored on one). The two one-page Overviews, **Gallery** and **All themes**, are for people and are not
-shot: the run shoots them in slices instead, one story per entry of `gallerySections`
-(`apps/storybook/src/Gallery.tsx`) in **Overview / Gallery sections** and **Overview / All themes
-sections**, and `visualSkipped` (`apps/storybook/scripts/visual-shots.ts`) lists the two skipped pages. A new
-Gallery block goes in a `gallerySections` entry and gets a story in both files (a test fails
-otherwise). The run fails, naming the shot, on one over the limit and warns at 75% of it: split
-that section.
+For PixelSlash setup, see [The visual check](CONTRIBUTING.md#the-visual-check).
+Run the local PixelSlash comparison with `bunx moon run storybook:visual`. It selects affected
+stories and themes against the merge-base and always checks Overview. Read every changed capture.
+Use `bunx moon run storybook:visual -- --all` for the full visual gate. Stories are captured in
+the reference theme, and the other themes are covered by **Overview / Gallery sections**. When
+running the full check, changing Gallery coverage, or investigating selection or render limits,
+read [visual capture and grouping](docs/contributor-reference.md#visual-capture-and-grouping).
 
 ## Browser support
 
 UISlash supports the web platform as of the Baseline digest of August 2026
-(<https://web.dev/blog/baseline-digest-aug-2026>, Jacobus, 2026-10-28). Anything Baseline newly
+(<https://web.dev/blog/baseline-digest-aug-2026>). Anything Baseline newly
 available by August 2026 may be used. Anything newer goes in only as feature-detected progressive
 enhancement, with a working fallback. The `browserslist` in the root `package.json` is the
 declared floor (Chrome and Edge 131, Firefox 143, Safari and iOS 18.4); it is declarative, since
@@ -188,37 +140,23 @@ that touches only `packages/ui-react` bumps `@slashsuite/ui-react`, and nothing 
 
 ## Landing: through a pull request
 
-uislash lands through pull requests (Jacobus, 2026-10-27). Who opens and who merges is the
-global rule; what is particular to uislash:
+Contributors open pull requests. Maintainers review and squash-merge them. Contributors leave
+the merge of their own changes to a maintainer.
 
-- **Shots before the merge.** The `Visual` workflow uploads the PR's head commit: each
-  group the change reaches (Overview included, when the change reaches one of its stories or any theme), whole, each to its own subproject of `uislash` (`uislash/<section>`), and the server diffs it
-  against the `main` build that subproject already holds. The server posts one GitHub status for the
-  project, `PixelSlash / uislash`, on the head; the architect reads it, and opens the report for any
-  section that changed. A group the change does not reach is skipped, named in the job's log, and has
-  no build on the head; the status counts only the groups that have one, and a PR that reaches no group gets no status. A PR
-  behind origin/main's tip needs no rebase for it: the server diffs it against the `main` build at its
-  merge-base (or the nearest ancestor that has one), so it shows only the PR's own changes. A
-  subproject that holds `main` builds but none at the merge-base or an ancestor fails the job, named;
-  one that holds no `main` build at all is new, and its build reads every shot as new until the merge
-  sets its baseline. Nobody uploads a PR by hand.
-- **Shots after the merge.** The `Visual` run on the push to `main` uploads the merge
-  commit as `main`, every group, which the server takes as the baseline for the next branch. Nobody uploads it
-  by hand. A release commit that `publish.yml` pushes goes over SSH with the release deploy key
-  (`docs/releasing.md`), so, unlike a `GITHUB_TOKEN` push, it starts its own `CI` and `Visual` runs,
-  and its upload becomes the `main` build. A release dispatched while the merge's `Visual` run is
-  still going moves `main` past it; that run may then fail with "on origin/main, behind its tip", and
-  the release commit's own run takes its place. If no run on origin/main's tip went green, re-seed
-  `main` by hand: `visual-upload` (with `PIXELSLASH_TOKEN`) on a checkout at origin/main's tip.
-- **The squash subject stays conventional** (`gh pr merge <pr> --squash --subject "…"`),
-  because `nx release` reads it.
-- **main requires `gate` and `e2e`.** The "protect main" ruleset blocks a merge until both checks
-  pass. The single `e2e` job runs the suite directly and fails on a failed command. The release commit that `publish.yml` pushes bypasses it with the release deploy key
-  (`docs/releasing.md`), the repository's only write deploy key. The ruleset does not see the
-  visual check, so the architect enforces the rest: no merge while CI or a
-  `uislash` subproject build for the head is failing, pending or holds unreviewed changes, unless the PR changes nothing a shot can see and
-  says so.
-- No commit, PR title or PR body carries a `Co-Authored-By` or any other AI attribution line.
+- **main requires `gate` and `e2e`.** The ruleset requires both jobs to pass. The separate
+  `e2e` job fails on a failed command.
+- **Check the visual results for the PR head.** The Visual workflow uploads each affected group
+  to PixelSlash and compares it with the corresponding `main` baseline. Maintainers read the
+  `PixelSlash / uislash` status and review every changed capture. Wait for all applicable
+  builds to pass and for review of all changes before merging. A PR that changes nothing a
+  story can show says so. The upload skips those PRs and they get no PixelSlash status.
+  PR uploads run through CI only.
+- **Use a conventional squash subject.** Maintainers use
+  `gh pr merge <pr> --squash --subject "…"` because `nx release` reads that subject.
+- **The push to `main` seeds the next baseline.** The Visual workflow uploads every group after
+  merge. When investigating a missing baseline or a release that overtook a Visual run, read
+  [visual baselines and recovery](docs/contributor-reference.md#visual-baselines-and-recovery).
+- Keep AI attribution lines, including `Co-Authored-By`, out of commits, PR titles and PR bodies.
 
 ## Repo invariants
 
@@ -257,13 +195,12 @@ global rule; what is particular to uislash:
 6. **Releases go only through the Action, and stay pre-release.** `.github/workflows/publish.yml`
    (which runs `nx release`) is the only way a package reaches npm: nothing is published from a
    laptop, a first publish included. Never run `nx release publish`, a bare `npm publish` or
-   `npm login`. Jacobus or the uislash sentinel dispatches it whenever a release is needed (the sentinel after a batch lands), with no
-   sign-off; the `npm-publish` environment has no approval step and accepts runs from `main` only.
-   Every release is a pre-release: versions stay `0.x`, and moving a package to `1.0.0` is
-   Jacobus's decision. A new package's first version is staged by the workflow's `NPM_TOKEN` step
-   (`npm stage publish`, `docs/releasing.md`, "First publish of a new package"), and Jacobus
-   approves it with 2FA on npmjs.com, then adds its trusted publisher. Never run `npm stage
-   publish` by hand either; Jacobus manages that secret.
+   `npm login` or `npm stage publish` locally. Only authorized release operators dispatch the
+   workflow. The `npm-publish` environment accepts runs from `main` only and has no approval
+   step. Packages stay at `0.x` until the project owner decides to release `1.0.0`. The workflow's
+   `NPM_TOKEN` step stages the first release of a new package. The owner manages the token,
+   approves the staged release with npm 2FA and adds the trusted publisher. See
+   [First publish of a new package](docs/releasing.md#first-publish-of-a-new-package).
 7. **Changes reach `main` only through a merged PR.** Nobody pushes to `main` directly; the
    release workflow's release commit is the one exception. Every package is MIT (a `LICENSE` in
    each package and at the root).
