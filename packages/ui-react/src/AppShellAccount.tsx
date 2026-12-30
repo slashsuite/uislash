@@ -63,7 +63,7 @@ export function AppShellAccount({
           <span {...dataAttributes(nameProps ?? {})} className="block truncate font-semibold">
             {name}
           </span>
-          <span className="block truncate text-xs text-slate-500">{identity}</span>
+          <span className="block truncate text-sm/4 text-slate-500">{identity}</span>
         </span>
         <span className={cx("flex", !open && "rotate-180")}>
           <Icon name="chevron-down" />
@@ -90,7 +90,7 @@ export function AppShellAccount({
           )
             event.currentTarget.hidePopover();
         }}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-4 text-start text-sm whitespace-normal text-slate-900 shadow-lg focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 text-start text-sm whitespace-normal text-slate-900 shadow-xl focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
       >
         <div className="flex flex-col gap-1 wrap-anywhere">
           <strong>{name}</strong>

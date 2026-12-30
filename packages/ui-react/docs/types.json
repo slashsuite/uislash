@@ -7,7 +7,7 @@
   "AppShellNavGroup": {
     "name": "AppShellNavGroup",
     "description": "One tool in AppShell's `sidenav`: its name and mark over its pages. The group holding the current\npage is `current`, and that page is the item marked `selected`.",
-    "definition": "{ control?: ReactNode; placement?: \"end\"; label: string; mark?: ReactNode; current?: boolean; items: AppShellNavItem[] }"
+    "definition": "{ control?: ReactNode; scrollLabel?: string; placement?: \"end\"; label: string; mark?: ReactNode; current?: boolean; items: AppShellNavItem[] }"
   },
   "AppShellNavItem": {
     "name": "AppShellNavItem",

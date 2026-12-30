@@ -26,6 +26,10 @@ export default {
   beforeEach: layoutPage,
 } satisfies Meta;
 
+const scrollLabels: Record<string, string> = {
+  Work: "Back to Work",
+  Settings: "Scroll to Settings",
+};
 const sections = [
   {
     label: "Work",
@@ -141,6 +145,7 @@ function Dashboard({ account }: { account: Account }) {
       }
       sidenav={sections.map(({ label, pages: links }) => ({
         label,
+        scrollLabel: scrollLabels[label],
         placement: label === "Settings" ? "end" : undefined,
         control: label === "Projects" && (
           <SegmentedControl
@@ -153,7 +158,7 @@ function Dashboard({ account }: { account: Account }) {
         ),
         items: Object.entries(links).map(([name, icon]) => ({
           label: name,
-          icon: <Icon name={icon} />,
+          icon: <Icon name={icon} size="lg" />,
           href: href(name),
           selected: name === page,
         })),

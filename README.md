@@ -172,8 +172,8 @@ const account = viewer ? (
 
 Each group has a `label` and `items` with `href`, `label` and `selected` for the current page.
 Add a decorative `icon: <Icon name="briefcase" />` beside the label. From `lg`, the 14rem rail
-keeps groups open and scrolls between the selector and account. Shortcuts to the first and last
-groups appear when the links overflow. Below `lg`, Menu opens the same groups in a modal drawer.
+keeps groups open and scrolls between the selector and account. When links overflow, a button scrolls to the other end.
+Give the first and last groups a `scrollLabel` such as “Back to Work” and “Scroll to Settings”. Below `lg`, Menu opens the same groups in a modal drawer.
 Escape closes the account panel first, then the drawer.
 
 `AppShellAccount` shows initials or a local photo (`src`). The panel shows the full name, secondary

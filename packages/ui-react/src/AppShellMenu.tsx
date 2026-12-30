@@ -342,7 +342,7 @@ function MenuDialog({
       className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-[92vw] overflow-hidden border-l border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/35 print:hidden!"
     >
       <div
-        className="flex h-full flex-col gap-2 overflow-y-auto pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] whitespace-normal [&_button]:min-h-11 [&_select]:min-h-11"
+        className="flex h-full flex-col gap-2 overflow-y-auto pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] whitespace-normal [&_a]:min-h-11 [&_button]:min-h-11 [&_select]:min-h-11"
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest("a[href]"))
             dialog.current?.close();

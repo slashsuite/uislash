@@ -80,7 +80,7 @@ it("accepts a footer with an app-owned form and a marker on the name", () => {
     <AppShellAccount
       name="Alex"
       identity="alex@orbit.test"
-      data-viewer=""
+      nameProps={{ "data-viewer": "" }}
       action={
         <form method="post">
           <Button type="submit">Sign out</Button>

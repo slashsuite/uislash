@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { useContext } from "react";
+import { FixedGroupControl, SegmentedControl } from "./SegmentedControl.js";
 import { beforeEach, afterEach, expect, it } from "vitest";
 import { render, screen, within, user, follows } from "./render.harness.js";
 import { stubPopover, unstubPopover } from "./dom.harness.js";
@@ -100,10 +102,49 @@ it("keeps fixed sections open even when the page asks for more room", () => {
   );
   const site = within(rail());
   expect(site.getAllByRole("link")).toHaveLength(4);
+  expect(site.queryByRole("button")).toBeNull();
   const token = site.getByRole("link", { name: "Tokens 2" });
   expect(within(token).getByText("Key")).toBeTruthy();
   expect(site.queryByRole("group")).toBeNull();
   expect(follows(site.getByText("Scope"), token)).toBe(true);
   expect(follows(token, site.getByText("Account"))).toBe(true);
   expect(site.getByRole("link", { name: "Profile" }).getAttribute("aria-current")).toBe("page");
+});
+
+function Environment({ choose }: { choose: (value: string) => void }) {
+  const fixed = useContext(FixedGroupControl);
+  return (
+    <SegmentedControl
+      label={fixed ? "Group environment" : "Page environment"}
+      items={[
+        { label: "Live", value: "live" },
+        { label: "Test", value: "test" },
+      ]}
+      value="live"
+      onChange={choose}
+    />
+  );
+}
+
+it("limits the quiet environment switch to the fixed control slot", async () => {
+  const selections: string[] = [];
+  const environment = <Environment choose={(value) => selections.push(value)} />;
+  render(
+    <AppShell
+      sidenavMode="fixed"
+      sidenav={[
+        { label: "Projects", control: environment, items: [{ label: "List", href: "#list" }] },
+      ]}
+    >
+      {environment}
+    </AppShell>,
+  );
+  const group = within(rail()).getByRole("radiogroup", { name: "Group environment" });
+  const page = within(screen.getByRole("main")).getByRole("radiogroup", {
+    name: "Page environment",
+  });
+  const u = user();
+  await u.click(within(group).getByRole("radio", { name: "Test" }));
+  await u.click(within(page).getByRole("radio", { name: "Test" }));
+  expect(selections).toEqual(["test", "test"]);
 });

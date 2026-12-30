@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { cx, focusRing, insetFocusRing } from "./cx.js";
 import { QUIET_MARKS } from "./quietMarks.js";
+import { FixedGroupControl } from "./SegmentedControl.js";
 import { Stack } from "./Stack.js";
 import type { AppShellNavGroup } from "./AppShellRail.js";
 import { Switcher, type SwitchLink } from "./switcher.js";
@@ -110,12 +111,12 @@ export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
     <div className="flex flex-auto flex-col gap-1.5 lg:gap-3 lg:[@media(min-height:50rem)]:gap-5">
       {groups.map(({ label, items, control, mark }, index) => (
         <div key={label} className={cx("shrink-0", index === end && "mt-auto")}>
-          <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-2 px-2 text-xs font-semibold text-slate-500 lg:min-h-6">
+          <div className="flex min-h-5 flex-wrap items-center justify-between gap-x-2 px-2 text-sm font-semibold text-slate-500 lg:min-h-6">
             <span className="flex items-center gap-2">
               {mark}
               {label}
             </span>
-            {control}
+            <FixedGroupControl value={true}>{control}</FixedGroupControl>
           </div>
           <Switcher
             label={label}
@@ -151,7 +152,7 @@ export function FixedGroups({ groups }: { groups: AppShellNavGroup[] }) {
               root: "flex flex-col",
               option: (active) =>
                 cx(
-                  "relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-base wrap-anywhere lg:min-h-7.5 lg:text-sm lg:[@media(min-height:50rem)]:min-h-9",
+                  "relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-base wrap-anywhere lg:min-h-7.5 lg:text-sm lg:[@media(min-height:50rem)]:min-h-9.5",
                   insetFocusRing,
                   active
                     ? "bg-violet-50 font-semibold text-violet-700"

@@ -1,10 +1,10 @@
-import { useScrollEdges } from "./scrollEdges.js";
 import { FixedMenuClose } from "./AppShellMenu.js";
 import { Icon } from "./Icon.js";
 import { cx, insetFocusRing } from "./cx.js";
 import {
   useContext,
   useLayoutEffect,
+  useRef,
   useState,
   useId,
   type ReactElement,
@@ -25,7 +25,7 @@ export function sidenavGroups(
         {sidenavHeader && <div className="mb-2 shrink-0">{sidenavHeader}</div>}
         <ScrollingGroups groups={groups} />
         {sidenavFooter && (
-          <div className="mt-1 max-h-[40%] shrink-0 overflow-y-auto border-t border-slate-200 pt-1 wrap-anywhere print:max-h-none">
+          <div className="mt-1 grid min-h-14 grid-cols-1 max-h-[40%] shrink-0 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none">
             {sidenavFooter}
           </div>
         )}
@@ -92,60 +92,78 @@ export function sidenavMenu(
   return groups?.length ? <SidenavMenu {...slots} groups={groups} label={label} /> : undefined;
 }
 
+function reveal(box: HTMLElement, target: Element | null) {
+  if (!target || !box.clientHeight) return;
+  const { top, bottom } = target.getBoundingClientRect();
+  const bounds = box.getBoundingClientRect();
+  if (top < bounds.top) box.scrollBy(0, top - bounds.top);
+  else if (bottom > bounds.bottom) box.scrollBy(0, bottom - bounds.bottom);
+}
+
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
-  const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const [line, setLine] = useState<HTMLDivElement | null>(null);
-  useScrollEdges(box, "y", line);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  const [back, setBack] = useState(false);
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
-    if (!box) return undefined;
-    const reveal = (target: Element | null) => {
-      if (!target || !box.clientHeight) return;
-      const { top, bottom } = target.getBoundingClientRect();
-      const bounds = box.getBoundingClientRect();
-      if (top < bounds.top) box.scrollBy(0, top - bounds.top);
-      else if (bottom > bounds.bottom) box.scrollBy(0, bottom - bounds.bottom);
-    };
+    const box = scroller.current;
+    const area = box?.parentElement;
+    if (!box || !area) return undefined;
     const current = selected === undefined ? null : box.querySelector('nav [aria-current="page"]');
-    reveal(current);
+    reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
+    const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
+    box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
+      // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
+      setOverflow(box.scrollHeight > area.clientHeight + 1);
+      direction();
       const focus = box.ownerDocument.activeElement;
-      reveal(box.contains(focus) ? focus : current);
+      reveal(box, box.contains(focus) ? focus : current);
     });
+    resize.observe(area);
     resize.observe(box);
-    return () => resize.disconnect();
-  }, [box, selected]);
-  function jump(end: boolean) {
+    if (box.firstElementChild) resize.observe(box.firstElementChild);
+    return () => {
+      resize.disconnect();
+      box.removeEventListener("scroll", direction);
+    };
+  }, [selected]);
+  function jump() {
+    const box = scroller.current;
     if (!box) return;
     const links = box.querySelectorAll<HTMLElement>("nav a[href]");
-    links[end ? links.length - 1 : 0]?.focus();
-    box.scrollTo(0, end ? box.scrollHeight : 0);
+    const target = links[back ? 0 : links.length - 1];
+    if (!target) return;
+    box.scrollTo(0, back ? 0 : box.scrollHeight);
+    target.focus({ preventScroll: true });
+    reveal(box, target);
   }
-  const shortcut = cx(
-    "flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 lg:min-h-8",
-    insetFocusRing,
-  );
+  const linked = groups.filter((group) => group.items.length);
+  const destination = back ? linked[0] : linked.at(-1);
   return (
-    <div ref={setLine} className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div
-        ref={setBox}
-        className="peer flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain print:overflow-visible"
+        ref={scroller}
+        className="flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain print:overflow-visible"
       >
         <FixedGroups groups={groups} />
       </div>
-      <div className="hidden shrink-0 border-t border-slate-200 peer-data-more:flex print:hidden!">
-        <button type="button" onClick={() => jump(false)} className={shortcut}>
-          <span className="flex rotate-180">
+      {overflow && destination && (
+        <button
+          type="button"
+          onClick={jump}
+          className={cx(
+            "flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-100 px-2 text-sm font-medium wrap-anywhere text-slate-700 hover:text-violet-700 lg:min-h-9 print:hidden!",
+            insetFocusRing,
+          )}
+        >
+          <span className={cx("flex", back && "rotate-180")}>
             <Icon name="chevron-down" />
           </span>
-          {groups[0]?.label}
+          {destination.scrollLabel ?? destination.label}
         </button>
-        <button type="button" onClick={() => jump(true)} className={shortcut}>
-          {groups.at(-1)?.label}
-          <Icon name="chevron-down" />
-        </button>
-      </div>
+      )}
     </div>
   );
 }
