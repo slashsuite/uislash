@@ -1,3 +1,19 @@
+## 0.8.5 (2026-12-30)
+
+### 🧱 Updated Dependencies
+
+- Updated ui-react to 0.19.6
+
+## 0.19.6 (2026-12-30)
+
+### 🚀 Features
+
+- **ui-react:** keep dashboard navigation and account settings within reach ([#372](https://github.com/slashsuite/uislash/pull/372))
+
+### ❤️ Thank You
+
+- Jacobus @madangryscientist
+
 ## 0.19.5 (2026-12-29)
 
 ### 🚀 Features
