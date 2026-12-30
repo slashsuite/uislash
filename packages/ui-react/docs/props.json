@@ -204,13 +204,13 @@
   },
   "AppShellAccount": {
     "name": "AppShellAccount",
-    "description": "The signed-in account in AppShell's sidenavFooter. The row shows two short lines and the\npanel wraps the full identity. Supply the sign-out button or form. `nameProps` marks\nthe visible name only, even when the panel is open.",
+    "description": "The account in AppShell's sidenavFooter. Supply the full identity or a status, the\nsettings this viewer may access and the app's action. Only the row truncates text.",
     "props": [
       {
         "name": "action",
         "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
         "required": true,
-        "description": "The app's sign-out button or form.",
+        "description": "The app's sign-out form, sign-in button, retry button or status.",
         "native": false
       },
       {
@@ -223,7 +223,7 @@
       {
         "name": "identity",
         "type": "string",
-        "required": true,
+        "required": false,
         "description": "A second identifier, such as an email address.",
         "native": false
       },
@@ -231,14 +231,13 @@
         "name": "label",
         "type": "string",
         "required": false,
-        "default": "Account",
         "description": "Accessible name of the panel, also announced before the trigger's identity.",
         "native": false
       },
       {
         "name": "name",
         "type": "string",
-        "required": true,
+        "required": false,
         "description": "The person's full name, also used for initials.",
         "native": false
       },
@@ -246,7 +245,7 @@
         "name": "nameProps",
         "type": "{  }",
         "required": false,
-        "description": "Data attributes that identify the visible name, separate from the trigger.",
+        "description": "Data attributes for the visible name.",
         "native": false
       },
       {
@@ -264,10 +263,24 @@
         "native": false
       },
       {
+        "name": "settings",
+        "type": "Pick<AppShellNavGroup, \"label\" | \"items\">",
+        "required": false,
+        "description": "Settings links available to this viewer, with the current page selected.",
+        "native": false
+      },
+      {
         "name": "src",
         "type": "string",
         "required": false,
         "description": "Local photo path in place of the initials.",
+        "native": false
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "description": "Text in place of an identity, such as Sign in or Checking account.",
         "native": false
       }
     ]

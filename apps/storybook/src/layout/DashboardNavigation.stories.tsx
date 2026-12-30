@@ -10,7 +10,6 @@ import {
   ClusterGrow,
   Button,
   Card,
-  Caption,
   IconButton,
   PageHeader,
   Pill,
@@ -28,10 +27,12 @@ export default {
   beforeEach: layoutPage,
 } satisfies Meta;
 
-const scrollLabels: Record<string, string> = {
-  Work: "Back to Work",
-  Settings: "Scroll down to Settings",
-};
+const settingsPages = {
+  Tokens: "privacy",
+  Models: "settings",
+  Machine: "self-host",
+  Schedules: "table",
+} satisfies Record<string, IconName>;
 const sections = [
   {
     label: "Work",
@@ -52,10 +53,6 @@ const sections = [
       Steering: "compass",
       "New request": "plus",
     },
-  },
-  {
-    label: "Settings",
-    pages: { Tokens: "privacy", Models: "settings", Machine: "self-host", Schedules: "table" },
   },
 ] satisfies { label: string; pages: Record<string, IconName> }[];
 const choices = (labels: string[]) => labels.map((label) => ({ label, value: label }));
@@ -81,7 +78,17 @@ const online = (
   </Pill>
 );
 const href = (page: string) => "#" + page.toLowerCase().replace("’", "").replaceAll(" ", "-");
-const pages = sections.flatMap((section) => Object.keys(section.pages));
+const pages = sections
+  .flatMap((section) => Object.keys(section.pages))
+  .concat(Object.keys(settingsPages));
+function links(entries: Record<string, IconName>, page: string) {
+  return Object.entries(entries).map(([name, icon]) => ({
+    label: name,
+    icon: <Icon name={icon} size="lg" />,
+    href: href(name),
+    selected: name === page,
+  }));
+}
 function subscribe(change: () => void) {
   window.addEventListener("hashchange", change);
   return () => window.removeEventListener("hashchange", change);
@@ -90,7 +97,7 @@ function currentPage() {
   return pages.find((name) => href(name) === window.location.hash) ?? "Home";
 }
 type Account = "member" | "long" | "guest" | "checking" | "unavailable";
-function useAccountFooter(account: Account) {
+function useAccountFooter(account: Account, page: string) {
   const [session, setSession] = useState(account);
   const restore = useRef(false);
   function change(next: Account) {
@@ -104,24 +111,35 @@ function useAccountFooter(account: Account) {
     }
   }
   const long = session === "long";
-  if (session === "checking") return <Text aria-live="polite">Checking account…</Text>;
-  if (session === "unavailable")
+  const settings = { label: "Settings", items: links(settingsPages, page) };
+  if (session === "checking" || session === "unavailable" || session === "guest") {
+    const status = {
+      checking: "Checking account…",
+      unavailable: "Account unavailable",
+      guest: "Sign in",
+    }[session];
     return (
-      <Cluster gap="xs">
-        <Caption>Account unavailable</Caption>
-        <Button variant="outline" size="sm" onClick={() => change("member")}>
-          Retry
-        </Button>
-      </Cluster>
+      <AppShellAccount
+        key={session}
+        ref={returnFocus}
+        settings={settings}
+        status={status}
+        action={
+          session === "checking" ? (
+            <Text aria-live="polite">{status}</Text>
+          ) : (
+            <Button variant="outline" onClick={() => change("member")}>
+              {session === "guest" ? "Sign in" : "Retry"}
+            </Button>
+          )
+        }
+      />
     );
-  if (session === "guest")
-    return (
-      <Button ref={returnFocus} variant="outline" onClick={() => change("member")}>
-        Sign in
-      </Button>
-    );
+  }
   return (
     <AppShellAccount
+      key={session}
+      settings={settings}
       ref={returnFocus}
       nameProps={{ "data-account-name": "" }}
       name={long ? "Alexandra Morgan-Santiago van der Westhuizen" : "Alex Morgan"}
@@ -139,7 +157,7 @@ function Dashboard({ account }: { account: Account }) {
   const page = useSyncExternalStore(subscribe, currentPage, () => "Home");
   const [team, setTeam] = useState("All teams");
   const [environment, setEnvironment] = useState("Live");
-  const footer = useAccountFooter(account);
+  const footer = useAccountFooter(account, page);
   return (
     <AppShell
       bleed="full"
@@ -180,15 +198,9 @@ function Dashboard({ account }: { account: Account }) {
           </Show>
         </Cluster>
       }
-      sidenav={sections.map(({ label, pages: links }) => ({
+      sidenav={sections.map(({ label, pages: destinations }) => ({
         label,
-        scrollLabel: scrollLabels[label],
-        items: Object.entries(links).map(([name, icon]) => ({
-          label: name,
-          icon: <Icon name={icon} size="lg" />,
-          href: href(name),
-          selected: name === page,
-        })),
+        items: links(destinations, page),
       }))}
       sidenavFooter={footer}
     >

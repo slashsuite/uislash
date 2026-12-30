@@ -1,11 +1,8 @@
 import { FixedMenuClose } from "./AppShellMenu.js";
-import { Icon } from "./Icon.js";
-import { cx, insetFocusRing } from "./cx.js";
 import {
   useContext,
   useLayoutEffect,
   useRef,
-  useState,
   useId,
   type ReactElement,
   type ReactNode,
@@ -96,37 +93,8 @@ function reveal(box: HTMLElement, target: Element | null) {
   if (!target || !box.clientHeight) return;
   const { top, bottom } = target.getBoundingClientRect();
   const bounds = box.getBoundingClientRect();
-  const heading = target.closest("[data-fixed-pages]")?.parentElement?.firstElementChild;
-  const inset = heading?.getBoundingClientRect().height ?? 0;
-  const start = bounds.top + (inset + bottom - top <= box.clientHeight ? inset : 0);
-  if (top < start) box.scrollBy(0, top - start);
-  else if (bottom > bounds.bottom)
-    box.scrollBy(
-      0,
-      bottom - bounds.bottom + Math.min(8, Math.max(0, bounds.bottom - start - (bottom - top))),
-    );
-}
-
-// Scroll to the physical edge even when a tall group control fills the whole viewport.
-// Focus the list itself when the endpoint link would scroll the control away again.
-function jumpToEdge(box: HTMLElement, back: boolean) {
-  const links = box.querySelectorAll<HTMLElement>("[data-fixed-pages] a[href]");
-  const target = links[back ? 0 : links.length - 1];
-  box.scrollTo(0, back ? 0 : box.scrollHeight);
-  const bounds = box.getBoundingClientRect();
-  const row = target?.getBoundingClientRect();
-  const visible = row && row.top >= bounds.top - 1 && row.bottom <= bounds.bottom + 1;
-  (visible && target ? target : box).focus({ preventScroll: true });
-}
-
-// Exclude the extra height of the jump buttons when deciding if the links fit.
-function needsJump(box: HTMLElement) {
-  let height = box.scrollHeight;
-  for (const button of box.querySelectorAll<HTMLElement>("[data-section-jump]")) {
-    const label = button.previousElementSibling;
-    if (label) height -= Math.max(0, button.offsetHeight - label.clientHeight);
-  }
-  return height > box.clientHeight + 1;
+  if (top < bounds.top) box.scrollBy(0, top - bounds.top);
+  else if (bottom > bounds.bottom) box.scrollBy(0, bottom - bounds.bottom);
 }
 
 function syncHistoryFocus(box: HTMLElement, current: HTMLElement | null) {
@@ -138,36 +106,8 @@ function syncHistoryFocus(box: HTMLElement, current: HTMLElement | null) {
     current?.focus({ preventScroll: true });
 }
 
-// A tall selector or footer can leave only one row, even on a tall screen.
-function headingsFit(box: HTMLElement) {
-  const height = (selector: string) =>
-    Array.from(box.querySelectorAll<HTMLElement>(selector)).reduce(
-      (max, item) => Math.max(max, item.offsetHeight),
-      0,
-    );
-  return (
-    height("[data-section-heading]") + height("[data-fixed-pages] a[href]") <= box.clientHeight
-  );
-}
-
-// Keep the last heading with its first link. The jump in the first heading
-// already names that section when none of its links have entered the viewport.
-function lastSectionBelow(box: HTMLElement) {
-  const pages = box.querySelectorAll<HTMLElement>("[data-fixed-pages]");
-  const link = pages[pages.length - 1]?.querySelector("a[href]");
-  return !!link && link.getBoundingClientRect().top >= box.getBoundingClientRect().bottom;
-}
-
-function observeSizes(observer: ResizeObserver, ...elements: (Element | null)[]) {
-  for (const element of elements) if (element) observer.observe(element);
-}
-
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
   const scroller = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState(false);
-  const [sticky, setSticky] = useState(false);
-  const [below, setBelow] = useState(false);
-  const [back, setBack] = useState(false);
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
     const box = scroller.current;
@@ -179,82 +119,20 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
     syncHistoryFocus(box, current);
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
-    const direction = () => {
-      setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
-      setBelow(lastSectionBelow(box));
-    };
-    box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
-      // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
-      setOverflow(needsJump(box));
-      setSticky(headingsFit(box));
-      direction();
       const focus = box.ownerDocument.activeElement;
       reveal(box, box.contains(focus) ? focus : current);
     });
-    observeSizes(resize, box, box.firstElementChild);
-
-    return () => {
-      resize.disconnect();
-      box.removeEventListener("scroll", direction);
-    };
+    resize.observe(box);
+    if (box.firstElementChild) resize.observe(box.firstElementChild);
+    return () => resize.disconnect();
   }, [selected]);
-  function jump(up: boolean) {
-    const box = scroller.current;
-    if (box) jumpToEdge(box, up);
-  }
   return (
     <div
       ref={scroller}
-      tabIndex={-1}
-      className={cx(
-        "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none]",
-        sticky && "scroll-pt-11",
-        insetFocusRing,
-      )}
+      className="flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none]"
     >
-      <FixedGroups
-        hideLastHeading={overflow && below && !back && groups.length > 1}
-        sticky={sticky}
-        groups={groups}
-        shortcut={overflow ? (index) => sectionJump(groups, index, back, jump) : undefined}
-      />
+      <FixedGroups groups={groups} />
     </div>
   );
-}
-
-function sectionJump(
-  groups: AppShellNavGroup[],
-  index: number,
-  back: boolean,
-  jump: (up: boolean) => void,
-) {
-  const up = groups.length === 1 ? back : index === groups.length - 1;
-  if (!up && index !== 0) return null;
-  const destination = up ? groups[0] : groups.at(-1);
-  if (!destination) return null;
-  const action = jumpAction(groups, destination);
-  return (
-    <button
-      data-section-jump=""
-      aria-label={action}
-      type="button"
-      onClick={() => jump(up)}
-      className={cx(
-        "ms-auto flex min-h-11 min-w-11 max-w-[60%] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-sm font-medium wrap-anywhere text-violet-700 hover:bg-violet-50 lg:min-h-8 print:hidden!",
-        back !== up && "invisible focus:visible",
-        insetFocusRing,
-      )}
-    >
-      {up && action ? action : destination.label}
-      <span className={cx("flex", up && "rotate-180")}>
-        <Icon name="chevron-down" />
-      </span>
-    </button>
-  );
-}
-
-// A single group uses the same button for both directions.
-function jumpAction(groups: AppShellNavGroup[], destination: AppShellNavGroup) {
-  return groups.length > 1 ? destination.scrollLabel : undefined;
 }

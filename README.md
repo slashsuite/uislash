@@ -138,8 +138,10 @@ for a working dashboard. Keep the route, team, environment and account state in 
 Use the same footer in the rail and Menu. The app owns sign-in and the sign-out endpoint.
 
 ```tsx
+const settings = { label: "Settings", items: permittedLinks };
 const account = viewer ? (
   <AppShellAccount
+    settings={settings}
     name={viewer.name}
     identity={viewer.email}
     roles={viewer.roles}
@@ -151,7 +153,11 @@ const account = viewer ? (
     }
   />
 ) : (
-  <Button href="/sign-in" variant="outline">Sign in</Button>
+  <AppShellAccount
+    status="Sign in"
+    settings={settings}
+    action={<Button href="/sign-in" variant="outline">Sign in</Button>}
+  />
 );
 
 <AppShell
@@ -160,11 +166,7 @@ const account = viewer ? (
     items={environments} value={environment} onChange={setEnvironment} />}
   sidenavHeader={<Select aria-label="Team" width="full" size="md" items={teams} value={team}
     onChange={event => setTeam(event.target.value)} />}
-  sidenav={[
-    work,
-    projects,
-    settings,
-  ]}
+  sidenav={[work, projects]}
   sidenavFooter={account}
 >
   {page}
@@ -173,17 +175,18 @@ const account = viewer ? (
 
 Each group has a `label` and `items` with `href`, `label` and `selected` for the current page.
 Add a decorative `icon: <Icon name="briefcase" />` beside the label. From `lg`, the 14rem rail
-keeps groups open and scrolls between the selector and account. When links overflow, a button scrolls to the other end.
-Give the first and last groups a `scrollLabel` such as “Back to Work” and “Scroll down to Settings”. Below `lg`, Menu opens the same groups in a modal drawer.
+keeps groups open and scrolls between the selector and account. Below `lg`, Menu opens the same groups
+in a modal drawer. The account panel lists the permitted Settings links before the account action.
 Escape closes the account panel first, then the drawer.
 
 `AppShellAccount` shows initials or a local photo (`src`). The panel shows the full name, secondary
 identity, optional roles and the supplied action. Translate the panel with `label`. Use `nameProps`
-to mark the visible name. Avoid fixed IDs because both copies can mount together. While checking
-the account, replace the footer with a status message. If the check fails, show a Retry button there.
+to mark the visible name. Avoid fixed IDs because both copies can mount together. For a guest, a pending check or a failed check,
+pass `status` in place of the identity and supply Sign in, a progress message or Retry as the action.
+Keep the links the viewer can use in `settings` in each state. The app decides which links to show.
 The story’s Account control demonstrates each state and a long identity.
 
-For a property dashboard, use a portfolio selector, groups for Properties, Leases and Settings,
+For a property dashboard, use a portfolio selector, groups for Properties and Leases,
 and a page for each route. Keep the same account footer. The Live/Test switch stays in the app header
 across every route, independent of the portfolio selector.
 The default adaptive rail still responds to available space and the user's preference.

@@ -33,8 +33,6 @@ export type AppShellNavItem = SwitchLink &
 export type AppShellNavGroup = {
   /** Control below a fixed group label. Share its state with the Menu. */
   control?: ReactNode;
-  /** Text for the scroll button when this group is first or last in a short fixed rail. Defaults to its label. */
-  scrollLabel?: string | undefined;
   /** Push this fixed group and the groups after it towards the footer. */
   placement?: "end" | undefined;
   /** The tool's name: the group's summary, and the name of its list of links. */

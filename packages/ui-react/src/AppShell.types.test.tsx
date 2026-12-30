@@ -95,3 +95,8 @@ it("accepts a footer with an app-owned form and a marker on the name", () => {
   );
   expect(shell).toMatchObject({ props: { sidenavFooter: account } });
 });
+
+export const mixedAccount = (
+  // @ts-expect-error a visitor status cannot carry a previous member identity
+  <AppShellAccount status="Sign in" identity="alex@orbit.test" action={<Button>Sign in</Button>} />
+);

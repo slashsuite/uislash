@@ -48,3 +48,35 @@ it("marks the visible name and keeps the complete identity and POST action in th
   await user().click(panel.getByRole("button", { name: "Log out" }));
   expect(submit).toHaveBeenCalledWith("post", "/logout");
 });
+
+it("keeps permitted settings when a visitor replaces a member", () => {
+  const settings = {
+    label: "Preferences",
+    items: [{ label: "Models", href: "#models", selected: true }],
+  };
+  const { rerender } = render(
+    <AppShellAccount
+      name={name}
+      identity={identity}
+      roles={["Editor"]}
+      settings={settings}
+      action={<Button>Sign out</Button>}
+    />,
+  );
+  rerender(
+    <AppShellAccount
+      label="Profile"
+      status="Sign in"
+      settings={settings}
+      action={<Button>Sign in</Button>}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Profile Sign in" });
+  act(() => popoverTargetOf(trigger).showPopover());
+  const panel = within(screen.getByRole("dialog", { name: "Profile" }));
+  expect(panel.getByRole("heading", { name: "Preferences" })).toBeTruthy();
+  expect(panel.getByRole("link", { name: "Models" }).getAttribute("aria-current")).toBe("page");
+  expect(panel.queryByText(identity)).toBeNull();
+  expect(panel.queryByText("Editor")).toBeNull();
+  expect(panel.getByRole("button", { name: "Sign in" })).toBeTruthy();
+});
