@@ -4,6 +4,14 @@ import * as ui from "./index.js";
 /** The side-column layouts', the wide grid cell's, the article's and the closing band's cases of `CASES` (`passthrough.harness.tsx`), each given the probe attributes `a`. */
 export function layoutCases(a: Record<string, string>): Record<string, () => ReactElement> {
   return {
+    AppShellAccount: () => (
+      <ui.AppShellAccount
+        name="Alex"
+        identity="alex@orbit.test"
+        action={<ui.Button>Sign out</ui.Button>}
+        {...a}
+      />
+    ),
     CardGridSpan: () => (
       <ui.CardGridSpan from="sm" {...a}>
         x

@@ -1,9 +1,11 @@
 import {
+  createContext,
   type ReactElement,
   type ReactNode,
   type RefObject,
   useEffect,
   useState,
+  useMemo,
   useRef,
 } from "react";
 import { useBackdropClose, useModal } from "./modal.js";
@@ -266,6 +268,8 @@ export function AppShellMenuPanel({
   );
 }
 
+export const FixedMenuClose = createContext<ReactNode>(null);
+
 type FixedMenuProps = {
   label: string;
   closeLabel: string | undefined;
@@ -281,11 +285,14 @@ export function FixedMenu(props: FixedMenuProps) {
         aria-haspopup="dialog"
         aria-expanded={open}
         className={cx(
-          "min-h-11 min-w-11 cursor-pointer rounded-lg px-2 text-sm font-medium text-slate-900 lg:hidden",
+          "flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 max-[22rem]:px-2 max-[22rem]:[&>svg]:hidden text-sm font-medium text-slate-900 lg:hidden",
           focusRing,
         )}
         onClick={() => setOpen(true)}
       >
+        <svg {...ICON}>
+          <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+        </svg>
         {props.label}
       </button>
       {open && <MenuDialog {...props} dismiss={() => setOpen(false)} />}
@@ -300,7 +307,21 @@ function MenuDialog({
   dismiss,
 }: FixedMenuProps & { dismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const onClose = useModal(dialog, dismiss);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const onClose = useModal(dialog, dismiss, closeButton);
+  const closeControl = useMemo(
+    () => (
+      <button
+        ref={closeButton}
+        type="button"
+        className={cx("min-w-11 cursor-pointer rounded-lg px-2 text-sm font-semibold", focusRing)}
+        onClick={() => dialog.current?.close()}
+      >
+        {closeLabel ?? "Close"}
+      </button>
+    ),
+    [closeLabel],
+  );
   const backdrop = useBackdropClose(dialog);
   useEffect(() => {
     if (!window.matchMedia) return undefined;
@@ -321,23 +342,13 @@ function MenuDialog({
       className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-80 max-w-[92vw] overflow-hidden border-l border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-900/35 print:hidden!"
     >
       <div
-        className="flex h-full flex-col gap-2 overflow-y-auto pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] whitespace-normal [&_button]:min-h-11 [&_select]:min-h-11"
+        className="flex h-full flex-col gap-2 overflow-y-auto pt-[max(0.5rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] whitespace-normal [&_a]:min-h-11 [&_button]:min-h-11 [&_select]:min-h-11"
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest("a[href]"))
             dialog.current?.close();
         }}
       >
-        <button
-          type="button"
-          className={cx(
-            "min-w-11 cursor-pointer self-end rounded-lg px-2 text-sm font-semibold",
-            focusRing,
-          )}
-          onClick={() => dialog.current?.close()}
-        >
-          {closeLabel ?? "Close"}
-        </button>
-        {children}
+        <FixedMenuClose value={closeControl}>{children}</FixedMenuClose>
         {controls}
       </div>
     </dialog>

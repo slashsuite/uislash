@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { AppShellAccount } from "./AppShellAccount.js";
 import { AppShell } from "./AppShell.js";
 import {
   popoverOpen,
@@ -150,6 +151,13 @@ it("opens fixed navigation as a labelled dialog with an explicit close action", 
     <AppShell
       sidenavMode="fixed"
       sidebarCloseLabel="Dismiss"
+      sidenavFooter={
+        <AppShellAccount
+          name="Alex"
+          identity="alex@orbit.test"
+          action={<button type="button">Sign out</button>}
+        />
+      }
       sidenav={[{ label: "Work", items: [{ label: "Home", href: "#home" }] }]}
     >
       Page
@@ -158,6 +166,11 @@ it("opens fixed navigation as a labelled dialog with an explicit close action", 
   await u.click(menuButton());
   const drawer = within(screen.getByRole("dialog", { name: "Menu" }));
   expect(drawer.getByRole("link", { name: "Home" })).toBeTruthy();
+  const rail = within(screen.getByRole("complementary"));
+  const account = { name: /Account Alex/ };
+  expect(popoverTargetOf(drawer.getByRole("button", account))).not.toBe(
+    popoverTargetOf(rail.getByRole("button", account)),
+  );
   await u.click(drawer.getByRole("button", { name: "Dismiss" }));
   expect(screen.queryByRole("dialog")).toBeNull();
 });

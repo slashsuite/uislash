@@ -41,6 +41,7 @@ export {
 } from "./fromXState.js";
 export { Markdown } from "./Markdown.js";
 export { AppShell, AppShellBrand, type AppShellDensity, appShellRootClassFor } from "./AppShell.js";
+export { AppShellAccount } from "./AppShellAccount.js";
 export type { AppShellNavGroup, AppShellNavItem } from "./AppShellRail.js";
 export type { LayoutConstraint, SidebarMode, SidebarPreference } from "./sidebarPolicy.js";
 export { useSidebarMode } from "./layoutConstraints.js";

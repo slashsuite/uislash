@@ -202,6 +202,96 @@
       }
     ]
   },
+  "AppShellAccount": {
+    "name": "AppShellAccount",
+    "description": "The account in AppShell's sidenavFooter. Supply the full identity or a status, the\nsettings this viewer may access and the app's action. Only the row truncates text.",
+    "props": [
+      {
+        "name": "action",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+        "required": true,
+        "description": "The app's sign-out form, sign-in button, retry button or status.",
+        "native": false
+      },
+      {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the close button inside the panel.",
+        "native": false
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "The root element's `id`: an anchor, or the target of a `for` or an `aria-describedby`.",
+        "native": false
+      },
+      {
+        "name": "identity",
+        "type": "string",
+        "required": false,
+        "description": "A second identifier, such as an email address.",
+        "native": false
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the panel, also announced before the trigger's identity.",
+        "native": false
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "The person's full name, also used for initials.",
+        "native": false
+      },
+      {
+        "name": "nameProps",
+        "type": "{  }",
+        "required": false,
+        "description": "Data attributes for the visible name.",
+        "native": false
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLButtonElement>",
+        "required": false,
+        "description": "The trigger, for returning focus after sign-in.",
+        "native": false
+      },
+      {
+        "name": "roles",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Role names shown only in the panel.",
+        "native": false
+      },
+      {
+        "name": "settings",
+        "type": "{ label: string; items: (AppShellNavItem & { label: string; })[]; }",
+        "required": false,
+        "description": "Permitted settings links. Use text labels so the trigger can announce the selected page.",
+        "native": false
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "required": false,
+        "description": "Local photo path in place of the initials.",
+        "native": false
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "description": "Text in place of an identity, such as Sign in or Checking account.",
+        "native": false
+      }
+    ]
+  },
   "AppShellBrand": {
     "name": "AppShellBrand",
     "description": "The `brand` slot as one link: a logo and a label inside the same `<a>`, so the whole brand is the\nway home. The label names the link; the logo is decoration and hidden from assistive tech.\n`collapse` shows only the logo below `sm`, the label staying in the accessible name. An in-app\n`href` is drawn by the app's router link through `LinkProvider`.",
