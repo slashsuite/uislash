@@ -91,18 +91,9 @@ export function AppShellAccount({
           )
             event.currentTarget.hidePopover();
         }}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 text-start text-sm whitespace-normal text-slate-900 shadow-xl focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 max-lg:supports-[width:anchor-size(width)]:w-[anchor-size(width)] lg:w-55 lg:p-3 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
+        className="m-auto w-70 max-w-[calc(100vw-2rem)] overflow-visible rounded-xl bg-transparent text-start text-sm whitespace-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 lg:w-50 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
       >
-        <div className="flex flex-col gap-1 wrap-anywhere">
-          <strong>{name}</strong>
-          <span className="text-slate-600">{identity}</span>
-          {roles?.map((role) => (
-            <span key={role} className="text-slate-500">
-              {role}
-            </span>
-          ))}
-        </div>
-        <div className="mt-3 border-t border-slate-200 pt-3">{action}</div>
+        {panelContents(name, identity, roles, action)}
       </div>
     </>
   );
@@ -136,5 +127,35 @@ function compactIdentity(identity: string) {
     >
       <bdi>{identity}</bdi>
     </span>
+  );
+}
+
+function panelContents(
+  name: string,
+  identity: string,
+  roles: readonly string[] | undefined,
+  action: ReactElement,
+) {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-full h-8 bg-neutral-50 [mask-image:linear-gradient(transparent,black_85%)]"
+      >
+        <span className="block h-full bg-white lg:hidden" />
+      </span>
+      <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 shadow-xl lg:p-3">
+        <div className="flex flex-col gap-1 wrap-anywhere">
+          <strong>{name}</strong>
+          <span className="text-slate-600">{identity}</span>
+          {roles?.map((role) => (
+            <span key={role} className="text-slate-500">
+              {role}
+            </span>
+          ))}
+        </div>
+        <div className="mt-3 border-t border-slate-200 pt-3">{action}</div>
+      </div>
+    </>
   );
 }

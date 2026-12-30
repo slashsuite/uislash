@@ -140,7 +140,8 @@ function controlsClass(fixed: boolean) {
     "flex min-w-0 items-center gap-2 *:shrink-0 max-md:-mx-1 max-md:overflow-x-clip max-md:px-1 [&>.w-full]:w-auto",
     fixed &&
       "max-lg:[&>[role=radiogroup]>[role=radio]]:min-h-11 max-lg:[&>[role=radiogroup]>[role=radio]]:min-w-11 max-lg:[&>[role=radiogroup]>[role=radio]]:-my-1 max-lg:[&>[role=radiogroup]>[role=radio]]:border-y-4 max-lg:[&>[role=radiogroup]>[role=radio]]:border-y-transparent! max-lg:[&>[role=radiogroup]>[role=radio]]:bg-clip-padding max-lg:[&>[role=radiogroup]>[role=radio]]:border-l-0",
-    fixed && "[&>a>span>.bottom-full]:translate-y-1.5",
+    fixed &&
+      "lg:gap-4 [&>a>span>.bottom-full]:translate-y-1.5 lg:[&>[role=radiogroup]>[role=radio]]:min-h-8",
   );
 }
 

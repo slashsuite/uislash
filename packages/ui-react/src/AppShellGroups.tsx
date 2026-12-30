@@ -23,16 +23,11 @@ export function sidenavGroups(
     return (
       <>
         {sidenavHeader && (
-          <div className="mb-2 shrink-0 max-lg:[@media(max-height:44rem)]:mb-1 [&:has(~div_[data-account-panel]:popover-open)]:opacity-60">
+          <div className="mb-2 shrink-0 [&:has(~div_[data-account-panel]:popover-open)]:opacity-60">
             {sidenavHeader}
           </div>
         )}
-        <ScrollingGroups groups={groups} />
-        {sidenavFooter && (
-          <div className="mt-1 max-lg:[@media(max-height:44rem)]:mt-0 grid min-h-14 grid-cols-1 max-h-[40%] shrink-0 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none">
-            {sidenavFooter}
-          </div>
-        )}
+        <ScrollingGroups groups={groups} footer={sidenavFooter} />
       </>
     );
   const navGroups: NavGroup[] = groups.map(({ label: title, mark, current, items }) => ({
@@ -116,16 +111,20 @@ function jumpToEdge(box: HTMLElement, back: boolean) {
   (visible && target ? target : box).focus({ preventScroll: true });
 }
 
-function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
+function observeSizes(observer: ResizeObserver, ...elements: (Element | null)[]) {
+  for (const element of elements) if (element) observer.observe(element);
+}
+
+function ScrollingGroups({ groups, footer }: { groups: AppShellNavGroup[]; footer: ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
   const [back, setBack] = useState(false);
   const selected = groups.flatMap((group) => group.items).find((item) => item.selected)?.href;
   useLayoutEffect(() => {
     const box = scroller.current;
-    if (!box) return undefined;
-    const area = box.parentElement;
-    if (!area) return undefined;
+    const area = box?.parentElement;
+    if (!box || !area) return undefined;
     const current =
       selected === undefined
         ? null
@@ -142,14 +141,13 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
-      setOverflow(box.scrollHeight > area.clientHeight + 1);
+      setOverflow(box.scrollHeight > area.clientHeight - (slot.current?.offsetHeight ?? 0) + 1);
       direction();
       const focus = box.ownerDocument.activeElement;
       reveal(box, box.contains(focus) ? focus : current);
     });
-    resize.observe(area);
-    resize.observe(box);
-    if (box.firstElementChild) resize.observe(box.firstElementChild);
+    observeSizes(resize, area, box, slot.current, box.firstElementChild);
+
     return () => {
       resize.disconnect();
       box.removeEventListener("scroll", direction);
@@ -159,40 +157,62 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
     const box = scroller.current;
     if (box) jumpToEdge(box, back);
   }
-  const linked = groups.filter((group) => group.items.length);
-  const first = linked[0];
-  const last = linked.at(-1);
   return (
-    // Reserve one link and a shortcut. A longer translation can scroll inside this
-    // space at high zoom without changing the height used to decide overflow.
-    <div className="flex min-h-23 flex-1 flex-col overflow-y-auto print:overflow-visible [&:has(+div_[data-account-panel]:popover-open)]:opacity-60">
+    <div className="flex min-h-37 flex-1 flex-col overflow-y-auto print:overflow-visible">
       <div
-        // Only the links scroll. Reserve the shortcut and footer before sizing the list.
         ref={scroller}
         tabIndex={-1}
         className={cx(
-          "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none]",
+          "flex min-h-11 flex-1 flex-col overflow-y-auto overscroll-contain [contain:size] print:overflow-visible print:[contain:none] [&:has(~div_[data-account-panel]:popover-open)]:opacity-60",
           insetFocusRing,
         )}
       >
         <FixedGroups groups={groups} />
       </div>
-      {overflow && first && last && (
-        <button
-          type="button"
-          onClick={jump}
-          className={cx(
-            "mt-1 max-lg:[@media(max-height:44rem)]:mt-0 flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium wrap-anywhere text-slate-600 hover:bg-slate-100 hover:text-violet-700 lg:min-h-9 print:hidden!",
-            insetFocusRing,
-          )}
-        >
-          <span className={cx("flex", back && "rotate-180")}>
-            <Icon name="chevron-down" />
-          </span>
-          {scrollLabels(first, last, back)}
-        </button>
-      )}
+      <div className="flex shrink-0 flex-wrap items-center empty:hidden">
+        {overflow && <ScrollShortcut groups={groups} back={back} jump={jump} />}
+        {footer && (
+          <div
+            ref={slot}
+            className="grid min-h-14 min-w-0 min-[22rem]:max-lg:[button+&]:justify-items-end max-h-[40dvh] flex-[1_1_12rem] grid-cols-1 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none"
+          >
+            {footer}
+          </div>
+        )}
+      </div>
     </div>
+  );
+}
+
+function ScrollShortcut({
+  groups,
+  back,
+  jump,
+}: {
+  groups: AppShellNavGroup[];
+  back: boolean;
+  jump: () => void;
+}) {
+  const linked = groups.filter((group) => group.items.length);
+  const first = linked[0];
+  const last = linked.at(-1);
+  if (!first || !last) return null;
+  const destination = back ? first : last;
+  return (
+    <button
+      aria-label={destination.scrollLabel}
+      type="button"
+      onClick={jump}
+      className={cx(
+        "flex min-h-11 max-w-full flex-auto cursor-pointer items-center justify-start gap-1 self-stretch border-t border-slate-200 px-2 text-sm font-semibold wrap-anywhere text-slate-600 hover:bg-slate-100 hover:text-violet-700 lg:min-h-9 print:hidden!",
+        insetFocusRing,
+      )}
+    >
+      <span className={cx("flex", back && "rotate-180")}>
+        <Icon name="chevron-down" />
+      </span>
+      {scrollLabels(first, last, back)}
+    </button>
   );
 }
 
@@ -201,10 +221,10 @@ function scrollLabels(first: AppShellNavGroup, last: AppShellNavGroup, back: boo
   return (
     <span className="grid">
       <span className={cx("col-start-1 row-start-1 self-center", !back && "invisible")}>
-        {first.scrollLabel ?? first.label}
+        {first.label}
       </span>
       <span className={cx("col-start-1 row-start-1 self-center", back && "invisible")}>
-        {last.scrollLabel ?? last.label}
+        {last.label}
       </span>
     </span>
   );
