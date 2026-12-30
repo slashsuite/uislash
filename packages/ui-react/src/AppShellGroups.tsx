@@ -102,12 +102,11 @@ function reveal(box: HTMLElement, target: Element | null) {
 
 // A tall first-group control can put even the first link past the scroll midpoint.
 function pointsUp(box: HTMLElement) {
+  const end = box.scrollHeight - box.clientHeight;
+  if (box.scrollTop <= end / 2) return false;
+  if (box.scrollTop >= end - 1) return true;
   const first = box.querySelector("[data-fixed-pages] a[href]");
-  return (
-    !!first &&
-    first.getBoundingClientRect().top < box.getBoundingClientRect().top - 1 &&
-    box.scrollTop > (box.scrollHeight - box.clientHeight) / 2
-  );
+  return !!first && first.getBoundingClientRect().top < box.getBoundingClientRect().top - 1;
 }
 
 function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
