@@ -1,4 +1,12 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactElement, type Ref } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactElement,
+  type Ref,
+} from "react";
 import type { AppShellNavGroup } from "./AppShellRail.js";
 import { FixedLinks } from "./navGroups.js";
 import { Avatar } from "./Avatar.js";
@@ -60,7 +68,7 @@ export function AppShellAccount(props: AccountProps): ReactElement {
     ...rest
   } = props;
   const id = useId();
-  const { panel, open, setOpen } = useAccountPanel();
+  const { panel, open, setOpen, closeOnExit } = useAccountPanel();
   return (
     <>
       <button
@@ -71,6 +79,7 @@ export function AppShellAccount(props: AccountProps): ReactElement {
         aria-haspopup="dialog"
         aria-expanded={open}
         popoverTarget={id}
+        onBlur={closeOnExit}
         className={cx(
           "flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-start text-sm text-slate-900 hover:bg-slate-100",
           insetFocusRing,
@@ -105,15 +114,7 @@ export function AppShellAccount(props: AccountProps): ReactElement {
           setOpen(opening);
           if (opening) event.currentTarget.focus();
         }}
-        onBlur={(event) => {
-          const next = event.relatedTarget;
-          if (
-            next &&
-            !event.currentTarget.contains(next) &&
-            next !== event.currentTarget.previousElementSibling
-          )
-            event.currentTarget.hidePopover();
-        }}
+        onBlur={closeOnExit}
         className="m-auto w-70 max-w-[calc(100vw-2rem)] overflow-visible rounded-xl bg-transparent backdrop:bg-slate-900/35 text-start text-sm whitespace-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 lg:w-60 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
       >
         <AccountContent {...props} />
@@ -141,7 +142,20 @@ function useAccountPanel() {
     observer.observe(trigger);
     return () => observer.disconnect();
   }, [open]);
-  return { panel, open, setOpen };
+  // Reverse tabbing crosses the trigger on the way out. A pointer click on that
+  // same trigger must still reach the browser's native popover toggle.
+  function closeOnExit({ relatedTarget: next }: FocusEvent) {
+    const element = panel.current;
+    if (
+      open &&
+      element &&
+      next &&
+      !element.contains(next) &&
+      next !== element.previousElementSibling
+    )
+      element.hidePopover();
+  }
+  return { panel, open, setOpen, closeOnExit };
 }
 
 function AccountContent({

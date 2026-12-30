@@ -123,3 +123,21 @@ test("navigation works while the account is being checked", async ({ page }) => 
   await expect(page.getByRole("heading", { level: 1, name: "Machine" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Alex Morgan/ })).toHaveCount(0);
 });
+
+test("tabbing back through the account trigger uncovers the previous link", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto(url);
+  const trigger = page.getByRole("button", { name: /Account Alex/ });
+  const panel = page.getByRole("dialog", { name: "Account" });
+  await trigger.press("Enter");
+  await expect(panel).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("link", { name: "New request" })).toBeFocused();
+  await expect(panel).toBeHidden();
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  await trigger.click();
+  await expect(panel).toBeHidden();
+});
