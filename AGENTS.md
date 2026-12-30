@@ -33,6 +33,6 @@ Follow [visual setup](CONTRIBUTING.md#the-visual-check). Run `bunx moon run stor
 
 ## Landing and releases
 
-Contributors open PRs for maintainers to squash-merge after `gate`, `e2e` and all applicable PixelSlash comparisons against main pass on the PR head. Review every changed capture before merging. Only the release workflow's release commit may push directly to main. Use `<type>(<scope>): <subject>` for branch and squash commits. Keep AI attribution, including `Co-Authored-By`, out of commits and PRs.
+Contributors open PRs. Maintainers review and squash-merge after `gate`, `e2e` and all applicable PixelSlash comparisons against main pass on the PR head. Review every changed capture before merging. Only the release workflow's release commit may push directly to main. Use `<type>(<scope>): <subject>` for branch and squash commits. Keep AI attribution, including `Co-Authored-By`, out of commits and PRs.
 
 For API renames or removals, use `!`, update the package's `MIGRATING.md` and remove the old name. Follow [release procedures](docs/releasing.md) for Nx and [first publish](docs/releasing.md#first-publish-of-a-new-package) for owner token setup, staged approval with 2FA and trusted publishing. Publish to npm only through `publish.yml`, including first releases. Only authorized operators dispatch it from main. Nx derives versions from commits. No manual version bumps or local npm login, staging or publishing. Stay on `0.x` until the owner approves `1.0.0`.
