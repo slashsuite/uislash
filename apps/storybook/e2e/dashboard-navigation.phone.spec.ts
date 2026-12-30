@@ -23,6 +23,8 @@ test("Menu wraps focus, then Escape dismisses the account before Menu", async ({
   const panel = drawer.getByRole("dialog", { name: "Account" });
   await expect(panel).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(panel.getByRole("button", { name: "Close account" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(panel.getByRole("link", { name: "Tokens" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
@@ -45,6 +47,7 @@ test("a touch user changes scope, follows a Settings link and signs back in", as
   await account.tap();
   await drawer.getByRole("link", { name: "Schedules" }).tap();
   await expect(menu).toBeFocused();
+  await expect(page.getByRole("main").getByText("Settings", { exact: true })).toBeVisible();
   await expect(page.getByText("Engineering · Test")).toBeVisible();
   await menu.tap();
   await account.tap();
@@ -52,6 +55,9 @@ test("a touch user changes scope, follows a Settings link and signs back in", as
     "aria-current",
     "page",
   );
+  await drawer.getByRole("button", { name: "Close account" }).tap();
+  await expect(account).toBeFocused();
+  await account.tap();
   await drawer.getByText("Work", { exact: true }).tap();
   await expect(account).toHaveAttribute("aria-expanded", "false");
   await account.tap();

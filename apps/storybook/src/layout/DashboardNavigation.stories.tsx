@@ -209,6 +209,7 @@ function Dashboard({ account }: { account: Account }) {
           title={page}
           description={
             <Cluster as="span" gap="xs">
+              {Object.hasOwn(settingsPages, page) && <Pill icon="settings">Settings</Pill>}
               {team + " · " + environment}
               <Show as="span" below="sm">
                 {online}

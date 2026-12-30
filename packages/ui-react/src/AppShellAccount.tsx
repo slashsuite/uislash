@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { AppShellNavGroup } from "./AppShellRail.js";
 import { FixedLinks } from "./navGroups.js";
+import { passthroughOf } from "./skeleton.js";
 import { Avatar } from "./Avatar.js";
 import { cx, insetFocusRing } from "./cx.js";
 import { Icon } from "./Icon.js";
@@ -45,6 +46,8 @@ type AccountProps = Passthrough &
     action: ReactElement;
     /** Accessible name of the panel, also announced before the trigger's identity. */
     label?: string;
+    /** Accessible name of the close button inside the panel. */
+    closeLabel?: string;
     /** The trigger, for returning focus after sign-in. */
     ref?: Ref<HTMLButtonElement>;
   };
@@ -54,26 +57,14 @@ type AccountProps = Passthrough &
  * settings this viewer may access and the app's action. Only the row truncates text.
  */
 export function AppShellAccount(props: AccountProps): ReactElement {
-  const {
-    name,
-    identity,
-    status,
-    settings,
-    src,
-    roles: _roles,
-    action: _action,
-    label = "Account",
-    ref,
-    nameProps,
-    ...rest
-  } = props;
+  const { settings, label = "Account", closeLabel = "Close account", ref } = props;
   const id = useId();
   const { panel, open, setOpen, closeOnExit } = useAccountPanel();
   return (
     <>
       <button
         aria-label={accountLabel(props)}
-        {...rest}
+        {...passthroughOf(props)}
         ref={ref}
         type="button"
         aria-haspopup="dialog"
@@ -87,20 +78,7 @@ export function AppShellAccount(props: AccountProps): ReactElement {
           settings?.items.some((item) => item.selected) && "bg-violet-50",
         )}
       >
-        {name === undefined ? (
-          <Icon name="settings" size="lg" />
-        ) : (
-          <Avatar name={name} src={src} aria-hidden="true" />
-        )}
-        <span className="min-w-0 flex-1">
-          <span {...dataAttributes(nameProps ?? {})} className="block truncate font-semibold">
-            {name ?? label}
-          </span>
-          <span className="block truncate text-sm/4 text-slate-500">{identity ?? status}</span>
-        </span>
-        <span className={cx("flex", !open && "rotate-180")}>
-          <Icon name="chevron-down" />
-        </span>
+        <AccountRow account={props} open={open} />
       </button>
       <div
         ref={panel}
@@ -117,14 +95,41 @@ export function AppShellAccount(props: AccountProps): ReactElement {
         onBlur={closeOnExit}
         className="m-auto w-70 max-w-[calc(100vw-2rem)] overflow-visible rounded-xl bg-transparent backdrop:bg-slate-900/35 text-start text-sm whitespace-normal text-slate-900 focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 lg:w-60 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
       >
-        <AccountContent {...props} />
+        <AccountContent {...props} panelId={id} closeLabel={closeLabel} />
       </div>
     </>
   );
 }
 
-function accountLabel({ label = "Account", status, name, identity }: AccountProps) {
-  return `${label} ${status ?? `${name} ${identity}`}`;
+function AccountRow({ account, open }: { account: AccountProps; open: boolean }) {
+  const { name, identity, src, status, settings, nameProps, label = "Account" } = account;
+  return (
+    <>
+      {name === undefined ? (
+        <Icon name="settings" size="lg" />
+      ) : (
+        <Avatar name={name} src={src} aria-hidden="true" />
+      )}
+      <span className="min-w-0 flex-1">
+        <span {...dataAttributes(nameProps ?? {})} className="block truncate font-semibold">
+          {name ?? label}
+        </span>
+        <span className="block truncate text-sm/4 text-slate-500">{identity ?? status}</span>
+      </span>
+      <span className="flex flex-col items-center">
+        {settings && settings.items.length > 0 && name !== undefined && <Icon name="settings" />}
+        <span className={cx("flex", !open && "rotate-180")}>
+          <Icon name="chevron-down" />
+        </span>
+      </span>
+    </>
+  );
+}
+
+function accountLabel({ label = "Account", status, name, identity, settings }: AccountProps) {
+  const selected = settings?.items.find((item) => item.selected)?.label;
+  const context = typeof selected === "string" ? `, ${settings?.label}, ${selected}` : "";
+  return `${label} ${status ?? `${name} ${identity}`}${context}`;
 }
 
 function useAccountPanel() {
@@ -169,17 +174,36 @@ function useAccountPanel() {
 }
 
 function AccountContent({
+  panelId,
+  closeLabel,
   name,
   identity,
   roles,
-  settings,
+  settings: group,
   action,
-}: Pick<AccountProps, "name" | "identity" | "roles" | "settings" | "action">) {
+}: Pick<AccountProps, "name" | "identity" | "roles" | "settings" | "action"> & {
+  panelId: string;
+  closeLabel: string;
+}) {
+  const settings = group?.items.length ? group : undefined;
   return (
-    <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-white p-3 shadow-xl">
+    <div className="relative max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-white p-3 shadow-xl">
+      <button
+        type="button"
+        aria-label={closeLabel}
+        popoverTarget={panelId}
+        popoverTargetAction="hide"
+        className={cx(
+          "absolute end-1 top-1 flex size-11 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:size-9",
+          insetFocusRing,
+        )}
+      >
+        <Icon name="close" size="lg" />
+      </button>
+      {name === undefined && !settings && <div className="h-9" />}
       {name !== undefined && (
         <div className="mb-3 flex flex-col gap-1 border-b border-slate-200 px-1 pb-3 wrap-anywhere">
-          <strong>{name}</strong>
+          <strong className="min-h-8 pe-9 lg:min-h-6">{name}</strong>
           <span className="text-slate-600">{identity}</span>
           {roles?.map((role) => (
             <span key={role} className="text-slate-500">
@@ -195,7 +219,14 @@ function AccountContent({
               event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
           }}
         >
-          <h2 className="mb-1 px-1 font-semibold text-slate-500">{settings.label}</h2>
+          <h2
+            className={cx(
+              "mb-1 px-1 font-semibold text-slate-500",
+              name === undefined && "min-h-8 pe-9",
+            )}
+          >
+            {settings.label}
+          </h2>
           <FixedLinks {...settings} />
         </div>
       )}

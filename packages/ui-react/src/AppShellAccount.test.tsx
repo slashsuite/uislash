@@ -80,3 +80,20 @@ it("keeps permitted settings when a visitor replaces a member", () => {
   expect(panel.queryByText("Editor")).toBeNull();
   expect(panel.getByRole("button", { name: "Sign in" })).toBeTruthy();
 });
+
+it("omits empty settings and names the panel close action", () => {
+  render(
+    <AppShellAccount
+      status="Guest"
+      closeLabel="Dismiss profile"
+      settings={{ label: "Preferences", items: [] }}
+      action={<Button>Sign in</Button>}
+    />,
+  );
+  const trigger = screen.getByRole("button", { name: "Account Guest" });
+  act(() => popoverTargetOf(trigger).showPopover());
+  const panel = within(screen.getByRole("dialog", { name: "Account" }));
+  expect(panel.queryByRole("heading")).toBeNull();
+  expect(panel.queryByRole("tablist")).toBeNull();
+  expect(panel.getByRole("button", { name: "Dismiss profile" })).toBeTruthy();
+});

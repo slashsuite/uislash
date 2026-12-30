@@ -45,6 +45,7 @@ test("every dashboard destination keeps the team and global environment", async 
     await expect(panel).toBeHidden();
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
     await expect(page.getByText("Design · Test")).toBeVisible();
+    await expect(account).toHaveAccessibleName(new RegExp("Settings, " + name));
     await account.press("Enter");
     await expect(link).toHaveAttribute("aria-current", "page");
     await page.keyboard.press("Escape");
@@ -85,6 +86,14 @@ test("a long identity opens on demand and signing back in keeps the current page
   await expect(panel).toBeHidden();
   await trigger.press("Enter");
   await expect(panel).toBeFocused();
+  await page.keyboard.press("Tab");
+  const close = panel.getByRole("button", { name: "Close account" });
+  await expect(close).toBeFocused();
+  await close.press("Enter");
+  await expect(trigger).toBeFocused();
+  await trigger.press("Enter");
+  await expect(panel).toBeFocused();
+  await page.keyboard.press("Tab");
   await inOrder(["Tokens", "Models", "Machine", "Schedules"], async (name) => {
     await page.keyboard.press("Tab");
     await expect(panel.getByRole("link", { name })).toBeFocused();

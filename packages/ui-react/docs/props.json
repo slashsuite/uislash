@@ -214,6 +214,13 @@
         "native": false
       },
       {
+        "name": "closeLabel",
+        "type": "string",
+        "required": false,
+        "description": "Accessible name of the close button inside the panel.",
+        "native": false
+      },
+      {
         "name": "id",
         "type": "string",
         "required": false,
