@@ -71,7 +71,7 @@ it("keeps permitted settings when a visitor replaces a member", () => {
       action={<Button>Sign in</Button>}
     />,
   );
-  const trigger = screen.getByRole("button", { name: "Profile Sign in" });
+  const trigger = screen.getByRole("button", { name: "Profile Sign in, Preferences, Models" });
   act(() => popoverTargetOf(trigger).showPopover());
   const panel = within(screen.getByRole("dialog", { name: "Profile" }));
   expect(panel.getByRole("heading", { name: "Preferences" })).toBeTruthy();
