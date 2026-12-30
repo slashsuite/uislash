@@ -63,7 +63,7 @@ export function AppShellAccount({
           <span {...dataAttributes(nameProps ?? {})} className="block truncate font-semibold">
             {name}
           </span>
-          <span className="block truncate text-sm/4 text-slate-500">{identity}</span>
+          {compactIdentity(identity)}
         </span>
         <span className={cx("flex", !open && "rotate-180")}>
           <Icon name="chevron-down" />
@@ -91,7 +91,7 @@ export function AppShellAccount({
           )
             event.currentTarget.hidePopover();
         }}
-        className="m-auto max-h-[calc(100dvh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 text-start text-sm whitespace-normal text-slate-900 shadow-xl focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 max-lg:supports-[width:anchor-size(width)]:w-[anchor-size(width)] lg:w-60 lg:p-3 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
+        className="m-auto max-h-[calc(100dvh-2rem)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-slate-300 bg-slate-50 p-4 text-start text-sm whitespace-normal text-slate-900 shadow-xl focus-visible:outline-2 focus-visible:outline-violet-600 supports-[anchor-name:--a]:inset-auto supports-[anchor-name:--a]:m-0 supports-[anchor-name:--a]:my-2 max-lg:supports-[width:anchor-size(width)]:w-[anchor-size(width)] lg:w-55 lg:p-3 [position-area:top_span-left] lg:[position-area:top_span-right] [position-try-fallbacks:flip-inline,flip-block]"
       >
         <div className="flex flex-col gap-1 wrap-anywhere">
           <strong>{name}</strong>
@@ -124,4 +124,17 @@ function useAccountPanel() {
     return () => observer.disconnect();
   }, [open]);
   return { panel, open, setOpen };
+}
+
+// Preserve the domain at the end of a long address. Isolate the text so the
+// direction of the ellipsis does not rearrange the address itself.
+function compactIdentity(identity: string) {
+  return (
+    <span
+      className="block truncate text-left text-sm/4 text-slate-500"
+      dir={identity.includes("@") ? "rtl" : undefined}
+    >
+      <bdi>{identity}</bdi>
+    </span>
+  );
 }

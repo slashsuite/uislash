@@ -23,13 +23,13 @@ export function sidenavGroups(
     return (
       <>
         {sidenavHeader && (
-          <div className="mb-2 shrink-0 [&:has(~div_[data-account-panel]:popover-open)]:opacity-60">
+          <div className="mb-2 shrink-0 max-lg:[@media(max-height:44rem)]:mb-1 [&:has(~div_[data-account-panel]:popover-open)]:opacity-60">
             {sidenavHeader}
           </div>
         )}
         <ScrollingGroups groups={groups} />
         {sidenavFooter && (
-          <div className="mt-1 grid min-h-14 grid-cols-1 max-h-[40%] shrink-0 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none">
+          <div className="mt-1 max-lg:[@media(max-height:44rem)]:mt-0 grid min-h-14 grid-cols-1 max-h-[40%] shrink-0 items-center justify-items-start overflow-y-auto border-t border-slate-200 p-1 wrap-anywhere print:max-h-none">
             {sidenavFooter}
           </div>
         )}
@@ -138,9 +138,7 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
       current?.focus({ preventScroll: true });
     reveal(box, current);
     if (typeof ResizeObserver === "undefined") return undefined;
-    // Translated labels may wrap differently. Measure both directions against the same
-    // area so switching labels cannot move the threshold and switch it straight back.
-    const direction = () => setBack(box.scrollTop > (box.scrollHeight - area.clientHeight) / 2);
+    const direction = () => setBack(box.scrollTop > (box.scrollHeight - box.clientHeight) / 2);
     box.addEventListener("scroll", direction, { passive: true });
     const resize = new ResizeObserver(() => {
       // Compare with the space the list has without the shortcuts so they cannot keep themselves visible.
@@ -162,7 +160,8 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
     if (box) jumpToEdge(box, back);
   }
   const linked = groups.filter((group) => group.items.length);
-  const destination = back ? linked[0] : linked.at(-1);
+  const first = linked[0];
+  const last = linked.at(-1);
   return (
     <div className="flex flex-1 flex-col [&:has(+div_[data-account-panel]:popover-open)]:opacity-60">
       <div
@@ -176,21 +175,35 @@ function ScrollingGroups({ groups }: { groups: AppShellNavGroup[] }) {
       >
         <FixedGroups groups={groups} />
       </div>
-      {overflow && destination && (
+      {overflow && first && last && (
         <button
           type="button"
           onClick={jump}
           className={cx(
-            "mt-1 flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium wrap-anywhere text-slate-600 hover:bg-slate-100 hover:text-violet-700 lg:min-h-9 print:hidden!",
+            "mt-1 max-lg:[@media(max-height:44rem)]:mt-0 flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium wrap-anywhere text-slate-600 hover:bg-slate-100 hover:text-violet-700 lg:min-h-9 print:hidden!",
             insetFocusRing,
           )}
         >
           <span className={cx("flex", back && "rotate-180")}>
             <Icon name="chevron-down" />
           </span>
-          {destination.scrollLabel ?? destination.label}
+          {scrollLabels(first, last, back)}
         </button>
       )}
     </div>
+  );
+}
+
+// Both translations size the same cell so a direction change never resizes the list.
+function scrollLabels(first: AppShellNavGroup, last: AppShellNavGroup, back: boolean) {
+  return (
+    <span className="grid">
+      <span className={cx("col-start-1 row-start-1 self-center", !back && "invisible")}>
+        {first.scrollLabel ?? first.label}
+      </span>
+      <span className={cx("col-start-1 row-start-1 self-center", back && "invisible")}>
+        {last.scrollLabel ?? last.label}
+      </span>
+    </span>
   );
 }

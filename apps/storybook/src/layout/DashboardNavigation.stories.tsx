@@ -66,7 +66,7 @@ const environments = [
     value: "Test",
     label: (
       <Cluster as="span" gap="xs" wrap={false}>
-        <Icon name="alert" size="sm" />
+        <Icon name="alert" size="md" />
         Test
       </Cluster>
     ),
