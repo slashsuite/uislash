@@ -95,12 +95,6 @@ subproject with all its themes. Client capture runs one group at a time by defau
 `VISUAL_PARALLEL` cannot exceed the CPU count. Each group gets
 `max(1, min(10, floor(cpus / VISUAL_PARALLEL)))` capture workers.
 
-A pull request uploads affected groups from its head commit. Review the report linked from
-`PixelSlash / uislash` on that commit. An empty selection produces no upload or status.
-Without a token the job skips with a notice, as it does on forks. Local `storybook:visual`
-fetches `origin/main`, builds the base and compares locally without a PixelSlash server.
-It always includes Overview.
-
 **PixelSlash limits each shot to 24.5 Mpx** (19140px tall at 1280 wide). The two one-page Overviews, **Gallery** and **All themes**, are for people and are not
 shot: the run shoots them in slices instead, one story per entry of `gallerySections`
 (`apps/storybook/src/Gallery.tsx`) in **Overview / Gallery sections** and **Overview / All themes

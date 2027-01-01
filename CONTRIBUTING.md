@@ -260,10 +260,11 @@ most, so each can be wrapped in whatever limits a browser run on your machine.
 
 The local run (`visual`) builds the merge-base's Storybook in a shared worktree, captures it and
 writes one report per group to `apps/storybook/.pixelslash/<slug>/report/index.html`.
-It captures groups serially under the baseline lock. CI captures only the current checkout.
+It processes one group at a time and locks the shared worktree while building and capturing
+the base. CI captures only the current checkout.
 PixelSlash compares each uploaded group against the newest available `main` build at the
-merge-base or an ancestor. If a group has builds but none in that history, CI stops before
-capture. See [baseline recovery](docs/contributor-reference.md#visual-baselines-and-recovery).
+merge-base or an ancestor. If a group has `main` builds but none in that history, CI stops
+before capture. See [baseline recovery](docs/contributor-reference.md#visual-baselines-and-recovery).
 
 PixelSlash ends a build at errored on a shot over 24.5 Mpx (19140px tall at 1280 wide), so the
 one-page **Overview / Gallery** and **Overview / All themes** are not shot whole: the run shoots
