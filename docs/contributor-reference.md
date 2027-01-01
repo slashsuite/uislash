@@ -91,7 +91,8 @@ the pinned PixelSlash checkout, CI runs `bunx playwright install --with-deps chr
 `packages/engine`. Only the upload step receives the paired credentials. It explicitly sets
 `VISUAL_RENDER=client` because the script defaults to a Storybook bundle, which Cloudflare refuses.
 The runner sends each selected group whole, including Overview as a single `uislash/overview`
-subproject with all its themes. Client capture runs one group at a time by default.
+subproject with all its themes. Client capture runs one group at a time by default, and CI sets
+`VISUAL_PARALLEL=4`.
 `VISUAL_PARALLEL` cannot exceed the CPU count. Each group gets
 `max(1, min(10, floor(cpus / VISUAL_PARALLEL)))` capture workers.
 
@@ -115,12 +116,16 @@ After a fresh seed, a pull request that forked earlier needs the seeded `main` c
 history to compare those groups. Update the branch to include that commit. Uploading the
 latest tip again cannot supply a baseline for an earlier merge-base.
 
-On every push to `main`, the Visual workflow uploads every group for the new baseline. The release
-commit uses the release deploy key (see [Releasing](releasing.md)), the repository's only write
-deploy key. This lets the commit bypass the branch ruleset and trigger its own CI and Visual runs.
-A release dispatched during the merge's Visual run moves `main` past it. The earlier run may fail
-with "on origin/main, behind its tip" or be cancelled before it uploads every group.
-Check the replacement run at the new tip for complete coverage.
+On a push to `main`, the Visual workflow uploads each group that a change since its own newest
+baseline reaches. It also uploads a group with no baseline, one whose baseline is over 7 days old
+(the runner image's fonts change). It uploads every group when `visual.yml` changes, since that file
+pins the browser, or when the docs sections change, since they say which group a story is in. A
+group that a failed or cancelled run missed is uploaded by the next run. The release commit uses the
+release deploy key (see [Releasing](releasing.md)), the repository's only write deploy key. This
+lets the commit bypass the branch ruleset and trigger its own CI and Visual runs. A release
+dispatched during the merge's Visual run moves `main` past it. The earlier run may fail with "on
+origin/main, behind its tip" or be cancelled before it uploads its groups. The replacement run at
+the new tip uploads the groups that it missed.
 
 Before switching to managed capture, maintainers must confirm that `PIXELSLASH_SERVER` and
 `PIXELSLASH_TOKEN` are a dedicated Cloudflare pair for the intended `uislash` project. The workflow
@@ -128,7 +133,7 @@ requires exactly `https://pixelslash.dev`. Never reuse a LAN token. Verify compa
 baselines or a fresh project with all required subprojects and no inherited server baselines.
 Stop on incompatible baselines. Server and client captures use different browsers and fonts.
 
-Verify that the automated Visual run on the latest `main` seeded every group. If it failed,
+Verify that every group has a baseline after the automated Visual run on the latest `main`. If it failed,
 stop and have a maintainer verify the pair, project and baseline compatibility before authorizing
 recovery through CI at the current tip. Never seed from a local checkout. Before retiring the
 previous renderer, verify that a later eligible pull request produces a comparison report

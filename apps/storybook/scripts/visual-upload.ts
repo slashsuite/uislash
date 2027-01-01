@@ -92,16 +92,19 @@ async function baselineGaps(
       fresh.push(subproject);
       return;
     }
-    if (!(await holdsAncestor(result.shas, deps))) missing.push(subproject);
+    if ((await firstAncestor(result.shas, deps.isAncestor)) === undefined) missing.push(subproject);
   });
   return { missing, fresh, misses };
 }
 
-/** Whether one of `shas` is an ancestor, asked one at a time in order, stopping at the first. */
-async function holdsAncestor(shas: readonly string[], deps: BaselineDeps): Promise<boolean> {
+/** The first of `shas` that is an ancestor, asked one at a time in order. */
+export async function firstAncestor(
+  shas: readonly string[],
+  isAncestor: BaselineDeps["isAncestor"],
+): Promise<string | undefined> {
   const [sha, ...rest] = shas;
-  if (sha === undefined) return false;
-  return (await deps.isAncestor(sha)) || holdsAncestor(rest, deps);
+  if (sha === undefined) return undefined;
+  return (await isAncestor(sha)) ? sha : firstAncestor(rest, isAncestor);
 }
 
 /**
@@ -125,6 +128,13 @@ export async function baselineFailure(
     );
   return { failure: lines.length > 0 ? lines.join("\n") : undefined, fresh };
 }
+
+/** How old a baseline may be. CI's browser fonts come from the runner image, which changes weekly. */
+const MAX_BASELINE_AGE_MS = 7 * 24 * 60 * 60_000;
+
+/** Whether a baseline made at `baseline` is too old to keep for main's commit at `head` (ISO dates). */
+export const isStale = (baseline: string, head: string): boolean =>
+  Date.parse(head) - Date.parse(baseline) > MAX_BASELINE_AGE_MS;
 
 /** Statuses of a build the server cannot diff against: it holds no finished shots yet, or none. */
 const NO_BASELINE = new Set(["errored", "uploading", "processing"]);

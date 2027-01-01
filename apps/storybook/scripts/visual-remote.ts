@@ -20,6 +20,7 @@ import {
 import {
   VisualError,
   branchStatic,
+  changedSince,
   config,
   git,
   log,
@@ -31,12 +32,15 @@ import {
   type Selection,
 } from "./visual-tools.js";
 import { indexOf } from "./visual-index.js";
+import type { Since } from "./visual-upload-plan.js";
 import { phase } from "./visual-timing.js";
 import {
   baselineFailure,
   buildIn,
   bundleBuildId,
   decideUpload,
+  firstAncestor,
+  isStale,
   settle,
   shasOf,
   type BuildState,
@@ -170,6 +174,42 @@ export async function checkSubprojects(mode: UploadMode, subprojects: string[]) 
   if (mode === "main") await requireSubprojects(subprojects);
   else
     await requireBaselines(subprojects, await git(repoRoot, "merge-base", "HEAD", "origin/main"));
+}
+
+/**
+ * Per subproject, what main changed since the newest `main` build it holds at or before `HEAD`. A
+ * subproject that holds none has no entry. Fails when the server does not answer or lacks one.
+ */
+export async function sinceBaselines(subprojects: string[]): Promise<Map<string, Since>> {
+  const misses: LookupMiss[] = [];
+  const since = new Map<string, Since>();
+  const perSha = new Map<string, Since>();
+  const head = await commitDate("HEAD");
+  // Order matters: one lookup at a time, each miss kept in the order given.
+  await inOrder(subprojects, async (subproject) => {
+    const result = await mainShas(subproject);
+    if (result.kind !== "ok") {
+      misses.push({ subproject, result });
+      return;
+    }
+    const sha = await firstAncestor(result.shas, (candidate) => isAncestor(candidate, "HEAD"));
+    if (sha === undefined) return;
+    const known = perSha.get(sha) ?? (await sinceBaseline(sha, head));
+    perSha.set(sha, known);
+    since.set(subproject, known);
+  });
+  const failure = lookupFailure(misses);
+  if (failure !== undefined) throw new VisualError(failure);
+  return since;
+}
+
+const commitDate = (ref: string) => git(repoRoot, "show", "-s", "--format=%cI", ref);
+
+async function sinceBaseline(sha: string, head: string): Promise<Since> {
+  const short = sha.slice(0, 7);
+  if (isStale(await commitDate(sha), head))
+    return { files: undefined, why: `its baseline ${short} is over 7 days old` };
+  return { files: await changedSince(sha), why: `the diff against ${short} could not be read` };
 }
 
 async function uploadState(): Promise<UploadState> {
