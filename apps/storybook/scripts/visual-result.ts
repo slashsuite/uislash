@@ -27,7 +27,8 @@ function againstMainOf(counts: Record<string, unknown>): Pick<Counts, "againstMa
 
 /**
  * A group's result from its last run for this plan, and where to read it: the server's build
- * page for an upload, the local report otherwise; `undefined` when the plan skipped it.
+ * page for an upload, the local report otherwise; `undefined` when the plan skipped it or it
+ * reused its pull request's build.
  */
 export function readResult(id: string, slug: string): GroupResult | undefined {
   const path = join(out, slug, "result.json");

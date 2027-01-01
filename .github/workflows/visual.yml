@@ -40,8 +40,8 @@ jobs:
           persist-credentials: false
 
       # pixelslash is not published; the upload runs its CLI from this checkout. It runs with the
-      # org token in its env, so it is pinned to a commit (pixelslash main, 2027-01-01, the first pin
-      # that lets the server settle unchanged shots), never a branch. Bumping it is a
+      # org token in its env, so it is pinned to a commit (pixelslash main, 2027-01-02, the first pin
+      # that can reuse a pull request's build on main), never a branch. Bumping it is a
       # deliberate change of this one line. It sits beside hackcove, not in it, because the upload
       # refuses a dirty tree.
       - name: Check out pixelslash
@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: madangryscientist/pixelslash
-          ref: 1f39a9e3848044333c9590c289e6ba84a7792fe5
+          ref: af60b7b625ed45663b1518dbb9126dfe3cbaf5ea
           path: pixelslash
           persist-credentials: false
 
