@@ -5,6 +5,7 @@ $schema: "../cache/schemas/tasks.json"
 implicitInputs:
   - "/package.json"
   - "/bun.lock"
+  - "/.bun-version"
   - "/bunfig.toml"
   - "/tsconfig.shared.json"
   - "/.oxlintrc.json"
