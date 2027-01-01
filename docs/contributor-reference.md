@@ -92,7 +92,7 @@ the pinned PixelSlash checkout, CI runs `bunx playwright install --with-deps chr
 `VISUAL_RENDER=client` because the script defaults to a Storybook bundle, which Cloudflare refuses.
 The runner sends each selected group whole, including Overview as a single `uislash/overview`
 subproject with all its themes. Client capture runs one group at a time by default, and CI sets
-`VISUAL_PARALLEL=4`.
+`VISUAL_PARALLEL=2`, so one group can capture while another uploads.
 `VISUAL_PARALLEL` cannot exceed the CPU count. Each group gets
 `max(1, min(10, floor(cpus / VISUAL_PARALLEL)))` capture workers.
 

@@ -94,8 +94,9 @@ jobs:
         working-directory: hackcove
         env:
           VISUAL_RENDER: client
-          # Most of a group's time is the upload, so the runner's 4 CPUs take one group each.
-          VISUAL_PARALLEL: 4
+          # Two groups, so one captures while another uploads. The server limits the total upload rate,
+          # so more groups only make each upload slower.
+          VISUAL_PARALLEL: 2
           PIXELSLASH_TOKEN: ${{ secrets.PIXELSLASH_TOKEN }}
           PIXELSLASH_SERVER: ${{ secrets.PIXELSLASH_SERVER }}
           PIXELSLASH_DIR: ${{ github.workspace }}/pixelslash
