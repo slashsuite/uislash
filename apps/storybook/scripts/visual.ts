@@ -74,7 +74,6 @@ import {
   branchStatic,
   buildBase,
   capture,
-  changedSince,
   checkShotSizes,
   compare,
   ensurePixelslashInstall,
@@ -86,6 +85,7 @@ import {
   withBaselineLock,
   type Selection,
 } from "./visual-tools.js";
+import { changedSince } from "./visual-changed.js";
 import {
   bundleGroups,
   pickGroups,

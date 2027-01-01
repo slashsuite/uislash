@@ -101,6 +101,14 @@ describe("planCapture", () => {
     expect(referenceOf([])).toBeUndefined();
   });
 
+  it("takes the stories of a module exported anew, and none for the barrel alone", () => {
+    const barrel = "packages/ui-react/src/index.ts";
+    const withModule = plan([barrel, "packages/ui-react/src/Stack.tsx"]);
+    expect(capturesOf(withModule)).toEqual(capturesOf(plan(["packages/ui-react/src/Stack.tsx"])));
+    expect(withModule.picked.map((group) => group.slug)).toContain("layout");
+    expect(capturesOf(plan([barrel]))).toEqual(capturesOf(plan([])));
+  });
+
   it("--all shoots every story in the reference theme and the Gallery sections in the others", () => {
     expect(capturesOf(plan([], true))).toEqual({
       layout: [[["Stack"], [reference]]],

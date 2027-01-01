@@ -119,7 +119,7 @@ latest tip again cannot supply a baseline for an earlier merge-base.
 On a push to `main`, the Visual workflow uploads each group that a change since its own newest
 baseline reaches. It also uploads a group with no baseline, one whose baseline is over 7 days old
 (the runner image's fonts change). It uploads every group when `visual.yml` changes, since that file
-pins the browser, or when the docs sections change, since they say which group a story is in. A
+pins the browser (a new PixelSlash pin that changes none of its capture code does not count), or when the docs sections change, since they say which group a story is in. A
 group that a failed or cancelled run missed is uploaded by the next run. The release commit uses the
 release deploy key (see [Releasing](releasing.md)), the repository's only write deploy key. This
 lets the commit bypass the branch ruleset and trigger its own CI and Visual runs. A release

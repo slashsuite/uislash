@@ -7,7 +7,7 @@ import { posix } from "node:path";
 /** A file's text, or `undefined` for no such file: everything the graph reads goes through this. */
 export type Reader = (path: string) => string | undefined;
 
-const UI_BARREL = "packages/ui-react/src/index.ts";
+export const UI_BARREL = "packages/ui-react/src/index.ts";
 
 // `import x, { a, type b } from "s"` and `export { a } from "s"`: the clause is names, braces,
 // commas and `* as`, so a match never runs across code.
@@ -74,9 +74,9 @@ function targetsOf(from: string, edge: Edge, read: Reader, barrel: Map<string, s
   if (edge.spec.startsWith(".")) return [resolveRelative(from, edge.spec, read)];
   // Any other package is the lockfile's, which is shared ground.
   if (edge.spec !== "@slashsuite/ui-react") return [];
-  const modules =
-    edge.names === "all" ? [...barrel.values()] : edge.names.map((n) => barrel.get(n));
-  return [UI_BARREL, ...modules];
+  // The barrel itself is left out: it only re-exports (a test holds it to that), so a change to it
+  // reaches a story through the modules the story takes.
+  return edge.names === "all" ? [...barrel.values()] : edge.names.map((n) => barrel.get(n));
 }
 
 /** Every repo file `entry` reaches through its imports, itself included. */
@@ -88,9 +88,7 @@ export function closureOf(entry: string, read: Reader, barrel: Map<string, strin
     if (path === undefined || seen.has(path)) continue;
     seen.add(path);
     const source = read(path);
-    // The barrel is in the closure (a change to it reaches every importer) but its own exports are
-    // not followed: an import reaches only the modules of the names it takes.
-    if (source === undefined || path === UI_BARREL || !/\.(ts|tsx)$/.test(path)) continue;
+    if (source === undefined || !/\.(ts|tsx)$/.test(path)) continue;
     const next = importsOf(source).flatMap((edge) => targetsOf(path, edge, read, barrel));
     for (const target of next) if (target !== undefined && !seen.has(target)) queue.push(target);
   }

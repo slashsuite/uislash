@@ -20,7 +20,6 @@ import {
 import {
   VisualError,
   branchStatic,
-  changedSince,
   config,
   git,
   log,
@@ -31,6 +30,7 @@ import {
   stepFailure,
   type Selection,
 } from "./visual-tools.js";
+import { changedSince } from "./visual-changed.js";
 import { indexOf } from "./visual-index.js";
 import type { Since } from "./visual-upload-plan.js";
 import { phase } from "./visual-timing.js";
