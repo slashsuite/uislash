@@ -112,10 +112,14 @@ that section.
 ## Visual baselines and recovery
 
 The branch upload compares each subproject with the `main` build at the merge-base or its nearest
-ancestor with a build. A branch behind `origin/main` needs no rebase for the comparison. The Visual
+ancestor with a build. With that baseline, a branch can stay behind `origin/main`. The Visual
 job names skipped groups. A subproject with `main` builds but none at the merge-base or an ancestor
 fails the job by name. A subproject without any `main` builds shows every shot as new until the
 merge sets its baseline.
+
+After a fresh seed, a pull request that forked earlier needs the seeded `main` commit in its
+history to compare those groups. Update the branch to include that commit. Uploading the
+latest tip again cannot supply a baseline for an earlier merge-base.
 
 On every push to `main`, the Visual workflow uploads every group for the new baseline. The release
 commit uses the release deploy key (see [Releasing](releasing.md)), the repository's only write
