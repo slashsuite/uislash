@@ -190,7 +190,8 @@ any theme change reaches Overview. The log names skipped groups. Only uploaded g
 toward the status. A change that reaches no group gets no upload or PixelSlash status.
 Every push to `main` uploads all groups to set the next baseline.
 
-Run `bunx moon run storybook:visual` for an offline comparison. Keep uploads in CI.
+`bunx moon run storybook:visual` fetches `origin/main` and compares locally without contacting
+PixelSlash. Keep uploads in CI.
 See [Visual baselines and recovery](docs/contributor-reference.md#visual-baselines-and-recovery)
 before changing environments or recovering a missing baseline.
 

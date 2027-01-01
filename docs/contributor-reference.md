@@ -98,7 +98,8 @@ subproject with all its themes. Client capture runs one group at a time by defau
 A pull request uploads affected groups from its head commit. Review the report linked from
 `PixelSlash / uislash` on that commit. An empty selection produces no upload or status.
 Without a token the job skips with a notice, as it does on forks. Local `storybook:visual`
-compares against a locally built base offline and always includes Overview.
+fetches `origin/main`, builds the base and compares locally without a PixelSlash server.
+It always includes Overview.
 
 **PixelSlash limits each shot to 24.5 Mpx** (19140px tall at 1280 wide). The two one-page Overviews, **Gallery** and **All themes**, are for people and are not
 shot: the run shoots them in slices instead, one story per entry of `gallerySections`
@@ -120,7 +121,8 @@ On every push to `main`, the Visual workflow uploads every group for the new bas
 commit uses the release deploy key (see [Releasing](releasing.md)), the repository's only write
 deploy key. This lets the commit bypass the branch ruleset and trigger its own CI and Visual runs.
 A release dispatched during the merge's Visual run moves `main` past it. The earlier run may fail
-with "on origin/main, behind its tip", and the release commit's run takes its place.
+with "on origin/main, behind its tip" or be cancelled before it uploads every group.
+Check the replacement run at the new tip for complete coverage.
 
 Before switching to managed capture, maintainers must confirm that `PIXELSLASH_SERVER` and
 `PIXELSLASH_TOKEN` are a dedicated Cloudflare pair for the intended `uislash` project. The workflow

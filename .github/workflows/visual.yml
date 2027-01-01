@@ -87,7 +87,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
 
       # Cloudflare accepts screenshots only. Check the configured destination before any
-      # PixelSlash request. MOON_BASE keeps Moon from diffing a detached PR against its base.
+      # PixelSlash request. MOON_BASE is HEAD because the PR checkout has no local main branch.
       - name: Upload the visual check
         if: env.HAS_TOKEN == 'true'
         working-directory: hackcove
