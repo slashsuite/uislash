@@ -69,35 +69,14 @@ export function barrelOf(read: Reader): Map<string, string> {
   return modules;
 }
 
-const COMMENT = /\/\*[\s\S]*?\*\/|\/\/.*/g;
-// Types may come from a package; a value's module must be in the repo.
-const REEXPORT =
-  /\bexport\s+(?:type\s*\{[\w$\s,]*\}\s*from\s*["'][^"']*|\{[\w$\s,]*\}\s*from\s*["']\.[^"']*)["'];?/g;
-
-/**
- * The modules whose exports differ between the ui barrel's old text and its text now: a change to
- * the barrel reaches what imports them. `undefined` when a text holds more than plain re-exports
- * (`as`, `*`, code), since that can change what every importer gets.
- */
-export function barrelChanges(before: string, read: Reader): string[] | undefined {
-  const texts = [before, read(UI_BARREL) ?? ""].map((text) => text.replaceAll(COMMENT, ""));
-  if (texts.some((text) => text.replaceAll(REEXPORT, "").trim() !== "" || /\bas\b/.test(text)))
-    return undefined;
-  const [old, now] = texts.map((text) =>
-    barrelOf((path) => (path === UI_BARREL ? text : read(path))),
-  );
-  const moved = [...(now ?? [])].filter(([name, path]) => old?.get(name) !== path);
-  return [...new Set(moved.map(([, path]) => path))];
-}
-
 /** The repo files one import of `from` reaches directly. */
 function targetsOf(from: string, edge: Edge, read: Reader, barrel: Map<string, string>) {
   if (edge.spec.startsWith(".")) return [resolveRelative(from, edge.spec, read)];
   // Any other package is the lockfile's, which is shared ground.
   if (edge.spec !== "@slashsuite/ui-react") return [];
-  const modules =
-    edge.names === "all" ? [...barrel.values()] : edge.names.map((n) => barrel.get(n));
-  return [UI_BARREL, ...modules];
+  // The barrel itself is left out: it only re-exports (a test holds it to that), so a change to it
+  // reaches a story through the modules the story takes.
+  return edge.names === "all" ? [...barrel.values()] : edge.names.map((n) => barrel.get(n));
 }
 
 /** Every repo file `entry` reaches through its imports, itself included. */
@@ -109,9 +88,7 @@ export function closureOf(entry: string, read: Reader, barrel: Map<string, strin
     if (path === undefined || seen.has(path)) continue;
     seen.add(path);
     const source = read(path);
-    // The barrel is in the closure (a change to it reaches every importer) but its own exports are
-    // not followed: an import reaches only the modules of the names it takes.
-    if (source === undefined || path === UI_BARREL || !/\.(ts|tsx)$/.test(path)) continue;
+    if (source === undefined || !/\.(ts|tsx)$/.test(path)) continue;
     const next = importsOf(source).flatMap((edge) => targetsOf(path, edge, read, barrel));
     for (const target of next) if (target !== undefined && !seen.has(target)) queue.push(target);
   }

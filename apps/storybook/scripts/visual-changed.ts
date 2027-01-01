@@ -1,12 +1,10 @@
 /**
- * The files a change touches, as the visual plan reads them. Two files reach every story, so their
- * own change is read first: the `@slashsuite/ui-react` barrel stands for the modules whose exports
- * it changed, and a new PixelSlash pin in the Visual workflow counts only when PixelSlash's capture
- * code differs between the pins. Anything that cannot be read stays in the list and reaches all.
+ * The files a change touches, as the visual plan reads them. The Visual workflow reaches every
+ * story, but a new PixelSlash pin in it counts only when PixelSlash's capture code differs between
+ * the pins. A pin that cannot be compared counts.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { barrelChanges, UI_BARREL } from "./import-graph.js";
 import { git, log, pixelslashDir, repoRoot } from "./visual-tools.js";
 
 const WORKFLOW = ".github/workflows/visual.yml";
@@ -46,23 +44,16 @@ async function pixelslashDiff(from: string, to: string): Promise<string[]> {
   return lines(await git(pixelslashDir, "diff", "--name-only", "--no-renames", from, to));
 }
 
-const readNow = (path: string) => {
-  const file = join(repoRoot, path);
-  return existsSync(file) ? readFileSync(file, "utf8") : undefined;
-};
-
-/** What a change to `path` since `sha` stands for: `path` itself unless its change says less. */
-async function standsFor(path: string, sha: string): Promise<string[]> {
-  if (path !== UI_BARREL && path !== WORKFLOW) return [path];
+/** Whether the Visual workflow's change since `sha` is a new pin that changes no screenshot. */
+async function harmlessPin(sha: string): Promise<boolean> {
   try {
-    const before = await git(repoRoot, "show", `${sha}:${path}`);
-    if (path === UI_BARREL) return barrelChanges(before, readNow) ?? [path];
-    const pins = pinChange(before, readNow(path) ?? "");
-    if (pins === undefined || changesCapture(await pixelslashDiff(...pins))) return [path];
+    const before = await git(repoRoot, "show", `${sha}:${WORKFLOW}`);
+    const pins = pinChange(before, readFileSync(join(repoRoot, WORKFLOW), "utf8"));
+    if (pins === undefined || changesCapture(await pixelslashDiff(...pins))) return false;
     log("the new PixelSlash pin changes no capture code");
-    return [];
+    return true;
   } catch {
-    return [path];
+    return false;
   }
 }
 
@@ -74,7 +65,8 @@ export async function changedSince(sha: string): Promise<string[] | undefined> {
       git(repoRoot, "ls-files", "--others", "--exclude-standard"),
     ]);
     const files = [...new Set([...lines(tracked), ...lines(untracked)])];
-    return [...new Set((await Promise.all(files.map((path) => standsFor(path, sha)))).flat())];
+    if (!files.includes(WORKFLOW) || !(await harmlessPin(sha))) return files;
+    return files.filter((path) => path !== WORKFLOW);
   } catch {
     return undefined;
   }
