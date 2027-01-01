@@ -22,13 +22,13 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@slashsuite/core": "workspace:*",
-    "@storybook/react-vite": "^11.1.0",
+    "@storybook/react-vite": "^11.1.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/bun": "catalog:",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@ui-sdk/core": "0.1.0-beta.24",
-    "storybook": "^11.1.0",
+    "storybook": "^11.1.2",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
