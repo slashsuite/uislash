@@ -7,7 +7,7 @@ import { posix } from "node:path";
 /** A file's text, or `undefined` for no such file: everything the graph reads goes through this. */
 export type Reader = (path: string) => string | undefined;
 
-const UI_BARREL = "packages/ui-react/src/index.ts";
+export const UI_BARREL = "packages/ui-react/src/index.ts";
 
 // `import x, { a, type b } from "s"` and `export { a } from "s"`: the clause is names, braces,
 // commas and `* as`, so a match never runs across code.
@@ -67,6 +67,27 @@ export function barrelOf(read: Reader): Map<string, string> {
     for (const name of names) modules.set(name, path);
   }
   return modules;
+}
+
+const COMMENT = /\/\*[\s\S]*?\*\/|\/\/.*/g;
+// Types may come from a package; a value's module must be in the repo.
+const REEXPORT =
+  /\bexport\s+(?:type\s*\{[\w$\s,]*\}\s*from\s*["'][^"']*|\{[\w$\s,]*\}\s*from\s*["']\.[^"']*)["'];?/g;
+
+/**
+ * The modules whose exports differ between the ui barrel's old text and its text now: a change to
+ * the barrel reaches what imports them. `undefined` when a text holds more than plain re-exports
+ * (`as`, `*`, code), since that can change what every importer gets.
+ */
+export function barrelChanges(before: string, read: Reader): string[] | undefined {
+  const texts = [before, read(UI_BARREL) ?? ""].map((text) => text.replaceAll(COMMENT, ""));
+  if (texts.some((text) => text.replaceAll(REEXPORT, "").trim() !== "" || /\bas\b/.test(text)))
+    return undefined;
+  const [old, now] = texts.map((text) =>
+    barrelOf((path) => (path === UI_BARREL ? text : read(path))),
+  );
+  const moved = [...(now ?? [])].filter(([name, path]) => old?.get(name) !== path);
+  return [...new Set(moved.map(([, path]) => path))];
 }
 
 /** The repo files one import of `from` reaches directly. */

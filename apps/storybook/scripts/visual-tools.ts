@@ -21,7 +21,7 @@ const appDir = join(import.meta.dirname, "..");
 export const repoRoot = join(appDir, "..", "..");
 export const out = join(appDir, ".pixelslash");
 export const config = join(appDir, "pixelslash.config.ts");
-const pixelslashDir = resolve(
+export const pixelslashDir = resolve(
   process.env["PIXELSLASH_DIR"] ?? join(homedir(), "dev", "slash", "pixelslash"),
 );
 export const pixelslashCli = join(pixelslashDir, "packages", "cli", "src", "index.ts");
@@ -339,19 +339,6 @@ export async function resolveBase(): Promise<{ label: string; sha: string }> {
   const given = process.env["VISUAL_BASE"];
   if (given) return { label: given, sha: await git(repoRoot, "rev-parse", given) };
   return { label: "merge-base", sha: await git(repoRoot, "merge-base", "HEAD", "origin/main") };
-}
-
-/** What the working tree changed against `sha`, untracked files included; `undefined` if git fails. */
-export async function changedSince(sha: string): Promise<string[] | undefined> {
-  try {
-    const [tracked, untracked] = await Promise.all([
-      git(repoRoot, "diff", "--name-only", "--no-renames", sha),
-      git(repoRoot, "ls-files", "--others", "--exclude-standard"),
-    ]);
-    return [...new Set([...tracked.split("\n"), ...untracked.split("\n")])].filter(Boolean);
-  } catch {
-    return undefined;
-  }
 }
 
 /** The baseline worktree at `sha`, with dependencies installed when its lockfile changed. */

@@ -25,7 +25,8 @@
  * every theme, so a branch upload takes Overview for any theme change); to any
  * other file in the themes package, every theme. A change to shared ground (the palette,
  * Storybook's config and what it imports, a manifest or the lockfile, the visual tooling) or a diff
- * that cannot be read reaches everything.
+ * that cannot be read reaches everything. Two shared files are first read for what changed in them
+ * (`visual-changed.ts`): the ui barrel, and the PixelSlash pin in the Visual workflow.
  *
  * Everything here is pure but `readRepo`, so the tests hand it a repo of their own.
  */

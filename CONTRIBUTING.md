@@ -226,7 +226,10 @@ The check runs in one of two modes:
   theme.
   Overview is always captured here (a pull request's upload takes it only when the change reaches
   it). Anything shared (the palette, Storybook's config, the lockfile, a
-  `package.json`, the visual scripts, the Visual workflow) or a diff that cannot be read captures everything. The run
+  `package.json`, the visual scripts, the Visual workflow) or a diff that cannot be read captures everything. Two
+  files count only for what changed in them: `packages/ui-react/src/index.ts` for the modules whose
+  exports changed, and a new PixelSlash pin in the Visual workflow only when PixelSlash's capture
+  code changed. The run
   says at the top what it picked and why, how much it skipped, and the shots per theme.
 - **Everything** (`bunx moon run storybook:visual -- --all`, or
   `VISUAL_ALL=1 bunx moon run storybook:visual`): every group whole. An upload
