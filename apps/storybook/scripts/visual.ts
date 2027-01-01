@@ -50,6 +50,8 @@
  *   baselines.
  * - On a checkout at origin/main's tip, it uploads that commit as branch `main`, which the server
  *   auto-accepts as the baseline. This is the post-merge step that keeps those main builds there.
+ *   When the commit has the same files as the pull request it merged, each group's baseline is made
+ *   from that pull request's passed build, with no capture (`visual-reuse.ts`).
  *
  * Either way it waits for the server to finish diffing and takes the counts and the build's page
  * from the server. An upload takes a group whole or not at all (every story in the reference theme,
@@ -106,6 +108,7 @@ import {
   uploadMode,
 } from "./visual-remote.js";
 import { readResult } from "./visual-result.js";
+import { reuseBuild } from "./visual-reuse.js";
 import { phase } from "./visual-timing.js";
 import {
   uploadSummaryLine,
@@ -282,6 +285,11 @@ async function groupMode(plan: SavedPlan, group: PlannedGroup) {
     return;
   }
   const started = Date.now();
+  // `--all` asks for fresh captures, so it reuses nothing.
+  if (plan.mode === "main" && !plan.all && (await reuseBuild(slug))) {
+    writeFileSync(result, `${JSON.stringify({ id: plan.id, slug, skipped: true })}\n`);
+    return;
+  }
   if (plan.mode !== null) {
     // An upload builds and captures nothing of main: the server holds the baseline and diffs.
     const build = await uploadOne(plan, group, dir, plan.mode);
@@ -315,7 +323,7 @@ function summaryMode(plan: SavedPlan) {
       continue;
     }
     if (result === undefined) {
-      log(`${group.slug}: ${skippedWhy(plan)}`);
+      log(`${group.slug}: ${group.skipped ? skippedWhy(plan) : "reused its pull request's build"}`);
       continue;
     }
     results.push(result);

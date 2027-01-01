@@ -4,7 +4,7 @@
  */
 import { log as toolsLog } from "./visual-tools.js";
 
-export type Phase = "capture" | "send" | "server";
+export type Phase = "capture" | "send" | "server" | "reuse";
 
 interface Clock {
   log: (message: string) => void;

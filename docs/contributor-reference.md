@@ -119,8 +119,14 @@ latest tip again cannot supply a baseline for an earlier merge-base.
 On a push to `main`, the Visual workflow uploads each group that a change since its own newest
 baseline reaches. It also uploads a group with no baseline, one whose baseline is over 7 days old
 (the runner image's fonts change). It uploads every group when `visual.yml` changes, since that file
-pins the browser (a new PixelSlash pin that changes none of its capture code does not count), or when the docs sections change, since they say which group a story is in. A
-group that a failed or cancelled run missed is uploaded by the next run. The release commit uses the
+pins the browser (a new PixelSlash pin that changes none of its capture code does not count), or when the docs sections change, since they say which group a story is in.
+
+When the merge commit has the same files as the pull request's head, `main` captures nothing for a
+group that has a passed build on that head: PixelSlash makes the baseline from that build. `main`
+captures the group when the files differ, the head is over 7 days old, or the pull request has no
+passed build of the group. A full upload (`--all`) always captures.
+
+A group that a failed or cancelled run missed is uploaded by the next run. The release commit uses the
 release deploy key (see [Releasing](releasing.md)), the repository's only write deploy key. This
 lets the commit bypass the branch ruleset and trigger its own CI and Visual runs. A release
 dispatched during the merge's Visual run moves `main` past it. The earlier run may fail with "on

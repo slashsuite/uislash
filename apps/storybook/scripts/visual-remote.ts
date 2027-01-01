@@ -49,7 +49,7 @@ import {
   type UploadState,
 } from "./visual-upload.js";
 
-const tokenPathFlags = () => {
+export const tokenPathFlags = () => {
   const tokenPath = process.env["PIXELSLASH_TOKEN_PATH"];
   return tokenPath ? ["--token-path", tokenPath] : [];
 };
