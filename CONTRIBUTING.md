@@ -177,26 +177,22 @@ The maintainers also run a comparison of shots (PixelSlash, an internal tool tha
 against the branch's merge-base with `main`. It is not part of the gate above and **you do not need
 it to contribute**: it runs from a separate checkout of PixelSlash.
 
-**CI uploads every pull request and every push to `main`.** The `Visual` workflow
-(`.github/workflows/visual.yml`) checks out the pull request's head commit (never GitHub's merge
-commit) and PixelSlash at a pinned commit, runs `storybook:visual-upload`, and sends the Storybook
-build to the maintainers' PixelSlash server, whose address is the `PIXELSLASH_SERVER` secret. The
-server renders each group's stories itself, so the job installs no browser. It diffs
-a pull request against the `main` build it holds, one subproject of the `uislash` project per section,
-and posts one GitHub status for the project (`PixelSlash / uislash`) on the head commit; the
-maintainers review the result there, and a push to `main` becomes the next baseline. A fork's pull request gets no secrets, so the job skips with a notice and the maintainers
-check its visuals. A pull request uploads only the groups its change reaches (as in the affected mode
-below), each one whole; the log names each group it skipped. Overview is one of those groups
-here: it goes up only when the change reaches one of its stories (a component change reaches the
-Gallery sections) or any theme (its All themes sections show every theme), since it is the slowest
-group to render. A skipped group has no build on the commit, and the status counts only the groups
-that have one; a pull request that reaches no group uploads nothing and gets no status. A
-change that reaches everything uploads every group, and a push to `main` always does, so each group
-keeps a baseline near `main`'s tip. A pull request behind `main`'s tip needs no rebase for this: the server diffs it
-against the `main` build at its merge-base, so it shows only its own changes.
-A local `bunx moon run storybook:visual` is your own check and needs no server. A manual
-`visual-upload` to that server (with `PIXELSLASH_SERVER` and `PIXELSLASH_TOKEN`) is only for re-seeding `main`, and
-never mixes a local capture into a pull request's build.
+**CI captures screenshots on the runner.** The [Visual workflow](.github/workflows/visual.yml)
+checks out the pull request's head commit and a pinned PixelSlash checkout. It installs Chromium
+from that checkout and runs `storybook:visual-upload` with `VISUAL_RENDER=client`. Cloudflare
+PixelSlash accepts screenshots only. Review the comparison through the `PixelSlash / uislash`
+status on the head commit. A fork gets no secrets, so the job skips with a notice and the
+maintainers check its visuals.
+
+A pull request uploads each affected group whole. Overview goes to `uislash/overview` as one
+group, including Gallery sections across themes. A component change reaches the Gallery and
+any theme change reaches Overview. The log names skipped groups. Only uploaded groups count
+toward the status. A change that reaches no group gets no upload or PixelSlash status.
+Every push to `main` uploads all groups to set the next baseline.
+
+Run `bunx moon run storybook:visual` for an offline comparison. Keep uploads in CI.
+See [Visual baselines and recovery](docs/contributor-reference.md#visual-baselines-and-recovery)
+before changing environments or recovering a missing baseline.
 
 The stories are split into groups, one per section of the [component docs](https://hack-cove.com/ui/)
 (Layout, Page layouts, Text, … and Overview), read from
@@ -262,44 +258,10 @@ fails naming each group with no result for this plan. Each group is its own run 
 most, so each can be wrapped in whatever limits a browser run on your machine.
 
 The local run (`visual`) builds the merge-base's Storybook in a shared worktree, captures it and
-writes one report per group to `apps/storybook/.pixelslash/<slug>/report/index.html`. An upload
-(`bunx moon run storybook:visual-upload`, which needs `PIXELSLASH_SERVER` and a token; see "The
-server renders an upload" below) builds and
-captures no base at all. It has two modes, picked from the checkout:
-
-- **A branch**, on origin/main's tip or behind it, uploads the branch only. The
-  server diffs it against the newest `main` build at its merge-base or an ancestor, so the run's summary prints the server's counts against main
-  (changed and new, and how many shots are to review, with the build's status) and the
-  build's page. Before any upload it checks that each project holds a `main` build at the
-  merge-base or an ancestor, and fails naming the project when none does.
-- **A checkout at origin/main's tip** (clean; a detached HEAD in a throwaway worktree counts)
-  uploads that commit as branch `main` and compares nothing. The `Visual` run on a push to `main`
-  does this, which keeps those `main` builds on the server. Any other commit on `main` is refused,
-  and so is a commit already on origin/main but behind its tip (a `main` run that a later push
-  overtook): re-seed `main` from its tip instead.
-
-**The server renders an upload.** An upload sends the built Storybook and each group's stories and
-themes (`pixelslash upload --bundle`), and the server captures them in its own browser: nothing is
-captured on your machine or the CI runner. Every group is sent at once; the server renders them in
-turn, and the run waits for each build's diff. One render takes one set of stories in one set of
-themes, so Overview goes in two subprojects: `uislash/overview` holds its stories in the reference
-theme, and `uislash/overview-themes` the Gallery sections in every other theme.
-
-`VISUAL_RENDER=client` is the fallback: the upload captures here and sends the shots, Overview whole
-to `uislash/overview`, as it did before the server rendered. It needs Chromium (`bunx playwright
-install chromium` in the PixelSlash checkout's `packages/engine`), and `VISUAL_PARALLEL` (a whole
-number, default 1) sets how many groups capture at once:
-
-```bash
-VISUAL_RENDER=client VISUAL_PARALLEL=3 bunx moon run storybook:visual-upload
-```
-
-Each group's capture then takes `max(1, min(10, floor(cpus / VISUAL_PARALLEL)))` workers, where
-`cpus` is what `os.availableParallelism()` reports, and a `VISUAL_PARALLEL` above the CPU count is
-refused. The server tells the two apart (a different browser and fonts), and it refuses a pull
-request build made one way against `main` baselines made the other, so switching between them
-starts with a `main` upload made the new way. The local compare (`visual`) always captures here,
-serially: it builds and captures the base under one lock.
+writes one report per group to `apps/storybook/.pixelslash/<slug>/report/index.html`.
+It captures groups serially under the baseline lock. CI captures only the current checkout.
+PixelSlash compares each uploaded group against the newest available `main` build at the
+merge-base or an ancestor. A branch behind `main` needs no rebase for this comparison.
 
 PixelSlash ends a build at errored on a shot over 24.5 Mpx (19140px tall at 1280 wide), so the
 one-page **Overview / Gallery** and **Overview / All themes** are not shot whole: the run shoots

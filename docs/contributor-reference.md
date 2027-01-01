@@ -51,7 +51,7 @@ An unchanged project is a cache hit; `--force` on `moon run` forces a rerun.
 ### Chromium and Storybook setup
 
 Install Chromium once per machine with `bunx playwright install chromium`. On Linux add
-`--with-deps`. CI uses Playwright's container image.
+`--with-deps`. The e2e job uses Playwright's container image.
 
 Stop a process by the PID you started or by its port. Never use `pkill -f` or `killall` for shared
 process names such as storybook, moon, bun or vite.
@@ -86,25 +86,19 @@ fails if a group has no result. Use the saved plan's `--all` and `--upload` flag
 A group run refuses a missing plan, different flags, a changed `HEAD` or an unknown slug.
 A bare `--run` on `apps/storybook/scripts/visual.ts` does all three stages in one process.
 
-**CI uploads, and the server renders.** `.github/workflows/visual.yml` runs `storybook:visual-upload` on every
-pull request's head commit and on every push to `main`, against the maintainers' PixelSlash server
-(its address is the `PIXELSLASH_SERVER` secret). The upload sends the Storybook build
-(`pixelslash upload --bundle`) and the server renders each group into one subproject of `uislash`
-per section, so the runner installs no browser. A render takes one set of stories in one set of
-themes, so Overview is two subprojects: `overview` (its stories in the reference theme) and
-`overview-themes` (the Gallery sections in every other theme). It posts one GitHub status for the whole project (`PixelSlash / uislash`) on the head
-commit; each section's build is read on the server.
-A local `storybook:visual` is the contributor's own check and needs no server. See [Visual baselines and recovery](#visual-baselines-and-recovery) for the only manual upload procedure. Keep local captures out of pull request builds.
+**The [Visual workflow](../.github/workflows/visual.yml) captures on the runner.** After installing
+the pinned PixelSlash checkout, CI runs `bunx playwright install --with-deps chromium` in its
+`packages/engine`. Only the upload step receives the paired credentials. It explicitly sets
+`VISUAL_RENDER=client` because the script defaults to a Storybook bundle, which Cloudflare refuses.
+The runner sends each selected group whole, including Overview as a single `uislash/overview`
+subproject with all its themes. Client capture runs one group at a time by default.
+`VISUAL_PARALLEL` cannot exceed the CPU count. Each group gets
+`max(1, min(10, floor(cpus / VISUAL_PARALLEL)))` capture workers.
 
-**An upload sends every group at once; the local compare runs them one at a time.**
-A server-rendered upload sends every group at once and the server takes them in turn. `visual` stays serial, since it
-builds and captures the base under the baseline lock. `VISUAL_RENDER=client` is the fallback upload:
-it captures here (Chromium from the PixelSlash checkout's `packages/engine`), Overview whole to
-`overview`, `VISUAL_PARALLEL` groups at once (default 1), each with
-`max(1, min(10, floor(cpus / VISUAL_PARALLEL)))` capture workers, so never set `VISUAL_PARALLEL`
-above the CPUs. The server reads the two renders as different environments and refuses a branch
-build against `main` baselines made the other way, so a switch either way starts with a `main`
-re-seed made the new way. See [The visual check](../CONTRIBUTING.md#the-visual-check) for the full procedure.
+A pull request uploads affected groups from its head commit. Review the report linked from
+`PixelSlash / uislash` on that commit. An empty selection produces no upload or status.
+Without a token the job skips with a notice, as it does on forks. Local `storybook:visual`
+compares against a locally built base offline and always includes Overview.
 
 **PixelSlash limits each shot to 24.5 Mpx** (19140px tall at 1280 wide). The two one-page Overviews, **Gallery** and **All themes**, are for people and are not
 shot: the run shoots them in slices instead, one story per entry of `gallerySections`
@@ -128,7 +122,15 @@ deploy key. This lets the commit bypass the branch ruleset and trigger its own C
 A release dispatched during the merge's Visual run moves `main` past it. The earlier run may fail
 with "on origin/main, behind its tip", and the release commit's run takes its place.
 
-If no run on the tip of `origin/main` went green, a maintainer re-seeds `main` from a checkout at
-that tip with `bunx moon run storybook:visual-upload`, using `PIXELSLASH_SERVER` and
-`PIXELSLASH_TOKEN`. See [The visual check](../CONTRIBUTING.md#the-visual-check) for setup and
-the full procedure.
+Before switching to managed capture, maintainers must confirm that `PIXELSLASH_SERVER` and
+`PIXELSLASH_TOKEN` are a dedicated Cloudflare pair for the intended `uislash` project. The workflow
+requires exactly `https://pixelslash.dev`. Never reuse a LAN token. Verify compatible client
+baselines or a fresh project with all required subprojects and no inherited server baselines.
+Stop on incompatible baselines. Server and client captures use different browsers and fonts.
+
+Verify that the automated Visual run on the latest `main` seeded every group. If it failed,
+stop and have a maintainer verify the pair, project and baseline compatibility before authorizing
+recovery through CI at the current tip. Never seed from a local checkout. Before retiring the
+previous renderer, verify that a later eligible pull request produces a comparison report
+against that baseline and a commit status. An empty selection or an all-new first build
+cannot prove the comparison.
