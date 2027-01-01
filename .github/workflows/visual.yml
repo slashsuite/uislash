@@ -1,6 +1,7 @@
 name: Visual
 
-# Capture whole affected groups on the runner for a PR and every group for a main baseline.
+# Capture whole affected groups on the runner for a PR, and for main each group changed since its
+# newest baseline.
 # Keep pull_request so forks run without secrets. Only the upload step needs the credentials.
 on:
   pull_request:
@@ -93,10 +94,15 @@ jobs:
         working-directory: hackcove
         env:
           VISUAL_RENDER: client
+          # Most of a group's time is the upload, so the runner's 4 CPUs take one group each.
+          VISUAL_PARALLEL: 4
           PIXELSLASH_TOKEN: ${{ secrets.PIXELSLASH_TOKEN }}
           PIXELSLASH_SERVER: ${{ secrets.PIXELSLASH_SERVER }}
           PIXELSLASH_DIR: ${{ github.workspace }}/pixelslash
           MOON_BASE: HEAD
+          # Restore the packages and Storybook that CI built for this commit. This job never writes.
+          MOON_CACHE: read
+          MOON_REMOTE_TOKEN: ${{ secrets.MOON_CACHE_READ_TOKEN }}
         run: |
           if [ "$PIXELSLASH_SERVER" != "https://pixelslash.dev" ]; then
             echo "::error::PixelSlash requires the managed Cloudflare endpoint."

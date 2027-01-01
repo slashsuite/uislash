@@ -55,7 +55,8 @@
  * from the server. An upload takes a group whole or not at all (every story in the reference theme,
  * the Gallery sections in the others; `visual-plan.ts`), since a partial capture would read as
  * removals. A branch uploads only the groups its change reaches, Overview among them only when the
- * change reaches one of its stories or a theme; main uploads every group (`uploadPlan`).
+ * change reaches one of its stories or a theme; main uploads each group changed since its newest
+ * baseline, and every group with `--all` (`uploadPlan`).
  */
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -64,14 +65,8 @@ import { themeFiles } from "@slashsuite/themes-shared/files";
 import { baseThemeIds, capturesOnBase } from "./theme-reach.js";
 import { indexOf, shotsByTheme, shotsOf } from "./visual-index.js";
 import { variants } from "./visual-shots.js";
-import {
-  groupStories,
-  planCapture,
-  readRepo,
-  uploadPlan,
-  type Grouping,
-  type Plan,
-} from "./visual-plan.js";
+import { groupStories, planCapture, readRepo, type Grouping, type Plan } from "./visual-plan.js";
+import { uploadPlan } from "./visual-upload-plan.js";
 import {
   VisualError,
   baseStatic,
@@ -103,7 +98,13 @@ import {
   type SavedPlan,
 } from "./visual-args.js";
 import { eachAtOnce, parallelFrom, uploadWorkers } from "./visual-parallel.js";
-import { checkSubprojects, uploadBundle, uploadGroup, uploadMode } from "./visual-remote.js";
+import {
+  checkSubprojects,
+  sinceBaselines,
+  uploadBundle,
+  uploadGroup,
+  uploadMode,
+} from "./visual-remote.js";
 import { readResult } from "./visual-result.js";
 import { phase } from "./visual-timing.js";
 import {
@@ -179,7 +180,11 @@ async function planMode(): Promise<SavedPlan> {
   const base = await resolveBase();
   const mode = upload ? await uploadMode() : null;
   const changed = await changedSince(base.sha);
-  const plan = uploadPlan(mode, { repo, grouping, changed, everything });
+  const since =
+    mode === "main" && !everything
+      ? await sinceBaselines(grouping.groups.map((group) => group.slug))
+      : undefined;
+  const plan = uploadPlan(mode, { repo, grouping, changed, everything }, since);
   const bundle = mode !== null && renderFrom(process.env["VISUAL_RENDER"]) === "server";
   const picked = new Map(plan.picked.map((g) => [g.slug, g]));
   const planned = grouping.groups.map((group) => {

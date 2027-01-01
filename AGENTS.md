@@ -20,7 +20,7 @@ Keep the [August 2026 Baseline](https://web.dev/blog/baseline-digest-aug-2026) f
 
 For each new exported web component, add a docs `componentSections` entry and a Gallery entry. Name the story file in its docs page and title it `<Section>/<Page name>`. Keep every component in the Gallery across all themes. For component or theme CSS changes, run `bunx moon run storybook:storybook` and inspect stories with the theme switcher.
 
-Follow [visual setup](CONTRIBUTING.md#the-visual-check). Run `bunx moon run storybook:visual` and inspect every changed capture. Use `-- --all` for the full check. Read [capture and grouping](docs/contributor-reference.md#visual-capture-and-grouping) for full runs, Gallery coverage, selection or render limits. Only CI uploads PR captures. Pushes to main upload every group to seed baselines. Changes that reach no story capture only Overview locally and skip branch uploads. Explain skips in the PR. For missing baselines or overlapping releases, read [baseline recovery](docs/contributor-reference.md#visual-baselines-and-recovery).
+Follow [visual setup](CONTRIBUTING.md#the-visual-check). Run `bunx moon run storybook:visual` and inspect every changed capture. Use `-- --all` for the full check. Read [capture and grouping](docs/contributor-reference.md#visual-capture-and-grouping) for full runs, Gallery coverage, selection or render limits. Only CI uploads PR captures. Pushes to main upload each group changed since its newest baseline. Changes that reach no story capture only Overview locally and skip branch uploads. Explain skips in the PR. For missing baselines or overlapping releases, read [baseline recovery](docs/contributor-reference.md#visual-baselines-and-recovery).
 
 ## Repo invariants
 

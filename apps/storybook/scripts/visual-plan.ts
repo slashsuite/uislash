@@ -6,7 +6,7 @@
  * file a page in it names (`pairs`, `fullPage`, `stories`). A file named by pages in two sections
  * goes to the first in rail order, so every file is in exactly one group. Storybook's Overview is a
  * group of its own: a local compare always captures it, a branch upload only when the change
- * reaches it (`uploadPlan`). A story file no page names is unsectioned: a test fails
+ * reaches it (`uploadPlan`, `visual-upload-plan.ts`). A story file no page names is unsectioned: a test fails
  * on it, and so does the run.
  *
  * Every story is shot in the reference theme, the first theme file in sorted order (`themeFiles`),
@@ -35,7 +35,6 @@ import { themeFiles } from "@slashsuite/themes-shared/files";
 import { barrelOf, closureOf, type Reader } from "./import-graph.js";
 import type { Page, Placement, Section } from "./site-types.js";
 import { referenceOf, themesOf } from "./theme-reach.js";
-import type { UploadMode } from "./visual-upload.js";
 
 export type { Placement, Section };
 
@@ -48,7 +47,7 @@ export type StoryFile = {
   title: string;
 };
 
-type Group = {
+export type Group = {
   /** `actions`, `page-layouts`: the group's `.pixelslash/<slug>/` folder. */
   slug: string;
   title: string;
@@ -132,7 +131,7 @@ export function groupStories(sections: Section[], storyFiles: StoryFile[]): Grou
 const SHARED: RegExp[] = [
   /^packages\/ui-react\/palette\.json$/,
   /^apps\/storybook\/\.storybook\//,
-  /^apps\/storybook\/scripts\//,
+  /^apps\/storybook\/scripts\/(?!.*\.test\.ts$)/,
   /^apps\/storybook\/pixelslash\.config\.ts$/,
   /^apps\/storybook\/e2e\/serve\.ts$/,
   /^packages\/themes-shared\//,
@@ -150,7 +149,7 @@ function sharedWhy(path: string, configClosure: Set<string>): string | undefined
 /** One capture of a group: these story files, each in each of these themes. */
 type Capture = { files: StoryFile[]; themes: string[] };
 
-type GroupPick = Group & {
+export type GroupPick = Group & {
   /** The story files any capture takes: a subset of `files`, in its order. */
   picked: StoryFile[];
   /** The reference theme's capture first, then the Gallery sections' in other themes, if any. */
@@ -176,7 +175,7 @@ export type PlanInput = {
   everything: boolean;
 };
 
-const list = (items: string[], max = 3) =>
+export const list = (items: string[], max = 3) =>
   items.length <= max
     ? items.join(", ")
     : `${items.slice(0, max).join(", ")} and ${items.length - max} more`;
@@ -230,7 +229,7 @@ function reachOf(repo: Repo, changed: string[], barrel: Map<string, string>): Re
  * none when it is `undefined`. An empty list keeps the Gallery sections' capture in no theme (a run
  * of everything on a branch with one theme), so the base still shoots it in the themes it removed.
  */
-function capturesOf(
+export function capturesOf(
   group: Group,
   files: StoryFile[],
   reference: string | undefined,
@@ -342,46 +341,6 @@ export function planCapture(
     else picked.push(pick);
   }
   return { all: false, notes: [...notes, ...pickedNote(picked, reach)], picked, skipped };
-}
-
-/**
- * An upload's plan: the groups `plan` reached, each one whole (every story in the reference theme,
- * the Gallery sections in every other), and the rest skipped. The server reads a story missing from
- * a build as removed, so a group it is sent is never partial; a group it is sent nothing for has no
- * build on the commit, and the project's status counts only the groups that have one.
- */
-function wholeGroups(plan: Plan, themes: string[]): Plan {
-  if (plan.all) return plan;
-  const reference = referenceOf(themes);
-  return {
-    ...plan,
-    picked: plan.picked.map((group) => ({
-      ...capturesOf(group, group.files, reference, themes.slice(1)),
-      why: group.why,
-    })),
-  };
-}
-
-/**
- * What an upload sends. Main sends every group, the baseline each one's next branch diffs against
- * (a group main skipped for long would leave its branches with no baseline in reach). A branch sends
- * each group the change reaches, whole, and nothing for the rest: the server reads a story missing
- * from a build as removed, but a subproject with no build on the commit as not run, and the
- * project's status counts only the subprojects that have one. Overview is one of those groups on a
- * branch, not always sent: it is the slowest to render (its All themes sections draw every theme),
- * and a change that reaches none of its stories and no theme cannot change it. A local compare
- * (`mode` null) takes what `planCapture` picks, Overview always.
- */
-export function uploadPlan(mode: UploadMode | null, input: PlanInput): Plan {
-  if (mode === "main")
-    return {
-      ...planCapture({ ...input, everything: true }),
-      notes: [
-        "main uploads every group: it is the baseline each group's next branch diffs against",
-      ],
-    };
-  const plan = planCapture(input, { overviewAlways: mode !== "branch" });
-  return mode === "branch" ? wholeGroups(plan, input.repo.themes) : plan;
 }
 
 /* ---------------------------------------------------------------------------

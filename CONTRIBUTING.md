@@ -188,7 +188,8 @@ A pull request uploads each affected group whole. Overview goes to `uislash/over
 group, including Gallery sections across themes. A component change reaches the Gallery and
 any theme change reaches Overview. The log names skipped groups. Only uploaded groups count
 toward the status. A change that reaches no group gets no upload or PixelSlash status.
-Every push to `main` uploads all groups to set the next baseline.
+A push to `main` uploads each group changed since its newest baseline, so a change that reaches no
+story uploads nothing there either.
 
 `bunx moon run storybook:visual` fetches `origin/main` and compares locally without contacting
 PixelSlash. Keep uploads in CI.
@@ -228,9 +229,9 @@ The check runs in one of two modes:
   `package.json`, the visual scripts) or a diff that cannot be read captures everything. The run
   says at the top what it picked and why, how much it skipped, and the shots per theme.
 - **Everything** (`bunx moon run storybook:visual -- --all`, or
-  `VISUAL_ALL=1 bunx moon run storybook:visual`): every group whole. An upload (`visual-upload`) on `main` is always this mode; on a pull request it
-  takes the groups the affected mode reaches, each one whole, since the server reads a story missing
-  from a build as removed.
+  `VISUAL_ALL=1 bunx moon run storybook:visual`): every group whole. An upload
+  (`visual-upload`) takes the groups the affected mode reaches, each one whole, since the server
+  reads a story missing from a build as removed.
 
 **A run can be split into steps.** A bare run plans, runs every group and totals them in one
 process. The same three steps run one at a time, so a full check fits a machine that limits how
