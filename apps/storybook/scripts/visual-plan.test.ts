@@ -185,6 +185,7 @@ describe("planCapture", () => {
     ["packages/ui-react/package.json"],
     ["apps/storybook/scripts/visual.ts"],
     ["apps/storybook/pixelslash.config.ts"],
+    [".github/workflows/visual.yml"],
     ["apps/storybook/src/Gone.stories.tsx"],
   ])("a change to %s captures everything", (path) => {
     const result = plan([path]);

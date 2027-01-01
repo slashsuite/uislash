@@ -129,6 +129,8 @@ export function groupStories(sections: Section[], storyFiles: StoryFile[]): Grou
    --------------------------------------------------------------------------- */
 
 const SHARED: RegExp[] = [
+  // It pins the PixelSlash commit that captures every shot.
+  /^\.github\/workflows\/visual\.yml$/,
   /^packages\/ui-react\/palette\.json$/,
   /^apps\/storybook\/\.storybook\//,
   /^apps\/storybook\/scripts\/(?!.*\.test\.ts$)/,
